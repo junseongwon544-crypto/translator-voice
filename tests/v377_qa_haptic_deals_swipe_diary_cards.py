@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v377 검사 — June bee v377 (1.0.177 / versionCode 377)
+"""v377 검사 — June bee v377 (1.0.178 / versionCode 378)
   ① 📳 탭 진동(햅틱) 보강 — BeeChat 하단 탭 · 비서 홈 격자 타일 · 비서 헤더(날씨·Pro·설정) · 전체 도구/전체 메뉴
       + 네이티브 tap 직접 진동 VibrationEffect.createOneShot(13ms, 진폭 190) 우선 · 실패 시 KEYBOARD_TAP 폴백
   ② 🎁 커뮤니티 「제휴 특가」 프리미엄 잠금 해제 — 무료 포함 모든 회원 열람 가능
@@ -24,7 +24,7 @@ ASSETS = os.path.join(ROOT, 'android/app/src/main/assets')
 SHOTS = '/workspace/work/v377-shots'
 os.makedirs(SHOTS, exist_ok=True)
 EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
-APK = '/workspace/work/june-bee-v377-1.0.177-debug.apk'
+APK = '/workspace/work/june-bee-v378-1.0.178-debug.apk'
 KOT_DIR = os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translatorvoice')
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
@@ -47,16 +47,16 @@ V318 = mod('v318-stereo-tier.js'); V376TH = mod('v376-themes.js'); V377H = mod('
 V374UI = mod('v374-ui.js'); V375FIX = mod('v375-fixes.js'); V363ADD = mod('v363-beechat-add.js'); CH3 = mod('ch3-messenger.js'); V366EXIT = mod('v366-exit.js')
 
 # ============================================================
-print('\n[⓪ 버전 1.0.177 / 377 · index 용량 · 미러 · esprima · 로더 · 공지 · APK]')
+print('\n[⓪ 버전 1.0.178 / 377 · index 용량 · 미러 · esprima · 로더 · 공지 · APK]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 377 · versionName "1.0.177" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*377\b', GRADLE_TXT) is not None and 'versionName = "1.0.177"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.177 푸터 2곳 · V265_VERSION 177/377 · 1.0.176 잔존 0 · 4,290,000 B 이하 (%d B)' % os.path.getsize(INDEX),
-      html.count('June bee Version 1.0.177') == 2 and "var V265_VERSION = '1.0.' + '177', V265_VERSION_CODE = 377;" in html
+check('⓪-1 build.gradle.kts versionCode 378 · versionName "1.0.178" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*378\b', GRADLE_TXT) is not None and 'versionName = "1.0.178"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.178 푸터 2곳 · V265_VERSION 177/377 · 1.0.176 잔존 0 · 4,290,000 B 이하 (%d B)' % os.path.getsize(INDEX),
+      html.count('June bee Version 1.0.178') == 2 and "var V265_VERSION = '1.0.' + '178', V265_VERSION_CODE = 378;" in html
       and '1.0.176' not in html and os.path.getsize(INDEX) <= 4290000)
-check('⓪-3 v160 appVersion 1.0.177 (7개) · v349 verFallback · v342 오류보고 1.0.177/377',
-      mod('v160-i18n.js').count('June bee Version 1.0.177') == 7 and 'June bee Version 1.0.177' in mod('v349-fixes.js')
-      and "var VERSION = '1.0.177', VERSION_CODE = 377;" in mod('v342-beechat-error-report.js'))
+check('⓪-3 v160 appVersion 1.0.178 (7개) · v349 verFallback · v342 오류보고 1.0.178/377',
+      mod('v160-i18n.js').count('June bee Version 1.0.178') == 7 and 'June bee Version 1.0.178' in mod('v349-fixes.js')
+      and "var VERSION = '1.0.178', VERSION_CODE = 378;" in mod('v342-beechat-error-report.js'))
 check('⓪-4 v377Loader — v347-gems 가 3개 모듈(haptic→swipe→cards) async=false · data-v377-mod · index 직접 태그 0',
       "var files = ['v377-haptic.js', 'v377-swipe.js', 'v377-cards.js'];" in GEMS and 'v377Loader' in GEMS
       and "sc.setAttribute('data-v377-mod', files[i]);" in GEMS and 'sc.async = false;' in GEMS
@@ -82,16 +82,16 @@ check('⓪-7 v377 모듈 3종 존재 · 내보내기 (jb377Haptic·jb377Swipe·j
       all(x in s for s, x in [(V377H, 'window.jb377Haptic'), (V377S, 'window.jb377Swipe'), (V377C, 'window.jb377Cards')])
       and all(os.path.exists(os.path.join(MOD_DIR, f)) for f in ['v377-haptic.js', 'v377-swipe.js', 'v377-cards.js']))
 ok7 = True; det7 = []
-for lg, ttl in [('ko', '✨ June bee v377 업데이트'), ('en', '✨ June bee v377 Update'), ('ja', '✨ June bee v377 アップデート'), ('zh', '✨ June bee v377 更新'), ('th', '✨ June bee v377 อัปเดต'), ('vi', '✨ June bee v377 cập nhật'), ('es', '✨ June bee v377 actualización')]:
+for lg, ttl in [('ko', 'June bee v378 업데이트'), ('en', 'June bee v378 Update'), ('ja', 'June bee v378 アップデート'), ('zh', 'June bee v378 更新'), ('th', 'June bee v378 อัปเดต'), ('vi', 'June bee v378 cập nhật'), ('es', 'June bee v378 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i + 6000]; end = seg.find('</span></div>'); seg = seg[:end]
     if lg != 'ko' and HANGUL.search(seg): ok7 = False; det7.append(lg + ':hangul')
 check('⓪-8 notices.js 최상단 v377 공지 7개 국어 · 비한국어 한글 0 · 바로 아래 v376 카드', ok7, det7)
 check('⓪-9 notices.js v377 아래 v376·v375·v374·v373 이력 보존',
-      NOTICES.find('June bee v377') < NOTICES.find('June bee v376') < NOTICES.find('June bee v375') < NOTICES.find('June bee v374') < NOTICES.find('June bee v373'))
+      NOTICES.find('June bee v378') < NOTICES.find('June bee v377') < NOTICES.find('June bee v376') < NOTICES.find('June bee v375') < NOTICES.find('June bee v374') < NOTICES.find('June bee v373'))
 
-print('\n[⓪-B APK (v377) — arm64 .so 6/6 16KB · badging 377/1.0.177 · v377 모듈 포함]')
+print('\n[⓪-B APK (v377) — arm64 .so 6/6 16KB · badging 377/1.0.178 · v377 모듈 포함]')
 if os.path.exists(APK):
     z = zipfile.ZipFile(APK)
     fh = open(APK, 'rb')
@@ -117,13 +117,13 @@ if os.path.exists(APK):
         r = subprocess.run([sorted(zls)[-1], '-c', '-P', '16', '-v', '4', APK], capture_output=True, text=True)
         check('APK-3 zipalign -c -P 16 -v 4 → Verification successful', r.returncode == 0 and 'Verification successful' in (r.stdout or ''), (r.returncode, (r.stdout or '')[-200:]))
         bg = subprocess.run([sorted(aapts)[-1], 'dump', 'badging', APK], capture_output=True, text=True).stdout or ''
-        check('APK-4 aapt2 badging versionCode 377 · versionName 1.0.177 · package com.junseongwon.translatorvoice',
-              "versionCode='377'" in bg and "versionName='1.0.177'" in bg and 'com.junseongwon.translatorvoice' in bg, bg[:200])
+        check('APK-4 aapt2 badging versionCode 378 · versionName 1.0.178 · package com.junseongwon.translatorvoice',
+              "versionCode='378'" in bg and "versionName='1.0.178'" in bg and 'com.junseongwon.translatorvoice' in bg, bg[:200])
     names = set(z.namelist())
     in_apk_idx = z.read('assets/index.html').decode('utf-8', 'ignore') if 'assets/index.html' in names else ''
-    check('APK-5 APK assets — modules/v377-haptic.js·v377-swipe.js·v377-cards.js 포함 · assets/index.html 1.0.177',
+    check('APK-5 APK assets — modules/v377-haptic.js·v377-swipe.js·v377-cards.js 포함 · assets/index.html 1.0.178',
           'assets/modules/v377-haptic.js' in names and 'assets/modules/v377-swipe.js' in names and 'assets/modules/v377-cards.js' in names
-          and 'June bee Version 1.0.177' in in_apk_idx)
+          and 'June bee Version 1.0.178' in in_apk_idx)
 else:
     check('APK 존재: ' + APK, False, 'APK 없음')
 
@@ -447,8 +447,8 @@ with sync_playwright() as p:
         const asubs = Array.from(document.querySelectorAll('#v377AiSubTabs [data-v377-asub]')).map(x => x.textContent);
         return JSON.stringify({ tabs: tabs, subs: subs, asubs: asubs, top: window.jb375.diarySubNow(),
           aiBoxVis: !document.getElementById('v377DiaryAiBox').hidden, aiBtn: (document.getElementById('v377DiaryAiBtn') || {}).textContent || '' }); }""")
-    check('L8-1 상위 3탭 순서 [일기, AI 코스, 공유] · 일기 하위 3탭 순서 [AI 생성, 직접 쓰기, 내 일기] · AI 코스 하위 [AI 코스 생성, 내 코스]',
-          d0['tabs'] == ['일기', 'AI 코스', '공유'] and d0['subs'] == ['AI 생성', '직접 쓰기', '내 일기'] and d0['asubs'] == ['AI 코스 생성', '내 코스']
+    check('L8-1 상위 3탭 순서 [일기, AI 코스, 일기·코스 공유] · 일기 하위 3탭 순서 [AI 생성, 직접 쓰기, 내 일기] · AI 코스 하위 [AI 코스 생성, 내 코스]',
+          d0['tabs'] == ['일기', 'AI 코스', '일기·코스 공유'] and d0['subs'] == ['AI 생성', '직접 쓰기', '내 일기'] and d0['asubs'] == ['AI 코스 생성', '내 코스']
           and d0['top']['top'] == 'diary' and d0['top']['dsub'] == 'ai', d0)
     check('L8-2 일기 > AI 생성 하위 패널 — 안내 + 「📸 사진으로 AI 여행 일기」 버튼', d0['aiBoxVis'] and '📸' in d0['aiBtn'] and 'AI' in d0['aiBtn'], d0)
     J(pg, "() => document.getElementById('v377DiaryAiBtn').click()"); pg.wait_for_timeout(400)

@@ -1263,14 +1263,32 @@
     }
     /* v369: 친구 요청 배지 = 쪽지 요청 방 수(counts.requests)와 받은 친구 요청 수(state.requests) 중 큰 값 */
     var reqN = Math.max(effectiveRequestCount(), (state.requests || []).length);
-    var arBtn = '<button type="button" class="ch3-tab ch3-tabAuto" data-act="tab" data-tab="autoreserve" role="tab" aria-selected="false" aria-label="' + esc(t('tabAutoReserve')) + '"><i>' + svgIcon('calendar') + '</i><span class="ch3-tablab">' + esc(t('tabAutoReserve')) + '</span><span class="ch3-tabprem" aria-hidden="true">PRO</span></button>';
+    /* v378 ①: 채팅(1:1) · 단체방 배지를 방 목록 기준으로 분리 — 수락(accepted) · 나가지 않은 방만, 알림 규칙은 그대로 */
+    var un = roomUnreadSplit();
+    var arOn = state.tab === 'autoreserve';
+    var arBtn = '<button type="button" class="ch3-tab ch3-tabAuto' + (arOn ? ' on' : '') + '" data-act="tab" data-tab="autoreserve" role="tab" aria-selected="' + (arOn ? 'true' : 'false') + '" aria-label="' + esc(t('tabAutoReserve')) + '"><i>' + svgIcon('calendar') + '</i><span class="ch3-tablab">' + esc(t('tabAutoReserve')) + '</span><span class="ch3-tabprem" aria-hidden="true">PRO</span></button>';
     return '<nav class="ch3-tabs" id="ch3Tabs5" role="tablist">' +
       tabBtn('friends', svgIcon('users'), t('tabFriends'), 0, false) +
-      tabBtn('chats', svgIcon('chat'), t('tabChats'), state.counts.unread || 0, false) +
-      tabBtn('groups', svgIcon('groups'), t('tabGroups'), 0, false) +
+      tabBtn('chats', svgIcon('chat'), t('tabChats'), un.dm, false) +
+      tabBtn('groups', svgIcon('groups'), t('tabGroups'), un.grp, false) +
       arBtn +
       tabBtn('requests', svgIcon('inbox'), t('tabRequests'), reqN, true) +
       '</nav>';
+  }
+
+  /* v378 ①: 탭별 안 읽은 수 — 채팅 = accepted && !left && !group · 단체방 = accepted && !left && group */
+  function roomUnreadSplit() {
+    var dm = 0, grp = 0, rs = state.rooms || [];
+    for (var i = 0; i < rs.length; i++) {
+      var r = rs[i]; if (!r) continue;
+      if (r.left) continue;
+      var st = r.state || 'accepted';
+      if (st !== 'accepted') continue;
+      var u = Number(r.unread) || 0;
+      if (u <= 0) continue;
+      if (r.type === 'group') grp += u; else dm += u;
+    }
+    return { dm: dm, grp: grp };
   }
 
   /* v366 (#31): 무시한 쪽지 요청은 목록·빨간 숫자에서 빠진다 */
@@ -1877,11 +1895,19 @@
     return '';
   }
 
+  /* v378 ②: 자동 예약 탭 — 빈 화면 대신 깔끔한 「업데이트 예정」 안내 뷰 */
+  function autoReserveHtml() {
+    return '<div class="ch3-locked v378AutoSoon" id="v378AutoSoon">' +
+      '<b>' + esc(t('autoReserveSoonTitle')) + '</b>' +
+      '<small>' + esc(t('autoReserveSoonDesc')) + '</small></div>';
+  }
+
   function mainHtml() {
     if (state.view === 'room') return roomHtml();
     if (state.tab === 'chats') return chatsHtml();
     if (state.tab === 'groups') return groupsHtml();
     if (state.tab === 'requests') return requestsHtml();
+    if (state.tab === 'autoreserve') return autoReserveHtml();
     return friendsHtml();
   }
 
@@ -2289,8 +2315,13 @@
   }
 
   async function switchTab(tab) {
-    /* v366 (#32): 5번째 탭 자동 예약 — 자리만, 누르면 업데이트 예정 안내 */
-    if (tab === 'autoreserve') { try{ toast(t('autoReserveSoon')); }catch(eA0){} return; }
+    /* v378 ②: 자동 예약 탭 — 이제 토스트만 띄우지 않고 「업데이트 예정」 안내 탭으로 전환한다 */
+    if (tab === 'autoreserve') {
+      stopRoomPoll(); stopListPoll();
+      state.tab = 'autoreserve'; state.view = 'tabs'; state.roomId = null; state.room = null; state.messages = [];
+      render();
+      return;
+    }
     /* v345 🤝 단체방 — 오픈 스위치가 꺼져 있으면 무료는 진입 차단 + PRO 안내 토스트 */
     if (tab === 'groups' && !chatMeetAllowed()) { toast(t('groupPremOnly')); return; }
     stopRoomPoll(); stopListPoll();

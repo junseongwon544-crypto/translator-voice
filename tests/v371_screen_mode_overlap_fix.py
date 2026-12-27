@@ -71,15 +71,15 @@ def seven_clean(row):
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 371 · index 용량 · 미러 · 권한 · esprima · 공지 · v371 모듈 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 377 · versionName "1.0.177"',
-      re.search(r'versionCode\s*=\s*377\b', GRADLE_TXT) is not None and 'versionName = "1.0.177"' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.177 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.173 잔존 0',
-      html.count('June bee Version 1.0.177') == 2
-      and "var V265_VERSION = '1.0.' + '177', V265_VERSION_CODE = 377;" in html
-      and "if(!ver) ver = '1.0.' + '177';" in html and '1.0.175' not in html)
-check('⓪-3 v160 appVersion 1.0.177 (7개) · v349 verFallback 1.0.177 · v342 오류보고 1.0.177/376',
-      V160.count('June bee Version 1.0.177') == 7 and 'June bee Version 1.0.177' in V349F
-      and "var VERSION = '1.0.177', VERSION_CODE = 377;" in V342B)
+check('⓪-1 build.gradle.kts versionCode 378 · versionName "1.0.178"',
+      re.search(r'versionCode\s*=\s*378\b', GRADLE_TXT) is not None and 'versionName = "1.0.178"' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.178 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.173 잔존 0',
+      html.count('June bee Version 1.0.178') == 2
+      and "var V265_VERSION = '1.0.' + '178', V265_VERSION_CODE = 378;" in html
+      and "if(!ver) ver = '1.0.' + '178';" in html and '1.0.175' not in html)
+check('⓪-3 v160 appVersion 1.0.178 (7개) · v349 verFallback 1.0.178 · v342 오류보고 1.0.178/376',
+      V160.count('June bee Version 1.0.178') == 7 and 'June bee Version 1.0.178' in V349F
+      and "var VERSION = '1.0.178', VERSION_CODE = 378;" in V342B)
 check('⓪-4 모듈 VERSION 371 — var VERSION = 371 (v371 포함) · 잔존 var VERSION = 370 없음 · v371 371',
       'var VERSION = 373;' in SM371 and 'var VERSION = 373;' in SM366 and 'var VERSION = 373;' in MEET and 'var VERSION = 373;' in IDJS
       and all(('var VERSION = 370;' not in mod(f)) and ('version: 370,' not in mod(f)) and ('version: 370 ' not in mod(f))
@@ -111,17 +111,17 @@ mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v377 업데이트 (탭 진동 · 제휴 특가 · 밀어 넘기기 · 프로필 편집) · v376 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v377 업데이트</b>')
-      and '진동' in nb and '제휴 특가' in nb and '밀어 넘겨요' in nb and '프로필 편집' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v376 업데이트</b>'))
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">June bee v378 업데이트</b>')
+      and '일직선 스와이프' in nb and '뒤로 가기' in nb and '쇼츠' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v377 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v377'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">June bee v378'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v376'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v377'):
         ok_n = False; det_n.append(lg + ':v373not2nd')
 check('⓪-10 notices v376 카드 7개 국어 맨 위 · v375 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 check('⓪-11 v371-loader — v347-gems 에서 modules/v371-screen-modes.js 로드 · index 직접 태그 0',
@@ -161,7 +161,8 @@ check('①-7 스와이프 — jb285.swipeRing/swipeTarget = 4조합 일직선 ·
       'window.jb285.swipeRing = function(){ return order(); };' in SM371
       and 'window.jb285.swipeTarget = function(from, dir){ return swipeTarget(from, dir); };' in SM371
       and "if(target === 'beechat')" in V346P and 'v371SwallowUntil' in V346P
-      and 'if(dx <= -60 && Math.abs(dx) > Math.abs(dy) * 1.35){' in EXITJ
+      and 'v378 ②: BeeChat 닫기는 좌상단 ✕' in EXITJ
+      and "var SEQ = ['dial', 'friends', 'chats', 'groups:comm', 'groups:meet', 'autoreserve', 'requests'];" in mod('v378-beechat.js')
       and 'if(window.jb371Modes) return;   /* v371: jb371Modes·v346 스와이프 엔진이 맡는다 */' in MODEJ
       and "isLeftBeechat()) openBeechatLeft('v346inL')" in V346P and 'if(window.jb371Modes) return;   /* v371: 엣지 탭 라벨은 jb371Modes 가 독점 관리 */' in MODEJ)
 check('①-8 v356-beechat 연동 — 옛 paintLauncher/launcherHook/paintModeButtons/hookModeButtons 비활성(jb371Modes 위임) · v366-exit 플랭크는 ch3Open 기준 + floatingAllowed',
@@ -463,9 +464,15 @@ try:
             left_edge_main = 'v291TrCommTab' if main == 'translator' else 'v344AiLeftTab'
             click(pg, left_edge_main, 1100)
             check_screen('③-4 ' + cname + ' 왼쪽', pg, main, left, left, meta, shot_left)
-            # 왼쪽 끝 화면: 왼쪽(오른쪽으로 미는) 스와이프 = 닫힘 → 그대로
-            swipe(pg, '#ch3App' if left == 'beechat' else '#v276CommModal', 90, 300, y=430)
-            check('%s 왼쪽 끝 화면(%s) — 오른쪽으로 미는 스와이프는 닫힘(그대로 %s)' % (cname, left, left), S(pg)['screen'] == left, S(pg))
+            # v378 ② 일직선 스와이프: 왼쪽 끝 화면 — BeeChat(친구) 왼쪽→오른쪽 스와이프 = 왼쪽 끝 전화 다이얼 열림 · 커뮤니티는 그대로(닫힘)
+            if left == 'beechat':
+                swipe(pg, '#ch3App', 90, 300, y=430)
+                dopen = bool(pg.evaluate("() => { const d = document.getElementById('v374Dialer'); return !!(d && d.classList.contains('v374DialOpen')); }"))
+                check('%s 왼쪽 끝 화면(beechat) — 왼쪽→오른쪽 스와이프는 전화 다이얼 열림(v378 일직선 왼쪽 끝)' % cname, dopen and S(pg)['screen'] == 'beechat', (dopen, S(pg)))
+                pg.evaluate("() => { try { window.jb375Beep.dialer.close(); } catch(e){} }"); pg.wait_for_timeout(450)
+            else:
+                swipe(pg, '#v276CommModal', 90, 300, y=430)
+                check('%s 왼쪽 끝 화면(%s) — 오른쪽으로 미는 스와이프는 닫힘(그대로 %s)' % (cname, left, left), S(pg)['screen'] == left, S(pg))
             # 왼쪽 화면 오른쪽 엣지 탭 → 메인
             click(pg, 'v366TrEdge' if left == 'beechat' else 'v291CommTrTab', 1100)
             check('%s 왼쪽 화면 → 오른쪽 엣지 탭으로 메인(%s) 복귀' % (cname, main), S(pg)['screen'] == main, S(pg))

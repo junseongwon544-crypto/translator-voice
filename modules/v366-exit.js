@@ -174,13 +174,9 @@
     if(!SW || swFired) return;
     try{
       var dx = x - SW.x, dy = y - SW.y;
-      /* v371: BeeChat 은 왼쪽 끝 화면 — 오른쪽으로 미는 스와이프(이전 화면)는 닫힘(무시),
-         오른쪽→왼쪽(dx <= -60)만 바로 오른쪽 화면(메인 화면)으로 간다 */
-      if(dx <= -60 && Math.abs(dx) > Math.abs(dy) * 1.35){
-        swFired = true; SW = null;
-        if(closeCh3Sheet()) return;
-        exitToBase();
-      } else if(Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)){ SW = null; }
+      /* v378 ②: BeeChat 닫기는 좌상단 ✕ · 하드웨어 뒤로가기만 — 가로 스와이프는 탭 이동(v378-beechat.js)이 맡는다.
+         (구: 오른쪽→왼쪽 스와이프로 exitToBase → v378 일직선 스와이프와 충돌해서 제거) */
+      if(Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)){ SW = null; }
     }catch(e){ SW = null; }
   }
   function wireSwipe(){

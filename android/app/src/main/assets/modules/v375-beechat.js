@@ -649,6 +649,8 @@
           return;
         }
         var app = el('ch3App'); if (!app || app.hidden) { g = null; return; }
+        /* v378 ②: 전화 다이얼은 일직선 순서의 왼쪽 끝 — 친구(홈) 탭에서만 왼쪽→오른쪽으로 밀어 다이얼을 연다 (다른 탭에서는 이전 탭 이동) */
+        try { var st378 = window.JB_CH3_MESSENGER && window.JB_CH3_MESSENGER.getState ? window.JB_CH3_MESSENGER.getState() : null; if (!st378 || !st378.open || st378.view !== 'tabs' || st378.tab !== 'friends' || st378.sheet) { g = null; return; } } catch (e378) { g = null; return; }
         var tg = ev.target;
         if (tg && tg.closest && tg.closest('.ch3-room,.ch3-composer,.ch3-sheet-wrap,.ch3-sheet,input,textarea,.ch3-msgs')) { g = null; return; }
         var main = app.querySelector('.ch3-main'); if (!main || !tg || !main.contains(tg)) { g = null; return; }

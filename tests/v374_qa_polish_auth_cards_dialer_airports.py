@@ -42,10 +42,10 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[⓪ 버전 1.0.174 / 374 · index 용량 · 미러 · esprima · 공지 · 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 377 · versionName "1.0.177" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*377\b', GRADLE_TXT) is not None and 'versionName = "1.0.177"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.177 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
-      html.count('June bee Version 1.0.177') == 2 and "var V265_VERSION = '1.0.' + '177', V265_VERSION_CODE = 377;" in html
+check('⓪-1 build.gradle.kts versionCode 378 · versionName "1.0.178" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*378\b', GRADLE_TXT) is not None and 'versionName = "1.0.178"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.178 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
+      html.count('June bee Version 1.0.178') == 2 and "var V265_VERSION = '1.0.' + '178', V265_VERSION_CODE = 378;" in html
       and '1.0.175' not in html)
 size = os.path.getsize(INDEX)
 check('⓪-3 index.html ≤ 4,290,000 B (%d B) · v374 script 태그 0 (v374Loader 로)' % size,
@@ -70,7 +70,7 @@ try:
 except Exception as e:
     check('⓪-6 esprima 구문 검사', False, str(e))
 ok7 = True; det7 = []
-for lg, ttl in [('ko', '✨ June bee v377 업데이트'), ('en', '✨ June bee v377 Update'), ('ja', '✨ June bee v377 アップデート'), ('zh', '✨ June bee v377 更新'), ('th', '✨ June bee v377 อัปเดต'), ('vi', '✨ June bee v377 cập nhật'), ('es', '✨ June bee v377 actualización')]:
+for lg, ttl in [('ko', 'June bee v378 업데이트'), ('en', 'June bee v378 Update'), ('ja', 'June bee v378 アップデート'), ('zh', 'June bee v378 更新'), ('th', 'June bee v378 อัปเดต'), ('vi', 'June bee v378 cập nhật'), ('es', 'June bee v378 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i+6000]

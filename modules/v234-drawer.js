@@ -47,7 +47,7 @@
       v328Board:{ko:'자유게시판', en:'Free board', ja:'自由掲示板', zh:'自由讨论区', th:'กระดานพูดคุยเสรี', vi:'Bảng tự do', es:'Tablón libre'},
       v328Qa:{ko:'현지 Q&A', en:'Local Q&A', ja:'現地Q&A', zh:'当地问答', th:'ถาม-ตอบในพื้นที่', vi:'Hỏi đáp địa phương', es:'Preguntas locales'},
       v328Meet:{ko:'동행·번개', en:'Meetups', ja:'同行・出会い', zh:'同行·约伴', th:'เดินทางด้วยกัน', vi:'Đồng hành', es:'Compañeros'},
-      v328Best:{ko:'베스트 여행기', en:'Best trip logs', ja:'ベスト旅行記', zh:'精选游记', th:'บันทึกทริปยอดนิยม', vi:'Nhật ký hay nhất', es:'Mejores diarios'},
+      v328Best:{ko:'추천 여행지', en:'Recommended places', ja:'おすすめ旅行先', zh:'推荐旅行地', th:'สถานที่แนะนำ', vi:'Điểm đến gợi ý', es:'Lugares recomendados'},
       v328Deals:{ko:'제휴 특가', en:'Partner deals', ja:'提携お得情報', zh:'合作优惠', th:'ดีลพาร์ตเนอร์', vi:'Ưu đãi đối tác', es:'Ofertas aliadas'},
       v328Food:{ko:'맛집 후기', en:'Food reviews', ja:'グルメ口コミ', zh:'美食评价', th:'รีวิวร้านอร่อย', vi:'Đánh giá quán ngon', es:'Reseñas de comida'},
       v306QrName:{ko:'QR 안전 스캔', en:'QR safety scan', ja:'QR安全スキャン', zh:'QR安全扫描', th:'สแกน QR อย่างปลอดภัย', vi:'Quét QR an toàn', es:'Escaneo QR seguro'},

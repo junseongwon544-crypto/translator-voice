@@ -901,7 +901,7 @@
     q_v288Notice:{ko:'공지사항', en:'Notices', ja:'お知らせ', zh:'公告', th:'ประกาศ', vi:'Thông báo', es:'Avisos'},
     q_v288Manual:{ko:'사용설명서', en:'User guide', ja:'使い方', zh:'使用说明', th:'คู่มือการใช้งาน', vi:'Hướng dẫn sử dụng', es:'Guía de uso'},
     q_v288DiaryShare:{ko:'일기·코스 공유', en:'Diary & course share', ja:'日記・コース共有', zh:'日记·路线分享', th:'แชร์ไดอารี่·เส้นทาง', vi:'Chia sẻ nhật ký·lộ trình', es:'Diario·rutas compartidas'},
-    q_v288BestTrip:{ko:'베스트 여행기', en:'Best trip logs', ja:'ベスト旅行記', zh:'精选游记', th:'บันทึกทริปยอดนิยม', vi:'Nhật ký hay nhất', es:'Mejores diarios'},
+    q_v288BestTrip:{ko:'추천 여행지', en:'Recommended places', ja:'おすすめ旅行先', zh:'推荐旅行地', th:'สถานที่แนะนำ', vi:'Điểm đến gợi ý', es:'Lugares recomendados'},
     tDelivery:{ko:'🛵 현지 배달 앱', en:'🛵 Local food delivery', ja:'🛵 現地のデリバリー', zh:'🛵 当地外卖应用', th:'🛵 แอปส่งอาหารถิ่น', vi:'🛵 Giao đồ ăn địa phương', es:'🛵 Delivery local'},
     tParcel:{ko:'📦 현지 택배 · 퀵', en:'📦 Local courier · express', ja:'📦 現地の宅配・クイック', zh:'📦 当地快递·跑腿', th:'📦 ขนส่ง·ส่งด่วนท้องถิ่น', vi:'📦 Chuyển phát·giao nhanh', es:'📦 Mensajería local'},
     tLounge:{ko:'🛋️ 공항 라운지', en:'🛋️ Airport lounge', ja:'🛋️ 空港ラウンジ', zh:'🛋️ 机场休息室', th:'🛋️ เลานจ์สนามบิน', vi:'🛋️ Phòng chờ sân bay', es:'🛋️ Sala VIP del aeropuerto'},

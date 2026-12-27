@@ -552,3 +552,22 @@
     }
   }catch(e){}
 })();
+
+/* ==== v378-loader — index.html 스크립트 줄을 늘리지 않고 v378 모듈을 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v378-beechat.js      : BeeChat 비순환 일직선 스와이프(전화 다이얼↔친구↔채팅↔커뮤니티↔동행·번개방↔자동 예약↔요청) · 양 끝 정지
+   · v378-community.js    : 일기·코스 공유 하위 2탭(일기 공유 · AI 코스 공유) · 추천 여행지 2탭(추천 여행지 + 사진 첨부 · AI 코스 자동 연동)
+   · v378-diary-studio.js : 일기 스튜디오 — 직접 쓰기 디자인 선택 · AI 일기 자유 편집 블록 · 동영상 첨부 · 항공권 테이프 스티커 · 무료 쇼츠(9:16)
+   · v378-backstack.js    : 앱 전역 뒤로가기 히스토리 스택 (항상 직전 화면으로 1칸 복귀 · 루트에서만 종료 확인) */
+(function v378Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v378-beechat.js', 'v378-community.js', 'v378-diary-studio.js', 'v378-backstack.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v378-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
