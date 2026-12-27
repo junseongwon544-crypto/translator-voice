@@ -746,7 +746,7 @@
       if(tm){ tm.className = isWallet ? '' : 'on'; tm.setAttribute('aria-selected', isWallet ? 'false' : 'true'); }
       if(tw){ tw.className = isWallet ? 'on' : ''; tw.setAttribute('aria-selected', isWallet ? 'true' : 'false'); }
       var host = el('v363CardHost'), edit = el('v363CardEdit'), mine = el('v373MineSec'), wal = el('v373WalletSec');
-      if(host) host.hidden = isWallet;
+      if(host) host.hidden = isWallet || !!(pane.classList && pane.classList.contains('v374GenMode'));   /* v379: 새 명함 생성기 모드에선 상단 카드 숨김 유지 */
       if(edit) edit.hidden = isWallet;
       if(mine) mine.hidden = isWallet;
       if(wal) wal.hidden = !isWallet;

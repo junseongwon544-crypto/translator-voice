@@ -2,7 +2,7 @@
    v349 P0 묶음 — index.html 무증가 모듈 (modules/v349-fixes.js)
      ① 출시 요금제 최종안 UI (7개 국어) — PRO 1개월 3,900원(정가 4,900) ·
         PRO 1년 19,900원(정가 25,000) · 프리미엄 1년 28,000원(정가 35,000)+AI 통화 2시간 티켓 ·
-        통화 충전 60분 1,900원 / 30분 950원 · 평생권 폐지 · 무료=0원 내장 STT + 자동 대화 10회 맛보기
+        충전 티켓 30분 정가 1,000원 → 오픈 50% 500원 / 60분 정가 1,900원 → 오픈 50% 950원 · PRO 연간 36시간 · 프리미엄 연간 60시간+AI 통화 2시간 티켓 · 평생권 폐지 · 무료=0원 내장 STT + 자동 대화 10회 맛보기
      ② 무료 등급 등급 동기화 — AndroidBridge.setTier('free') 로 네이티브 startDeepgram(과금) 차단
         (메인 마이크 버튼 라우팅은 modules/v318-stereo-tier.js BLOCK_IDS · pointerdown 가드)
      ③ ⚙️ 설정(#setModal) 안에 버전 글씨(#v349SetVer)를 채운다 — 7회 탭 테스트 패널 입구
@@ -28,13 +28,13 @@
     m1Term:{ko:'정가 4,900원 · 1개월', en:'Regular ₩4,900 · 1 month', ja:'定価 4,900ウォン · 1か月', zh:'原价 4,900 韩元 · 1 个月', th:'ราคาปกติ 4,900 วอน · 1 เดือน', vi:'Giá gốc 4.900 won · 1 tháng', es:'Precio normal 4.900 wones · 1 mes'},
     y1Name:{ko:'PRO 1년', en:'PRO 1 year', ja:'PRO 1年', zh:'PRO 1 年', th:'PRO 1 ปี', vi:'PRO 1 năm', es:'PRO 1 año'},
     y1Price:{ko:'19,900원', en:'₩19,900', ja:'19,900ウォン', zh:'19,900 韩元', th:'19,900 วอน', vi:'19.900 won', es:'19.900 wones'},
-    y1Term:{ko:'정가 25,000원 · 월 1,658원꼴', en:'Regular ₩25,000 · about ₩1,658/mo', ja:'定価 25,000ウォン · 月 1,658ウォンほど', zh:'原价 25,000 韩元 · 每月约 1,658 韩元', th:'ราคาปกติ 25,000 วอน · ประมาณ 1,658 วอน/เดือน', vi:'Giá gốc 25.000 won · khoảng 1.658 won/tháng', es:'Precio normal 25.000 wones · unos 1.658 wones/mes'},
+    y1Term:{ko:'정가 25,000원 · 연간 36시간', en:'Regular ₩25,000 · 36 hours a year', ja:'定価 25,000ウォン · 年間36時間', zh:'原价 25,000 韩元 · 每年 36 小时', th:'ราคาปกติ 25,000 วอน · 36 ชั่วโมง/ปี', vi:'Giá gốc 25.000 won · 36 giờ/năm', es:'Precio normal 25.000 wones · 36 horas al año'},
     y1Badge:{ko:'추천', en:'Recommended', ja:'おすすめ', zh:'推荐', th:'แนะนำ', vi:'Đề xuất', es:'Recomendado'},
     p1Name:{ko:'프리미엄 1년', en:'Premium 1 year', ja:'プレミアム1年', zh:'高级版 1 年', th:'พรีเมียม 1 ปี', vi:'Cao cấp 1 năm', es:'Premium 1 año'},
     p1Price:{ko:'28,000원', en:'₩28,000', ja:'28,000ウォン', zh:'28,000 韩元', th:'28,000 วอน', vi:'28.000 won', es:'28.000 wones'},
-    p1Term:{ko:'정가 35,000원 · AI 통화 2시간 티켓', en:'Regular ₩35,000 · includes a 2-hour AI call ticket', ja:'定価 35,000ウォン · AI通話2時間チケット付き', zh:'原价 35,000 韩元 · 含 2 小时 AI 通话券', th:'ราคาปกติ 35,000 วอน · รวมตั๋วโทร AI 2 ชั่วโมง', vi:'Giá gốc 35.000 won · kèm vé gọi AI 2 giờ', es:'Precio normal 35.000 wones · incluye bono de llamada AI de 2 horas'},
+    p1Term:{ko:'정가 35,000원 · 연간 60시간 · AI 통화 2시간 티켓', en:'Regular ₩35,000 · 60 hours a year · 2-hour AI call ticket', ja:'定価 35,000ウォン · 年間60時間 · AI通話2時間チケット', zh:'原价 35,000 韩元 · 每年 60 小时 · 2 小时 AI 通话券', th:'ราคาปกติ 35,000 วอน · 60 ชั่วโมง/ปี · ตั๋วโทร AI 2 ชั่วโมง', vi:'Giá gốc 35.000 won · 60 giờ/năm · vé gọi AI 2 giờ', es:'Precio normal 35.000 wones · 60 horas al año · bono de llamada AI de 2 horas'},
     sel:{ko:'✓ 선택됨', en:'✓ Selected', ja:'✓ 選択中', zh:'✓ 已选择', th:'✓ เลือกแล้ว', vi:'✓ Đã chọn', es:'✓ Seleccionado'},
-    charge:{ko:'☎️ AI 통화 충전 · 60분 1,900원 / 30분 950원', en:'☎️ AI call top-up · 60 min ₩1,900 / 30 min ₩950', ja:'☎️ AI通話チャージ · 60分 1,900ウォン / 30分 950ウォン', zh:'☎️ AI 通话充值 · 60 分钟 1,900 韩元 / 30 分钟 950 韩元', th:'☎️ เติมเวลาสาย AI · 60 นาที 1,900 วอน / 30 นาที 950 วอน', vi:'☎️ Nạp phút gọi AI · 60 phút 1.900 won / 30 phút 950 won', es:'☎️ Recarga de llamada AI · 60 min 1.900 wones / 30 min 950 wones'},
+    charge: { ko: '☎️ 충전 티켓 · 30분 정가 1,000원 → 오픈 50% 500원 / 60분 정가 1,900원 → 오픈 50% 950원', en: '☎️ Recharge tickets · 30 min reg. ₩1,000 → 50% off ₩500 / 60 min reg. ₩1,900 → 50% off ₩950', ja: '☎️ チャージ券 · 30分 定価1,000ウォン → オープン50%オフ 500ウォン / 60分 定価1,900ウォン → オープン50%オフ 950ウォン', zh: '☎️ 充值券 · 30 分钟 原价 1,000 韩元 → 开业 5 折 500 韩元 / 60 分钟 原价 1,900 韩元 → 开业 5 折 950 韩元', th: '☎️ ตั๋วเติมเวลา · 30 นาที ราคาปกติ 1,000 วอน → โปรเปิดตัว 50% 500 วอน / 60 นาที ราคาปกติ 1,900 วอน → โปรเปิดตัว 50% 950 วอน', vi: '☎️ Vé nạp thêm · 30 phút giá gốc 1.000 won → giảm 50% khai trương 500 won / 60 phút giá gốc 1.900 won → giảm 50% khai trương 950 won', es: '☎️ Bonos de recarga · 30 min precio normal 1.000 wones → 50 % dscto. apertura 500 wones / 60 min precio normal 1.900 wones → 50 % dscto. apertura 950 wones' },
     free:{ko:'🆓 무료 · 0원 내장 STT + 자동 대화 10회 맛보기', en:'🆓 Free · built-in STT at ₩0 + 10 trial auto-dialog turns', ja:'🆓 無料 · 0円内蔵STT + 自動会話10回お試し', zh:'🆓 免费 · 0 元内置 STT + 自动对话 10 次体验', th:'🆓 ฟรี · STT ในเครื่อง 0 วอน + ลองคุยอัตโนมัติ 10 ครั้ง', vi:'🆓 Miễn phí · STT sẵn có 0 won + dùng thử tự động 10 lượt', es:'🆓 Gratis · STT integrado por 0 wones + 10 turnos de prueba de diálogo automático'},
     /* v350 — Pro 창의 레거시 미번역 요소 5개 (비한국어 한글 잔존 0) */
     proUnlock:{ko:'💎 Pro 잠금 해제 안내', en:'💎 How to unlock Pro', ja:'💎 Pro のロック解除案内', zh:'💎 Pro 解锁说明', th:'💎 วิธีปลดล็อก Pro', vi:'💎 Hướng dẫn mở khóa Pro', es:'💎 Cómo desbloquear Pro'},
@@ -48,7 +48,7 @@
     proDl:{ko:'📥 오프라인 앱 다운로드 (Android)', en:'📥 Download the offline app (Android)', ja:'📥 オフラインアプリをダウンロード (Android)', zh:'📥 下载离线应用 (Android)', th:'📥 ดาวน์โหลดแอปออฟไลน์ (Android)', vi:'📥 Tải ứng dụng ngoại tuyến (Android)', es:'📥 Descargar la app sin conexión (Android)'},
     proPreview:{ko:'👀 여행 비서 미리보기 (무료 AI 키로 동작)', en:'👀 Preview the travel assistant (works with a free AI key)', ja:'👀 旅行アシスタントをプレビュー（無料AIキーで動作）', zh:'👀 预览旅行助手（使用免费 AI 密钥运行）', th:'👀 ดูตัวอย่างผู้ช่วยท่องเที่ยว (ใช้ได้ด้วยคีย์ AI ฟรี)', vi:'👀 Xem trước trợ lý du lịch (dùng với khóa AI miễn phí)', es:'👀 Vista previa del asistente de viaje (funciona con una clave de IA gratis)'},
     proClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    verFallback:{ko:'June bee Version 1.0.178', en:'June bee Version 1.0.178', ja:'June bee Version 1.0.178', zh:'June bee Version 1.0.178', th:'June bee Version 1.0.178', vi:'June bee Version 1.0.178', es:'June bee Version 1.0.178'}
+    verFallback:{ko:'June bee Version 1.0.179', en:'June bee Version 1.0.179', ja:'June bee Version 1.0.179', zh:'June bee Version 1.0.179', th:'June bee Version 1.0.179', vi:'June bee Version 1.0.179', es:'June bee Version 1.0.179'}
   };
   function t(k){ return L(V349_T[k] || {}) || k; }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }

@@ -571,3 +571,22 @@
     }
   }catch(e){}
 })();
+
+/* ==== v379-loader — index.html 스크립트 줄을 늘리지 않고 v379 모듈을 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v379-quota.js         : 핸즈프리·이어폰 연간 시간(PRO 36h · 프리미엄 60h) + 충전 티켓(30분 정가 1,000원→오픈 50% 500원 / 60분 1,900원→950원) · 소진 시 잠금 + 충전 팝업 · 공통 탭 햅틱
+   · v379-mode-ui.js       : 번역기 상단 [핸즈프리] · [이어폰] + PRO 배지 1개 + ? 안내 · 대화 모드 드롭다운/One by One 감춤 · 6초 대기 → 30초 자동 종료 안내
+   · v379-beechat-banner.js : BeeChat 포그라운드 상단 드롭다운 배너 (같은 방 보는 중엔 배너·토스트 없음 · 4초 자동 닫힘 · 위로 스와이프 닫기)
+   · v379-tutor.js         : AI 튜터 아이콘 항상 표시 · 개인 API 키 / PRO·프리미엄 첫 3일 체험 · 고정 팝업 [닫기] [API 연결 바로가기] */
+(function v379Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v379-quota.js', 'v379-mode-ui.js', 'v379-beechat-banner.js', 'v379-tutor.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v379-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

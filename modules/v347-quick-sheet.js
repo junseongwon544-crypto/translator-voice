@@ -36,7 +36,7 @@
     openWeather:{ko:'오늘 날씨 열기', en:'Open today’s weather', ja:'今日の天気を開く', zh:'打开今日天气', th:'เปิดอากาศวันนี้', vi:'Mở thời tiết hôm nay', es:'Abrir el tiempo de hoy'},
     deals:{ko:'뚝 떨어진 항공권', en:'Flight price drops', ja:'急落した航空券', zh:'大降价机票', th:'ตั๋วเครื่องบินราคาตก', vi:'Vé máy bay giảm sâu', es:'Billetes que caen'},
     gems:{ko:'숨은 꿀기능', en:'Hidden gems', ja:'隠れた便利機能', zh:'隐藏宝藏功能', th:'ฟีเจอร์ลับสุดคุ้ม', vi:'Tính năng ẩn hay ho', es:'Funciones ocultas'},
-    cols3:{ko:'3열 카드 그리드', en:'3-column grid', ja:'3列カード', zh:'3列卡片', th:'การ์ด 3 คอลัมน์', vi:'Lưới 3 cột', es:'Cuadrícula de 3 columnas'},
+    cols3:{ko:'{n}개 도구', en:'{n} tools', ja:'{n}個のツール', zh:'{n} 个工具', th:'{n} เครื่องมือ', vi:'{n} công cụ', es:'{n} herramientas'},   /* v379 ⑫: 개발자 문구(3열 카드 그리드) 제거 → 사용자용 개수 */
     /* v352 ① 단독 전체 화면형 모달 안 [퀵앱] 알약 · ② 그룹 시트 맨 위 메인 버튼(색상 강조 + 메인 배지) */
     quickPill:{ko:'퀵앱', en:'Quick', ja:'クイック', zh:'快捷', th:'แอปด่วน', vi:'App nhanh', es:'Apps'},
     quickPillAria:{ko:'이 그룹의 퀵앱 열기', en:'Open quick apps for this group', ja:'このグループのクイックアプリを開く', zh:'打开这组的快捷应用', th:'เปิดแอปด่วนของกลุ่มนี้', vi:'Mở ứng dụng nhanh của nhóm này', es:'Abrir las apps rápidas de este grupo'},
@@ -366,7 +366,8 @@
     try{ var le = def.labId ? el(def.labId) : (def.labSel ? qs(def.labSel) : null); if(le) lab = String(le.textContent || le.getAttribute('aria-label') || '').replace(/^[^0-9A-Za-z\u00C0-\u024F\u1E00-\u1EFF\u0370-\u03FF\u0400-\u04FF\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A\uFF66-\uFF9D]+/, '').trim(); }catch(eL){}
     /* v366 (#17 잔존): 바텀시트 헤더 제목 앞 이모지 제거 — 아이콘은 왼쪽 아이콘 칸(iconEl)에만 */
     var title = lab ? lab : def.icon;
-    var sub = t('cols3') + ' · ' + items.length;
+    /* v379 ⑫: 개발자 문구·틀린 개수 대신 실제 카드 수만 깔끔하게 */
+    var sub = t('cols3').replace('{n}', String(items.length));
     paint(title, sub, def.icon, def.topAction || null, items, null);
     return show();
   }

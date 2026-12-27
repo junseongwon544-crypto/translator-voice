@@ -79,7 +79,9 @@
     kindMeet: { ko: '🤝 동행', en: '🤝 Meetup', ja: '🤝 同行', zh: '🤝 同行', th: '🤝 เดินทางด้วยกัน', vi: '🤝 Đồng hành', es: '🤝 Compañero' },
     kindFlash: { ko: '⚡ 번개', en: '⚡ Flash', ja: '⚡ フラッシュ', zh: '⚡ 快闪', th: '⚡ ด่วน', vi: '⚡ Nhanh', es: '⚡ Quedada' },
     rule: { ko: '⚠️ 전화번호·카톡·계좌 금지 · 사람 많은 공공장소에서 만나세요', en: '⚠️ No phone numbers, KakaoTalk or bank accounts · meet in busy public places', ja: '⚠️ 電話番号・KakaoTalk・口座は禁止 · 人の多い公共の場所で会いましょう', zh: '⚠️ 禁止电话号码、KakaoTalk、银行账号 · 请在人多公共场所见面', th: '⚠️ ห้ามใส่เบอร์โทร · KakaoTalk · เลขบัญชี · นัดพบในที่สาธารณะที่มีคนเยอะ', vi: '⚠️ Không ghi số điện thoại, KakaoTalk hay số tài khoản · hãy gặp ở nơi công cộng đông người', es: '⚠️ Nada de teléfonos, KakaoTalk ni cuentas bancarias · queda en lugares públicos concurridos' },
-    ttl: { ko: '방은 24시간 뒤 자동 삭제돼요', en: 'Rooms delete automatically after 24 hours', ja: '部屋は24時間後に自動削除されます', zh: '房间24小时后自动删除', th: 'ห้องถูกลบอัตโนมัติหลัง 24 ชั่วโมง', vi: 'Phòng tự động xóa sau 24 giờ', es: 'Las salas se borran solas a las 24 horas' },
+    ttl: { ko: '번개 방은 48시간 뒤 자동 삭제돼요 · 동행 방은 여행 종료 다음 날 자동 삭제돼요', en: 'Flash rooms delete after 48 hours · meetup rooms delete the day after the trip ends', ja: 'フラッシュ部屋は48時間後に自動削除 · 同行部屋は旅行終了の翌日に自動削除されます', zh: '闪约房48小时后自动删除 · 同行房在旅行结束次日自动删除', th: 'ห้องนัดด่วนลบอัตโนมัติหลัง 48 ชั่วโมง · ห้องเดินทางด้วยกันลบในวันถัดจากวันสิ้นสุดทริป', vi: 'Phòng nhanh tự xóa sau 48 giờ · Phòng đồng hành tự xóa vào ngày sau khi kết thúc chuyến đi', es: 'Las salas exprés se borran a las 48 horas · las salas de compañeros, el día siguiente al viaje' },
+    ttlFlash: { ko: '번개 방은 48시간 뒤 자동 삭제돼요', en: 'Flash rooms delete automatically after 48 hours', ja: 'フラッシュ部屋は48時間後に自動削除されます', zh: '闪约房48小时后自动删除', th: 'ห้องนัดด่วนถูกลบอัตโนมัติหลัง 48 ชั่วโมง', vi: 'Phòng nhanh tự động xóa sau 48 giờ', es: 'Las salas exprés se borran solas a las 48 horas' },
+    ttlMeet: { ko: '동행 방은 여행 종료 다음 날 자동 삭제돼요', en: 'Meetup rooms delete automatically the day after the trip ends', ja: '同行部屋は旅行終了の翌日に自動削除されます', zh: '同行房在旅行结束次日自动删除', th: 'ห้องเดินทางด้วยกันจะถูกลบอัตโนมัติในวันถัดจากวันสิ้นสุดทริป', vi: 'Phòng đồng hành tự động xóa vào ngày sau khi kết thúc chuyến đi', es: 'Las salas de compañeros se borran solas el día siguiente al fin del viaje' },
     loading: { ko: '불러오는 중…', en: 'Loading…', ja: '読み込み中…', zh: '加载中…', th: 'กำลังโหลด…', vi: 'Đang tải…', es: 'Cargando…' },
     noRooms: { ko: '이 도시에 열린 방이 없어요 · 첫 방을 만들어 보세요!', en: 'No open rooms in this city yet · create the first!', ja: 'この都市に開いている部屋がありません · 最初の部屋を作りましょう！', zh: '这个城市还没有开放的房间 · 来创建第一个吧！', th: 'ยังไม่มีห้องที่เปิดในเมืองนี้ · สร้างห้องแรกเลย!', vi: 'Chưa có phòng nào mở ở thành phố này · hãy tạo phòng đầu tiên!', es: 'Aún no hay salas abiertas en esta ciudad · ¡crea la primera!' },
     loadFail: { ko: '방 목록을 불러오지 못했어요 · 인터넷 연결을 확인해 주세요', en: 'Could not load rooms · check your internet connection', ja: '部屋を見つかりませんでした · インターネット接続を確認してください', zh: '无法加载房间列表 · 请检查网络连接', th: 'โหลดรายการห้องไม่สำเร็จ · โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ต', vi: 'Không tải được danh sách phòng · hãy kiểm tra kết nối mạng', es: 'No se pudieron cargar las salas · comprueba tu conexión a internet' },
@@ -96,12 +98,17 @@
     fTitle: { ko: '방 제목 (예: 오늘 저녁 카오산 같이 걸어요)', en: 'Room title (e.g. Khaosan walk tonight)', ja: '部屋のタイトル（例：今夜カオサンを歩こう）', zh: '房间标题（例：今晚一起逛考山路）', th: 'ชื่อห้อง (เช่น ค่ำนี้เดินข้าวสารกัน)', vi: 'Tiêu đề phòng (vd: Tối nay dạo Khaosan)', es: 'Título (ej. paseo por Khaosan)' },
     fPlace: { ko: '📍 모임 장소 (예: 카오산 로드 맥도날드 앞)', en: '📍 Meeting place (e.g. Khaosan Rd McDonald\'s)', ja: '📍 集合場所（例：カオサン通りマクドナルド前）', zh: '📍 集合地点（例：考山路麦当劳前）', th: '📍 สถานที่นัด (เช่น หน้าฟาสต์ฟู้ดถนนข้าวสาร)', vi: '📍 Điểm hẹn (vd: trước McDonald\'s Khaosan)', es: '📍 Lugar de encuentro (ej. Khaosan Rd)' },
     fTime: { ko: '⏰ 시간 (예: 오늘 19:30)', en: '⏰ Time (e.g. today 19:30)', ja: '⏰ 時間（例：今日 19:30）', zh: '⏰ 时间（例：今天 19:30）', th: '⏰ เวลา (เช่น วันนี้ 19:30)', vi: '⏰ Thời gian (vd: hôm nay 19:30)', es: '⏰ Hora (ej. hoy 19:30)' },
-    /* v370: ⚡ 번개 36시간 제한 — 오늘·내일(시각까지 고르면 지금부터 36시간) 안에 만나는 모임만 */
-    flashDateLbl: { ko: '날짜 (오늘·내일)', en: 'Date (today · tomorrow)', ja: '日付（今日・明日）', zh: '日期（今天·明天）', th: 'วันที่ (วันนี้·พรุ่งนี้)', vi: 'Ngày (hôm nay · ngày mai)', es: 'Fecha (hoy · mañana)' },
+    /* v379: ⚡ 번개 48시간 제한 — 지금부터 48시간 안(시각까지 고르면 그 시각까지)에 만나는 모임만 */
+    flashDateLbl: { ko: '날짜 (48시간 안)', en: 'Date (within 48 hours)', ja: '日付（48時間以内）', zh: '日期（48小时内）', th: 'วันที่ (ภายใน 48 ชั่วโมง)', vi: 'Ngày (trong 48 giờ)', es: 'Fecha (dentro de 48 horas)' },
     flashTimeLbl: { ko: '시간 (선택)', en: 'Time (optional)', ja: '時間（任意）', zh: '时间（可选）', th: 'เวลา (ไม่บังคับ)', vi: 'Giờ (không bắt buộc)', es: 'Hora (opcional)' },
-    flashHint: { ko: '36시간 안에 만나는 번개만 열 수 있어요 · 먼 날짜는 동행 글로 올려 주세요', en: 'Flash rooms can only meet within the next 36 hours · post farther dates on the Meetups board', ja: '36時間以内に会うフラッシュだけ開けます · 先の日付は同行の投稿へ', zh: '只能开接下来36小时内见面的闪约 · 更远的日期请发同行帖', th: 'เปิดห้องนัดด่วนได้เฉพาะนัดภายใน 36 ชั่วโมงข้างหน้า · วันที่ไกลกว่านั้นโพสต์เป็นเดินทางด้วยกัน', vi: 'Chỉ mở gặp gấp cho cuộc hẹn trong 36 giờ tới · ngày xa hơn hãy đăng ở Đồng hành', es: 'Solo quedadas dentro de las próximas 36 horas · fechas más lejanas van al tablón Compañeros' },
-    flashLimit: { ko: '36시간 안에 만나는 번개만 열 수 있어요 · 먼 날짜는 동행 글로 올려 주세요', en: 'Flash rooms can only meet within the next 36 hours · post farther dates on the Meetups board', ja: '36時間以内に会うフラッシュだけ開けます · 先の日付は同行の投稿へ', zh: '只能开接下来36小时内见面的闪约 · 更远的日期请发同行帖', th: 'เปิดห้องนัดด่วนได้เฉพาะนัดภายใน 36 ชั่วโมงข้างหน้า · วันที่ไกลกว่านั้นโพสต์เป็นเดินทางด้วยกัน', vi: 'Chỉ mở gặp gấp cho cuộc hẹn trong 36 giờ tới · ngày xa hơn hãy đăng ở Đồng hành', es: 'Solo quedadas dentro de las próximas 36 horas · fechas más lejanas van al tablón Compañeros' },
-    flashPast: { ko: '이미 지난 날짜예요 · 오늘·내일 안에서 골라 주세요', en: 'That date has already passed · pick today or tomorrow', ja: 'すでに過ぎた日付です · 今日か明日から選んでください', zh: '已经过去的日期 · 请在今天或明天里选择', th: 'วันที่ผ่านมาแล้ว · โปรดเลือกวันนี้หรือพรุ่งนี้', vi: 'Ngày đó đã qua · hãy chọn hôm nay hoặc ngày mai', es: 'Esa fecha ya pasó · elige hoy o mañana' }, 
+    flashHint: { ko: '48시간 안에 만나는 번개만 열 수 있어요 · 먼 날짜는 동행 글로 올려 주세요', en: 'Flash rooms can only meet within the next 48 hours · post farther dates on the Meetups board', ja: '48時間以内に会うフラッシュだけ開けます · 先の日付は同行の投稿へ', zh: '只能开接下来48小时内见面的闪约 · 更远的日期请发同行帖', th: 'เปิดห้องนัดด่วนได้เฉพาะนัดภายใน 48 ชั่วโมงข้างหน้า · วันที่ไกลกว่านั้นโพสต์เป็นเดินทางด้วยกัน', vi: 'Chỉ mở gặp gấp cho cuộc hẹn trong 48 giờ tới · ngày xa hơn hãy đăng ở Đồng hành', es: 'Solo quedadas dentro de las próximas 48 horas · fechas más lejanas van al tablón Compañeros' },
+    flashLimit: { ko: '48시간 안에 만나는 번개만 열 수 있어요 · 먼 날짜는 동행 글로 올려 주세요', en: 'Flash rooms can only meet within the next 48 hours · post farther dates on the Meetups board', ja: '48時間以内に会うフラッシュだけ開けます · 先の日付は同行の投稿へ', zh: '只能开接下来48小时内见面的闪约 · 更远的日期请发同行帖', th: 'เปิดห้องนัดด่วนได้เฉพาะนัดภายใน 48 ชั่วโมงข้างหน้า · วันที่ไกลกว่านั้นโพสต์เป็นเดินทางด้วยกัน', vi: 'Chỉ mở gặp gấp cho cuộc hẹn trong 48 giờ tới · ngày xa hơn hãy đăng ở Đồng hành', es: 'Solo quedadas dentro de las próximas 48 horas · fechas más lejanas van al tablón Compañeros' },
+    flashPast: { ko: '이미 지난 날짜예요 · 지금부터 48시간 안에서 골라 주세요', en: 'That date has already passed · pick a time within the next 48 hours', ja: 'すでに過ぎた日付です · 今から48時間以内から選んでください', zh: '已经过去的日期 · 请从现在起48小时内选择', th: 'วันที่ผ่านมาแล้ว · โปรดเลือกภายใน 48 ชั่วโมงจากนี้', vi: 'Ngày đó đã qua · hãy chọn trong 48 giờ tới', es: 'Esa fecha ya pasó · elige dentro de las próximas 48 horas' }, 
+    lblFrom: { ko: '출발일', en: 'Start date', ja: '出発日', zh: '出发日', th: 'วันเริ่ม', vi: 'Ngày bắt đầu', es: 'Fecha de inicio' },
+    lblTo: { ko: '종료일', en: 'End date', ja: '終了日', zh: '结束日', th: 'วันสิ้นสุด', vi: 'Ngày kết thúc', es: 'Fecha de fin' },
+    rangeLbl: { ko: '출발일 ~ 종료일', en: 'Start date ~ End date', ja: '出発日〜終了日', zh: '出发日 ~ 结束日', th: 'วันเริ่ม ~ วันสิ้นสุด', vi: 'Ngày bắt đầu ~ Ngày kết thúc', es: 'Fecha de inicio ~ Fecha de fin' },
+    needTo: { ko: '종료일을 골라 주세요', en: 'Please choose the end date', ja: '終了日を選んでください', zh: '请选择结束日', th: 'กรุณาเลือกวันสิ้นสุด', vi: 'Hãy chọn ngày kết thúc', es: 'Elige la fecha de fin' },
+    badRange: { ko: '종료일은 출발일보다 앞설 수 없어요', en: 'The end date cannot be before the start date', ja: '終了日は出発日より前にできません', zh: '结束日不能早于出发日', th: 'วันสิ้นสุดต้องไม่ก่อนวันเริ่ม', vi: 'Ngày kết thúc không thể trước ngày bắt đầu', es: 'La fecha de fin no puede ser anterior a la de inicio' },
     fPeople: { ko: '👥 예상 인원 (예: 4명)', en: '👥 People (e.g. 4)', ja: '👥 予想人数（例：4人）', zh: '👥 预计人数（例：4人）', th: '👥 จำนวนคน (เช่น 4 คน)', vi: '👥 Số người (vd: 4)', es: '👥 Personas (ej. 4)' },
     fCost: { ko: '💸 예상 비용 (예: 300바트)', en: '💸 Est. cost (e.g. 300 THB)', ja: '💸 予想費用（例：300バーツ）', zh: '💸 预计费用（例：300泰铢）', th: '💸 ค่าใช้จ่าย (เช่น 300 บาท)', vi: '💸 Chi phí (vd: 300 THB)', es: '💸 Coste (ej. 300 THB)' },
     disclaimer: { ko: '개인 간 만남·거래에서 발생하는 문제에 대해 June bee는 책임을 지지 않습니다. 금전 요구·선입금·개인정보·외부 링크에 주의하시고, 반드시 사람 많은 공공장소에서 만나세요.', en: 'June bee is not responsible for any problems arising from meetings or transactions between individuals. Be careful of money requests, advance payments, personal information and external links, and always meet in busy public places.', ja: '個人間の出会い・取引で生じた問題について June bee は責任を負いません。金銭要求・前払い・個人情報・外部リンクに注意し、必ず人の多い公共の場で会ってください。', zh: '个人之间的见面·交易中发生的问题，June bee 不承担责任。请注意索要钱财、预付金、个人信息和外部链接，务必在人多公共场所见面。', th: 'June bee ไม่รับผิดชอบต่อปัญหาที่เกิดจากการนัดพบหรือธุรกรรมระหว่างบุคคล โปรดระวังการเรียกเงิน การโอนล่วงหน้า ข้อมูลส่วนตัว และลิงก์ภายนอก และพบกันในที่สาธารณะที่มีคนเยอะเสมอ', vi: 'June bee không chịu trách nhiệm về các vấn đề phát sinh từ việc gặp gỡ hoặc giao dịch giữa cá nhân. Hãy cẩn thận với yêu cầu tiền, trả trước, thông tin cá nhân và liên kết bên ngoài, và luôn gặp ở nơi công cộng đông người.', es: 'June bee no se responsabiliza de los problemas derivados de encuentros o transacciones entre particulares. Cuidado con peticiones de dinero, pagos anticipados, datos personales y enlaces externos, y queda siempre en lugares públicos concurridos.' },
@@ -133,7 +140,7 @@
     eBlocked: { ko: '차단돼 있어 보낼 수 없어요', en: 'You are blocked and cannot send', ja: 'ブロックされているため送信できません', zh: '已被屏蔽，无法发送', th: 'ถูกบล็อกจึงส่งไม่ได้', vi: 'Đã bị chặn nên không gửi được', es: 'Estás bloqueado y no puedes enviar' },
     eGender: { ko: '이 방의 성별 조건이 맞지 않아요', en: 'This room does not match your gender', ja: 'この部屋の性別条件に合いません', zh: '不符合此房间的性别条件', th: 'ไม่ตรงกับเงื่อนไขเพศของห้องนี้', vi: 'Không khớp điều kiện giới tính của phòng', es: 'No coincides con el género de esta sala' },
     notFound: { ko: '방을 찾을 수 없어요', en: 'Room not found', ja: '部屋が見つかりません', zh: '找不到房间', th: 'ไม่พบห้อง', vi: 'Không tìm thấy phòng', es: 'Sala no encontrada' },
-    expiredB: { ko: '동행·번개 방은 24시간 뒤 자동 삭제돼요', en: 'Meetup rooms delete automatically after 24 hours', ja: '部屋は24時間後に自動削除されます', zh: '房间24小时后自动删除', th: 'ห้องถูกลบอัตโนมัติหลัง 24 ชั่วโมง', vi: 'Phòng tự động xóa sau 24 giờ', es: 'Las salas se borran solas a las 24 horas' },
+    expiredB: { ko: '번개 방은 48시간, 동행 방은 여행 종료 다음 날 자동 삭제돼요', en: 'Flash rooms delete after 48 hours; meetup rooms delete the day after the trip ends', ja: 'フラッシュ部屋は48時間後、同行部屋は旅行終了の翌日に自動削除されます', zh: '闪约房48小时后自动删除，同行房在旅行结束次日自动删除', th: 'ห้องนัดด่วนลบหลัง 48 ชั่วโมง ห้องเดินทางด้วยกันลบวันถัดจากสิ้นสุดทริป', vi: 'Phòng nhanh tự xóa sau 48 giờ, phòng đồng hành tự xóa ngày sau khi kết thúc chuyến đi', es: 'Las salas exprés se borran a las 48 horas; las de compañeros, el día siguiente al viaje' },
     backGroups: { ko: '← 단체방으로', en: '← Groups', ja: '← グループへ', zh: '← 返回群聊', th: '← กลับไปกลุ่ม', vi: '← Về nhóm', es: '← Volver a grupos' },
     msgPh: { ko: '메시지를 입력하세요', en: 'Type a message', ja: 'メッセージを入力', zh: '输入消息', th: 'พิมพ์ข้อความ', vi: 'Nhập tin nhắn', es: 'Escribe un mensaje' },
     send: { ko: '전송', en: 'Send', ja: '送信', zh: '发送', th: 'ส่ง', vi: 'Gửi', es: 'Enviar' },
@@ -562,20 +569,31 @@
     }
     if (kind === 'create') {
       var d = S.sheetD || {};
+      var ck = d.kind === 'flash' ? 'flash' : 'meet';
       var h2 = shHead(t('createTitle'), 'users');
       h2 += '<div class="v348shNote">📍 ' + esc(cityNameNow() || t('eFieldCity')) + '</div>';
       h2 += '<div class="v348shField"><input class="v348shInput" id="v348Ct" type="text" maxlength="60" placeholder="' + esc(t('fTitle')) + '" value="' + esc(d.title || '') + '"></div>';
       h2 += '<div class="v348shField"><input class="v348shInput" id="v348Cpl" type="text" maxlength="80" placeholder="' + esc(t('fPlace')) + '" value="' + esc(d.place || '') + '"></div>';
-      /* v370: ⚡ 번개 36시간 제한 — 날짜(오늘·내일)·시각을 고르게 한다 (쓰기 편한 글 입력칸도 그대로 둔다) */
+      /* v379: 종류(동행/번개)에 따라 날짜 칸을 나눈다 — 번개는 날짜+시각(지금부터 48시간 안),
+         동행은 출발일 ~ 종료일 날짜 범위(제한 없음) · 폼 안의 중복 [동행|번개] 토글과 중복 날짜 글자칸은 없앤다 */
       var v370n = new Date();
       var v370pad = function(x){ return (x < 10 ? '0' : '') + x; };
       var v370ymd = function(dt){ return dt.getFullYear() + '-' + v370pad(dt.getMonth() + 1) + '-' + v370pad(dt.getDate()); };
-      var v370today = v370ymd(v370n), v370tmrw = v370ymd(new Date(v370n.getTime() + 86400000));
-      h2 += '<div class="v348shField"><label>' + esc(t('flashDateLbl')) + '</label><div class="v348shRow">' +
-        '<input class="v348shInput" id="v348Cdate" type="date" min="' + v370today + '" max="' + v370tmrw + '" value="' + esc(d.date || '') + '" style="flex:1;min-width:0">' +
-        '<input class="v348shInput" id="v348Ctime" type="time" aria-label="' + esc(t('flashTimeLbl')) + '" value="' + esc(d.time || '') + '" style="flex:0 0 104px"></div></div>';
-      h2 += '<div class="v348shField"><input class="v348shInput" id="v348Cat" type="text" maxlength="40" placeholder="' + esc(t('fTime')) + '" value="' + esc(d.meetAt || '') + '"></div>';
-      h2 += '<div class="v348shNote" id="v348FlashHint">⚡ ' + esc(t('flashHint')) + '</div>';
+      var v370today = v370ymd(v370n), v370max = v370ymd(new Date(v370n.getTime() + 2 * 86400000));
+      if (ck === 'flash') {
+        h2 += '<div class="v348shField"><label for="v348Cdate">' + esc(t('flashDateLbl')) + '</label><div class="v348shRow">' +
+          '<input class="v348shInput" id="v348Cdate" type="date" min="' + v370today + '" max="' + v370max + '" value="' + esc(d.date || '') + '" style="flex:1;min-width:0">' +
+          '<input class="v348shInput" id="v348Ctime" type="time" aria-label="' + esc(t('flashTimeLbl')) + '" value="' + esc(d.time || '') + '" style="flex:0 0 104px"></div></div>';
+        h2 += '<div class="v348shNote" id="v348FlashHint">⚡ ' + esc(t('flashHint')) + '</div>';
+      } else {
+        h2 += '<div class="v348shField"><label for="v348Cfrom">' + esc(t('rangeLbl')) + '</label><div class="v348shRow">' +
+          '<input class="v348shInput" id="v348Cfrom" type="date" aria-label="' + esc(t('lblFrom')) + '" min="' + v370today + '" value="' + esc(d.from || '') + '" style="flex:1;min-width:0">' +
+          '<span aria-hidden="true" style="flex:0 0 auto;font-weight:900;color:var(--sub,#6b7280)">~</span>' +
+          '<input class="v348shInput" id="v348Cto" type="date" aria-label="' + esc(t('lblTo')) + '" value="' + esc(d.to || '') + '" style="flex:1;min-width:0"></div></div>';
+        h2 += '<div class="v348shNote" id="v348MeetTtlHint">' + esc(t('ttlMeet')) + '</div>';
+      }
+      /* v379: 날짜를 글로 다시 적던 중복 줄(#v348Cat)은 숨긴다 — 값은 제출 때 날짜/시각으로 채운다 */
+      h2 += '<input type="hidden" id="v348Cat" value="' + esc(d.meetAt || '') + '">';
       h2 += '<div class="v348shRow" style="margin-bottom:9px"><div style="flex:1;min-width:0"><input class="v348shInput" id="v348Cpc" type="text" maxlength="20" inputmode="numeric" placeholder="' + esc(t('fPeople')) + '" value="' + esc(d.people || '') + '"></div>' +
         '<div style="flex:1;min-width:0"><input class="v348shInput" id="v348Ccost" type="text" maxlength="30" placeholder="' + esc(t('fCost')) + '" value="' + esc(d.cost || '') + '"></div></div>';
       h2 += '<div class="v348shField"><label>' + esc(t('genderLabel')) + '</label><div class="v348shRow" id="v348CGf">' +
@@ -583,11 +601,7 @@
         '<button type="button" class="v348shChip" data-v348="cGf" data-gf="female">' + esc(t('genderFemale')) + '</button>' +
         '<button type="button" class="v348shChip" data-v348="cGf" data-gf="male">' + esc(t('genderMale')) + '</button>' +
         '</div></div>';
-      h2 += '<div class="v348shField"><div class="v348shRow" id="v348CKinds">' +
-        '<button type="button" class="v348shChip" data-v348="cKind" data-ck="meet">' + esc(t('kindMeet')) + '</button>' +
-        '<button type="button" class="v348shChip" data-v348="cKind" data-ck="flash">' + esc(t('kindFlash')) + '</button>' +
-        '</div></div>';
-      h2 += '<div class="v348shNote">' + esc(t('dailyHint')) + ' · ' + esc(t('ttl')) + '</div>';
+      h2 += '<div class="v348shNote">' + esc(t('dailyHint')) + ' · ' + esc(t(ck === 'flash' ? 'ttlFlash' : 'ttlMeet')) + '</div>';
       h2 += '<div class="v348shDis">' + esc(t('disclaimer')) + '</div>';
       h2 += '<label class="v348shAck"><input type="checkbox" id="v348Cack"' + (d.ack ? ' checked' : '') + '><span>' + esc(t('ackText')) + '</span></label>';
       h2 += '<div class="v348shErr" id="v348Cerr"></div>';
@@ -628,22 +642,28 @@
     var d = S.sheetD || {};
     var gfs = document.querySelectorAll('#v348CGf [data-v348="cGf"]');
     for (var i = 0; i < gfs.length; i++) { gfs[i].className = 'v348shChip' + (gfs[i].getAttribute('data-gf') === (d.gf || 'all') ? ' on' : ''); }
-    var ks = document.querySelectorAll('#v348CKinds [data-v348="cKind"]');
-    for (var j = 0; j < ks.length; j++) { ks[j].className = 'v348shChip' + (ks[j].getAttribute('data-ck') === (d.kind || 'meet') ? ' on' : ''); }
+    /* v379: 폼 안 [동행|번개] 토글을 없앴으므로 칠할 칩도 없다 */
   }
   function paintProfAv() { var box = byId('v348Pav'); if (box) box.innerHTML = avHtml(S.profAv); }
   function readCreateDraft() {
     var g = function (id) { var e = byId(id); return e ? String(e.value || '') : ''; };
     var ck = byId('v348Cack');
     var d = S.sheetD || {};
-    return { title: g('v348Ct'), place: g('v348Cpl'), meetAt: g('v348Cat'), date: g('v348Cdate'), time: g('v348Ctime'), people: g('v348Cpc'), cost: g('v348Ccost'), gf: d.gf || 'all', kind: d.kind || 'meet', ack: !!(ck && ck.checked) };
+    return { title: g('v348Ct'), place: g('v348Cpl'), meetAt: g('v348Cat'), date: g('v348Cdate'), time: g('v348Ctime'), from: g('v348Cfrom'), to: g('v348Cto'), people: g('v348Cpc'), cost: g('v348Ccost'), gf: d.gf || 'all', kind: d.kind === 'flash' ? 'flash' : 'meet', ack: !!(ck && ck.checked) };
   }
-  function openCreateSheet() {
-    if (!S.city) { openSheet('city'); return; }
+  function openCreateSheet(kind) {
+    if (!S.city) { if (kind) S.pendingCreateKind = kind; openSheet('city'); return; }
     S.returnToCreate = false;
-    if (S.createDraft) { S.sheetD = S.createDraft; S.createDraft = null; }
-    else S.sheetD = { gf: 'all', kind: 'meet', ack: false };
+    if (S.createDraft) { S.sheetD = S.createDraft; S.createDraft = null; if (kind) S.sheetD.kind = kind === 'flash' ? 'flash' : 'meet'; }
+    else S.sheetD = { gf: 'all', kind: (kind === 'flash' ? 'flash' : 'meet'), ack: false };
     openSheet('create');
+  }
+  /* v379: + 방 만들기에서 고른 종류(동행/번개)로 바로 연다 — 시트 안의 중복 토글 없음 */
+  function openCreateForKind(kind) {
+    kind = kind === 'flash' ? 'flash' : 'meet';
+    S.pendingCreateKind = '';
+    openCreateSheet(kind);
+    return true;
   }
   function submitCreate() {
     var d = readCreateDraft();
@@ -653,11 +673,24 @@
     var city = slugOf(S.city || '');
     if (!city) { if (err) err.textContent = t('eFieldCity'); toast(t('eFieldCity')); return; }
     if (title.length < 2) { if (err) err.textContent = t('eFieldTitle'); toast(t('eFieldTitle')); return; }
-    /* v370: ⚡ 번개는 지금부터 36시간 안에 만나는 모임만 (날짜만 고르면 오늘·내일만) — 지난 날짜·먼 날짜는 안내 */
-    try {
-      var fw = (window.jb370Meet && typeof window.jb370Meet.flashWindow === 'function') ? window.jb370Meet.flashWindow(d.date, d.time, d.meetAt) : ({ ok: true });
-      if (fw && fw.ok === false) { if (err) err.textContent = fw.msg; toast(fw.msg); return; }
-    } catch (eFw) { }
+    var kindV = d.kind === 'flash' ? 'flash' : 'meet';
+    var fromV = '', toV = '', daysV = 0, meetAtV = String(d.meetAt || '').replace(/\s+/g, ' ').trim();
+    if (kindV === 'flash') {
+      /* v379: ⚡ 번개는 지금부터 48시간 안에 만나는 모임만 */
+      try {
+        var fw = (window.jb370Meet && typeof window.jb370Meet.flashWindow === 'function') ? window.jb370Meet.flashWindow(d.date, d.time, d.meetAt) : ({ ok: true });
+        if (fw && fw.ok === false) { if (err) err.textContent = fw.msg; toast(fw.msg); return; }
+      } catch (eFw) { }
+      meetAtV = (d.date ? (d.date + (d.time ? ' ' + d.time : '')) : meetAtV).slice(0, 40);
+    } else {
+      /* v379: 🤝 동행은 출발일 ~ 종료일 범위 · 날짜 제한 없음 · 종료일+24시간 뒤 자동 삭제 */
+      fromV = String(d.from || '').trim(); toV = String(d.to || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fromV)) { if (err) err.textContent = t('needFrom'); toast(t('needFrom')); return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(toV)) { if (err) err.textContent = t('needTo'); toast(t('needTo')); return; }
+      if (toV < fromV) { if (err) err.textContent = t('badRange'); toast(t('badRange')); return; }
+      daysV = Math.max(1, daysBetween(fromV, toV));
+      meetAtV = (fromV === toV ? fromV : (fromV + ' ~ ' + toV)).slice(0, 40);
+    }
     if (!d.ack) { toast(t('ackText')); return; }
     if (d.gf !== 'all' && me.g !== d.gf) {
       toast(t(d.gf === 'female' ? 'genderFOnly' : 'genderMOnly'));
@@ -667,8 +700,10 @@
     }
     var body = {
       uid: me.uid, gender: me.g, nickname: me.nick, avatarUrl: me.av, avatar: me.av, photo: me.av,
-      title: title, city: city, kind: d.kind === 'flash' ? 'flash' : 'meet', genderFilter: d.gf || 'all',
-      place: d.place.replace(/\s+/g, ' ').trim(), meetAt: d.meetAt.replace(/\s+/g, ' ').trim(),
+      title: title, city: city, kind: kindV, genderFilter: d.gf || 'all',
+      date: kindV === 'flash' ? String(d.date || '') : '', time: kindV === 'flash' ? String(d.time || '') : '',
+      from: fromV, to: toV, days: daysV,
+      place: d.place.replace(/\s+/g, ' ').trim(), meetAt: meetAtV,
       people: d.people.replace(/\s+/g, ' ').trim(), cost: d.cost.replace(/\s+/g, ' ').trim(),
       desc: ''
     };
@@ -1118,7 +1153,7 @@
     if (act === 'sheetStop') return;
     if (act === 'sheetClose') { ev.preventDefault(); closeSheet(); return; }
     if (act === 'cityOpen') { ev.preventDefault(); openSheet('city'); return; }
-    if (act === 'cityPick') { ev.preventDefault(); setCity(node.getAttribute('data-city') || '', true); closeSheet(); loadRooms(true); return; }
+    if (act === 'cityPick') { ev.preventDefault(); setCity(node.getAttribute('data-city') || '', true); closeSheet(); loadRooms(true); if (S.pendingCreateKind) { var pck = S.pendingCreateKind; S.pendingCreateKind = ''; openSheet('create', { gf: 'all', kind: pck, ack: false }); } return; }
     if (act === 'cityGeo') {
       ev.preventDefault();
       var geoBtn = byId('v348CityGeo'); if (geoBtn) geoBtn.textContent = t('cityLocating');
@@ -1136,7 +1171,6 @@
     if (act === 'createOpen') { ev.preventDefault(); openCreateSheet(); return; }
     if (act === 'profOpen') { ev.preventDefault(); S.returnToCreate = false; S.createDraft = null; openSheet('profile'); return; }
     if (act === 'cGf') { var d = S.sheetD || (S.sheetD = {}); d.gf = node.getAttribute('data-gf') || 'all'; paintCreateChips(); return; }
-    if (act === 'cKind') { var d2 = S.sheetD || (S.sheetD = {}); d2.kind = node.getAttribute('data-ck') || 'meet'; paintCreateChips(); return; }
     if (act === 'createSubmit') { ev.preventDefault(); submitCreate(); return; }
     if (act === 'profPick') { ev.preventDefault(); var f = byId('v348Pf'); if (f) f.click(); return; }
     if (act === 'profClear') { ev.preventDefault(); S.profAv = ''; paintProfAv(); return; }
@@ -1159,10 +1193,13 @@
   }
   function onDocChange(ev) {
     var tg = ev.target;
-    /* v370: 날짜·시각을 고르면 시간 입력칸(v348Cat)에 「YYYY-MM-DD HH:MM」으로 함께 적어 준다 */
-    if (tg && (tg.id === 'v348Cdate' || tg.id === 'v348Ctime')) {
-      var dt1 = byId('v348Cdate'), tm1 = byId('v348Ctime'), cat1 = byId('v348Cat');
-      if (cat1) { var dv = dt1 ? String(dt1.value || '') : '', tv = tm1 ? String(tm1.value || '') : ''; if (dv) cat1.value = (dv + (tv ? ' ' + tv : '')).slice(0, 40); }
+    /* v379: 동행 날짜 범위 — 출발일을 고르면 종료일 최소값을 맞추고, 비어 있거나 앞서면 출발일로 채운다 (중복 글자칸 없음) */
+    if (tg && (tg.id === 'v348Cfrom' || tg.id === 'v348Cto')) {
+      var fr1 = byId('v348Cfrom'), to1 = byId('v348Cto');
+      if (fr1 && to1) {
+        if (fr1.value) { try { to1.min = fr1.value; } catch (eMin) { } }
+        if (tg.id === 'v348Cfrom' && tg.value && (!to1.value || to1.value < tg.value)) to1.value = tg.value;
+      }
       return;
     }
     if (tg && tg.id === 'v348Pf') { var f = tg.files && tg.files[0]; if (f) { rzAv(f).then(function (u) { if (u) { S.profAv = u; paintProfAv(); } else toast(t('eGen')); }); } try { tg.value = ''; } catch (e) {} return; }
@@ -1305,7 +1342,7 @@
         state: function () { return S; }, prof: meetProf, saveProf: saveProf,
         t: t, T: T, CITY: CITY, cityName: cityName, slugOf: slugOf, sameCity: sameCity, worker: worker,
         onWs: function (d) { onWs(d); }, sendFromInput: sendFromInput,
-        openSheet: openSheet, closeSheet: closeSheet, hookJb306: hookJb306, parseMeetParam: parseMeetParam, handleBack: handleBack
+        openSheet: openSheet, openCreateSheet: openCreateSheet, openCreateForKind: openCreateForKind, closeSheet: closeSheet, hookJb306: hookJb306, parseMeetParam: parseMeetParam, handleBack: handleBack
       };
     }
   } catch (eW) {}

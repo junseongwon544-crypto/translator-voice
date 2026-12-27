@@ -100,8 +100,8 @@
     var head = '<div class="v366shHead"><b>' + esc(t('makeTitle')) + '</b><button type="button" class="v366shX" data-v366-g="close" aria-label="' + esc(t('cancel')) + '">✕</button></div>';
     var html = head +
       makeRow('mkGroup', t('makeGroup'), t('makeGroupDesc')) +
-      makeRow('mkComm', t('makeComm'), t('makeCommDesc')) +
-      makeRow('mkMeet', t('makeMeet'), t('makeMeetDesc')) +
+      makeRow('mkMeet', t('makeMeetKind'), t('makeMeetKindDesc')) +
+      makeRow('mkFlash', t('makeFlashKind'), t('makeFlashKindDesc')) +
       '<button type="button" class="v366shRow" data-v366-g="close"><b>' + esc(t('cancel')) + '</b></button>';
     sheetOpen(html);
   }
@@ -148,12 +148,16 @@
       });
     } else toast(t('makeGroupFail'));
   }
-  function goMeetCreate(){
+  function goMeetCreate(kind){
+    kind = kind === 'flash' ? 'flash' : 'meet';
     var tabBtn = el('v366GTabMeet');
     if(tabBtn && tabBtn.click){ try{ tabBtn.click(); }catch(e){} }
     setTimeout(function(){
-      /* v369: v348 도시줄의 중복 ＋방 만들기(#v348CreateBtn) 제거 → v348 방 만들기 시트를 직접 연다 */
-      try{ if(window.jb348Meet && typeof window.jb348Meet.openSheet === 'function') window.jb348Meet.openSheet('create'); }catch(e3){}
+      /* v379: + 방 만들기에서 고른 종류(동행/번개)로 바로 연다 — 시트 안의 중복 토글 없음 */
+      try{
+        if(window.jb348Meet && typeof window.jb348Meet.openCreateForKind === 'function'){ window.jb348Meet.openCreateForKind(kind); return; }
+        if(window.jb348Meet && typeof window.jb348Meet.openSheet === 'function') window.jb348Meet.openSheet('create');
+      }catch(e3){}
     }, 260);
   }
   function wireSheetClicks(){
@@ -169,7 +173,8 @@
           if(act === 'close'){ if(ui) ui.closeSheet(); return; }
           if(act === 'mkGroup'){ openGroupCreate(); return; }
           if(act === 'mkComm'){ if(ui) ui.closeSheet(); toast(t('makeCommSoon')); return; }
-          if(act === 'mkMeet'){ if(ui) ui.closeSheet(); goMeetCreate(); return; }
+          if(act === 'mkMeet'){ if(ui) ui.closeSheet(); goMeetCreate('meet'); return; }
+          if(act === 'mkFlash'){ if(ui) ui.closeSheet(); goMeetCreate('flash'); return; }
           if(act === 'grpCreate'){ doGroupCreate(); return; }
         }catch(e){}
       }, false);

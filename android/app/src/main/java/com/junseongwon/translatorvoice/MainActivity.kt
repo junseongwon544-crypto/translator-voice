@@ -395,6 +395,7 @@ class MainActivity : Activity() {
     @Volatile private var tutorSilenceMs = 1400
     /* v306 🎤 AI 튜터 기본 음성인식 — 무료·본인 키 사용자는 폰 내장 SpeechRecognizer 우선 (Deepgram 비용 방어) */
     @Volatile private var tutorBasicActive = false
+    @Volatile private var beechatVoiceBasic = false   // v379 ⑤: BeeChat 음성 타이핑은 0원 기기 인식기 고정 (Deepgram/Soniox 금지)
     // v246 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한이 없을 때 묻는 간격 — 이어폰 루프는 400ms 마다 다시 부르므로 몇 초에 한 번만 묻는다
     @Volatile private var btPermAskedAt = 0L
     @Volatile private var contactsPermAsked = false   // v375: 주소록 권한을 한 번 물었는지
@@ -5990,6 +5991,17 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun isTutorBasic(): Boolean = tutorBasicActive
 
+        /** v379 ⑤ 🐝 BeeChat 음성 타이핑 — true 면 유료 Deepgram/Soniox 를 건너뛰고 0원 기기 SpeechRecognizer 로만 듣는다 */
+        @JavascriptInterface
+        fun setBeechatVoiceBasic(on: Boolean): Boolean {
+            beechatVoiceBasic = on
+            Log.i(TAG, "v379 BeeChat 음성 기본 인식 on=$on")
+            return true
+        }
+
+        @JavascriptInterface
+        fun isBeechatVoiceBasic(): Boolean = beechatVoiceBasic
+
         @JavascriptInterface
         fun isEarphoneMode(): Boolean = earphoneMode
 
@@ -8268,6 +8280,12 @@ class MainActivity : Activity() {
         //     AudioRecord(VOICE_RECOGNITION) 로 받아 Deepgram Nova-3 에 한 번 올려 받아 적는다
         //   · 키가 없거나 인터넷이 없거나 HTTP·네트워크 오류면 아래 기존 경로(온디바이스/구글/Whisper)로 넘어간다
         /* v349 🆓 무료 등급은 공용 Deepgram(과금)을 건너뛰고 아래 기기 인식기·Whisper 경로로 듣는다 (무료=0원 원칙 · 유료 등급은 그대로) */
+        /* v379 ⑤: BeeChat 음성 타이핑은 0원 기기 인식기 고정 — Deepgram(과금) 경로 금지 */
+        if (beechatVoiceBasic) {
+            emit("srEngine", "engine" to "device")
+            listenWithRecognizer(gen, langTag, continuing, wantInterim)
+            return
+        }
         if (!freeTierNoDeepgram && !tutorBasicActive && (deepgramFirstOn() || tutorListenActive) && activeDeepgramKey().isNotBlank() && isNetworkAvailable()) {
             startDeepgram(gen, langTag)
             return

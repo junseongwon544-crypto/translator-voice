@@ -13,7 +13,7 @@
   'use strict';
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V354Q_T = {
-    label:{ko:'⚡ 빠른 번역', en:'⚡ Quick Translate', ja:'⚡ クイック翻訳', zh:'⚡ 快速翻译', th:'⚡ แปลด่วน', vi:'⚡ Dịch nhanh', es:'⚡ Traducción rápida'},
+    label:{ko:'⚡ 빠른 번역기', en:'⚡ Quick Translate', ja:'⚡ クイック翻訳', zh:'⚡ 快速翻译', th:'⚡ แปลด่วน', vi:'⚡ Dịch nhanh', es:'⚡ Traducción rápida'},
     needApp:{ko:'앱(APK)에서 열려요', en:'Open in the June bee app', ja:'June bee アプリで開きます', zh:'请在 June bee 应用中打开', th:'เปิดในแอป June bee', vi:'Mở trong ứng dụng June bee', es:'Abre en la app June bee'}
   };
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }

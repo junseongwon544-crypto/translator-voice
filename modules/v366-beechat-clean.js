@@ -74,6 +74,10 @@
     deleteFriendTitle:{ko:'친구 삭제', en:'Delete friend', ja:'友だちを削除', zh:'删除好友', th:'ลบเพื่อน', vi:'Xóa bạn bè', es:'Eliminar amigo'},
     deleteFriendDesc:{ko:'{name}님을 친구 목록에서 삭제할까요?', en:'Remove {name} from your friends?', ja:'{name}さんを友だちリストから削除しますか？', zh:'要把 {name} 从好友列表中删除吗？', th:'ลบ {name} ออกจากรายการเพื่อนไหม?', vi:'Xóa {name} khỏi danh sách bạn bè?', es:'¿Quitar a {name} de tus amigos?'},
     friendDeletedToast:{ko:'친구를 삭제했어요', en:'Friend deleted', ja:'友だちを削除しました', zh:'已删除好友', th:'ลบเพื่อนแล้ว', vi:'Đã xóa bạn bè', es:'Amigo eliminado'},
+    /* v379 P0: 친구 삭제 서버 동기화 안내 (7개 국어) */
+    friendDelUnsupported:{ko:'서버에 친구 삭제 기능이 아직 없어요 · 업데이트 후 다시 시도해 주세요', en:'Friend deletion is not available on the server yet · please try again after the update', ja:'サーバーに友だち削除機能がまだありません · 更新後にもう一度お試しください', zh:'服务器上还没有删除好友功能 · 请更新后再试', th:'เซิร์ฟเวอร์ยังไม่มีฟีเจอร์ลบเพื่อน · โปรดลองอีกครั้งหลังอัปเดต', vi:'Máy chủ chưa có chức năng xóa bạn · vui lòng thử lại sau bản cập nhật', es:'El servidor aún no permite eliminar amigos · inténtalo tras la actualización'},
+    friendDelNetwork:{ko:'서버에 연결하지 못했어요 · 친구를 삭제하지 못했어요', en:'Could not reach the server · friend not deleted', ja:'サーバーに接続できませんでした · 友だちを削除できませんでした', zh:'无法连接服务器 · 未能删除好友', th:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ · ลบเพื่อนไม่สำเร็จ', vi:'Không kết nối được máy chủ · chưa xóa bạn', es:'No se pudo conectar con el servidor · amigo no eliminado'},
+    friendDelFail:{ko:'친구를 삭제하지 못했어요 · 잠시 후 다시 시도해 주세요', en:'Could not delete the friend · please try again', ja:'友だちを削除できませんでした · しばらくしてからもう一度お試しください', zh:'未能删除好友 · 请稍后再试', th:'ลบเพื่อนไม่สำเร็จ · โปรดลองอีกครั้ง', vi:'Không xóa được bạn · vui lòng thử lại', es:'No se pudo eliminar al amigo · inténtalo de nuevo'},
     pinTop:{ko:'상단 고정', en:'Pin to top', ja:'上部に固定', zh:'置顶', th:'ปักหมุดด้านบน', vi:'Ghim lên đầu', es:'Fijar arriba'},
     unpinTop:{ko:'상단 고정 해제', en:'Unpin', ja:'上部の固定を解除', zh:'取消置顶', th:'เลิกปักหมุด', vi:'Bỏ ghim', es:'Quitar fijado'},
     pinnedToast:{ko:'상단에 고정했어요', en:'Pinned to top', ja:'上部に固定しました', zh:'已置顶', th:'ปักหมุดด้านบนแล้ว', vi:'Đã ghim lên đầu', es:'Fijado arriba'},
@@ -97,8 +101,13 @@
     groupFreeTag:{ko:'무료', en:'Free', ja:'無料', zh:'免费', th:'ฟรี', vi:'Miễn phí', es:'Gratis'},
     makeRoom:{ko:'+ 방 만들기', en:'+ New room', ja:'+ 部屋を作る', zh:'+ 创建房间', th:'+ สร้างห้อง', vi:'+ Tạo phòng', es:'+ Crear sala'},
     makeTitle:{ko:'어떤 방을 만들까요?', en:'What kind of room?', ja:'どんな部屋を作りますか？', zh:'要创建哪种房间？', th:'จะสร้างห้องแบบไหน?', vi:'Tạo loại phòng nào?', es:'¿Qué tipo de sala?'},
-    makeGroup:{ko:'그룹채팅', en:'Group chat', ja:'グループチャット', zh:'群聊', th:'แชทกลุ่ม', vi:'Trò chuyện nhóm', es:'Chat grupal'},
+    makeGroup:{ko:'일반 친구 단체방', en:'Friends group chat', ja:'友だちグループチャット', zh:'好友群聊', th:'แชทกลุ่มเพื่อน', vi:'Nhóm bạn bè', es:'Chat grupal de amigos'},
     makeGroupDesc:{ko:'친구들과 함께하는 단체 채팅방', en:'A group chat with your friends', ja:'友だちと一緒のグループチャット', zh:'和好友一起的群聊', th:'ห้องแชทกลุ่มกับเพื่อนๆ', vi:'Phòng chat nhóm cùng bạn bè', es:'Un chat grupal con tus amigos'},
+    /* v379: + 방 만들기 3갈래 — 일반 친구 단체방 / 동행 / 번개 (고른 종류로 바로 열린다) */
+    makeMeetKind:{ko:'동행', en:'Meetup', ja:'同行', zh:'同行', th:'เดินทางด้วยกัน', vi:'Đồng hành', es:'Compañeros'},
+    makeMeetKindDesc:{ko:'여행 기간에 함께할 동행을 구해요 · PRO', en:'Find travel companions for your trip dates · PRO', ja:'旅行期間の同行者を探す · PRO', zh:'按旅行日期找同行旅伴 · PRO', th:'หาเพื่อนร่วมทางตามวันเดินทาง · PRO', vi:'Tìm bạn đồng hành theo ngày chuyến đi · PRO', es:'Busca compañeros para las fechas de tu viaje · PRO'},
+    makeFlashKind:{ko:'번개', en:'Flash', ja:'フラッシュ', zh:'快闪', th:'นัดด่วน', vi:'Gặp nhanh', es:'Quedada'},
+    makeFlashKindDesc:{ko:'지금부터 48시간 안에 만나요 · PRO', en:'Meet within the next 48 hours · PRO', ja:'今から48時間以内に会う · PRO', zh:'接下来48小时内见面 · PRO', th:'นัดพบภายใน 48 ชั่วโมงจากนี้ · PRO', vi:'Gặp trong 48 giờ tới · PRO', es:'Quedada dentro de las próximas 48 horas · PRO'},
     makeComm:{ko:'커뮤니티 공개방', en:'Community room', ja:'コミュニティ公開ルーム', zh:'社区公开房', th:'ห้องชุมชนสาธารณะ', vi:'Phòng cộng đồng', es:'Sala comunitaria'},
     makeCommDesc:{ko:'거리·도시 제한 없이 누구나 · 무료', en:'Anyone, anywhere · Free', ja:'場所を問わず誰でも · 無料', zh:'不限地区·城市，人人可进 · 免费', th:'ไม่จำกัดพื้นที่ ใครก็เข้าได้ · ฟรี', vi:'Không giới hạn khu vực · Miễn phí', es:'Cualquiera, en cualquier lugar · Gratis'},
     makeMeet:{ko:'동행·번개방', en:'Meetup · flash room', ja:'同行・フラッシュ部屋', zh:'结伴·快闪房', th:'กลุ่มเดินทาง·นัดด่วน', vi:'Phòng đồng hành·hẹn gặp', es:'Sala de quedadas'},
@@ -454,13 +463,45 @@
     if(act === 'delFriend'){
       var nm = dispName(uid);
       openConfirm('friend', t('deleteFriendTitle'), t('deleteFriendDesc', { name: nm }), t('deleteFriendTitle'), function(){
-        try{
-          var st3 = ch3state(); if(st3 && st3.friends){ st3.friends = st3.friends.filter(function(x){ return !x || x.userId !== uid; }); }
-          try{ var raw = JSON.parse(lsGet(LS_MOCK, 'null')); if(raw && raw.friendships && raw.friendships[uid]){ delete raw.friendships[uid]; lsSet(LS_MOCK, JSON.stringify(raw)); } }catch(eM){}
-          var am2 = aliasMap(); if(am2[uid]){ delete am2[uid]; jmapSet(LS_ALIAS, am2); }
-          var fm2 = favMap(); if(fm2[uid]){ delete fm2[uid]; jmapSet(LS_FAV, fm2); }
-          toast(t('friendDeletedToast')); render();
-        }catch(e3){}
+        function localCleanup(){
+          try{
+            var st3 = ch3state(); if(st3 && st3.friends){ st3.friends = st3.friends.filter(function(x){ return !x || x.userId !== uid; }); }
+            try{ var raw = JSON.parse(lsGet(LS_MOCK, 'null')); if(raw && raw.friendships && raw.friendships[uid]){ delete raw.friendships[uid]; lsSet(LS_MOCK, JSON.stringify(raw)); } }catch(eM){}
+            var am2 = aliasMap(); if(am2[uid]){ delete am2[uid]; jmapSet(LS_ALIAS, am2); }
+            var fm2 = favMap(); if(fm2[uid]){ delete fm2[uid]; jmapSet(LS_FAV, fm2); }
+            try{ var st4 = ch3state(); if(st4 && st4.requested && st4.requested[uid]) delete st4.requested[uid]; }catch(eRq){}
+            /* v379: 캐시에도 남지 않게 저장 캐시를 비운다 — 다시 불러오면 최신 목록으로 채워진다 */
+            try{ localStorage.removeItem('jb372_ch3_cache_v1'); }catch(eC){}
+            toast(t('friendDeletedToast'));
+            render();
+          }catch(e3){}
+        }
+        function refreshSearch(){
+          try{
+            var q = '';
+            try{ var S = window.jb363Add && window.jb363Add._state ? window.jb363Add._state() : null; q = String((S && S.q) || ''); }catch(e0){}
+            if(!q){ try{ var S2 = window.jb361Ch3 && window.jb361Ch3._search ? window.jb361Ch3._search() : null; q = String((S2 && S2.q) || ''); }catch(e1){} }
+            if(q){
+              if(window.jb363Add && typeof window.jb363Add.doSearch === 'function') window.jb363Add.doSearch(q);
+              else if(window.jb361Ch3 && typeof window.jb361Ch3.doSearch === 'function') window.jb361Ch3.doSearch(q);
+            }
+          }catch(e2){}
+        }
+        var M0 = M();
+        var fnDel = (M0 && typeof M0.deleteFriendOnServer === 'function') ? M0.deleteFriendOnServer : null;
+        if(!fnDel){ toast(t('friendDelUnsupported')); return; }
+        /* v379 P0: 실서버 DELETE /ch3/friends/:uid → 성공(200/204) 시에만 로컬 목록·별명·즐겨찾기 정리 + 새로고침 */
+        Promise.resolve(fnDel(uid)).then(function(res){
+          res = res || {};
+          if(res.ok){
+            localCleanup();
+            try{ if(M0 && typeof M0.reload === 'function') Promise.resolve(M0.reload()).then(refreshSearch, refreshSearch); else refreshSearch(); }catch(eR2){ refreshSearch(); }
+            return;
+          }
+          if(res.status === 404 || res.status === 405 || res.error === 'not_deployed'){ toast(t('friendDelUnsupported')); return; }
+          if(!res.status || res.error === 'network' || res.error === 'http_0'){ toast(t('friendDelNetwork')); return; }
+          toast(t('friendDelFail'));
+        }, function(){ toast(t('friendDelNetwork')); });
       });
       return;
     }
@@ -657,7 +698,11 @@
           var isReq = (ty === 'ch3_note' || wty === 'ch3_friend_request');
           var label = isAccept ? t('pushFriendAccept') : (isReq ? t('pushFriendRequest') : (d.fromName || d.from || 'BeeChat'));
           var body = String(d.body || d.preview || d.title || '');
-          toast('BeeChat · ' + label + (body ? ': ' + body : ''));
+          /* v379 ②: 포그라운드 상단 드롭다운 배너(v379-beechat-banner.js)가 뜨면 토스트 중복을 막는다 — 알림음·진동은 아래에서 그대로 */
+          var bannerShown = false, sameRoom = false;
+          try{ if(window.jb379Banner && typeof window.jb379Banner.onPush === 'function') bannerShown = !!window.jb379Banner.onPush(d); }catch(eBn){}
+          try{ if(window.jb379Banner && typeof window.jb379Banner.inSameRoom === 'function') sameRoom = !!window.jb379Banner.inSameRoom(d); }catch(eBn2){}
+          if(!bannerShown && !sameRoom) toast('BeeChat · ' + label + (body ? ': ' + body : ''));
           try{ var mm = M(); if(mm && typeof mm.notifyIncoming === 'function') mm.notifyIncoming(rid, 'BeeChat', body || label, String(d.msgId || d.messageId || '')); }catch(eN){}
           /* v372 ⚡ FCM ch3_message 수신 → 폴링 주기(1.5초)를 기다리지 않고 즉시 messages?since= 1회 fetch */
           try{ if (ty === 'ch3_msg' || wty === 'ch3_message'){ if (mm && typeof mm.pollNow === 'function'){ setTimeout(function(){ try{ mm.pollNow(); }catch(eP0){} }, 30); } } }catch(eP1){}

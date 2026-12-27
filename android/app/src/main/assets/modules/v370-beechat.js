@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    · 대화방 입력줄(.ch3-composer)에 🎤 버튼(#v370MicBtn)을 붙인다 (v370-beechat.js · afterRender 훅).
    · 누르면 앱이 이미 쓰는 STT(window.SpeechRecognition → 앱은 AndroidBridge.startListening →
-     Deepgram/기기 인식기, 웹은 브라우저 음성인식)로 말을 받아 적어 입력창(#ch3Input)에 넣는다.
+     기기 내장 SpeechRecognizer(0원) 고정(Deepgram/Soniox 미사용 · v379), 웹은 브라우저 음성인식)로 말을 받아 적어 입력창(#ch3Input)에 넣는다.
    · v372 수정(실기기 무반응):
        - 결과는 NSR.current 교체와 무관하게 window 'android:srStart/srPartial/srFinal/srError/srEnd' 를
          직접 감시해 들어온 말을 그대로 #ch3Input 에 반영한다 (NSR.current 가 다른 인식기로 바뀌어도 끊기지 않는다).
@@ -55,6 +55,12 @@
   }
   var LANG_TAG = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN', th: 'th-TH', vi: 'vi-VN', es: 'es-ES' };
   function SR() { try { return window.SpeechRecognition || window.webkitSpeechRecognition || null; } catch (e) { return null; } }
+  /* v379 ⑤: BeeChat 음성 타이핑은 0원 기기 인식기(SpeechRecognizer) 고정 — 유료 Deepgram/Soniox 분(minute)을 절대 쓰지 않는다.
+     Android 쪽 MainActivity.startListenNow 가 beechatVoiceBasic 이면 Deepgram 경로를 건너뛰고 기기 인식기로만 듣는다. */
+  function setBasic(on) {
+    try { var b = window.AndroidBridge; if (b && typeof b.setBeechatVoiceBasic === 'function') { b.setBeechatVoiceBasic(!!on); } } catch (e0) { }
+    try { if (window.AndroidNative && typeof window.AndroidNative.setBeechatVoiceBasic === 'function') window.AndroidNative.setBeechatVoiceBasic(!!on); } catch (e1) { }
+  }
   function byId(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function ch3state() { try { return window.JB_CH3_MESSENGER && window.JB_CH3_MESSENGER.getState ? window.JB_CH3_MESSENGER.getState() : null; } catch (e) { return null; } }
 
@@ -106,6 +112,7 @@
   function resetSession(keepStat) {
     clearTimers();
     rec = null; listening = false; sawStart = false; finalGot = false;
+    setBasic(false);
     setBtn(false, false);
     if (!keepStat) stat('', false, 0);
   }
@@ -149,6 +156,8 @@
       try { r.maxAlternatives = 1; } catch (eM) { }
       baseText = String(inp.value || '');
       rec = r; listening = true; sawStart = false; finalGot = false; startedAt = Date.now(); lastEngine = '';
+      /* v379 ⑤: 0원 기기 인식기 고정 플래그를 켜고 시작한다 */
+      setBasic(true);
       r.onresult = function (ev) {
         try {
           var interim = '', finalTxt = '';
@@ -198,6 +207,7 @@
     clearTimers();
     var had = finalGot || sawStart;
     rec = null; listening = false; sawStart = false;
+    setBasic(false);
     setBtn(false, false);
     if (finalGot) stat(t('statDone'), false, 1600);
     else if (had) stat('', false, 0);

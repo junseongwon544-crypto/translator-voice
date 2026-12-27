@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v376 검사 — June bee v376 (1.0.178 / versionCode 378)
+"""v376 검사 — June bee v376 (1.0.179 / versionCode 379)
   디지털 명함 "미니 캔바" 완성 + 친구 추가 QR 정리 + 홈 화면 앱 이름 TRAVEL\\nVOICE
   ① 상단 「내 명함」 고정 카드 단일 동기화 (저장된 실제 내 명함 하나만 · 중복 카드 제거)
   ② 「디자인 선택 ▾」 2단 폴더형 테마 7카테고리(색상≥10 · 도시 · 여행 · 푸드/카페 · 호텔/스파 · 비즈니스 · 자연) + 오프라인 사진 배경 24종(WebP 저용량)
@@ -22,7 +22,7 @@ ASSETS = os.path.join(ROOT, 'android/app/src/main/assets')
 SHOTS = '/workspace/work/v376-shots'
 os.makedirs(SHOTS, exist_ok=True)
 EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
-APK = '/workspace/work/june-bee-v378-1.0.178-debug.apk'
+APK = '/workspace/work/june-bee-v379-1.0.179-debug.apk'
 KOT_DIR = os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translatorvoice')
 RES_DIR = os.path.join(ROOT, 'android/app/src/main/res')
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
@@ -49,16 +49,16 @@ TH = mod('v376-themes.js'); CARD = mod('v376-card.js'); SHARE = mod('v376-share.
 V373 = mod('v373-cardthemes.js'); V374UI = mod('v374-ui.js'); V374C = mod('v374-cards.js'); V375C = mod('v375-cards.js'); ADD = mod('v363-beechat-add.js')
 
 # ============================================================
-print('\n[⓪ 버전 1.0.178 / 376 · index 용량 · 미러 · esprima · 로더 · 공지 · 홈 화면 이름]')
+print('\n[⓪ 버전 1.0.179 / 376 · index 용량 · 미러 · esprima · 로더 · 공지 · 홈 화면 이름]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 378 · versionName "1.0.178" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*378\b', GRADLE_TXT) is not None and 'versionName = "1.0.178"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.178 푸터 2곳 · V265_VERSION 176/376 · 1.0.175 잔존 0 · 4,290,000 B 이하 (%d B)' % os.path.getsize(INDEX),
-      html.count('June bee Version 1.0.178') == 2 and "var V265_VERSION = '1.0.' + '178', V265_VERSION_CODE = 378;" in html
+check('⓪-1 build.gradle.kts versionCode 379 · versionName "1.0.179" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*379\b', GRADLE_TXT) is not None and 'versionName = "1.0.179"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.179 푸터 2곳 · V265_VERSION 176/376 · 1.0.175 잔존 0 · 4,290,000 B 이하 (%d B)' % os.path.getsize(INDEX),
+      html.count('June bee Version 1.0.179') == 2 and "var V265_VERSION = '1.0.' + '179', V265_VERSION_CODE = 379;" in html
       and '1.0.175' not in html and os.path.getsize(INDEX) <= 4290000)
-check('⓪-3 v160 appVersion 1.0.178 (7개) · v349 verFallback · v342 오류보고 1.0.178/376',
-      mod('v160-i18n.js').count('June bee Version 1.0.178') == 7 and 'June bee Version 1.0.178' in mod('v349-fixes.js')
-      and "var VERSION = '1.0.178', VERSION_CODE = 378;" in mod('v342-beechat-error-report.js'))
+check('⓪-3 v160 appVersion 1.0.179 (7개) · v349 verFallback · v342 오류보고 1.0.179/376',
+      mod('v160-i18n.js').count('June bee Version 1.0.179') == 7 and 'June bee Version 1.0.179' in mod('v349-fixes.js')
+      and "var VERSION = '1.0.179', VERSION_CODE = 379;" in mod('v342-beechat-error-report.js'))
 check('⓪-4 v376Loader — v347-gems 가 4개 모듈(themes→card→share→qr) async=false · data-v376-mod · index 직접 태그 0',
       "var files = ['v376-themes.js', 'v376-card.js', 'v376-share.js', 'v376-qr.js'];" in GEMS and 'v376Loader' in GEMS
       and "sc.setAttribute('data-v376-mod', files[i]);" in GEMS and 'sc.async = false;' in GEMS
@@ -84,14 +84,14 @@ check('⓪-7 v376 모듈 4종 존재 · 내보내기 (jb376Themes·jb376Card·jb
       all(x in s for s, x in [(TH, 'window.jb376Themes'), (CARD, 'window.jb376Card'), (SHARE, 'window.jb376Share'), (QRJ, 'window.jb376Qr')])
       and all(os.path.exists(os.path.join(MOD_DIR, f)) for f in ['v376-themes.js', 'v376-card.js', 'v376-share.js', 'v376-qr.js']))
 ok7 = True; det7 = []
-for lg, ttl in [('ko', 'June bee v378 업데이트'), ('en', 'June bee v378 Update'), ('ja', 'June bee v378 アップデート'), ('zh', 'June bee v378 更新'), ('th', 'June bee v378 อัปเดต'), ('vi', 'June bee v378 cập nhật'), ('es', 'June bee v378 actualización')]:
+for lg, ttl in [('ko', 'June bee v379 업데이트'), ('en', 'June bee v379 Update'), ('ja', 'June bee v379 アップデート'), ('zh', 'June bee v379 更新'), ('th', 'June bee v379 อัปเดต'), ('vi', 'June bee v379 cập nhật'), ('es', 'June bee v379 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i + 6000]; end = seg.find('</span></div>'); seg = seg[:end]
     if lg != 'ko' and HANGUL.search(seg): ok7 = False; det7.append(lg + ':hangul')
 check('⓪-8 notices.js 최상단 v377 공지 7개 국어 · 비한국어 한글 0 · 바로 아래 v376 카드', ok7, det7)
 check('⓪-9 notices.js v377 아래 v376 카드 · v375·v374·v373 이력 보존',
-      NOTICES.find('June bee v378') < NOTICES.find('June bee v377') < NOTICES.find('June bee v376') < NOTICES.find('June bee v375') < NOTICES.find('June bee v374') < NOTICES.find('June bee v373'))
+      NOTICES.find('June bee v379') < NOTICES.find('June bee v377') < NOTICES.find('June bee v376') < NOTICES.find('June bee v375') < NOTICES.find('June bee v374') < NOTICES.find('June bee v373'))
 # ⑦ 홈 화면 앱 이름
 check('⑦-1 strings.xml app_name = TRAVEL\\nVOICE (2줄 · \\n 이스케이프) · values-* 로케일 strings.xml 없음(1개)',
       '<string name="app_name">TRAVEL\\nVOICE</string>' in STRINGS and 'June bee' not in STRINGS.split('app_name')[1].split('</string>')[0]
@@ -199,7 +199,7 @@ check('⑥-4 각 ? → 해당 기능만 설명하는 팝업 #v376AirHelp (밀어
       and "openHelp(b.getAttribute('data-v376-airhelp'))" in QRJ)
 
 # ============================================================
-print('\n[⓪-B P0 16KB · APK (v376) — arm64-v8a .so 6/6 · badging 376/1.0.178 · 라벨 TRAVEL\\nVOICE]')
+print('\n[⓪-B P0 16KB · APK (v376) — arm64-v8a .so 6/6 · badging 376/1.0.179 · 라벨 TRAVEL\\nVOICE]')
 # ============================================================
 def elf_load_aligns(data):
     if data[:4] != b'\x7fELF' or data[4] != 2: return []
@@ -239,8 +239,8 @@ if os.path.exists(APK):
         aapt = sorted(aapts)[-1]
         bg = subprocess.run([aapt, 'dump', 'badging', APK], capture_output=True, text=True).stdout or ''
         resc = subprocess.run([aapt, 'dump', 'resources', APK], capture_output=True, text=True).stdout or ''
-        check('APK-4 aapt2 badging versionCode 378 · versionName 1.0.178 · package com.junseongwon.translatorvoice',
-              "versionCode='378'" in bg and "versionName='1.0.178'" in bg and "name='com.junseongwon.translatorvoice'" in bg)
+        check('APK-4 aapt2 badging versionCode 379 · versionName 1.0.179 · package com.junseongwon.translatorvoice',
+              "versionCode='379'" in bg and "versionName='1.0.179'" in bg and "name='com.junseongwon.translatorvoice'" in bg)
         check('APK-5 aapt2 컴파일 라벨 — application-label TRAVEL\\nVOICE (2줄 · 리소스 값 "TRAVEL" 줄바꿈 "VOICE")',
               "application-label:'TRAVEL\\nVOICE'" in bg and 'string/app_name' in resc and '"TRAVEL' in resc and 'VOICE"' in resc)
         check('APK-6 APK res/assets 에 v376-themes WebP 24종 포함',

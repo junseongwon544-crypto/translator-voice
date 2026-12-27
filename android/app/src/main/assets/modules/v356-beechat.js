@@ -31,8 +31,8 @@
     launcherToComm:{ko:'여행자 커뮤니티', en:'Traveler community', ja:'旅行者コミュニティ', zh:'旅行者社区', th:'ชุมชนนักเดินทาง', vi:'Cộng đồng du khách', es:'Comunidad viajera'},
     launcherToChat:{ko:'BeeChat', en:'BeeChat', ja:'BeeChat', zh:'BeeChat', th:'BeeChat', vi:'BeeChat', es:'BeeChat'},
     gLegendHead:{ko:'👥 단체방 유지 기간', en:'👥 Group room lifetime', ja:'👥 グループ部屋の保持期間', zh:'👥 群聊保留期限', th:'👥 ระยะเวลาห้องกลุ่ม', vi:'👥 Thời hạn phòng nhóm', es:'👥 Duración de salas grupales'},
-    gFlash:{ko:'⚡ 번개방 — 24시간 뒤 자동 삭제', en:'⚡ Flash room — auto-deleted after 24 hours', ja:'⚡ フラッシュ部屋 — 24時間後に自動削除', zh:'⚡ 快闪房 — 24 小时后自动删除', th:'⚡ ห้องนัดด่วน — ลบอัตโนมัติหลัง 24 ชั่วโมง', vi:'⚡ Phòng nhanh — tự xóa sau 24 giờ', es:'⚡ Sala exprés — se borra a las 24 horas'},
-    gMeet:{ko:'🤝 동행방 — 여행 날짜 지날 때까지 (미입력 시 7일)', en:'🤝 Meetup room — until your travel date ends (7 days if not set)', ja:'🤝 同行部屋 — 旅行の日付が過ぎるまで（未入力なら7日）', zh:'🤝 同行房 — 保留到旅行日期结束（未填时 7 天）', th:'🤝 ห้องเดินทางด้วยกัน — จนเลยวันเดินทาง (ไม่ระบุ = 7 วัน)', vi:'🤝 Phòng đồng hành — đến hết ngày đi (không nhập = 7 ngày)', es:'🤝 Sala de compañeros — hasta pasar la fecha del viaje (si no se indica, 7 días)'},
+    gFlash:{ko:'⚡ 번개방 — 48시간 뒤 자동 삭제', en:'⚡ Flash room — auto-deleted after 48 hours', ja:'⚡ フラッシュ部屋 — 48時間後に自動削除', zh:'⚡ 快闪房 — 48 小时后自动删除', th:'⚡ ห้องนัดด่วน — ลบอัตโนมัติหลัง 48 ชั่วโมง', vi:'⚡ Phòng nhanh — tự xóa sau 48 giờ', es:'⚡ Sala exprés — se borra a las 48 horas'},
+    gMeet:{ko:'🤝 동행방 — 여행 종료 다음 날 자동 삭제', en:'🤝 Meetup room — auto-deleted the day after the trip ends', ja:'🤝 同行部屋 — 旅行終了の翌日に自動削除', zh:'🤝 同行房 — 旅行结束次日自动删除', th:'🤝 ห้องเดินทางด้วยกัน — ลบอัตโนมัติในวันถัดจากสิ้นสุดทริป', vi:'🤝 Phòng đồng hành — tự xóa vào ngày sau khi kết thúc chuyến đi', es:'🤝 Sala de compañeros — se borra el día siguiente al fin del viaje'},
     gFriend:{ko:'👥 일반 친구 단체방 — 계속 유지 (나가기·삭제 전까지)', en:'👥 Friend group room — kept until you leave or delete it', ja:'👥 友達グループ部屋 — 退出・削除まで保持', zh:'👥 普通好友群 — 持续保留（离开或删除前）', th:'👥 ห้องกลุ่มเพื่อนทั่วไป — เก็บต่อเนื่องจนกว่าจะออกหรือลบ', vi:'👥 Phòng nhóm bạn bè — giữ đến khi rời hoặc xóa', es:'👥 Sala de grupo de amigos — se conserva hasta salir o borrarla'},
     gClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
     dayUnit:{ko:'일', en:'d', ja:'日', zh:'天', th:'วัน', vi:'ngày', es:'d'}
@@ -340,7 +340,7 @@
   var DAY = 86400000;
   window.jb356GroupExpiry = function(kind, travelDate){
     var k = String(kind || '');
-    if(k === 'flash') return Date.now() + DAY;                 /* ⚡ 번개방 = 24시간 */
+    if(k === 'flash') return Date.now() + 2 * DAY;             /* v379: ⚡ 번개방 = 48시간 */
     if(k === 'meet'){ /* 🤝 동행방 = 여행 날짜 지날 때까지 (미입력 시 7일) */
       var d = travelDate ? new Date(travelDate) : null;
       if(d && !isNaN(d.getTime())){ d.setHours(23, 59, 59, 999); return d.getTime(); }

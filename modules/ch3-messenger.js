@@ -803,6 +803,11 @@
       var s = mockLoad(); s.blocked = s.blocked.filter(function (x) { return x !== uid; }); mockPersist();
       return { ok: true, userId: uid, blocked: false };
     },
+    /* v379 P0: 친구 삭제(목) — 양방향 삭제 규칙을 목에서도 동일하게 */
+    async removeFriend(uid) {
+      var s = mockLoad(); if (s.friendships && s.friendships[uid]) { delete s.friendships[uid]; mockPersist(); }
+      return { ok: true, userId: uid, removed: true };
+    },
     async uploadFile(f) {
       if (!state.mockFiles) state.mockFiles = {};
       var dataUrl = f.dataUrl || '';
@@ -884,6 +889,8 @@
     async report(payload) { return await apiFetch('/report', { method: 'POST', body: payload }); },
     async blockUser(uid) { return await apiFetch('/block', { method: 'POST', body: { userId: uid } }); },
     async unblockUser(uid) { return await apiFetch('/block/' + encodeURIComponent(uid), { method: 'DELETE' }); },
+    /* v379 P0: 친구 삭제 — 워커 계약 DELETE /ch3/friends/:uid → { ok:true } (양방향 삭제) */
+    async removeFriend(uid) { return await apiFetch('/friends/' + encodeURIComponent(uid), { method: 'DELETE' }); },
     async uploadFile(f) {
       var data = String(f.dataUrl || '');
       var m = /^data:([^;,]+)?;base64,(.*)$/.exec(data);
@@ -899,6 +906,31 @@
   /* v365 (#18): API 베이스가 있어도 BeeChat 세션이 있을 때만 실제 워커로 — 로그인 전에는 기존 목(mock) 유지 */
   function api() { return (apiBase() && apiToken()) ? realApi : mockApi; }
   function isMock() { return !(apiBase() && apiToken()); }
+  /* v379 P0: 친구 삭제 서버 호출 — v366-beechat-clean delFriend 가 쓴다.
+     · 목(오프라인) 모드: { ok:true, mock:true } (로컬 정리는 호출한 쪽)
+     · 실서버: DELETE /ch3/friends/<uid> Bearer + X-JB-App-Token
+         - 200/204/ok → { ok:true, status }
+         - 404/405 → { ok:false, status, error:'not_deployed' } (워커 패치 전 — 정직하게 안내)
+         - 그 밖 → { ok:false, status, error } */
+  function deleteFriendOnServer(uid) {
+    uid = String(uid || '');
+    if (!uid) return Promise.resolve({ ok: false, status: 0, error: 'bad_uid' });
+    if (isMock()) return Promise.resolve(mockApi.removeFriend(uid)).then(function () { return { ok: true, mock: true, status: 200 }; });
+    var headers = { 'Content-Type': 'application/json' };
+    var tk = apiToken(); if (tk) headers['Authorization'] = 'Bearer ' + tk;
+    var appTk = ''; try { appTk = window.JB_APP_TOKEN || ''; } catch (eTk) { }
+    if (appTk) headers['X-JB-App-Token'] = appTk;
+    return fetch(apiBase() + '/friends/' + encodeURIComponent(uid), { method: 'DELETE', headers: headers }).then(function (res) {
+      var st = (res && res.status) || 0;
+      if (st === 404 || st === 405) return { ok: false, status: st, error: 'not_deployed' };
+      if (st >= 200 && st < 300) return { ok: true, status: st };   /* 200/204 모두 성공 (204는 본문 없음) */
+      return res.json().then(
+        function (j) { return { ok: false, status: st, error: (j && j.error) || ('http_' + st), detail: (j && j.detail) || '' }; },
+        function () { return { ok: false, status: st, error: 'http_' + st }; }
+      );
+    }, function () { return { ok: false, status: 0, error: 'network' }; });
+  }
+
 
   /* v345 🤝 단체방 탭 — v318-stereo-tier.js:142 개방 스위치(JB_CHAT_OPEN_BETA)를 그대로 존중한다.
      v348 등급 정책: true(초기) = 전원 무료 오픈 + 👑 PRO (오픈 무료) 배지 · false = PRO·프리미엄만 개방(무료 진입 차단 + 토스트) */
@@ -2168,10 +2200,22 @@
     return true;
   }
   /* v369: 앱 안 알림 — state.notifyMode(sound/vibrate/silent) · 방별 알림 · 전체 알림 존중 */
+  /* v379 ⑩: 지금 화면에 띄워 보고 있는 그 대화방인가 — 맞으면 알림음·진동·상단 배너를 모두 울리지 않는다 */
+  function viewingRoomNow(rid) {
+    try {
+      var id = String(rid || ''); if (!id) return false;
+      if (typeof document !== 'undefined' && document && document.hidden) return false;
+      if (!state.open || state.view !== 'room' || String(state.roomId || '') !== id) return false;
+      var root = $('ch3App'); if (root && root.hidden) return false;
+      return true;
+    } catch (e) { return false; }
+  }
   function notifyIncoming(roomId, title, body, msgId) {
     try {
       if (state.allNotify === false) return false;
       var rid = String(roomId || '');
+      /* v379 ⑩: 같은 방을 보고 있는 중이면 알림음·진동 없음 (메시지는 말풍선으로 이미 보인다) */
+      if (viewingRoomNow(rid)) return false;
       if (rid) {
         for (var i = 0; i < (state.rooms || []).length; i++) {
           var r = state.rooms[i];
@@ -2191,12 +2235,24 @@
       return true;
     } catch (e) { return false; }
   }
+  /* v379: 읽음 상태 서명 — 상대가 읽기만 해도(새 메시지 0개) 말풍선의 읽음 숫자(1)를 다시 그리기 위해 비교한다 */
+  function roomReadSig(rm) {
+    try {
+      if (!rm || typeof rm !== 'object') return '';
+      return JSON.stringify({
+        reads: serverReadsOf(rm) || null,
+        lastReadSeq: (rm.lastReadSeq != null ? Number(rm.lastReadSeq) : null),
+        lastReadBy: String(rm.lastReadBy || '')
+      });
+    } catch (e) { return ''; }
+  }
   async function pollRoomOnce() {
     if (roomPollBusy || !canPollNow() || state.view !== 'room' || !state.roomId) return 0;
     var rid = state.roomId;
     roomPollBusy = true;
     try {
       var since = maxMsgSeq();
+      var prevReadSig = roomReadSig(state.room);
       var res = await api().getMessagesSince(rid, since);
       if (state.view !== 'room' || state.roomId !== rid) return 0;
       if (res && res.room && typeof res.room === 'object') {
@@ -2205,20 +2261,29 @@
       }
       var items = (res && res.items) || [];
       var added = appendMessages(items);
-      if (added > 0) {
+      /* v379 P0: 새 메시지가 없어도 reads/lastReadSeq 가 바뀌었으면 반드시 다시 그린다 (읽음 1 해제) */
+      var readChanged = (roomReadSig(state.room) !== prevReadSig);
+      if (added > 0 || readChanged) {
         var myId = (state.profile && state.profile.userId) || 'me';
+        var host = $('ch3Msgs');
         var atBottom = isMsgsAtBottom();
+        var keepTop = host ? host.scrollTop : 0;
         paintRoomMessages();
-        if (atBottom) scrollRoomToBottom();
-        for (var a = 0; a < state.rooms.length; a++) if (state.rooms[a].roomId === rid) state.rooms[a].unread = 0;
-        if (state.room) state.room.unread = 0;
-        if (state.room && state.room.state !== 'request' && !state.room.left) { try { await api().readRoom(rid); } catch (eR) {} }
-        var lastOther = null;
-        for (var i = items.length - 1; i >= 0; i--) { var m = items[i]; if (m && m.from !== myId) { lastOther = m; break; } }
-        if (lastOther) {
-          var body = String(lastOther.text || '');
-          if (!body) body = lastOther.type === 'location' ? t('locPreview') : (lastOther.type === 'image' ? '📷' : (lastOther.type === 'file' ? '📎' : t('newMsgPreview')));
-          notifyIncoming(rid, (state.room && state.room.name) || lastOther.fromName || 'BeeChat', body, lastOther.id || String(lastOther.seq || ''));
+        if (added > 0 && atBottom) scrollRoomToBottom();
+        else if (!atBottom && host) { try { host.scrollTop = keepTop; } catch (eS) {} }
+        if (added > 0) {
+          for (var a = 0; a < state.rooms.length; a++) if (state.rooms[a].roomId === rid) state.rooms[a].unread = 0;
+          if (state.room) state.room.unread = 0;
+          if (state.room && state.room.state !== 'request' && !state.room.left) { try { await api().readRoom(rid); } catch (eR) {} }
+          var lastOther = null;
+          for (var i = items.length - 1; i >= 0; i--) { var m = items[i]; if (m && m.from !== myId) { lastOther = m; break; } }
+          if (lastOther) {
+            var body = String(lastOther.text || '');
+            if (!body) body = lastOther.type === 'location' ? t('locPreview') : (lastOther.type === 'image' ? '📷' : (lastOther.type === 'file' ? '📎' : t('newMsgPreview')));
+            notifyIncoming(rid, (state.room && state.room.name) || lastOther.fromName || 'BeeChat', body, lastOther.id || String(lastOther.seq || ''));
+          }
+        } else if (state.room) {
+          state.room.unread = 0;
         }
       }
       return added;
@@ -3136,6 +3201,10 @@
     /* v366 (modules/v366-*.js 가 쓴다) */
     leaveRoom: leaveRoomAction,
     createGroup: createGroupRoom,
+    /* v379 P0: 친구 삭제 서버 동기화 — DELETE /ch3/friends/:uid */
+    deleteFriendOnServer: deleteFriendOnServer,
+    /* v379 ⑨⑩: 읽음 폴링·현재 방 알림 차단 검증용 */
+    v379: { roomReadSig: roomReadSig, viewingRoomNow: viewingRoomNow, notifyIncoming: notifyIncoming },
     addStrings: function (o) { try { for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) T[k] = o[k]; } catch (e) { } return true; },
     toast: toast,
     recDismiss: recDismiss, dismissRequest: dismissRequest, toggleAllNotify: toggleAllNotify,

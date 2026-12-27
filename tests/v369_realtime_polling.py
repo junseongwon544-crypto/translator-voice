@@ -55,15 +55,15 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 369 · index 용량 · 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 378 · versionName "1.0.178"',
-      re.search(r'versionCode\s*=\s*378\b', GRADLE_TXT) is not None and 'versionName = "1.0.178"' in GRADLE_TXT)
+check('⓪-1 build.gradle.kts versionCode 379 · versionName "1.0.179"',
+      re.search(r'versionCode\s*=\s*379\b', GRADLE_TXT) is not None and 'versionName = "1.0.179"' in GRADLE_TXT)
 check('⓪-2 index.html 버전 — 1.0.173 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 369 · 1.0.168 잔존 0',
-      html.count('June bee Version 1.0.178') == 2
-      and "var V265_VERSION = '1.0.' + '178', V265_VERSION_CODE = 378;" in html
-      and "if(!ver) ver = '1.0.' + '178';" in html and '1.0.168' not in html)
+      html.count('June bee Version 1.0.179') == 2
+      and "var V265_VERSION = '1.0.' + '179', V265_VERSION_CODE = 379;" in html
+      and "if(!ver) ver = '1.0.' + '179';" in html and '1.0.168' not in html)
 check('⓪-3 v160 appVersion 1.0.173 (7개) · v349 verFallback 1.0.173 · v342 오류보고 1.0.173/369',
-      V160.count('June bee Version 1.0.178') == 7 and 'June bee Version 1.0.178' in V349F
-      and "var VERSION = '1.0.178', VERSION_CODE = 378;" in V342B)
+      V160.count('June bee Version 1.0.179') == 7 and 'June bee Version 1.0.179' in V349F
+      and "var VERSION = '1.0.179', VERSION_CODE = 379;" in V342B)
 check('⓪-4 모듈 VERSION 369 — var VERSION = 369 · version: 369 · 잔존 VERSION = 368 0',
       'var VERSION = 373;' in ADD and 'var VERSION = 373;' in IDJS and 'var VERSION = 373;' in AUTH
       and all(('var VERSION = 368;' not in mod(f)) and ('version: 368,' not in mod(f)) and ('version: 368 ' not in mod(f))
@@ -95,17 +95,17 @@ mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v377 업데이트 (탭 진동 · 제휴 특가 · 밀어 넘기기 · 프로필 편집) · v376 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">June bee v378 업데이트</b>')
-      and '일직선 스와이프' in nb and '뒤로 가기' in nb and '쇼츠' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v377 업데이트</b>'))
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">June bee v379 업데이트</b>')
+      and '친구 삭제' in nb and '핸즈프리' in nb and '48시간' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v378 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">June bee v378'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">June bee v379'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v377'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v378'):
         ok_n = False; det_n.append(lg + ':v368not2nd')
 check('⓪-10 notices v376 카드 7개 국어 맨 위 · v375 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 
@@ -115,9 +115,10 @@ print('\n[① 정적 — 폴링 · 낙관적 전송 · 뒤로가기 · 알림 ·
 check('①-1 ch3-messenger — getMessagesSince: /messages?since=<n>&limit=50 · 주기 상수 1500(v372)·12000·15000',
       "/messages?since=' + encodeURIComponent(Number(since) || 0) + '&limit=50'" in CH3
       and 'var POLL_ROOM_MS = 1500, POLL_LIST_MS = 12000, POLL_REQ_MS = 15000;' in CH3)
-check('①-2 방 폴링 — 중복 id/seq 체크(appendMessages) · readRoom · 바닥일 때만 스크롤(isMsgsAtBottom) · paintRoomTranslations 재실행',
+check('①-2 [v379] 방 폴링 — 중복 id/seq 체크(appendMessages) · readRoom · 바닥일 때만 스크롤(isMsgsAtBottom) · added>0 || readChanged(읽음 변화) 일 때 다시 그림 · paintRoomTranslations 재실행',
       'function appendMessages(items)' in CH3 and "if ((mid && seenId[mid]) || (sq > 0 && seenSeq[sq])) continue;" in CH3
-      and 'await api().readRoom(rid);' in CH3 and 'function isMsgsAtBottom()' in CH3 and 'if (atBottom) scrollRoomToBottom();' in CH3
+      and 'await api().readRoom(rid);' in CH3 and 'function isMsgsAtBottom()' in CH3 and 'if (added > 0 && atBottom) scrollRoomToBottom();' in CH3
+      and 'var readChanged = (roomReadSig(state.room) !== prevReadSig);' in CH3 and 'if (added > 0 || readChanged) {' in CH3
       and "jb347Ch3.paintRoomTranslations === 'function'" in CH3 and 'paintRoomTranslations: paintRoomTranslations' in V347B)
 check('①-3 타이머 정리 — closeApp · roomBack · visibilitychange · document.hidden · 타이머 하나(syncPolls 가 먼저 stop)',
       'function syncPolls()' in CH3 and 'stopRoomPoll(); stopListPoll();' in CH3
@@ -522,15 +523,22 @@ try:
         add_peer_msg('소리 알림 확인', 6)
         pg.wait_for_timeout(4600)
         N1 = json.loads(pg.evaluate("() => JSON.stringify(window.__notifyCalls)"))
-        check('R6 폴링으로 남의 새 쪽지 감지 → AndroidBridge.beechatNotifyInApp(mode="sound", …) 호출 · 본문 포함',
-              len(N1) >= 1 and N1[0]['mode'] == 'sound' and '소리 알림 확인' in N1[0]['body'], N1[:2])
-        # 진동 모드
+        M6 = pg.evaluate("() => document.querySelectorAll('#ch3Msgs .ch3-msg').length")
+        check('R6 [v379] 지금 보고 있는 방에 새 쪽지가 오면 말풍선은 붙지만 알림음·진동은 울리지 않는다 (beechatNotifyInApp 0회)',
+              len(N1) == 0 and M6 == 6, (N1[:2], M6))
+        # 다른 방(푸시) — 같은 방이 아니므로 소리 알림 호출
+        pg.evaluate("() => { window.__notifyCalls.length = 0; JB_CH3_MESSENGER.setNotifyMode('sound'); window.jb342OnPush({type:'ch3_message', roomId:'r_mina', fromName:'미나', body:'다른 방 소리', msgId:'m_p6b'}); }")
+        pg.wait_for_timeout(250)
+        N1b = json.loads(pg.evaluate("() => JSON.stringify(window.__notifyCalls)"))
+        check('R6b [v379] 다른 방 푸시 → beechatNotifyInApp(mode="sound") 호출 · 본문 포함 · 상단 배너로 안내', len(N1b) >= 1 and N1b[0]['mode'] == 'sound' and '다른 방 소리' in N1b[0]['body'], N1b[:2])
+        pg.evaluate("() => { window.jb379Banner.hide(); window.jb379Banner.hide(); }")
+        # 진동 모드 — 다른 방 푸시로
         pg.evaluate("() => { window.__notifyCalls.length = 0; JB_CH3_MESSENGER.setNotifyMode('vibrate'); }")
         pg.wait_for_timeout(300)
-        add_peer_msg('진동 알림 확인', 7)
-        pg.wait_for_timeout(4600)
+        pg.evaluate("() => { window.jb342OnPush({type:'ch3_message', roomId:'r_mina', fromName:'미나', body:'진동 알림 확인', msgId:'m_p7'}); }")
+        pg.wait_for_timeout(250)
         N2 = json.loads(pg.evaluate("() => JSON.stringify(window.__notifyCalls)"))
-        check('R7 notifyMode=vibrate → beechatNotifyInApp(mode="vibrate")', len(N2) >= 1 and N2[0]['mode'] == 'vibrate', N2[:2])
+        check('R7 [v379] notifyMode=vibrate → beechatNotifyInApp(mode="vibrate")', len(N2) >= 1 and N2[0]['mode'] == 'vibrate', N2[:2])
         # 무음 모드
         pg.evaluate("() => { window.__notifyCalls.length = 0; JB_CH3_MESSENGER.setNotifyMode('silent'); }")
         pg.wait_for_timeout(300)
@@ -538,7 +546,7 @@ try:
         pg.wait_for_timeout(4600)
         N3 = json.loads(pg.evaluate("() => JSON.stringify(window.__notifyCalls)"))
         M3 = pg.evaluate("() => document.querySelectorAll('#ch3Msgs .ch3-msg').length")
-        check('R8 notifyMode=silent → 알림 호출은 mode=silent 로만(네이티브가 무음 처리 · 소리/진동 없음) · 말풍선은 붙음', (len(N3) == 0 or all(x['mode'] == 'silent' for x in N3)) and M3 == 8, (N3, M3))
+        check('R8 [v379] notifyMode=silent → 알림 호출 없음(같은 방 보는 중) · 말풍선은 붙음 (총 7개)', (len(N3) == 0) and M3 == 7, (N3, M3))
         # 전체 알림 OFF
         pg.evaluate("() => { window.__notifyCalls.length = 0; JB_CH3_MESSENGER.setNotifyMode('sound'); JB_CH3_MESSENGER.toggleAllNotify(); }")
         pg.wait_for_timeout(300)
@@ -647,18 +655,18 @@ try:
         # FCM 푸시(워커 타입) — 포그라운드 훅
         toast_clear(pg)
         pg.evaluate("() => { window.__notifyCalls.length = 0; }")
-        P1 = json.loads(pg.evaluate("""() => { var d = {type:'ch3_message', roomId:'r_mina', fromName:'미나', body:'푸시로 온 쪽지', msgId:'m_push1'}; window.__lastPush = d; window.jb342OnPush(d); return JSON.stringify({ norm: d.type, raw: d.workerType, toast: (function(){ var t=document.getElementById('ch3Toast'); return (t && t.classList.contains('show')) ? t.textContent : ''; })(), notify: window.__notifyCalls }); }"""))
-        check('R17 jb342OnPush type=ch3_message → ch3_msg 로 매핑(workerType 보존) · 훅 통과 → 토스트 "BeeChat · 미나: 푸시로 온 쪽지" · 알림음 호출',
-              P1['norm'] == 'ch3_msg' and P1['raw'] == 'ch3_message' and '푸시로 온 쪽지' in P1['toast'] and len(P1['notify']) >= 1, P1)
+        P1 = json.loads(pg.evaluate("""() => { var d = {type:'ch3_message', roomId:'r_mina', fromName:'미나', body:'푸시로 온 쪽지', msgId:'m_push1'}; window.__lastPush = d; window.jb342OnPush(d); return JSON.stringify({ norm: d.type, raw: d.workerType, toast: (function(){ var t=document.getElementById('ch3Toast'); return (t && t.classList.contains('show')) ? t.textContent : ''; })(), bTitle: window.jb379Banner.title(), bBody: window.jb379Banner.body(), notify: window.__notifyCalls }); }"""))
+        check('R17 [v379] jb342OnPush type=ch3_message → ch3_msg 로 매핑(workerType 보존) · 상단 드롭다운 배너(미나: 푸시로 온 쪽지) · 알림음 호출 · 중복 토스트 없음',
+              P1['norm'] == 'ch3_msg' and P1['raw'] == 'ch3_message' and P1['toast'] == '' and P1.get('bTitle') == '미나' and '푸시로 온 쪽지' in P1.get('bBody', '') and len(P1['notify']) >= 1, P1)
         toast_clear(pg)
-        P2 = json.loads(pg.evaluate("""() => { var d = {type:'ch3_friend_request', fromName:'유키', body:'친구 요청을 보냈어요', msgId:'fr1'}; window.jb342OnPush(d); return JSON.stringify({ norm: d.type, toast: (function(){ var t=document.getElementById('ch3Toast'); return (t && t.classList.contains('show')) ? t.textContent : ''; })() }); }"""))
-        check('R17b type=ch3_friend_request → ch3_note 매핑 · 토스트 "BeeChat · 새 친구 요청: 친구 요청을 보냈어요"', P2['norm'] == 'ch3_note' and '새 친구 요청' in P2['toast'] and '친구 요청을 보냈어요' in P2['toast'], P2)
+        P2 = json.loads(pg.evaluate("""() => { var d = {type:'ch3_friend_request', fromName:'유키', body:'친구 요청을 보냈어요', msgId:'fr1'}; window.jb342OnPush(d); return JSON.stringify({ norm: d.type, toast: (function(){ var t=document.getElementById('ch3Toast'); return (t && t.classList.contains('show')) ? t.textContent : ''; })(), bOpen: window.jb379Banner.isOpen(), bTitle: window.jb379Banner.title(), bBody: window.jb379Banner.body() }); }"""))
+        check('R17b [v379] type=ch3_friend_request → ch3_note 매핑 · 배너(유키: 친구 요청을 보냈어요) · 토스트 없음', P2['norm'] == 'ch3_note' and P2['toast'] == '' and P2['bOpen'] and P2['bTitle'] == '유키' and '친구 요청을 보냈어요' in P2['bBody'], P2)
         toast_clear(pg)
-        P3 = json.loads(pg.evaluate("""() => { var d = {type:'ch3_friend_accept', fromName:'유키', body:'요청을 수락했어요', msgId:'fa1'}; window.jb342OnPush(d); return JSON.stringify({ norm: d.type, toast: (function(){ var t=document.getElementById('ch3Toast'); return (t && t.classList.contains('show')) ? t.textContent : ''; })() }); }"""))
-        check('R17c type=ch3_friend_accept → ch3_accept 매핑 · 토스트 "BeeChat · 친구 요청 수락: 요청을 수락했어요"', P3['norm'] == 'ch3_accept' and '친구 요청 수락' in P3['toast'], P3)
+        P3 = json.loads(pg.evaluate("""() => { var d = {type:'ch3_friend_accept', fromName:'유키', body:'요청을 수락했어요', msgId:'fa1'}; window.jb342OnPush(d); return JSON.stringify({ norm: d.type, toast: (function(){ var t=document.getElementById('ch3Toast'); return (t && t.classList.contains('show')) ? t.textContent : ''; })(), bOpen: window.jb379Banner.isOpen(), bTitle: window.jb379Banner.title(), bBody: window.jb379Banner.body() }); }"""))
+        check('R17c [v379] type=ch3_friend_accept → ch3_accept 매핑 · 배너(유키: 요청을 수락했어요) · 토스트 없음', P3['norm'] == 'ch3_accept' and P3['toast'] == '' and P3['bOpen'] and P3['bTitle'] == '유키' and '요청을 수락했어요' in P3['bBody'], P3)
         toast_clear(pg)
-        P4 = json.loads(pg.evaluate("""() => { window.__notifyCalls.length = 0; JB_CH3_MESSENGER.toggleAllNotify(); var tt=document.getElementById('ch3Toast'); if(tt){ tt.textContent=''; tt.classList.remove('show'); } var d = {type:'ch3_request_accepted', body:'x'}; window.jb342OnPush(d); var t=(document.getElementById('ch3Toast')||{}).textContent||''; JB_CH3_MESSENGER.toggleAllNotify(); return JSON.stringify({ toast: t, notify: window.__notifyCalls }); }"""))
-        check('R17d 전체 알림 OFF → 푸시 훅 차단(토스트·알림 없음)', P4['toast'] == '' and len(P4['notify']) == 0, P4)
+        P4 = json.loads(pg.evaluate("""() => { window.jb379Banner.hide(); window.__notifyCalls.length = 0; JB_CH3_MESSENGER.toggleAllNotify(); var tt=document.getElementById('ch3Toast'); if(tt){ tt.textContent=''; tt.classList.remove('show'); } var d = {type:'ch3_request_accepted', body:'x'}; window.jb342OnPush(d); var t=(document.getElementById('ch3Toast')||{}).textContent||''; var bo = window.jb379Banner.isOpen(); JB_CH3_MESSENGER.toggleAllNotify(); return JSON.stringify({ toast: t, notify: window.__notifyCalls, banner: bo }); }"""))
+        check('R17d 전체 알림 OFF → 푸시 훅 차단(토스트·배너·알림 없음)', P4['toast'] == '' and len(P4['notify']) == 0 and P4['banner'] is False, P4)
         # 기존 타입 폴백 유지
         P5 = pg.evaluate("() => { var d = {type:'ch3_msg', body:'old'}; window.jb342OnPush(d); return d.type; }")
         check('R17e 기존 ch3_msg 타입 폴백 유지', P5 == 'ch3_msg', P5)

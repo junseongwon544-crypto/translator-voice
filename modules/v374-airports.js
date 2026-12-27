@@ -42,7 +42,23 @@
     airNo: { ko: '출국심사 후 불가', en: 'Not airside', ja: '出国審査後不可', zh: '安检后不可用', th: 'ใช้ไม่ได้หลังด่าน', vi: 'Không có sau an ninh', es: 'No airside' },
     noMatch: { ko: '검색 결과가 없어요', en: 'No matches', ja: '検索結果なし', zh: '没有结果', th: 'ไม่พบผลลัพธ์', vi: 'Không có kết quả', es: 'Sin resultados' },
     searchHint: { ko: '공항명·IATA 코드·국가로 찾기 (예: BKK, FRA, 괌)', en: 'Search airport · IATA · country (e.g. BKK, FRA, Guam)', ja: '空港名・IATA・国名で検索', zh: '按机场·IATA·国家搜索', th: 'ค้นหาสนามบิน · IATA · ประเทศ', vi: 'Tìm sân bay · IATA · quốc gia', es: 'Buscar aeropuerto · IATA · país' },
-    count: { ko: '{n}곳', en: '{n} airports', ja: '{n} か所', zh: '{n} 座', th: '{n} แห่ง', vi: '{n} sân bay', es: '{n} aeropuertos' }
+    count: { ko: '{n}곳', en: '{n} airports', ja: '{n} か所', zh: '{n} 座', th: '{n} แห่ง', vi: '{n} sân bay', es: '{n} aeropuertos' },
+    /* v379 ⑪: 위치 제보 + 검증 카드 문맥(AI 최신 안내) */
+    reportBtn: { ko: '위치 제보', en: 'Report location', ja: '場所を報告', zh: '报告位置', th: 'รายงานตำแหน่ง', vi: 'Báo vị trí', es: 'Reportar ubicación' },
+    reportTitle: { ko: '공항 흡연실 위치 제보', en: 'Report an airport smoking area', ja: '空港喫煙所の場所を報告', zh: '报告机场吸烟室位置', th: 'รายงานตำแหน่งห้องสูบบุหรี่สนามบิน', vi: 'Báo vị trí phòng hút thuốc sân bay', es: 'Reportar sala de fumadores del aeropuerto' },
+    rAirport: { ko: '공항/도시', en: 'Airport / city', ja: '空港・都市', zh: '机场/城市', th: 'สนามบิน/เมือง', vi: 'Sân bay / thành phố', es: 'Aeropuerto / ciudad' },
+    rStatus: { ko: '상태', en: 'Status', ja: '状態', zh: '状态', th: 'สถานะ', vi: 'Trạng thái', es: 'Estado' },
+    rYes: { ko: '있음', en: 'Open', ja: 'あり', zh: '有', th: 'มี', vi: 'Có', es: 'Hay' },
+    rClosed: { ko: '폐쇄됨', en: 'Closed', ja: '閉鎖', zh: '已关闭', th: 'ปิดแล้ว', vi: 'Đã đóng', es: 'Cerrado' },
+    rMoved: { ko: '위치 변경', en: 'Moved', ja: '場所変更', zh: '位置变更', th: 'ย้ายที่', vi: 'Đã chuyển', es: 'Cambió de lugar' },
+    rDesc: { ko: '한 줄 설명', en: 'One-line description', ja: 'ひとこと説明', zh: '一句话说明', th: 'คำอธิบายสั้นๆ', vi: 'Mô tả ngắn', es: 'Descripción breve' },
+    rNote: { ko: '메모 (선택)', en: 'Note (optional)', ja: 'メモ（任意）', zh: '备注（可选）', th: 'หมายเหตุ (ไม่บังคับ)', vi: 'Ghi chú (không bắt buộc)', es: 'Nota (opcional)' },
+    rSubmit: { ko: '제보하기', en: 'Submit report', ja: '報告する', zh: '提交报告', th: 'ส่งรายงาน', vi: 'Gửi báo cáo', es: 'Enviar reporte' },
+    rCancel: { ko: '취소', en: 'Cancel', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Hủy', es: 'Cancelar' },
+    rDone: { ko: '제보가 접수됐어요', en: 'Report received', ja: '報告を受け付けました', zh: '已收到报告', th: 'ได้รับรายงานแล้ว', vi: 'Đã nhận báo cáo', es: 'Reporte recibido' },
+    rNeed: { ko: '공항/도시와 한 줄 설명을 적어 주세요', en: 'Please enter the airport/city and a one-line description', ja: '空港・都市とひとこと説明を入力してください', zh: '请填写机场/城市和一句话说明', th: 'กรุณากรอกสนามบิน/เมืองและคำอธิบายสั้นๆ', vi: 'Hãy nhập sân bay/thành phố và mô tả ngắn', es: 'Escribe el aeropuerto/ciudad y una descripción breve' },
+    ctxPrefix: { ko: '앱의 검증된 카드 내용(기준일 {d}): ', en: 'Verified app card (as of {d}): ', ja: 'アプリの検証済みカード（基準日 {d}）: ', zh: '应用内已验证卡片（基准日 {d}）：', th: 'ข้อมูลการ์ดที่ตรวจสอบแล้วในแอป (ณ {d}): ', vi: 'Thẻ đã kiểm chứng trong ứng dụng (tính đến {d}): ', es: 'Tarjeta verificada en la app (a {d}): ' },
+    ctxAsk: { ko: '이 검증 카드 내용과 어긋나지 않게, 카드가 미확인/폐쇄라면 그 사실을 먼저 말해 주세요.', en: 'Do not contradict this verified card; if the card says unconfirmed or closed, say so first.', ja: 'この検証カードと矛盾しないように。カードが未確認・閉鎖なら、まずそれを伝えてください。', zh: '不要与这张已验证卡片矛盾；若卡片为未确认/已关闭，请先说明。', th: 'อย่าขัดกับข้อมูลการ์ดที่ตรวจสอบแล้วนี้ ถ้าการ์ดระบุว่ายังไม่ยืนยันหรือปิดแล้ว ให้บอกก่อน', vi: 'Không mâu thuẫn với thẻ đã kiểm chứng này; nếu thẻ ghi chưa xác nhận hoặc đã đóng, hãy nói rõ trước.', es: 'No contradigas esta tarjeta verificada; si dice sin confirmar o cerrado, dilo primero.' }
   };
   function lang() { try { return String(localStorage.getItem('ui_lang_v1') || 'ko'); } catch (e) { return 'ko'; } }
   function tr(k, vars) {
@@ -133,7 +149,26 @@
         '.v374SmActs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}' +
         '.v374SmActs button{min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}' +
         '#v374SmEmpty{font-size:12.5px;font-weight:800;color:var(--sub,#64748b);text-align:center;padding:16px 6px}' +
-        '#v374SmHint{font-size:11.5px;font-weight:800;color:var(--sub,#64748b);margin:2px 2px 8px}';
+        '#v374SmHint{font-size:11.5px;font-weight:800;color:var(--sub,#64748b);margin:2px 2px 8px}' +
+        '.v374SmRepWrap{margin:10px 0 0}' +
+        '.v374SmReport{min-height:34px;padding:5px 12px;border-radius:999px;border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}' +
+        '#v374RepModal{position:fixed;inset:0;z-index:100140;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,12,16,.55);font-family:-apple-system,system-ui,"Noto Sans KR",Roboto,sans-serif}' +
+        '#v374RepModal[hidden]{display:none}' +
+        '#v374RepModal .v374rmCard{width:100%;max-width:360px;max-height:86vh;overflow:auto;box-sizing:border-box;border-radius:20px;background:#FFFFFF;color:#111318;padding:18px 16px 14px;box-shadow:0 20px 50px rgba(0,0,0,.28);border:1px solid rgba(17,24,39,.08)}' +
+        'html[data-theme="dark"] #v374RepModal .v374rmCard{background:#20242C;color:#F2F4F8;border-color:rgba(255,255,255,.12)}' +
+        '#v374RepModal .v374rmTtl{margin:0 0 12px;font-size:16px;font-weight:900;text-align:center;letter-spacing:-.2px}' +
+        '#v374RepModal label{display:block;font-size:11.5px;font-weight:900;margin:0 0 4px;color:#4B5563}' +
+        'html[data-theme="dark"] #v374RepModal label{color:#B9C0CC}' +
+        '#v374RepModal input[type="text"],#v374RepModal textarea{width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px 11px;border-radius:12px;border:1px solid rgba(17,24,39,.16);background:#F8F9FB;color:inherit;font-family:inherit;font-size:13px;font-weight:700}' +
+        'html[data-theme="dark"] #v374RepModal input[type="text"],html[data-theme="dark"] #v374RepModal textarea{background:#2B313C;border-color:rgba(255,255,255,.14)}' +
+        '#v374RepModal .v374rmSt{display:flex;gap:6px;margin:0 0 10px}' +
+        '#v374RepModal .v374rmSt button{flex:1 1 0;min-height:40px;border-radius:12px;border:1px solid rgba(17,24,39,.14);background:#F8F9FB;color:inherit;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}' +
+        '#v374RepModal .v374rmSt button.on{background:#FFD43B;border-color:#E09600;color:#2B2110}' +
+        '#v374RepModal .v374rmBtns{display:flex;gap:8px;margin-top:4px}' +
+        '#v374RepModal .v374rmBtns button{flex:1 1 0;min-height:46px;border-radius:14px;border:1px solid rgba(17,24,39,.12);background:#F6F7F9;color:inherit;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}' +
+        '#v374RepModal .v374rmBtns button.pri{background:linear-gradient(135deg,#FFD43B,#F0A500);border-color:#E09600;color:#2B2110}' +
+        '#v374Toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:100150;margin:0 auto;max-width:420px;padding:10px 14px;border-radius:14px;background:rgba(17,19,24,.92);color:#F2F4F8;font-family:-apple-system,system-ui,"Noto Sans KR",Roboto,sans-serif;font-size:12.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease}' +
+        '#v374Toast.on{opacity:1}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) { }
   }
@@ -170,13 +205,75 @@
       (a.iata === 'BKK' ? '<p class="v374SmMemo">📝 ' + esc(BKK_MEMO) + '</p>' : '');
     var acts = '<div class="v374SmActs"><button type="button" data-v215-act="map" data-v215-q="' + esc((a.name_en || a.name_ko || a.iata) + ' smoking area') + '">' + esc(tr('mapBtn')) + '</button>';
     if (a.source_url) acts += '<button type="button" class="v374SmSource" data-v374-official="' + esc(a.source_url) + '">' + esc(tr('srcBtn')) + '</button>';
+    acts += '<button type="button" class="v374SmReport" data-v374-report="' + esc(a.iata) + '">' + esc(tr('reportBtn')) + '</button>';
     acts += '</div>';
     return '<div class="v374SmAir" data-v374-air="' + esc(a.iata) + '" data-v374-status="' + esc(a.status) + '" data-v374-cc="' + esc(a.country_code || '') + '">' + body + acts + '</div>';
   }
+  /* v379 ⑪: 한국어 별칭·표기 변형 — 나트랑↔냐짱 · 깜란↔깜라인 · 수완나폼↔수완나품 · 푸켓↔푸껫 등 */
+  var ALIASES = {
+    ICN:['인천','인천공항','서울','한국','incheon'], GMP:['김포','서울','서울김포','gimpo'], PUS:['김해','부산','gimhae'], CJU:['제주','jeju'],
+    NRT:['도쿄','동경','나리타','tokyo','narita'], HND:['도쿄','동경','하네다','tokyo','haneda'], KIX:['오사카','간사이','osaka','kansai'],
+    FUK:['후쿠오카','후쿠오까','fukuoka'], CTS:['삿포로','신치토세','홋카이도','sapporo','hokkaido'], NGO:['나고야','주부','chubu','nagoya'],
+    HAN:['하노이','노이바이','hanoi'], SGN:['호치민','호찌민','사이공','tan son nhat','ho chi minh','saigon'], DAD:['다낭','da nang'],
+    CXR:['나트랑','냐짱','냐쨩','냐짱공항','깜란','깜라인','캄란','캄라인','cam ranh','nha trang'], PQC:['푸꾸옥','푸쿽','phu quoc'],
+    BKK:['방콕','수완나품','수완나폼','수안나품','수완나폼','쑤완나품','bangkok','suvarnabhumi'], DMK:['방콕','돈므앙','돈무앙','돈므엉','don mueang','bangkok'],
+    HKT:['푸켓','푸껫','phuket'], CNX:['치앙마이','chiang mai'],
+    TPE:['타이베이','대만','타오위안','taipei','taoyuan'], HKG:['홍콩','hong kong'], SIN:['싱가포르','창이','singapore','changi'],
+    KUL:['쿠알라룸푸르','쿠알라','kuala lumpur','klia'], CGK:['자카르타','수카르노','jakarta'], DPS:['발리','덴파사르','응우라라이','bali','denpasar'],
+    MNL:['마닐라','니노이','manila'], PEK:['베이징','북경','서우두','beijing'], PKX:['베이징','북경','다싱','beijing','daxing'],
+    PVG:['상하이','상해','푸둥','shanghai','pudong'], SHA:['상하이','상해','훙차오','홍차오','shanghai','hongqiao'], CAN:['광저우','광주','guangzhou','canton'],
+    DXB:['두바이','dubai'], DOH:['도하','하마드','doha','qatar','카타르'], AUH:['아부다비','자예드','abu dhabi'], DEL:['델리','뉴델리','delhi'], BOM:['뭄바이','봄베이','mumbai'], BLR:['벵갈루루','방갈로르','bangalore','bengaluru'],
+    FRA:['프랑크푸르트','frankfurt'], MUC:['뮌헨','munich'], BER:['베를린','berlin'], DUS:['뒤셀도르프','뒤셀돌프','dusseldorf'],
+    CDG:['파리','샤를드골','샤를 드골','파리공항','paris'], ORY:['파리','오를리','paris','orly'], NCE:['니스','nice'],
+    LHR:['런던','히드로','히드로공항','london','heathrow'], LGW:['런던','개트윅','가트윅','london','gatwick'], MAN:['맨체스터','manchester'],
+    AMS:['암스테르담','스키폴','amsterdam','schiphol'], ZRH:['취리히','zurich'], GVA:['제네바','geneva'], VIE:['비엔나','빈','오스트리아','vienna','wien'],
+    FCO:['로마','피우미치노','rome','fiumicino'], MXP:['밀라노','말펜사','milan','malpensa'], VCE:['베네치아','베니스','venice'],
+    MAD:['마드리드','바라하스','madrid'], BCN:['바르셀로나','엘프라트','barcelona'], LIS:['리스본','리스봉','lisbon'],
+    IST:['이스탄불','istanbul'], SAW:['이스탄불','사비하','istanbul','sabiha'], AYT:['안탈리아','antalya'], ATH:['아테네','athens'],
+    PRG:['프라하','prague'], BUD:['부다페스트','budapest'], WAW:['바르샤바','warsaw','warszawa'], CPH:['코펜하겐','copenhagen'], ARN:['스톡홀름','stockholm'], OSL:['오슬로','oslo'], HEL:['헬싱키','helsinki'], SVO:['모스크바','셰레메티예보','moscow'],
+    LAS:['라스베이거스','라스베가스','las vegas'], MIA:['마이애미','miami'], TPA:['탬파','tampa'], BNA:['내슈빌','nashville'],
+    LAX:['로스앤젤레스','엘에이','los angeles'], GPT:['걸프포트','gulfport'], JFK:['뉴욕','케네디','new york','jfk'], EWR:['뉴욕','뉴어크','뉴저지','new york','newark'],
+    ORD:['시카고','오헤어','chicago','ohare'], ATL:['애틀랜타','애틀란타','atlanta'], SFO:['샌프란시스코','샌프란','san francisco'], SEA:['시애틀','seattle'], DEN:['덴버','denver'],
+    DFW:['댈러스','달라스','포트워스','dallas'], IAH:['휴스턴','houston'], IAD:['워싱턴','덜레스','washington','dulles'], BOS:['보스턴','boston'], HNL:['호놀룰루','하와이','honolulu','hawaii'],
+    SLC:['솔트레이크','salt lake'], DTW:['디트로이트','detroit'], MSP:['미니애폴리스','minneapolis'], YYZ:['토론토','toronto'], YVR:['밴쿠버','vancouver'], YUL:['몬트리올','montreal'],
+    MEX:['멕시코시티','멕시코','mexico city'], CUN:['칸쿤','cancun'], GRU:['상파울루','상파울로','sao paulo'], EZE:['부에노스아이레스','부에노스','buenos aires'], SCL:['산티아고','santiago'], BOG:['보고타','bogota'], LIM:['리마','lima'],
+    GUM:['괌','guam'], SPN:['사이판','saipan'], SYD:['시드니','sydney'], MEL:['멜버른','멜번','melbourne'], BNE:['브리즈번','brisbane'], PER:['퍼스','perth'], CNS:['케언스','cairns'], OOL:['골드코스트','gold coast'],
+    AKL:['오클랜드','auckland'], CHC:['크라이스트처치','christchurch'], ZQN:['퀸스타운','queenstown'], NAN:['나디','피지','nadi','fiji'], PPT:['타히티','파아','tahiti'], ROR:['팔라우','palau'],
+    CAI:['카이로','cairo'], ADD:['아디스아바바','에티오피아','addis ababa'], JNB:['요하네스버그','johannesburg'], CPT:['케이프타운','cape town'], CMN:['카사블랑카','모로코','casablanca'],
+    /* 목록에 아직 없는 공항 — 별칭만 맞아도 '검색 결과 없음' 대신 제보 버튼을 쓰게 한다 */
+    CEB:['세부','막탄','cebu','mactan'], MPH:['보라카이','칼리보','boracay','kalibo'], KLO:['보라카이','카티클란','kalibo','caticlan']
+  };
+  function normQ(v) {
+    return String(v == null ? '' : v).toLowerCase()
+      .replace(/[\s\-_.'’()\u00b7,/]/g, '')
+      .replace(/폼/g, '품').replace(/껫/g, '켓').replace(/찌/g, '치').replace(/빠/g, '파');
+  }
+  function hayOf(a) {
+    var al = ALIASES[a.iata] || [];
+    return normQ([a.iata, a.name_ko, a.name_en, a.country_ko, a.country_code, a.region, a.locations_ko || '', a.e_cig_note_ko || ''].concat(al).join(' '));
+  }
   function matchAirport(a, q) {
     if (!q) return true;
-    var s = [a.iata, a.name_ko, a.name_en, a.country_ko, a.country_code, a.region, statusLabel(a), a.status, a.locations_ko, a.e_cig_note_ko].join(' ').toLowerCase();
-    return s.indexOf(q) >= 0;
+    var raw = String(q || '').trim(); if (!raw) return true;
+    var h = hayOf(a);
+    var nq = normQ(raw);
+    if (nq && h.indexOf(nq) >= 0) return true;
+    var toks = raw.split(/\s+/).map(normQ).filter(function (x) { return !!x; });
+    if (toks.length > 1) {
+      var all = true;
+      for (var i = 0; i < toks.length; i++) { if (h.indexOf(toks[i]) < 0) { all = false; break; } }
+      if (all) return true;
+    }
+    return false;
+  }
+  function bestMatch(q) {
+    var raw = String(q || '').trim(); if (!raw) return null;
+    var d = data(); var arr = d.airports || [];
+    var exact = null;
+    for (var i = 0; i < arr.length; i++) { if (arr[i] && String(arr[i].iata || '').toUpperCase() === raw.toUpperCase()) { exact = arr[i]; break; } }
+    if (exact) return exact;
+    for (var j = 0; j < arr.length; j++) { if (arr[j] && matchAirport(arr[j], raw)) return arr[j]; }
+    return null;
   }
 
   function regionHtml(grp, rg) {
@@ -193,7 +290,7 @@
         '<span class="v374SmFlag">' + esc(meta.flag) + '</span><span>' + esc(meta.name) + '</span><span class="v374SmCnt">' + list.length + '</span><span class="v374SmArr">▸</span></button>' +
         '<div class="v374SmCBody"' + (open ? '' : ' hidden') + '>' + body + '</div></div>';
     }
-    return any ? h : '<div id="v374SmEmpty">' + esc(tr('noMatch')) + '</div>';
+    return any ? h : '<div id="v374SmEmpty">' + esc(tr('noMatch')) + '<div class="v374SmRepWrap"><button type="button" class="v374SmReport" data-v374-report="">' + esc(tr('reportBtn')) + '</button></div></div>';
   }
   function matchesHtml(q) {
     var h = '';
@@ -218,7 +315,7 @@
           '<div class="v374SmCBody">' + body + '</div></div>';
       }
     }
-    return h || '<div id="v374SmEmpty">' + esc(tr('noMatch')) + '</div>';
+    return h || ('<div id="v374SmEmpty">' + esc(tr('noMatch')) + '<div class="v374SmRepWrap"><button type="button" class="v374SmReport" data-v374-report="">' + esc(tr('reportBtn')) + '</button></div></div>');
   }
   function countMatches(rg, q) {
     var arr = africaList(); if (rg !== 'africa') { var d = data(); arr = (d.airports || []); }
@@ -267,6 +364,123 @@
     } catch (e) { return false; }
   }
 
+  /* ---------- v379 ⑪: 위치 제보 (로컬 큐 + /community/report 최선 시도) ---------- */
+  var LS_REPORTS = 'jb379_airport_reports_v1';
+  var repT = 0;
+  function toast(msg) {
+    try {
+      var e = el('v374Toast');
+      if (!e) { e = document.createElement('div'); e.id = 'v374Toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
+      e.textContent = String(msg || ''); e.classList.add('on');
+      try { clearTimeout(repT); } catch (e0) { }
+      repT = setTimeout(function () { try { e.classList.remove('on'); } catch (e1) { } }, 2200);
+    } catch (e2) { }
+  }
+  function reports() {
+    try { var a = JSON.parse(localStorage.getItem(LS_REPORTS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function saveReports(list) { try { localStorage.setItem(LS_REPORTS, JSON.stringify((list || []).slice(-200))); } catch (e) { } }
+  function reportState() { return { open: !!(el('v374RepModal') && !el('v374RepModal').hidden), status: repStatus, airport: repAirport, desc: repDesc, note: repNote }; }
+  var repStatus = 'yes', repAirport = '', repDesc = '', repNote = '', repIata = '';
+  function injectReportCss() { injectCss(); }
+  function openReport(iata, q) {
+    try {
+      injectReportCss();
+      var m = el('v374RepModal');
+      if (!m) {
+        m = document.createElement('div'); m.id = 'v374RepModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+        m.innerHTML = '<div class="v374rmCard"><h3 class="v374rmTtl"></h3>' +
+          '<label for="v374RepAir"></label><input id="v374RepAir" type="text" maxlength="60" autocomplete="off">' +
+          '<label></label><div class="v374rmSt" id="v374RepSt">' +
+          '<button type="button" data-v374-repst="yes"></button><button type="button" data-v374-repst="closed"></button><button type="button" data-v374-repst="moved"></button></div>' +
+          '<label for="v374RepDesc"></label><input id="v374RepDesc" type="text" maxlength="100" autocomplete="off">' +
+          '<label for="v374RepNote"></label><textarea id="v374RepNote" rows="2" maxlength="200"></textarea>' +
+          '<div class="v374rmBtns"><button type="button" class="v374rmCancel"></button><button type="button" class="pri v374rmOk"></button></div></div>';
+        document.body.appendChild(m);
+        var stWrap = m.querySelector('#v374RepSt');
+        stWrap.addEventListener('click', function (ev) {
+          var b = ev && ev.target && ev.target.closest ? ev.target.closest('[data-v374-repst]') : null; if (!b) return;
+          repStatus = String(b.getAttribute('data-v374-repst') || 'yes'); paintReport();
+        });
+        m.querySelector('.v374rmCancel').addEventListener('click', function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) { } closeReport(); });
+        m.querySelector('.v374rmOk').addEventListener('click', function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) { } submitReport(); });
+        m.addEventListener('click', function (ev) { if (ev && ev.target === m) closeReport(); });
+      }
+      var matched = iata ? bestMatch(iata) : bestMatch(q);
+      repIata = iata ? String(iata) : (matched ? String(matched.iata || '') : '');
+      repAirport = matched ? String(matched.name_ko || matched.iata || '') : String(q || '');
+      repDesc = ''; repNote = ''; repStatus = iata ? 'yes' : 'yes';
+      m.querySelector('.v374rmTtl').textContent = tr('reportTitle');
+      m.querySelector('label[for="v374RepAir"]').textContent = tr('rAirport');
+      m.querySelector('#v374RepAir').value = repAirport;
+      var labs = m.querySelectorAll('label'); if (labs && labs[1]) labs[1].textContent = tr('rStatus');
+      if (labs && labs[2]) labs[2].textContent = tr('rDesc');
+      if (labs && labs[3]) labs[3].textContent = tr('rNote');
+      var btns = m.querySelectorAll('#v374RepSt [data-v374-repst]');
+      var keys = { yes: 'rYes', closed: 'rClosed', moved: 'rMoved' };
+      for (var i = 0; i < btns.length; i++) { var k = btns[i].getAttribute('data-v374-repst'); btns[i].textContent = tr(keys[k] || 'rYes'); }
+      m.querySelector('#v374RepDesc').value = ''; m.querySelector('#v374RepNote').value = '';
+      m.querySelector('.v374rmCancel').textContent = tr('rCancel');
+      m.querySelector('.v374rmOk').textContent = tr('rSubmit');
+      paintReport();
+      m.hidden = false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function paintReport() {
+    try {
+      var m = el('v374RepModal'); if (!m) return;
+      var btns = m.querySelectorAll('#v374RepSt [data-v374-repst]');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-v374-repst') === repStatus);
+    } catch (e) { }
+  }
+  function closeReport() { try { var m = el('v374RepModal'); if (m) m.hidden = true; } catch (e) { } return true; }
+  function submitReport() {
+    try {
+      var m = el('v374RepModal'); if (!m) return false;
+      var air = String((m.querySelector('#v374RepAir') || {}).value || '').trim();
+      var desc = String((m.querySelector('#v374RepDesc') || {}).value || '').trim();
+      var note = String((m.querySelector('#v374RepNote') || {}).value || '').trim();
+      if (!air || !desc) { toast(tr('rNeed')); return false; }
+      repAirport = air; repDesc = desc; repNote = note;
+      var entry = { at: Date.now(), iata: repIata, airport: air, status: repStatus, desc: desc, note: note, q: QUERY || '' };
+      var list = reports(); list.push(entry); saveReports(list);
+      closeReport();
+      toast(tr('rDone'));
+      /* 최선 시도: 워커 /community/report 로도 보낸다 (없거나 실패해도 로컬 큐에 남는다) */
+      try {
+        var base = String(window.JB_CH3_API_BASE || 'https://june-bee-ai.junseongwon544.workers.dev/ch3');
+        var comm = base.replace(/\/ch3\/?$/, '') + '/community/report';
+        var hdr = { 'Content-Type': 'application/json' };
+        try { if (typeof window.jb283WorkerHeaders === 'function') hdr = window.jb283WorkerHeaders(comm, hdr); } catch (eH) { }
+        if (typeof fetch === 'function') {
+          fetch(comm, { method: 'POST', headers: hdr, body: JSON.stringify({ kind: 'airport_smoking', iata: entry.iata, airport: entry.airport, status: entry.status, desc: entry.desc, note: entry.note }) }).catch(function () { });
+        }
+      } catch (eP) { }
+      return true;
+    } catch (e) { return false; }
+  }
+  /* AI 최신 안내 — 검색어가 검증 공항과 이어지면 그 카드 내용을 문맥으로 넣어 모순된 답을 막는다 */
+  function askAi(sc) {
+    try {
+      var q = sc.querySelector('#v215SmokeQ'); var v = q ? String(q.value || '').trim() : '';
+      var ans = sc.querySelector('#v215SmokeAiAns');
+      var jb = window.jb215;
+      if (!v) { try { if (jb && typeof jb.t === 'function') toast(jb.t('smokePh')); } catch (e0) { } return false; }
+      var matched = bestMatch(v);
+      var question = '';
+      try { question = (jb && typeof jb.t === 'function') ? String(jb.t('smokeAskAi', { a: v }) || '') : ''; } catch (e1) { }
+      if (!question) question = v + ' airport smoking area latest info';
+      if (matched) {
+        var loc = String(matched.locations_ko || '');
+        var ctx = tr('ctxPrefix', { d: String(matched.verified_at || '2026-12') }) + matched.iata + ' ' + (matched.name_ko || '') + ' — ' + String((statusLabel(matched) && (statusLabel(matched).ko || statusLabel(matched))) || matched.status || '') + ' · ' + loc + '\n' + tr('ctxAsk');
+        question = question + '\n' + ctx;
+      }
+      if (jb && typeof jb.aiAsk === 'function') { jb.aiAsk(question, ans); return true; }
+      return false;
+    } catch (e) { return false; }
+  }
+
   /* ---------- 이벤트 ---------- */
   function wire(sc) {
     if (sc.__v374smWire) return; sc.__v374smWire = true;
@@ -295,6 +509,20 @@
           try { wrap.classList.toggle('open', !!OPEN_CC[key]); } catch (e0) { }
           var bd = wrap.querySelector('.v374SmCBody'); if (bd) bd.hidden = !OPEN_CC[key];
           cb.setAttribute('aria-expanded', OPEN_CC[key] ? 'true' : 'false');
+          return;
+        }
+        var rb2 = tg && tg.closest ? tg.closest('[data-v374-report]') : null;
+        if (rb2) {
+          ev.preventDefault(); ev.stopPropagation();
+          var iata = String(rb2.getAttribute('data-v374-report') || '');
+          var qq = sc.querySelector('#v215SmokeQ'); var qv = qq ? String(qq.value || '').trim() : '';
+          openReport(iata, qv);
+          return;
+        }
+        var aiBtn = tg && tg.closest ? tg.closest('[data-v215-act="smokeAi"]') : null;
+        if (aiBtn) {
+          ev.preventDefault(); ev.stopPropagation();
+          askAi(sc);
           return;
         }
         var ob = tg && tg.closest ? tg.closest('[data-v374-official]') : null;
@@ -418,6 +646,21 @@
     groups: groups, all: allMain, bonusAfrica: bonusAfrica, statusLabel: statusLabel, BKK_MEMO: BKK_MEMO,
     decorate: decorate, region: region, toggleCountry: toggleCountry, search: search,
     expandAll: expandAll, collapseAll: collapseAll, swipeRegion: swipeRegion,
-    state: function () { return { region: OPEN_REGION, cc: OPEN_CC, q: QUERY }; }
+    state: function () { return { region: OPEN_REGION, cc: OPEN_CC, q: QUERY }; },
+    /* v379 ⑪: 별칭·표기 변형 검색 + 위치 제보 + AI 문맥 */
+    ALIASES: ALIASES, normQ: normQ, matchAirport: matchAirport, bestMatch: bestMatch,
+    askQuestion: function (q) {
+      var m = bestMatch(q); if (!m) return '';
+      var sl = statusLabel(m); var stt = (sl && typeof sl === 'object') ? (sl.ko || '') : String(sl || m.status || '');
+      return tr('ctxPrefix', { d: String(m.verified_at || '2026-12') }) + m.iata + ' ' + (m.name_ko || '') + ' — ' + stt + ' · ' + String(m.locations_ko || '') + '\n' + tr('ctxAsk');
+    },
+    openReport: openReport, closeReport: closeReport, submitReport: submitReport, reports: reports, LS_REPORTS: LS_REPORTS,
+    reportState: reportState,
+    setReportFields: function (air, status, desc, note) {
+      repAirport = String(air || ''); repStatus = String(status || 'yes'); repDesc = String(desc || ''); repNote = String(note || '');
+      try { var m = el('v374RepModal'); if (m) { m.querySelector('#v374RepAir').value = repAirport; m.querySelector('#v374RepDesc').value = repDesc; m.querySelector('#v374RepNote').value = repNote; paintReport(); } } catch (e) { }
+      return true;
+    },
+    toast: toast
   };
 })();

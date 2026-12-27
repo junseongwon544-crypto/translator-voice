@@ -72,7 +72,9 @@
   var _tutorLast = null;
   function syncTutor(){
     try{
-      var on = isUserGeminiKeyConnected();
+      /* v379 ⑦: AI 튜터 아이콘은 항상 표시 — 실행 차단(개인 API 키 · 첫 3일 체험)은 v379-tutor.js 가 맡는다 */
+      if(window.jb379Tutor && typeof window.jb379Tutor.sync === 'function'){ window.jb379Tutor.sync(); return true; }
+      var on = true;
       if(_tutorLast === on) return on;
       _tutorLast = on;
       try{ window.JB_TUTOR_ENABLED = !!on; }catch(e0){}
@@ -272,24 +274,14 @@
       window.jb356SheetItems = function(defId){
         var out = orig.apply(this, arguments);
         if(defId === 'v210AirFolder' && out && out.length){
+          /* v379 ⑫: 공항 혼잡도 타일은 상단 골드 [공항 혼잡도 열기] 하나로 합침 — 중복 타일을 다시 끼워 넣지 않는다 */
           try{
-            var airportItem = null;
-            for(var i = 0; i < out.length; i++){ if(out[i] && out[i].id === 'airport') airportItem = out[i]; }
-            if(!airportItem){
-              var lab = ''; try{ if(window.jb215 && typeof window.jb215.t === 'function') lab = String(window.jb215.t('q_airport') || '공항 혼잡도'); }catch(e0){}
-              lab = String(lab || '공항 혼잡도').replace(/^[^\w가-힣]+/, '').trim() || '공항 혼잡도';
-              airportItem = {
-                id: 'airport', ico: '🛫', lab: lab,
-                run: function(){ return openAirportCongestion(); }
-              };
-            }
             var rest = [];
-            for(var j = 0; j < out.length; j++){ if(out[j] && out[j].id === 'airport') continue; if(out[j] && out[j].id === 'smoke') continue; rest.push(out[j]); }
+            for(var j = 0; j < out.length; j++){ if(out[j] && (out[j].id === 'airport' || out[j].id === 'smoke')) continue; rest.push(out[j]); }
             var smoke = null;
             for(var k = 0; k < out.length; k++){ if(out[k] && out[k].id === 'smoke') smoke = out[k]; }
-            var res = [airportItem].concat(rest);
-            if(smoke) res.push(smoke);
-            return res;
+            if(smoke) rest.push(smoke);
+            return rest;
           }catch(e){ return out; }
         }
         return out;

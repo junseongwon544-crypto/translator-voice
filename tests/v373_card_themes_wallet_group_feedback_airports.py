@@ -42,10 +42,10 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 373 · index 용량 · 미러 · esprima · 공지 · 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 378 · versionName "1.0.178"',
-      re.search(r'versionCode\s*=\s*378\b', GRADLE_TXT) is not None and 'versionName = "1.0.178"' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.178 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.173 잔존 0',
-      html.count('June bee Version 1.0.178') == 2 and "var V265_VERSION = '1.0.' + '178', V265_VERSION_CODE = 378;" in html
+check('⓪-1 build.gradle.kts versionCode 379 · versionName "1.0.179"',
+      re.search(r'versionCode\s*=\s*379\b', GRADLE_TXT) is not None and 'versionName = "1.0.179"' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.179 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.173 잔존 0',
+      html.count('June bee Version 1.0.179') == 2 and "var V265_VERSION = '1.0.' + '179', V265_VERSION_CODE = 379;" in html
       and '1.0.175' not in html)
 size = os.path.getsize(INDEX)
 check('⓪-3 index.html ≤ 4,290,000 B (%d B) · v373 script 태그 0 (v373Loader 로)' % size,
@@ -71,11 +71,11 @@ except Exception as e:
     check('⓪-6 esprima 구문 검사', False, str(e))
 nb = re.search(r"noticeBody:\{ko:'(.*?)'\}", NOTICES, re.S)
 check('⓪-7 notices.js 최상단 v377 공지 · 다음 v375·v373 이력 · 7개 국어(비한국어 한글 0)',
-      bool(nb) and nb.group(1).startswith('<div class="ncard"><b class="nttl">June bee v378 업데이트</b>')
+      bool(nb) and nb.group(1).startswith('<div class="ncard"><b class="nttl">June bee v379 업데이트</b>')
       and '<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>' in nb.group(1))
 # 7개 국어 v374 카드 존재 + 비한국어 한글 0 (v373 카드도 이력으로 유지)
 ok7 = True; det7 = []
-for lg, ttl in [('ko','June bee v378 업데이트'),('en','June bee v378 Update'),('ja','June bee v378 アップデート'),('zh','June bee v378 更新'),('th','June bee v378 อัปเดต'),('vi','June bee v378 cập nhật'),('es','June bee v378 actualización')]:
+for lg, ttl in [('ko','June bee v379 업데이트'),('en','June bee v379 Update'),('ja','June bee v379 アップデート'),('zh','June bee v379 更新'),('th','June bee v379 อัปเดต'),('vi','June bee v379 cập nhật'),('es','June bee v379 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i+7000]
@@ -187,9 +187,11 @@ check('④-6 커뮤니티 0/3 즉시 갱신 + 분리 — 게시 기록(jb373_pos
       and "var DAILY_EL = { board:'v276BoardDaily', qa:'v276QaDaily', diary:'v276DiaryDaily' };" in FX
       and 'function notePost(kind, at)' in FX and 'function countFor(kind)' in FX and 'Storage.prototype.setItem = function(k, v)' in FX
       and 'notePostServer(j.item.kind || \'\', j.item.at || Date.now())' in CT and 'function notePostServer(kind, at)' in CT)
-check('④-7 공항·혼잡도 순서 — AIR_ITEMS 첫 항목 airport(출국장·보안검색 혼잡도) · smoke 맨 뒤 · patchAirSheetOrder 래퍼(보강) · jb215.run(airport)',
-      "var AIR_ITEMS = [\n    { id:'airport', ico:'🛫' }," in V356F and "{ id:'v356Deals', ico:'🔥' }, { id:'smoke', ico:'🚬' }" in V356F
-      and 'function patchAirSheetOrder()' in FX and "if(String(id) === 'airport') return openAirportCongestion();" in FX)
+check('④-7 [v379] 공항·혼잡도 순서 — AIR_ITEMS 첫 항목 immStrict · airport 중복 타일 제거(상단 골드 [공항 혼잡도 열기] 하나) · smoke 맨 뒤 · patchAirSheetOrder 래퍼 · jb215.run(airport)',
+      "var AIR_ITEMS = [\n    { id:'immStrict', ico:'🛂' }," in V356F and "{ id:'v356Deals', ico:'🔥' }, { id:'smoke', ico:'🚬' }" in V356F
+      and "id:'airport'" not in V356F.split('var AIR_ITEMS')[1].split('];')[0]
+      and 'function patchAirSheetOrder()' in FX and "if(String(id) === 'airport') return openAirportCongestion();" in FX
+      and "out[j].id === 'airport' || out[j].id === 'smoke'" in FX)
 check('④-8 레스토랑에 공항 레스토랑 섹션 — ensureAirRestSection: v347Sheet.current()==v205RestFolder 일 때 #v373AirRest 추가 · 공항칩 + 지도 검색',
       'function ensureAirRestSection()' in FX and "d.id = 'v373AirRest'" in FX and "window.jb347Sheet.current() !== 'v205RestFolder'" in FX
       and "airRestHead:{ko:'🛫 공항 레스토랑 안내'" in FX and 'maps/search/?api=1&query=' in FX)
@@ -519,14 +521,14 @@ try:
         pg.wait_for_timeout(700)
 
         # ---------- 8. AI 튜터 — Gemini 키 연결 시 자동 오픈 ----------
-        pg.evaluate("() => { try{ localStorage.removeItem('ai_key_gemini'); localStorage.removeItem('gemini_key_v1'); }catch(e){} window.jb373.syncTutor(); }")
+        pg.evaluate("() => { try{ localStorage.removeItem('ai_key_gemini'); localStorage.removeItem('gemini_key_v1'); localStorage.setItem('jb379_tutor_first_v1', String(Date.now() - 4 * 86400000)); }catch(e){} window.jb373.syncTutor(); }")
         pg.wait_for_timeout(250)
         TUT0 = J(pg, "(function(){ var c=document.getElementById('v265CallCell'); return { on: !!window.JB_TUTOR_ENABLED, vis: !!(c && c.getBoundingClientRect().width>0), fn: typeof window.isUserGeminiKeyConnected }; })()")
         pg.evaluate("() => { localStorage.setItem('ai_key_gemini','AIza-test-key-v373'); window.jb373.syncTutor(); }")
         pg.wait_for_timeout(300)
         TUT1 = J(pg, "(function(){ var c=document.getElementById('v265CallCell'); var b=document.getElementById('v265CallBtn'); return { on: !!window.JB_TUTOR_ENABLED, conn: window.isUserGeminiKeyConnected(), vis: !!(c && c.getBoundingClientRect().width>0), btnVis: !!(b && b.getBoundingClientRect().width>0) }; })()")
-        check('R21 AI 튜터 — 키 없을 때 숨김(JB_TUTOR_ENABLED false) → 무료 Gemini 키 연결 순간 자동 표시(#v265CallCell/#v265CallBtn 보임 · isUserGeminiKeyConnected true)',
-              TUT0['on'] is False and TUT0['vis'] is False and TUT1['on'] is True and TUT1['conn'] is True and TUT1['vis'] and TUT1['btnVis'], (TUT0, TUT1))
+        check('R21 [v379] AI 튜터 아이콘 항상 표시 — 키 없으면 실행만 막힘(JB_TUTOR_ENABLED false · 아이콘 보임) → 무료 Gemini 키 연결 순간 허용(JB_TUTOR_ENABLED true · isUserGeminiKeyConnected true)',
+              TUT0['on'] is False and TUT0['vis'] is True and TUT1['on'] is True and TUT1['conn'] is True and TUT1['vis'] and TUT1['btnVis'], (TUT0, TUT1))
         # 기기 기본 STT(0원) 우선 보장: 본인 Deepgram 키 없으면 setTutorListen(true) 차단
         pg.evaluate("() => { window.__calls = []; if(window.AndroidNative && window.AndroidNative.setTutorListen) window.AndroidNative.setTutorListen(true, 1400); if(window.AndroidNative && window.AndroidNative.setTutorBasic) window.AndroidNative.setTutorBasic(false); }")
         pg.wait_for_timeout(200)
@@ -536,7 +538,7 @@ try:
         pg.evaluate("() => { localStorage.removeItem('ai_key_gemini'); window.jb373.syncTutor(); }")
         pg.wait_for_timeout(200)
         TUT3 = J(pg, "(function(){ var c=document.getElementById('v265CallCell'); return { on: !!window.JB_TUTOR_ENABLED, vis: !!(c && c.getBoundingClientRect().width>0) }; })()")
-        check('R23 키를 지우면 다시 숨김', TUT3['on'] is False and TUT3['vis'] is False, TUT3)
+        check('R23 [v379] 키를 지우면 실행만 다시 차단(JB_TUTOR_ENABLED false)되고 아이콘은 계속 보임', TUT3['on'] is False and TUT3['vis'] is True, TUT3)
 
         # ---------- 9. 비밀리에 피드백 8종 (브라우저) ----------
         # 9-1 사용설명서 스크롤 잠금
@@ -593,8 +595,9 @@ try:
         pg.evaluate("() => { try{ window.jb347Sheet.open('v210AirToggle'); }catch(e){} }")
         pg.wait_for_timeout(650)
         AS = J(pg, "(function(){ var cards=Array.from(document.querySelectorAll('#v347Sheet .v347qcard')); return { open: !!(document.getElementById('v347SheetRoot')&&document.getElementById('v347SheetRoot').classList.contains('show')), ids: cards.map(function(c){ return c.getAttribute('data-v347-item'); }), labs: cards.map(function(c){ return (c.querySelector('.v347qlab')||{}).textContent||''; }), top: (document.getElementById('v347SheetTopAct')||{}).textContent||'' }; })()")
-        check('R31 공항·혼잡도 시트 — 첫 타일 = airport(공항 혼잡도) · 흡연실(smoke)은 맨 뒤 · 상단 골드 [공항 혼잡도 열기]',
-              AS['open'] and AS['ids'] and [x for x in AS['ids'] if x][0] == 'airport' and AS['ids'][-1] == 'smoke' and '공항 혼잡도' in AS['top'], AS)
+        ASD = [x for x in AS['ids'] if x]
+        check('R31 [v379] 공항·혼잡도 시트 — 중복 airport 타일 없음 · 첫 타일 immStrict · 흡연실(smoke)은 맨 뒤 · 상단 골드 [공항 혼잡도 열기] 하나',
+              AS['open'] and ASD and 'airport' not in ASD and ASD[0] == 'immStrict' and ASD[-1] == 'smoke' and AS['top'].strip() == '공항 혼잡도 열기' and ASD.count('smoke') == 1, AS)
         pg.screenshot(path=os.path.join(SHOTS, 'v373_390_dark_air_sheet_order.png'))
         pg.evaluate("() => { try{ window.jb347Sheet.close(); }catch(e){} }")
         pg.wait_for_timeout(300)
@@ -647,7 +650,8 @@ try:
         pg2.evaluate("() => { try{ window.jb347Sheet.open('v210AirToggle'); }catch(e){} }")
         pg2.wait_for_timeout(800)
         A2 = J(pg2, "(function(){ var cards=Array.from(document.querySelectorAll('#v347Sheet .v347qcard')); return { open: !!(document.getElementById('v347SheetRoot')&&document.getElementById('v347SheetRoot').classList.contains('show')), ids: cards.map(function(c){ return c.getAttribute('data-v347-item'); }).filter(Boolean) }; })()")
-        check('R36 메인 위 공항·혼잡도 시트 — 열림 · 첫 타일 airport · 마지막 타일 smoke', A2['open'] and A2['ids'] and A2['ids'][0] == 'airport' and A2['ids'][-1] == 'smoke', A2)
+        A2D = [x for x in A2['ids'] if x]
+        check('R36 [v379] 메인 위 공항·혼잡도 시트 — 열림 · airport 타일 없음(상단 카드 하나) · 첫 타일 immStrict · 마지막 타일 smoke', A2['open'] and A2D and 'airport' not in A2D and A2D[0] == 'immStrict' and A2D[-1] == 'smoke', A2)
         pg2.screenshot(path=os.path.join(SHOTS, 'v373_390_dark_air_sheet_order.png'))
         pg2.evaluate("() => { try{ window.jb347Sheet.close(); }catch(e){} }")
         pg2.wait_for_timeout(400)

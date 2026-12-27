@@ -1,5 +1,5 @@
 /* =====================================================================
-   v370 🤝 커뮤니티 「동행 · 번개」 2섹션 분리 · ⚡ 번개 36시간 제한 · 🐝 커뮤니티 선택 로그인
+   v370 🤝 커뮤니티 「동행 · 번개」 2섹션 분리 · ⚡ 번개 48시간 제한(v379) · 🐝 커뮤니티 선택 로그인
    ---------------------------------------------------------------------
    · 커뮤니티 허브 🤝 타일(#v276IcoMeet) → 선택 창(#v370MeetChooser)
        ① 🤝 동행 — BeeChat 연동 없는 게시글 보드 (모듈 #v370MeetBoard)
@@ -7,8 +7,8 @@
             저장소: 기존 커뮤니티 글 저장소(/community/posts · kind:'meet')
                     워커가 kind:'meet' 를 아직 모르면(bad_kind) 이 기기(jb370_meet_posts_v1)에 저장
        ② ⚡ 번개 — BeeChat 번개방 (v348-meet / 단체방 탭의 「동행·번개방」)
-   · ⚡ 번개 만들기 36시간 제한 — v348-meet.js 의 submitCreate 가 이 모듈의
-     window.jb370Meet.flashWindow(dateStr, timeStr, text) 로 판단한다(오늘·내일만 · 시각이 있으면 지금부터 36시간).
+   · ⚡ 번개 만들기 48시간 제한(v379) — v348-meet.js 의 submitCreate 가 이 모듈의
+     window.jb370Meet.flashWindow(dateStr, timeStr, text) 로 판단한다(지금부터 48시간 안 · 시각이 있으면 그 시각까지).
      안내 문구 T.limitMsg 7개 국어.
    · 🐝 커뮤니티 선택 로그인 — 앱에 BeeChat 세션(jb_ch3_session · Bearer)이 있으면
      커뮤니티(/community) 요청에 Authorization: Bearer sess_… 를 함께 보낸다 (window.jb283WorkerHeaders 래핑).
@@ -45,7 +45,7 @@
     secMeetTtl: { ko: '🤝 동행', en: '🤝 Meetups', ja: '🤝 同行', zh: '🤝 同行', th: '🤝 เดินทางด้วยกัน', vi: '🤝 Đồng hành', es: '🤝 Compañeros' },
     secMeetDesc: { ko: '날짜·지역·한 줄 내용으로 여행 친구 구하는 게시글', en: 'Post board — dates, place and a one-line message to find travel companions', ja: '日付・地域・ひとことで旅の仲間を探す掲示板', zh: '用日期、地区和一句话找旅行伙伴的帖子板', th: 'กระดานโพสต์หาเพื่อนร่วมทางด้วยวันที่ พื้นที่ และข้อความสั้น', vi: 'Bảng bài đăng tìm bạn đồng hành bằng ngày, khu vực và một dòng nội dung', es: 'Tablón de publicaciones con fecha, zona y una línea para buscar compañeros de viaje' },
     secFlashTtl: { ko: '⚡ 번개', en: '⚡ Flash', ja: '⚡ フラッシュ', zh: '⚡ 闪约', th: '⚡ นัดด่วน', vi: '⚡ Gặp gấp', es: '⚡ Quedada' },
-    secFlashDesc: { ko: '지금부터 36시간 안에 만나는 BeeChat 번개방', en: 'BeeChat flash rooms meeting within the next 36 hours', ja: '今から36時間以内に会う BeeChat フラッシュルーム', zh: '接下来36小时内见面的 BeeChat 闪约房间', th: 'ห้อง BeeChat นัดด่วนสำหรับนัดพบภายใน 36 ชั่วโมงข้างหน้า', vi: 'Phòng BeeChat gặp gấp cho cuộc hẹn trong 36 giờ tới', es: 'Salas BeeChat para encuentros en las próximas 36 horas' },
+    secFlashDesc: { ko: '지금부터 48시간 안에 만나는 BeeChat 번개방', en: 'BeeChat flash rooms meeting within the next 48 hours', ja: '今から48時間以内に会う BeeChat フラッシュルーム', zh: '接下来48小时内见面的 BeeChat 闪约房间', th: 'ห้อง BeeChat นัดด่วนสำหรับนัดพบภายใน 48 ชั่วโมงข้างหน้า', vi: 'Phòng BeeChat gặp gấp cho cuộc hẹn trong 48 giờ tới', es: 'Salas BeeChat para encuentros en las próximas 48 horas' },
     close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
     boardTitle: { ko: '🤝 동행', en: '🤝 Meetups', ja: '🤝 同行', zh: '🤝 同行', th: '🤝 เดินทางด้วยกัน', vi: '🤝 Đồng hành', es: '🤝 Compañeros' },
     boardLead: { ko: '함께 여행할 사람을 구해 보세요 · 날짜와 지역을 적어 올려요', en: 'Find travel companions · write the dates and place', ja: '一緒に旅する人を探しましょう · 日付と地域を書いて投稿', zh: '找一起旅行的伙伴 · 写上日期和地区再发布', th: 'หาเพื่อนร่วมทริป · เขียนวันที่และพื้นที่แล้วโพสต์', vi: 'Tìm bạn đồng hành · ghi ngày và khu vực rồi đăng', es: 'Busca compañeros de viaje · escribe fechas y lugar y publica' },
@@ -69,9 +69,9 @@
     loading: { ko: '불러오는 중…', en: 'Loading…', ja: '読み込み中…', zh: '加载中…', th: 'กำลังโหลด…', vi: 'Đang tải…', es: 'Cargando…' },
     errList: { ko: '동행 글을 불러오지 못했어요', en: 'Could not load meetup posts', ja: '同行の投稿を読み込めませんでした', zh: '无法加载同行帖', th: 'โหลดโพสต์เดินทางด้วยกันไม่ได้', vi: 'Không tải được bài đồng hành', es: 'No se pudieron cargar las publicaciones' },
     localNote: { ko: '서버 연결 준비 중 · 이 기기에 저장된 글만 보여요', en: 'Server not ready · showing posts saved on this device', ja: 'サーバー準備中 · この端末に保存された投稿のみ表示', zh: '服务器准备中 · 只显示本设备保存的帖子', th: 'เซิร์ฟเวอร์ยังไม่พร้อม · แสดงเฉพาะโพสต์ในเครื่องนี้', vi: 'Máy chủ chưa sẵn sàng · chỉ hiện bài lưu trên thiết bị này', es: 'Servidor aún no listo · solo se muestran publicaciones de este dispositivo' },
-    limitMsg: { ko: '36시간 안에 만나는 번개만 열 수 있어요 · 먼 날짜는 동행 글로 올려 주세요', en: 'Flash rooms can only meet within the next 36 hours · post farther dates on the Meetups board', ja: '36時間以内に会うフラッシュだけ開けます · 先の日付は同行の投稿へ', zh: '只能开接下来36小时内见面的闪约 · 更远的日期请发同行帖', th: 'เปิดห้องนัดด่วนได้เฉพาะนัดภายใน 36 ชั่วโมงข้างหน้า · วันที่ไกลกว่านั้นโพสต์เป็นเดินทางด้วยกัน', vi: 'Chỉ mở gặp gấp cho cuộc hẹn trong 36 giờ tới · ngày xa hơn hãy đăng ở Đồng hành', es: 'Solo quedadas dentro de las próximas 36 horas · fechas más lejanas van al tablón Compañeros' },
-    pastMsg: { ko: '이미 지난 날짜예요 · 오늘·내일 안에서 골라 주세요', en: 'That date has already passed · pick today or tomorrow', ja: 'すでに過ぎた日付です · 今日か明日から選んでください', zh: '已经过去的日期 · 请在今天或明天里选择', th: 'วันที่ผ่านมาแล้ว · โปรดเลือกวันนี้หรือพรุ่งนี้', vi: 'Ngày đó đã qua · hãy chọn hôm nay hoặc ngày mai', es: 'Esa fecha ya pasó · elige hoy o mañana' },
-    flashDateLbl: { ko: '날짜 (오늘·내일)', en: 'Date (today · tomorrow)', ja: '日付（今日・明日）', zh: '日期（今天·明天）', th: 'วันที่ (วันนี้·พรุ่งนี้)', vi: 'Ngày (hôm nay · ngày mai)', es: 'Fecha (hoy · mañana)' },
+    limitMsg: { ko: '48시간 안에 만나는 번개만 열 수 있어요 · 먼 날짜는 동행 글로 올려 주세요', en: 'Flash rooms can only meet within the next 48 hours · post farther dates on the Meetups board', ja: '48時間以内に会うフラッシュだけ開けます · 先の日付は同行の投稿へ', zh: '只能开接下来48小时内见面的闪约 · 更远的日期请发同行帖', th: 'เปิดห้องนัดด่วนได้เฉพาะนัดภายใน 48 ชั่วโมงข้างหน้า · วันที่ไกลกว่านั้นโพสต์เป็นเดินทางด้วยกัน', vi: 'Chỉ mở gặp gấp cho cuộc hẹn trong 48 giờ tới · ngày xa hơn hãy đăng ở Đồng hành', es: 'Solo quedadas dentro de las próximas 48 horas · fechas más lejanas van al tablón Compañeros' },
+    pastMsg: { ko: '이미 지난 날짜예요 · 지금부터 48시간 안에서 골라 주세요', en: 'That date has already passed · pick a time within the next 48 hours', ja: 'すでに過ぎた日付です · 今から48時間以内から選んでください', zh: '已经过去的日期 · 请从现在起48小时内选择', th: 'วันที่ผ่านมาแล้ว · โปรดเลือกภายใน 48 ชั่วโมงจากนี้', vi: 'Ngày đó đã qua · hãy chọn trong 48 giờ tới', es: 'Esa fecha ya pasó · elige dentro de las próximas 48 horas' },
+    flashDateLbl: { ko: '날짜 (48시간 안)', en: 'Date (within 48 hours)', ja: '日付（48時間以内）', zh: '日期（48小时内）', th: 'วันที่ (ภายใน 48 ชั่วโมง)', vi: 'Ngày (trong 48 giờ)', es: 'Fecha (dentro de 48 horas)' },
     flashTimeLbl: { ko: '시간 (선택)', en: 'Time (optional)', ja: '時間（任意）', zh: '时间（可选）', th: 'เวลา (ไม่บังคับ)', vi: 'Giờ (không bắt buộc)', es: 'Hora (opcional)' },
     goBoard: { ko: '동행 글로 올리기', en: 'Post on Meetups instead', ja: '同行の投稿にする', zh: '改为同行帖', th: 'โพสต์เป็นเดินทางด้วยกัน', es: 'Publicar en Compañeros' },
     mineTag: { ko: '내 글', en: 'Mine', ja: '自分の投稿', zh: '我的帖子', th: 'ของฉัน', vi: 'Của tôi', es: 'Mía' },
@@ -107,17 +107,16 @@
   function shortDate(s) { var m = /^\d{4}-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? (m[1] + '-' + m[2]) : String(s || ''); }
 
   /* =====================================================================
-     ⚡ 번개 36시간 제한 — v348-meet.js submitCreate 가 부른다
-       · 날짜·시각을 골랐으면: 지금부터 36시간 이내만 (지난 시각 X)
-       · 날짜만 골랐으면(오늘·내일만): 모레부터 X
-       · 날짜를 안 고르고 글(meetAt)만 적었으면: 오늘/내일/모레/날짜 표현을 읽어 판단
+     ⚡ 번개 48시간 제한 — v348-meet.js submitCreate 가 부른다 (v379)
+       · 날짜·시각을 골랐으면: 지금부터 48시간 이내만 (지난 시각 X)
+       · 날짜만 골랐으면: 그 날 0시가 지금부터 48시간 안이면 허용
+       · 날짜를 안 고르고 글(meetAt)만 적었으면: 날짜 표현을 읽어 지금부터 48시간 안인지 판단
      반환 { ok:true } | { ok:false, msg }
      ===================================================================== */
   function flashWindow(dateStr, timeStr, text) {
     var now = new Date();
-    var lim = now.getTime() + 36 * 3600 * 1000;
+    var lim = now.getTime() + 48 * 3600 * 1000;
     var today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    var tmrw0 = today0 + 86400000;
     var d0 = String(dateStr || '').trim(), t0 = String(timeStr || '').trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(d0)) {
       var p = d0.split('-'); var yy = +p[0], mo = +p[1], da = +p[2];
@@ -130,38 +129,41 @@
         if (target > lim) return { ok: false, msg: t('limitMsg') };
         return { ok: true };
       }
-      if (day0 > tmrw0) return { ok: false, msg: t('limitMsg') };
+      if (day0 > lim) return { ok: false, msg: t('limitMsg') };
       return { ok: true };
     }
     /* 글(meetAt)만 적은 경우 — 대표적인 표현으로 날짜를 읽는다 */
     var tx = String(text || '');
     if (!tx.trim()) return { ok: true };
-    if (/(모레|글피|내일\s*모레|day\s+after\s+tomorrow|明後日|后天|あさって|วันมะรืน|ngày kia|pasado\s+mañana)/i.test(tx)) return { ok: false, msg: t('limitMsg') };
     var dm = tx.match(/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
     if (dm) {
       var td = new Date(+dm[1], +dm[2] - 1, +dm[3]).getTime();
       if (td < today0) return { ok: false, msg: t('pastMsg') };
-      if (td > tmrw0) return { ok: false, msg: t('limitMsg') };
+      if (td > lim) return { ok: false, msg: t('limitMsg') };
     }
     var md = tx.match(/(?:^|[^\d])(\d{1,2})\s*[월/]\s*(\d{1,2})\s*일?/);
     if (md && !/\d{4}/.test(tx)) {
       var ny = now.getFullYear();
       var td2 = new Date(ny, +md[1] - 1, +md[2]).getTime();
       if (td2 < today0 - 180 * 86400000) td2 = new Date(ny + 1, +md[1] - 1, +md[2]).getTime();
-      if (td2 > tmrw0) return { ok: false, msg: t('limitMsg') };
+      if (td2 > lim) return { ok: false, msg: t('limitMsg') };
     }
     var isToday = /(오늘|today|今日|今天|วันนี้|hôm nay|hoy)/i.test(tx);
     var isTmrw = /(내일|tomorrow|明日|明天|พรุ่งนี้|ngày mai|mañana)/i.test(tx);
-    if (isTmrw && !isToday) {
-      var hh = null, mm = 0;
-      var tm24 = tx.match(/(\d{1,2})\s*:\s*(\d{2})/);
-      var tmKr = tx.match(/(오전|오후)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
-      if (tm24) { hh = +tm24[1]; mm = +tm24[2]; }
-      else if (tmKr) { hh = +tmKr[2]; mm = +(tmKr[3] || 0); if (/오후/.test(tmKr[1] || '') && hh < 12) hh += 12; }
-      if (hh != null && hh >= 0 && hh <= 23) {
-        var tgt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, hh, mm, 0, 0).getTime();
-        if (tgt > lim) return { ok: false, msg: t('limitMsg') };
-      }
+    var isAfterTmrw = /(모레|글피|day\s+after\s+tomorrow|明後日|后天|あさって|วันมะรืน|ngày kia|pasado\s+mañana)/i.test(tx);
+    var hh = null, mm = 0;
+    var tm24 = tx.match(/(\d{1,2})\s*:\s*(\d{2})/);
+    var tmKr = tx.match(/(오전|오후)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
+    if (tm24) { hh = +tm24[1]; mm = +tm24[2]; }
+    else if (tmKr) { hh = +tmKr[2]; mm = +(tmKr[3] || 0); if (/오후/.test(tmKr[1] || '') && hh < 12) hh += 12; }
+    if ((isTmrw || isAfterTmrw) && !isToday) {
+      var addD = isAfterTmrw ? 2 : 1;
+      var hUse = (hh != null && hh >= 0 && hh <= 23) ? hh : 0;
+      var tgt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + addD, hUse, mm, 0, 0).getTime();
+      if (tgt > lim) return { ok: false, msg: t('limitMsg') };
+    } else if (isAfterTmrw) {
+      var tgt2 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, (hh != null && hh >= 0 && hh <= 23) ? hh : 0, mm, 0, 0).getTime();
+      if (tgt2 > lim) return { ok: false, msg: t('limitMsg') };
     }
     return { ok: true };
   }

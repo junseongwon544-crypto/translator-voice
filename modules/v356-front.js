@@ -320,9 +320,9 @@
     { id:'pack', ico:'✅' }, { id:'plug', ico:'⚡' }, { id:'visa', ico:'🌐' }, { id:'vault', ico:'🔒' },
     { id:'customs', ico:'🛃' }, { id:'hotelTop5', ico:'🏨' }, { id:'taxRefund', ico:'🧾' }
   ];
-  /* v373: 공항·혼잡도 시트 순서 — 출국장·보안검색 혼잡도를 맨 앞으로, 공항 흡연실은 맨 뒤로 */
+  /* v379: 공항·혼잡도 시트 — 맨 위 골드 [공항 혼잡도 열기] 카드(topAction)와 같은 '공항 혼잡도' 타일이
+     두 번 보이던 중복을 없앤다 (airport 타일 제거 · 공항 흡연실은 맨 뒤) */
   var AIR_ITEMS = [
-    { id:'airport', ico:'🛫' },
     { id:'immStrict', ico:'🛂' }, { id:'taxiHotel', ico:'🚕' }, { id:'transfer', ico:'🔄' }, { id:'lostbag', ico:'🧳' },
     { id:'atm', ico:'🏧' }, { id:'lounge', ico:'🛋️' }, { id:'cheapFlight', ico:'💸' },
     { id:'v356Deals', ico:'🔥' }, { id:'smoke', ico:'🚬' }

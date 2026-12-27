@@ -67,15 +67,15 @@ def seven_clean(row):
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 370 · index 용량 · 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 378 · versionName "1.0.178"',
-      re.search(r'versionCode\s*=\s*378\b', GRADLE_TXT) is not None and 'versionName = "1.0.178"' in GRADLE_TXT)
+check('⓪-1 build.gradle.kts versionCode 379 · versionName "1.0.179"',
+      re.search(r'versionCode\s*=\s*379\b', GRADLE_TXT) is not None and 'versionName = "1.0.179"' in GRADLE_TXT)
 check('⓪-2 index.html 버전 — 1.0.173 푸터 2곳 · V265_VERSION 170 · V265_VERSION_CODE 370 · 1.0.169 잔존 0',
-      html.count('June bee Version 1.0.178') == 2
-      and "var V265_VERSION = '1.0.' + '178', V265_VERSION_CODE = 378;" in html
-      and "if(!ver) ver = '1.0.' + '178';" in html and '1.0.175' not in html)
+      html.count('June bee Version 1.0.179') == 2
+      and "var V265_VERSION = '1.0.' + '179', V265_VERSION_CODE = 379;" in html
+      and "if(!ver) ver = '1.0.' + '179';" in html and '1.0.175' not in html)
 check('⓪-3 v160 appVersion 1.0.173 (7개) · v349 verFallback 1.0.173 · v342 오류보고 1.0.173/370',
-      V160.count('June bee Version 1.0.178') == 7 and 'June bee Version 1.0.178' in V349F
-      and "var VERSION = '1.0.178', VERSION_CODE = 378;" in V342B)
+      V160.count('June bee Version 1.0.179') == 7 and 'June bee Version 1.0.179' in V349F
+      and "var VERSION = '1.0.179', VERSION_CODE = 379;" in V342B)
 check('⓪-4 모듈 VERSION 370 — var VERSION = 370 · version: 373 · 잔존 369 없음 (v370 3모듈 포함)',
       'var VERSION = 373;' in MEET and 'var VERSION = 373;' in VOICE and 'var VERSION = 373;' in PROF
       and 'var VERSION = 373;' in ADD and 'var VERSION = 373;' in IDJS
@@ -108,17 +108,17 @@ mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v377 업데이트 (탭 진동 · 제휴 특가 · 밀어 넘기기 · 프로필 편집) · v376 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">June bee v378 업데이트</b>')
-      and '일직선 스와이프' in nb and '뒤로 가기' in nb and '쇼츠' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v377 업데이트</b>'))
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">June bee v379 업데이트</b>')
+      and '친구 삭제' in nb and '핸즈프리' in nb and '48시간' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v378 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">June bee v378'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">June bee v379'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v377'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v378'):
         ok_n = False; det_n.append(lg + ':v369not2nd')
 check('⓪-10 notices v376 카드 7개 국어 맨 위 · v375 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 
@@ -193,16 +193,17 @@ check('②-4 동행 글 저장소 — /community/posts kind=\'meet\' 재사용 �
       and "fetch(url, { method: 'POST', headers: hdr, body: JSON.stringify(payload) })" in MEET
       and "var LS_POSTS = 'jb370_meet_posts_v1';" in MEET and 'function normPost(it)' in MEET
       and "'<span class=\"v370mbdate\">📅 ' + esc(dateTxt)" in MEET and "'<span class=\"v370mbcity\">📍 ' + esc(p.city)" in MEET)
-check('②-5 ⚡ 번개 36시간 제한 — v370-meet.flashWindow(date,time,text) · v348 submitCreate 가 제목 확인 뒤에 검사 · 날짜(date)+시각(time) 고르면 지금부터 36시간 · 날짜만 고르면 오늘·내일만 · 글(오늘/내일/모레/날짜)도 읽어 판단',
-      'function flashWindow(dateStr, timeStr, text)' in MEET and 'var lim = now.getTime() + 36 * 3600 * 1000;' in MEET
-      and "if (target > lim) return { ok: false, msg: t('limitMsg') };" in MEET and 'if (day0 > tmrw0) return { ok: false, msg: t(\'limitMsg\') };' in MEET
-      and "if (/(모레|글피|내일\\s*모레|" in MEET
+check('②-5 [v379] ⚡ 번개 48시간 제한 — v370-meet.flashWindow(date,time,text) · v348 submitCreate 가 제목 확인 뒤에 검사 · 날짜(date)+시각(time) 고르면 지금부터 48시간 · 날짜만 고르면 그 날 0시가 48시간 안 · 글(모레/날짜)도 읽어 판단',
+      'function flashWindow(dateStr, timeStr, text)' in MEET and 'var lim = now.getTime() + 48 * 3600 * 1000;' in MEET
+      and "if (target > lim) return { ok: false, msg: t('limitMsg') };" in MEET and "if (day0 > lim) return { ok: false, msg: t('limitMsg') };" in MEET
+      and 'isAfterTmrw' in MEET
       and "window.jb370Meet.flashWindow(d.date, d.time, d.meetAt)" in V348
       and "if (fw && fw.ok === false) { if (err) err.textContent = fw.msg; toast(fw.msg); return; }" in V348)
-check('②-6 v348 만들기 시트 — 날짜(#v348Cdate date min 오늘 max 내일) · 시각(#v348Ctime time) · 안내(#v348FlashHint) · 날짜/시각 고르면 #v348Cat 에 YYYY-MM-DD HH:MM 반영 · readCreateDraft 에 date·time · #v348CreateBtn 중복 없음',
+check('②-6 [v379] v348 만들기 시트 — 번개는 날짜(#v348Cdate date min 오늘) · 시각(#v348Ctime time) · 안내(#v348FlashHint 48시간) · 동행은 출발일~종료일(#v348Cfrom~#v348Cto) · #v348Cat 은 숨긴 칸(hidden) · 내부 [동행|번개] 토글 없음 · #v348CreateBtn 중복 없음',
       'id="v348Cdate" type="date"' in V348 and 'id="v348Ctime" type="time"' in V348 and 'id="v348FlashHint"' in V348
-      and "if (tg && (tg.id === 'v348Cdate' || tg.id === 'v348Ctime'))" in V348
-      and "date: g('v348Cdate'), time: g('v348Ctime')" in V348
+      and 'id="v348Cfrom" type="date"' in V348 and 'id="v348Cto" type="date"' in V348
+      and '<input type="hidden" id="v348Cat"' in V348 and 'data-v348="cKind"' not in V348
+      and "date: g('v348Cdate'), time: g('v348Ctime'), from: g('v348Cfrom'), to: g('v348Cto')" in V348
       and 'id="v348CreateBtn"' not in V348)
 check('②-7 36시간 안내 문구 7개 국어 (v370-meet limitMsg/pastMsg · v348 flashLimit/flashHint) · v348 새 문구 7개 국어',
       all(seven_clean(row_of(MEET, k)) for k in ['limitMsg', 'pastMsg', 'chooserTitle', 'secMeetTtl', 'secFlashTtl', 'boardTitle', 'postBtn', 'posted', 'postedLocal', 'needText', 'needWhere', 'needFrom', 'badDays'])
@@ -588,7 +589,7 @@ try:
         pg.wait_for_timeout(500)
         B0 = json.loads(pg.evaluate("() => JSON.stringify({ open: !!(document.getElementById('v370MeetChooser') && !document.getElementById('v370MeetChooser').hidden), meet: (document.getElementById('v370McMeet')||{}).textContent || '', flash: (document.getElementById('v370McFlash')||{}).textContent || '', title: (document.querySelector('#v370MeetChooser .v370mhead b')||{}).textContent || '' })"))
         check('B-R1 커뮤니티 🤝 「동행·번개」 타일 → 선택 창(동행 · 번개) — ① 🤝 동행(게시글 보드) ② ⚡ 번개(36시간 안에 만나는 BeeChat 번개방)',
-              B0['open'] and B0['title'] == '동행 · 번개' and '🤝 동행' in B0['meet'] and '날짜·지역·한 줄 내용' in B0['meet'] and '⚡ 번개' in B0['flash'] and '36시간' in B0['flash'], B0)
+              B0['open'] and B0['title'] == '동행 · 번개' and '🤝 동행' in B0['meet'] and '날짜·지역·한 줄 내용' in B0['meet'] and '⚡ 번개' in B0['flash'] and '48시간' in B0['flash'], B0)
         pg.screenshot(path=os.path.join(SHOTS, 'v370_390_dark_meet_chooser.png'))
         pg.evaluate("() => { document.getElementById('v370McMeet').click(); }")
         pg.wait_for_timeout(700)
@@ -658,40 +659,52 @@ try:
               B4['open'] is True and B4['tab'] == 'groups' and B4['view'] == 'tabs' and B4['ls'] == 'meet', B4)
         # 36시간 제한 — v348 만들기 시트
         pg.wait_for_timeout(600)
-        pg.evaluate("() => { try{ window.jb348Meet.setCity('bangkok'); }catch(e){} try{ window.jb348Meet.openSheet('create'); }catch(e){} }")
+        pg.evaluate("() => { try{ window.jb348Meet.setCity('bangkok'); }catch(e){} try{ window.jb348Meet.openCreateForKind('flash'); }catch(e){} }")
         pg.wait_for_timeout(500)
-        F0 = json.loads(pg.evaluate("() => JSON.stringify({ sheet: !!(document.getElementById('v348Sheet') && !document.getElementById('v348Sheet').hidden), date: !!document.getElementById('v348Cdate'), time: !!document.getElementById('v348Ctime'), hint: (document.getElementById('v348FlashHint')||{}).textContent || '', dmin: (document.getElementById('v348Cdate')||{}).min || '', dmax: (document.getElementById('v348Cdate')||{}).max || '' })"))
-        check('B-R7 v348 번개 만들기 시트 — 날짜(#v348Cdate · min 오늘 · max 내일) · 시각(#v348Ctime) · 안내(36시간 안에 만나는 번개만 · 먼 날짜는 동행 글로)',
-              F0['sheet'] and F0['date'] and F0['time'] and '36시간' in F0['hint'] and '동행 글' in F0['hint'] and F0['dmin'] == today_s and F0['dmax'] == pg.evaluate("() => window.jb370Meet.addDaysStr(window.jb370Meet.todayStr(), 1)"), F0)
-        # 날짜 고르면 #v348Cat 에 함께 적힘
+        F0 = json.loads(pg.evaluate("() => JSON.stringify({ sheet: !!(document.getElementById('v348Sheet') && !document.getElementById('v348Sheet').hidden), date: !!document.getElementById('v348Cdate'), time: !!document.getElementById('v348Ctime'), hint: (document.getElementById('v348FlashHint')||{}).textContent || '', dmin: (document.getElementById('v348Cdate')||{}).min || '', dmax: (document.getElementById('v348Cdate')||{}).max || '', kinds: !!document.getElementById('v348CKinds'), catHidden: (function(){ var c=document.getElementById('v348Cat'); return !!(c && c.type==='hidden'); })() })"))
+        check('B-R7 [v379] 번개 만들기 시트 — 날짜(#v348Cdate · min 오늘 · max 오늘+2일) · 시각(#v348Ctime) · 안내(48시간 안에 만나는 번개만 · 먼 날짜는 동행 글로) · 내부 [동행|번개] 토글 없음 · #v348Cat 숨김',
+              F0['sheet'] and F0['date'] and F0['time'] and '48시간' in F0['hint'] and '동행 글' in F0['hint'] and F0['dmin'] == today_s
+              and F0['dmax'] == pg.evaluate("() => window.jb370Meet.addDaysStr(window.jb370Meet.todayStr(), 2)") and not F0['kinds'] and F0['catHidden'], F0)
+        # 날짜·시각을 골라도 숨긴 #v348Cat 에 글자로 다시 쓰지 않는다 (중복 날짜 글자칸 제거)
         day2 = pg.evaluate("() => window.jb370Meet.addDaysStr(window.jb370Meet.todayStr(), 2)")
         pg.evaluate("(d) => { var el=document.getElementById('v348Cdate'); el.value = d; el.dispatchEvent(new Event('change', {bubbles:true})); var tm=document.getElementById('v348Ctime'); tm.value='19:30'; tm.dispatchEvent(new Event('change', {bubbles:true})); }", day2)
-        F1 = json.loads(pg.evaluate("() => JSON.stringify({ cat: (document.getElementById('v348Cat')||{}).value || '' })"))
-        check('B-R8 날짜·시각을 고르면 v348Cat 에 「YYYY-MM-DD HH:MM」 으로 함께 적힘', F1['cat'] == day2 + ' 19:30', F1)
-        # 모레(오늘+2일) → 막고 안내 · POST /meet/rooms 호출 0
+        F1 = json.loads(pg.evaluate("() => JSON.stringify({ cat: (document.getElementById('v348Cat')||{}).value || '', catType: (document.getElementById('v348Cat')||{}).type || '', visibleInputs: Array.from(document.querySelectorAll('#v348Sheet input')).filter(function(i){ return i.type !== 'hidden' && i.offsetParent !== null; }).map(function(i){ return i.id; }) })"))
+        check('B-R8 [v379] 날짜·시간은 달력 컨트롤 하나로만 — 날짜를 골라도 숨긴 #v348Cat 에 글자를 쓰지 않음 · 화면에 보이는 날짜 입력은 #v348Cdate 하나',
+              F1['cat'] == '' and F1['catType'] == 'hidden' and F1['visibleInputs'].count('v348Cdate') == 1 and 'v348Cat' not in F1['visibleInputs'], F1)
+        # 48시간 밖(오늘+4일) → 막고 안내 · POST /meet/rooms 호출 0
         n_meet0 = len(cfg['meet_room_posts'])
-        pg.fill('#v348Ct', '모레 번개방')
+        day4 = pg.evaluate("() => window.jb370Meet.addDaysStr(window.jb370Meet.todayStr(), 4)")
+        pg.evaluate("(d) => { var el=document.getElementById('v348Cdate'); el.value = d; el.dispatchEvent(new Event('change', {bubbles:true})); var tm=document.getElementById('v348Ctime'); tm.value='23:59'; tm.dispatchEvent(new Event('change', {bubbles:true})); }", day4)
+        pg.fill('#v348Ct', '먼 번개방')
         pg.evaluate("() => { var a=document.getElementById('v348Cack'); if(a && !a.checked) a.click(); document.getElementById('v348Cok').click(); }")
         pg.wait_for_timeout(500)
         F2 = json.loads(pg.evaluate("() => JSON.stringify({ err: (document.getElementById('v348Cerr')||{}).textContent || '', sheetOpen: !!(document.getElementById('v348Sheet') && !document.getElementById('v348Sheet').hidden), toast: (document.getElementById('ch3Toast')||{}).textContent || '' })"))
-        check('B-R9 오늘+2일(모레) 고르고 방 만들기 → 막힘 · 「36시간 안에 만나는 번개만 열 수 있어요 · 먼 날짜는 동행 글로 올려 주세요」 · POST /meet/rooms 0건',
-              '36시간 안에 만나는 번개만 열 수 있어요' in F2['err'] and '동행 글' in F2['err'] and F2['sheetOpen'] is True
+        check('B-R9 [v379] 오늘+4일 23:59 고르고 방 만들기 → 막힘 · 「48시간 안에 만나는 번개만 열 수 있어요 · 먼 날짜는 동행 글로 올려 주세요」 · POST /meet/rooms 0건',
+              '48시간 안에 만나는 번개만 열 수 있어요' in F2['err'] and '동행 글' in F2['err'] and F2['sheetOpen'] is True
               and len(cfg['meet_room_posts']) == n_meet0, (F2, len(cfg['meet_room_posts']) - n_meet0))
+        # 48시간 안(오늘 23:59) → 만들어지고 meetAt 에 날짜+시각이 들어간다
+        pg.evaluate("(d) => { var el=document.getElementById('v348Cdate'); el.value = d; el.dispatchEvent(new Event('change', {bubbles:true})); var tm=document.getElementById('v348Ctime'); tm.value='23:59'; tm.dispatchEvent(new Event('change', {bubbles:true})); }", today_s)
+        pg.fill('#v348Ct', '오늘 번개방')
+        pg.evaluate("() => { document.getElementById('v348Cok').click(); }")
+        pg.wait_for_timeout(800)
+        OKP = cfg['meet_room_posts'][-1] if len(cfg['meet_room_posts']) > n_meet0 else {}
+        check('B-R9b [v379] 48시간 안(오늘 23:59) → POST /meet/rooms {kind:"flash" · date:오늘 · time:"23:59" · meetAt:"오늘 23:59"}',
+              len(cfg['meet_room_posts']) == n_meet0 + 1 and OKP.get('kind') == 'flash' and OKP.get('date') == today_s and OKP.get('time') == '23:59' and OKP.get('meetAt') == today_s + ' 23:59', OKP)
+        pg.evaluate("() => { try{ window.jb348Meet.closeSheet(); }catch(e){} }")
+        pg.wait_for_timeout(200)
         # flashWindow 단일 함수 — 오늘/내일 허용 · 모레 X · 지난날짜 X · 시각으로 36시간
         FW = json.loads(pg.evaluate("""() => { var M=window.jb370Meet, T=M.todayStr(), n=new Date(), pad=function(x){ return (x<10?'0':'')+x; };
-          var nowH = n.getHours(), nowM = n.getMinutes();
-          var later = new Date(n.getTime() + 40*3600*1000); var ly = later.getFullYear()+'-'+pad(later.getMonth()+1)+'-'+pad(later.getDate());
           var soon = new Date(n.getTime() + 2*3600*1000); var sy = soon.getFullYear()+'-'+pad(soon.getMonth()+1)+'-'+pad(soon.getDate()); var st2 = pad(soon.getHours())+':'+pad(soon.getMinutes());
           return JSON.stringify({
-            today: M.flashWindow(T, '', ''), tmrw: M.flashWindow(M.addDaysStr(T, 1), '', ''), day2: M.flashWindow(M.addDaysStr(T, 2), '', ''),
-            past: M.flashWindow(M.addDaysStr(T, -1), '', ''), soon: M.flashWindow(sy, st2, ''), tooFar: M.flashWindow(ly, '23:59', ''),
-            mo: M.flashWindow('', '', '모레 7시'), todayTxt: M.flashWindow('', '', '오늘 20:00'), dateTxtFar: M.flashWindow('', '', '2027-03-01 10:00')
+            today: M.flashWindow(T, '', ''), tmrw: M.flashWindow(M.addDaysStr(T, 1), '', ''), day4: M.flashWindow(M.addDaysStr(T, 4), '', ''),
+            past: M.flashWindow(M.addDaysStr(T, -1), '', ''), soon: M.flashWindow(sy, st2, ''), day4time: M.flashWindow(M.addDaysStr(T, 4), '23:59', ''),
+            farTxt: M.flashWindow('', '', '2027-03-01 10:00'), todayTxt: M.flashWindow('', '', '오늘 20:00')
           }); }"""))
-        check('B-R10 flashWindow — 오늘/내일 허용 · 오늘+2일 X · 지난 날짜 X · 지금부터 2시간 뒤(오늘·내일) 허용 · 지금부터 40시간 뒤 X · 모레/먼 날짜 글 X',
-              FW['today']['ok'] is True and FW['tmrw']['ok'] is True and FW['day2']['ok'] is False and FW['past']['ok'] is False
-              and FW['soon']['ok'] is True and FW['tooFar']['ok'] is False and FW['mo']['ok'] is False
-              and FW['todayTxt']['ok'] is True and FW['dateTxtFar']['ok'] is False
-              and '36시간' in (FW['day2'].get('msg') or '') and '36시간' in (FW['mo'].get('msg') or ''), FW)
+        check('B-R10 [v379] flashWindow 48시간 — 오늘/내일 허용 · 오늘+4일 X · 지난 날짜 X · 지금부터 2시간 뒤 허용 · 오늘+4일 23:59 X · 먼 날짜 글 X · 안내 문구에 48시간',
+              FW['today']['ok'] is True and FW['tmrw']['ok'] is True and FW['day4']['ok'] is False and FW['past']['ok'] is False
+              and FW['soon']['ok'] is True and FW['day4time']['ok'] is False
+              and FW['todayTxt']['ok'] is True and FW['farTxt']['ok'] is False
+              and '48시간' in (FW['day4'].get('msg') or '') and '48시간' in (FW['farTxt'].get('msg') or ''), FW)
         check('B-R11 동행·번개 흐름 pageerror 0', len(errs) == 0, errs[:3])
         ctx.close()
 
