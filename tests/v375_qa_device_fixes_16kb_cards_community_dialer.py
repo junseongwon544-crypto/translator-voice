@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v375 검사 — June bee v375 (1.0.180 / versionCode 380)
+"""v375 검사 — June bee v375 (1.0.181 / versionCode 381)
   v374 실기기 제보 전부 + P0 Android 16KB 6/6 + 디지털 명함 생성기 확장(메신저 ID 3종 · 기본 정보 저장 ·
   아이콘 제거 · 블록 드래그 이동 · 블록별 스타일 미니 툴바)
   ① 16KB: ML Kit text-recognition 16.0.1 · arm64-v8a .so 6/6 16384 정렬 · ELF LOAD p_align 0x4000
@@ -22,7 +22,7 @@ ASSETS = os.path.join(ROOT, 'android/app/src/main/assets')
 SHOTS = os.path.join(os.path.dirname(ROOT), 'v375-shots')
 os.makedirs(SHOTS, exist_ok=True)
 EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
-APK = '/workspace/work/june-bee-v380-1.0.180-debug.apk'
+APK = '/workspace/work/june-bee-v381-1.0.181-debug.apk'
 
 PASS = 0; FAIL = 0; FAILED = []
 def check(name, cond, detail=''):
@@ -47,16 +47,16 @@ LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 
 # ============================================================
-print('\n[⓪ 버전 1.0.180 / 375 · index 용량 · 미러 · esprima · 공지 · 로더 · 16KB 의존성]')
+print('\n[⓪ 버전 1.0.181 / 375 · index 용량 · 미러 · esprima · 공지 · 로더 · 16KB 의존성]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 380 · versionName "1.0.180" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*380\b', GRADLE_TXT) is not None and 'versionName = "1.0.180"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.180 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
-      html.count('June bee Version 1.0.180') == 2 and "var V265_VERSION = '1.0.' + '180', V265_VERSION_CODE = 380;" in html
-      and '1.0.175' not in html and "if(!ver) ver = '1.0.' + '180';" in html)
-check('⓪-3 v160 appVersion 1.0.180 (7개) · v349 verFallback 1.0.180 · v342 오류보고 1.0.180/376',
-      mod('v160-i18n.js').count('June bee Version 1.0.180') == 7 and 'June bee Version 1.0.180' in mod('v349-fixes.js')
-      and "var VERSION = '1.0.180', VERSION_CODE = 380;" in mod('v342-beechat-error-report.js'))
+check('⓪-1 build.gradle.kts versionCode 381 · versionName "1.0.181" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*381\b', GRADLE_TXT) is not None and 'versionName = "1.0.181"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.181 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
+      html.count('June bee Version 1.0.181') == 2 and "var V265_VERSION = '1.0.' + '181', V265_VERSION_CODE = 381;" in html
+      and '1.0.175' not in html and "if(!ver) ver = '1.0.' + '181';" in html)
+check('⓪-3 v160 appVersion 1.0.181 (7개) · v349 verFallback 1.0.181 · v342 오류보고 1.0.181/376',
+      mod('v160-i18n.js').count('June bee Version 1.0.181') == 7 and 'June bee Version 1.0.181' in mod('v349-fixes.js')
+      and "var VERSION = '1.0.181', VERSION_CODE = 381;" in mod('v342-beechat-error-report.js'))
 size = os.path.getsize(INDEX)
 check('⓪-4 index.html ≤ 4,290,000 B (%d B) · v375 모듈 직접 script 태그 0' % size,
       size <= 4290000 and 'v375-fixes.js' not in html and 'v375-beechat.js' not in html and 'v375-cards.js' not in html)
@@ -84,12 +84,12 @@ mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else ''
 check('⓪-8 notices.js 한국어 맨 위 = v377 업데이트 · 바로 아래 v376 카드',
-      nb.startswith('<div class="ncard"><b class="nttl">June bee v380 업데이트</b>')
-      and 'AI 렌즈' in nb and '제품 찾기' in nb and '명소 해설' in nb and '클룩' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v379 업데이트</b>'))
+      nb.startswith('<div class="ncard"><b class="nttl">June bee v381 업데이트</b>')
+      and '예약 메시지' in nb and '오너 모드' in nb and '시간표' in nb and '업체 홍보 게시판' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v380 업데이트</b>'))
 ok7 = True; det7 = []
-ttls = [('ko', 'June bee v380 업데이트'), ('en', 'June bee v380 Update'), ('ja', 'June bee v380 アップデート'),
-        ('zh', 'June bee v380 更新'), ('th', 'June bee v380 อัปเดต'), ('vi', 'June bee v380 cập nhật'), ('es', 'June bee v380 actualización')]
+ttls = [('ko', 'June bee v381 업데이트'), ('en', 'June bee v381 Update'), ('ja', 'June bee v381 アップデート'),
+        ('zh', 'June bee v381 更新'), ('th', 'June bee v381 อัปเดต'), ('vi', 'June bee v381 cập nhật'), ('es', 'June bee v381 actualización')]
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
     if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'):
@@ -330,8 +330,8 @@ try:
         boot = json.loads(J("""() => JSON.stringify({ fixes: !!window.jb375, beep: !!window.jb375Beep, cards: !!window.jb375Cards,
             mods: Array.from(document.querySelectorAll('script[data-v375-mod]')).map(s => s.getAttribute('data-v375-mod')),
             ver: (document.getElementById('aiTripVer')||{}).textContent || '' })"""))
-        check('⑧-1 부팅 — v375 모듈 3개 로드(fixes→beechat→cards) · pageerror 0 · 푸터 1.0.180',
-              boot['fixes'] and boot['beep'] and boot['cards'] and boot['mods'] == ['v375-fixes.js', 'v375-beechat.js', 'v375-cards.js'] and boot['ver'].endswith('1.0.180') and errs == [], (boot, errs[:3]))
+        check('⑧-1 부팅 — v375 모듈 3개 로드(fixes→beechat→cards) · pageerror 0 · 푸터 1.0.181',
+              boot['fixes'] and boot['beep'] and boot['cards'] and boot['mods'] == ['v375-fixes.js', 'v375-beechat.js', 'v375-cards.js'] and boot['ver'].endswith('1.0.181') and errs == [], (boot, errs[:3]))
 
         # --- 맛집 후기 ---
         J("() => { try { window.jb285.open(); } catch(e){} }"); pg.wait_for_timeout(500)

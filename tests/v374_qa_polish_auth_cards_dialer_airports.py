@@ -42,10 +42,10 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[⓪ 버전 1.0.174 / 374 · index 용량 · 미러 · esprima · 공지 · 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 380 · versionName "1.0.180" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*380\b', GRADLE_TXT) is not None and 'versionName = "1.0.180"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.180 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
-      html.count('June bee Version 1.0.180') == 2 and "var V265_VERSION = '1.0.' + '180', V265_VERSION_CODE = 380;" in html
+check('⓪-1 build.gradle.kts versionCode 381 · versionName "1.0.181" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*381\b', GRADLE_TXT) is not None and 'versionName = "1.0.181"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.181 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
+      html.count('June bee Version 1.0.181') == 2 and "var V265_VERSION = '1.0.' + '181', V265_VERSION_CODE = 381;" in html
       and '1.0.175' not in html)
 size = os.path.getsize(INDEX)
 check('⓪-3 index.html ≤ 4,290,000 B (%d B) · v374 script 태그 0 (v374Loader 로)' % size,
@@ -70,7 +70,7 @@ try:
 except Exception as e:
     check('⓪-6 esprima 구문 검사', False, str(e))
 ok7 = True; det7 = []
-for lg, ttl in [('ko', 'June bee v380 업데이트'), ('en', 'June bee v380 Update'), ('ja', 'June bee v380 アップデート'), ('zh', 'June bee v380 更新'), ('th', 'June bee v380 อัปเดต'), ('vi', 'June bee v380 cập nhật'), ('es', 'June bee v380 actualización')]:
+for lg, ttl in [('ko', 'June bee v381 업데이트'), ('en', 'June bee v381 Update'), ('ja', 'June bee v381 アップデート'), ('zh', 'June bee v381 更新'), ('th', 'June bee v381 อัปเดต'), ('vi', 'June bee v381 cập nhật'), ('es', 'June bee v381 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i+6000]

@@ -25,7 +25,7 @@ ASSETS = os.path.join(ROOT, 'android/app/src/main/assets')
 SHOTS = '/workspace/work/v380-shots'
 os.makedirs(SHOTS, exist_ok=True)
 EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
-APK = '/workspace/work/june-bee-v380-1.0.180-debug.apk'
+APK = '/workspace/work/june-bee-v381-1.0.181-debug.apk'
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
@@ -58,17 +58,17 @@ def row_langs(src, key):
 # ============================================================
 print('\n[⓪ 버전 1.0.180 / 380 · index 용량 · 미러 · esprima · 로더 · 공지 · 정적]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 380 · versionName "1.0.180" · useLegacyPackaging = false · ML Kit text-recognition 16.0.1',
-      re.search(r'versionCode\s*=\s*380\b', GRADLE_TXT) is not None and 'versionName = "1.0.180"' in GRADLE_TXT
+check('⓪-1 build.gradle.kts versionCode 381 · versionName "1.0.181" · useLegacyPackaging = false · ML Kit text-recognition 16.0.1',
+      re.search(r'versionCode\s*=\s*381\b', GRADLE_TXT) is not None and 'versionName = "1.0.181"' in GRADLE_TXT
       and 'useLegacyPackaging = false' in GRADLE_TXT and '16.0.1' in GRADLE_TXT
       and 'text-recognition-common:16.0.0' not in GRADLE_TXT)
 idx_bytes = os.path.getsize(INDEX)
-check('⓪-2 index.html 버전 — 1.0.180 푸터 2곳 · V265_VERSION 180/380 · ver 폴백 180 · 용량 ≤ 4,290,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.180') == 2 and "var V265_VERSION = '1.0.' + '180', V265_VERSION_CODE = 380;" in html
-      and "if(!ver) ver = '1.0.' + '180';" in html and '1.0.179' not in html and idx_bytes <= 4290000)
-check('⓪-3 v160 appVersion 1.0.180 (7개) · v349 verFallback 1.0.180 · v342 오류보고 1.0.180/380',
-      mod('v160-i18n.js').count('June bee Version 1.0.180') == 7 and 'June bee Version 1.0.180' in mod('v349-fixes.js')
-      and "var VERSION = '1.0.180', VERSION_CODE = 380;" in mod('v342-beechat-error-report.js'))
+check('⓪-2 index.html 버전 — 1.0.181 푸터 2곳 · V265_VERSION 181/381 · ver 폴백 181 · 용량 ≤ 4,290,000 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.181') == 2 and "var V265_VERSION = '1.0.' + '181', V265_VERSION_CODE = 381;" in html
+      and "if(!ver) ver = '1.0.' + '181';" in html and '1.0.180' not in html and idx_bytes <= 4290000)
+check('⓪-3 v160 appVersion 1.0.181 (7개) · v349 verFallback 1.0.181 · v342 오류보고 1.0.181/381',
+      mod('v160-i18n.js').count('June bee Version 1.0.181') == 7 and 'June bee Version 1.0.181' in mod('v349-fixes.js')
+      and "var VERSION = '1.0.181', VERSION_CODE = 381;" in mod('v342-beechat-error-report.js'))
 check('⓪-4 v380 모듈 존재 · 내보내기 window.jb380 · var VERSION = 380 · 로더(파일 목록·async=false·data-v380-mod) · index 에 modules/v380 없음',
       os.path.exists(os.path.join(MOD_DIR, 'v380-ux.js')) and 'window.jb380' in UX and 'var VERSION = 380;' in UX
       and 'v380-loader' in GEMS and "var files = ['v380-ux.js'];" in GEMS
@@ -96,8 +96,8 @@ except Exception as e:
 
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 ok7 = True; det7 = []
-ttls = [('ko', 'June bee v380 업데이트'), ('en', 'June bee v380 Update'), ('ja', 'June bee v380 アップデート'),
-        ('zh', 'June bee v380 更新'), ('th', 'June bee v380 อัปเดต'), ('vi', 'June bee v380 cập nhật'), ('es', 'June bee v380 actualización')]
+ttls = [('ko', 'June bee v381 업데이트'), ('en', 'June bee v381 Update'), ('ja', 'June bee v381 アップデート'),
+        ('zh', 'June bee v381 更新'), ('th', 'June bee v381 อัปเดต'), ('vi', 'June bee v381 cập nhật'), ('es', 'June bee v381 actualización')]
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
     if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'):
@@ -105,13 +105,13 @@ for lg, ttl in ttls:
     head = mm.group(1).split('</div>', 1)[0]
     if EMOJI.search(head): ok7 = False; det7.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok7 = False; det7.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v379'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v380'):
         ok7 = False; det7.append(lg + ':2nd')
-check('⓪-7 notices.js 최상단 v380 공지 7개 국어 · 제목 이모지 0 · 비한국어 한글 0 · 바로 아래 v379 카드', ok7, det7)
+check('⓪-7 notices.js 최상단 v381 공지 7개 국어 · 제목 이모지 0 · 비한국어 한글 0 · 바로 아래 v380 카드', ok7, det7)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S) if mb else None
 nb = mko.group(1) if mko else ''
-check('⓪-8 v380 한국어 공지 핵심 항목 (AI 렌즈 닫기 · 설명/제품 찾기/명소 해설 · 가격표·영수증 · 도크 5칸 · 슬랭 가드 · 30곳 · 클룩 150406)',
-      all(x in nb for x in ['AI 렌즈', '제품 찾기', '명소 해설', '가격표·영수증을 촬영해 주세요', '5칸', '슬랭 가드', '30곳', 'AID 150406']))
+check('⓪-8 v381 한국어 공지 핵심 항목 (예약 메시지 · 오너 모드 · 시간표 · AI 자동 예약 · 프리미엄 · 업체 홍보 게시판 · 공식 제휴사 · 외부 연락처)',
+      all(x in nb for x in ['예약 메시지', '오너 모드', '시간표', 'AI 자동 예약', '프리미엄', '업체 홍보 게시판', '공식 제휴사', '외부 연락처']))
 okT, detT = True, []
 for k in ['resClose', 'bagTitle', 'bagSub', 'bagNote', 'bagOfficial', 'klookTitle', 'klookSub', 'klookBtn']:
     r = row_langs(UX, k)
@@ -289,7 +289,7 @@ with sync_playwright() as p:
       aria: Array.from(document.querySelectorAll('#v269QuickRow .v269qbtn')).map(b => b.getAttribute('aria-label') || b.title || '')
     })""")
     check('②-1 부팅 — v380 모듈 로드 · window.jb380 · pageerror 0 · 푸터 1.0.180 · 도크 보임',
-          boot['mods'] == ['v380-ux.js'] and boot['jb380'] and errs == [] and boot['ver'] == 'June bee Version 1.0.180' and boot['barVis'], (boot['mods'], errs[:3]))
+          boot['mods'] == ['v380-ux.js'] and boot['jb380'] and errs == [] and boot['ver'] == 'June bee Version 1.0.181' and boot['barVis'], (boot['mods'], errs[:3]))
     check('②-2 도크 기본 5칸 — [번역] [AI 대화] [AI 렌즈] [택시] [＋] 순서 · localStorage ["lens","taxi"]',
           boot['runs'] == ['translate', 'aiChat', 'lens', 'taxi', 'v269AddBtn'] and boot['ls'] == '["lens","taxi"]', boot['runs'])
     ws = boot['widths']
@@ -601,13 +601,13 @@ with sync_playwright() as p:
             r = subprocess.run([bt[-1] + 'zipalign', '-c', '-P', '16', '-v', '4', APK], capture_output=True, text=True)
             check('⑧-2 zipalign -c -P 16 -v 4 → Verification successful', r.returncode == 0 and 'Verification successful' in (r.stdout or ''), (r.returncode, (r.stdout or '')[-160:]))
             bg = subprocess.run([bt[-1] + 'aapt2', 'dump', 'badging', APK], capture_output=True, text=True).stdout or ''
-            check("⑧-3 aapt2 badging versionCode 380 · versionName 1.0.180 · application-label TRAVEL\\nVOICE · package com.junseongwon.translatorvoice",
-                  "versionCode='380'" in bg and "versionName='1.0.180'" in bg and "application-label:'TRAVEL\\nVOICE'" in bg
+            check("⑧-3 aapt2 badging versionCode 381 · versionName 1.0.181 · application-label TRAVEL\\nVOICE · package com.junseongwon.translatorvoice",
+                  "versionCode='381'" in bg and "versionName='1.0.181'" in bg and "application-label:'TRAVEL\\nVOICE'" in bg
                   and 'com.junseongwon.translatorvoice' in bg, bg[:200])
         names = set(z.namelist())
         in_idx = z.read('assets/index.html').decode('utf-8', 'ignore') if 'assets/index.html' in names else ''
         check('⑧-4 APK assets — modules/v380-ux.js · ai-chat-bee.png 포함 · assets/index.html 1.0.180(v380 수정 반영)',
-              'assets/modules/v380-ux.js' in names and 'assets/ai-chat-bee.png' in names and 'June bee Version 1.0.180' in in_idx
+              'assets/modules/v380-ux.js' in names and 'assets/ai-chat-bee.png' in names and 'June bee Version 1.0.181' in in_idx
               and 'v380: 모드 선택 시' in in_idx)
     else:
         check('⑧ APK 존재: ' + APK, False, 'APK 없음')

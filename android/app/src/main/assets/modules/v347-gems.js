@@ -607,3 +607,22 @@
     }
   }catch(e){}
 })();
+
+/* ==== v381-loader — index.html 스크립트 줄을 늘리지 않고 v381 모듈을 불러온다 (async=false) ====
+   · v381-booking.js : ① BeeChat 예약 메시지(친구 롱프레스 → 예약 메시지 · 목록·취소)
+                       ② BeeChat 오너 모드(1회성 6자리 PIN · 빈 시간표 편집 · 예약 승인/다른 시간 제안/거절/완료)
+                       ③ 예약 탭(업체 목록 → 실시간 시간표 → 직접/자동/AI 자동 예약(프리미엄) · 1:1 번역 채팅 · 내 예약)
+                       ④ 커뮤니티 업체 홍보 게시판(공식 제휴사 · 일반 업체 홍보 · 주의사항 동의 · 외부 연락처 차단) */
+(function v381Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v381-booking.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v381-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
