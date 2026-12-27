@@ -55,15 +55,15 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[① 버전 · index 용량 · 로더 · 자산 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('①-1 build.gradle.kts versionCode 373 · versionName "1.0.167"',
-      re.search(r'versionCode\s*=\s*373\b', GRADLE_TXT) is not None and 'versionName = "1.0.173"' in GRADLE_TXT)
+check('①-1 build.gradle.kts versionCode 374 · versionName "1.0.174"',
+      re.search(r'versionCode\s*=\s*374\b', GRADLE_TXT) is not None and 'versionName = "1.0.174"' in GRADLE_TXT)
 check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 169 · V265_VERSION_CODE 367 · ver 1.0.167',
-      html.count('June bee Version 1.0.173') == 2
-      and "var V265_VERSION = '1.0.' + '173', V265_VERSION_CODE = 373;" in html
-      and "if(!ver) ver = '1.0.' + '173';" in html and '1.0.167' not in html)
+      html.count('June bee Version 1.0.174') == 2
+      and "var V265_VERSION = '1.0.' + '174', V265_VERSION_CODE = 374;" in html
+      and "if(!ver) ver = '1.0.' + '174';" in html and '1.0.167' not in html)
 check('①-3 v160 appVersion 1.0.167 (7개) · v349 verFallback 1.0.167 · v342 오류보고 1.0.167/367',
-      V160.count('June bee Version 1.0.173') == 7 and 'June bee Version 1.0.173' in V349F
-      and "var VERSION = '1.0.173', VERSION_CODE = 373;" in V342B)
+      V160.count('June bee Version 1.0.174') == 7 and 'June bee Version 1.0.174' in V349F
+      and "var VERSION = '1.0.174', VERSION_CODE = 374;" in V342B)
 check('①-4 v367 신규 모듈 2개 모두 version 367 · 기존 모듈 VERSION 367 · 잔존 VERSION = 366 0',
       all(('var VERSION = 373;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in ['v367-beechat-auth.js', 'v367-perf.js'])
       and all(('var VERSION = 366;' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) and ('version: 366,' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read())
@@ -98,14 +98,14 @@ except ImportError:
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S) if mb else None
 nb = mko.group(1) if mko else None
-check('notices.js — 한국어 맨 위 ncard = v373 업데이트 (명함 테마 · 명함 지갑 · 밀기/당기기 · 그룹 채팅 · AI 튜터 · 흡연실 30개 공항) · v372 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>')
-      and '명함' in nb and '명함 지갑' in nb and '그룹채팅' in nb and 'AI 튜터' in nb and '흡연실' in nb and '0/3' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v374 업데이트 (AI 렌즈 · 흡연실 114곳 · 알림음 2종 · 명함 생성기) · v373 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>')
+      and 'AI 렌즈' in nb and '흡연실' in nb and '비챗~' in nb and '명함' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
         ok_n = False; det_n.append(lg + ':top'); continue
     head = mm.group(1).split('</div>', 1)[0]
     if lg != 'ko' and HANGUL.search(head):
@@ -618,8 +618,8 @@ try:
               B2['pe'] == '프로필 편집'
               and '대구에서 놀러 왔어요' in B2['meta'] and B2['scan'] == 'QR 찍기' and B2['copy'] == '링크 복사', B2)
         pg.screenshot(path=os.path.join(SHOTS, 'v367_390_dark_add_qr.png'))
-        pg.evaluate("() => { try{ window.jb363Add.setTab('card'); }catch(e){} }")
-        pg.wait_for_timeout(500)
+        pg.evaluate("""() => { try{ localStorage.setItem('jb358_bizcard_v1', JSON.stringify({name:'준', tagline:'대구에서 놀러 왔어요', city:'대구', country:'KR', avatar:'bee', contacts:{kakao:{on:false,id:''},insta:{on:false,id:''},email:{on:false,id:''},phone:{on:false,id:''}}})); }catch(e){} try{ window.jb363Add.setTab('card'); }catch(e){} }""")
+        pg.wait_for_timeout(700)
         B2C = json.loads(pg.evaluate(r"""() => {
           const w = document.getElementById('v358MyCard'); const host = document.getElementById('v363CardHost'); const edit = document.getElementById('v363CardEdit');
           const cv = document.getElementById('v358MyCardCanvas');
