@@ -61,22 +61,15 @@
       m = (lsGet(OLD_HOME) === 'assistant') ? 'assistant' : 'translator';
       lsSet(KEY_MAIN, m);
     } else {
-      /* 옛 경로(설정 토글 등)가 jb175_home_mode_v1 을 바꿨으면 그 값을 따른다 */
-      var hm = lsGet(OLD_HOME);
-      if((hm === 'assistant' || hm === 'translator') && hm !== MIRROR.main && hm !== m){
-        m = hm; lsSet(KEY_MAIN, m);
-      }
+      /* v374: 옛 경로가 jb175_home_mode_v1 을 바꿔도 화면 모드 선택(KEY_MAIN)을 뒤집지 않는다.
+         (커뮤니티를 열 때 jb175 가 번역기로 바뀌며 커뮤니티 설정 하이라이트가 '번역기'로 잘못 켜지던 문제) */
     }
     if(l !== 'community' && l !== 'beechat'){
       /* 첫 마이그레이션: 옛 1선택 값에서 왼쪽 화면(옛 normal → 커뮤니티) */
       l = (lsGet(OLD_SM) === 'beechat') ? 'beechat' : 'community';
       lsSet(KEY_LEFT, l);
     } else {
-      var hs = lsGet(OLD_SM);
-      if(hs && hs !== MIRROR.left && hs !== l){
-        l = (hs === 'beechat') ? 'beechat' : 'community';
-        lsSet(KEY_LEFT, l);
-      }
+      /* v374: 왼쪽 선택도 KEY_LEFT 를 우선한다 (옛 경로 값으로 뒤집지 않음) */
     }
     mirror(m, l);
     return { main:m, left:l };

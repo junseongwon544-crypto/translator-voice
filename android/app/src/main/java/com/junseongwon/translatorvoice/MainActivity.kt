@@ -651,6 +651,23 @@ class MainActivity : Activity() {
     W.__jbTrInstall = true;
     var ST = W.__jbTrState = { on:true, tl:'ko', obs:null, timer:null, applying:false };
     function hasLetters(s){ return /[A-Za-z\u00C0-\uFFFF]/.test(s); }
+    /* v374: 공항 IATA 코드(PUS·ICN·BKK·CEB…)는 3글자 대문자라도 번역하지 않는다 — PUS→'고름' 오번역 방지 */
+    function isIataCode(s){
+      var t = String(s || '').trim();
+      if(/^[A-Z]{3}$/.test(t)) return true;
+      if(/^[A-Z]{3}(?:\s*[\/\-~→·,]\s*[A-Z]{3})+$/.test(t)) return true;
+      return false;
+    }
+    function ensureTrCss(){
+      try{
+        if(document.getElementById('jbtr-v374-css')) return;
+        var st = document.createElement('style'); st.id = 'jbtr-v374-css';
+        st.textContent = '[data-jb-tr="1"]{overflow-wrap:anywhere !important;word-break:break-word !important;line-height:1.28 !important;max-width:100% !important}'
+          + '[data-jb-tr="1"].jb-tr-shrink{font-size:0.84em !important;letter-spacing:-0.01em !important;white-space:normal !important}'
+          + '[data-jb-tr="1"].jb-tr-tiny{font-size:0.74em !important;white-space:normal !important;display:inline-block;max-width:100%}';
+        (document.head || document.documentElement).appendChild(st);
+      }catch(eCss){}
+    }
     function skipTextNode(n){
       try{
         var el = n.parentNode;
@@ -674,6 +691,7 @@ class MainActivity : Activity() {
           var s = String(v).trim();
           if(s.length < 2 || s.length > 1500) continue;
           if(!hasLetters(s)) continue;
+          if(isIataCode(s)) continue;
           if(n.__jbTrOut != null && n.nodeValue === n.__jbTrOut) continue;
           if(skipTextNode(n)) continue;
           out.push(n);
@@ -705,6 +723,14 @@ class MainActivity : Activity() {
           n.__jbTrSrc = orig;
           n.__jbTrOut = n.nodeValue;
           try{ if(n.parentNode && n.parentNode.setAttribute) n.parentNode.setAttribute('data-jb-orig', src); }catch(e2){}
+          /* v374: 번역문이 원문보다 길면 작은 글씨·줄바꿈 허용으로 좁은 칸 겹침(오후 9시 15분·여행 시간 4.5시) 방지 */
+          try{
+            if(n.parentNode && n.parentNode.setAttribute){
+              n.parentNode.setAttribute('data-jb-tr', '1');
+              if(tr.length > src.length * 1.9 && src.length <= 10) n.parentNode.classList.add('jb-tr-tiny');
+              else if(tr.length > src.length * 1.35) n.parentNode.classList.add('jb-tr-shrink');
+            }
+          }catch(eLen){}
         }
       }catch(e3){} finally { ST.applying = false; }
     }
@@ -764,6 +790,7 @@ class MainActivity : Activity() {
     function start(tl){
       if(tl) ST.tl = String(tl);
       ST.on = true;
+      ensureTrCss();
       observe();
       schedule();
     }
@@ -4048,6 +4075,23 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun beechatSetNotifMode(mode: String): String = BeeChatNotifications.setMode(this@MainActivity, mode)
 
+        /** v374: 알림음 선택 — "clean"(비챗~ 기본) | "wasseo"(왔어!) */
+        @JavascriptInterface
+        fun beechatNotifSound(): String = BeeChatNotifications.soundVariant(this@MainActivity)
+
+        @JavascriptInterface
+        fun beechatSetNotifSound(variant: String): String = BeeChatNotifications.setSoundVariant(this@MainActivity, variant ?: "")
+
+        /** v374: 알림음 하나만 미리 듣기(시스템 알림 없이 인앱 재생) — 알림음 선택 버튼용 */
+        @JavascriptInterface
+        fun beechatPreviewSound(variant: String): Boolean = try {
+            val prev = BeeChatNotifications.soundVariant(this@MainActivity)
+            BeeChatNotifications.setSoundVariant(this@MainActivity, variant ?: "")
+            val ok = BeeChatNotifications.notifyInApp(this@MainActivity, "sound", "BeeChat", "")
+            BeeChatNotifications.setSoundVariant(this@MainActivity, prev)
+            ok
+        } catch (t: Throwable) { false }
+
         /** v366 (#29): 전체 알림 ON/OFF — 네이티브 푸시·알림 차단 */
         @JavascriptInterface
         fun beechatAllNotify(): Boolean = BeeChatNotifications.allEnabled(this@MainActivity)
@@ -4180,6 +4224,54 @@ class MainActivity : Activity() {
                 Log.w(TAG, "haptic 실패: ${t.message}")
                 false
             }
+        }
+
+        /**
+         * v374: 키보드급 햅틱 — performHapticFeedback(KEYBOARD_TAP | LONG_PRESS) 우선, 실패하면 haptic(ms) 로 폴백.
+         *   kind = "tap" (보내기 버튼 · 15ms) | "long" (꾹 누름 · 28ms)
+         */
+        @JavascriptInterface
+        fun hapticFeedback(kind: String): Boolean {
+            val k = (kind ?: "tap").lowercase(Locale.ROOT)
+            val isLong = k == "long" || k == "longpress" || k == "long_press"
+            try {
+                ui.post {
+                    try {
+                        val c = if (isLong) android.view.HapticFeedbackConstants.LONG_PRESS else android.view.HapticFeedbackConstants.KEYBOARD_TAP
+                        var ok = false
+                        try { ok = webView.performHapticFeedback(c) } catch (t1: Throwable) { ok = false }
+                        if (!ok) { try { webView.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) } catch (t2: Throwable) { } }
+                    } catch (t: Throwable) { Log.w(TAG, "hapticFeedback 실패: ${t.message}") }
+                }
+                return true
+            } catch (t: Throwable) { return false }
+        }
+
+        /**
+         * v374: 디지털 명함 → 휴대폰 연락처 저장 — 기본 주소록 입력 화면(ACTION_INSERT)에 이름(FN)·회사(ORG)·전화(TEL)·메모(도시/주소)를
+         *   미리 채워 연다. 사용자가 [저장] 을 누르면 주소록에 들어간다 (권한 추가 없이 기본 연락처 앱으로).
+         */
+        @JavascriptInterface
+        fun saveContact(name: String, org: String, phone: String, note: String): Boolean {
+            return try {
+                val nm = (name ?: "").trim(); val og = (org ?: "").trim(); val ph = (phone ?: "").trim(); val nt = (note ?: "").trim()
+                if (nm.isEmpty() && ph.isEmpty()) return false
+                val i = Intent(Intent.ACTION_INSERT).apply {
+                    type = android.provider.ContactsContract.Contacts.CONTENT_TYPE
+                    if (nm.isNotEmpty()) putExtra(android.provider.ContactsContract.Intents.Insert.NAME, nm)
+                    if (og.isNotEmpty()) putExtra(android.provider.ContactsContract.Intents.Insert.COMPANY, og)
+                    if (ph.isNotEmpty()) putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, ph)
+                    if (nt.isNotEmpty()) putExtra(android.provider.ContactsContract.Intents.Insert.NOTES, nt)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                ui.post {
+                    try { startActivity(i) } catch (t: Throwable) {
+                        /* 연락처 앱이 없거나 막히면 연락처 선택 화면 대신 조용히 실패 */
+                        Log.w(TAG, "saveContact 시작 실패: ${t.message}")
+                    }
+                }
+                true
+            } catch (t: Throwable) { Log.w(TAG, "saveContact 실패: ${t.message}"); false }
         }
 
         /**
@@ -9555,10 +9647,11 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.VERTICAL
                 setBackgroundColor(Color.WHITE)
             }
+            /* v374: 인앱 브라우저 상단 바 1줄 통합 — [←] [주소창 + (이동)] [✕] · 상태바 아래 잘리던 윗줄 제거 */
             val bar = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(6), dp(6), dp(6), dp(6))
+                setPadding(dp(6), dp(8), dp(6), dp(8))
                 setBackgroundColor(Color.parseColor("#0F172A"))
             }
             val wv = WebView(this)
@@ -9576,22 +9669,31 @@ class MainActivity : Activity() {
                 inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
                 imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_GO
                 setPadding(dp(10), dp(8), dp(10), dp(8))
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(Color.parseColor("#1E293B"))
-                    cornerRadius = dp(18).toFloat()
-                }
+                background = null
+                includeFontPadding = false
+                minHeight = dp(34)
                 setSelectAllOnFocus(false)
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             }
+            /* v374: 「이동」은 한 줄 고정 + 좌우 여백 넉넉한 둥근 알약 버튼 (세로 줄바꿈·잘림 방지) */
             val goBtn = TextView(this).apply {
                 text = "이동"
                 setTextColor(Color.WHITE)
-                textSize = 13f
+                textSize = 12.5f
                 gravity = Gravity.CENTER
-                setPadding(dp(12), dp(8), dp(12), dp(8))
-                setBackgroundColor(Color.parseColor("#F97316"))
+                isSingleLine = true
+                maxLines = 1
+                includeFontPadding = false
+                minWidth = dp(46)
+                minHeight = dp(34)
+                setPadding(dp(12), dp(6), dp(12), dp(6))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.parseColor("#F97316"))
+                    cornerRadius = dp(17).toFloat()
+                }
                 isClickable = true
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(6) }
+                isFocusable = true
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(4) }
             }
             /* v311: 링크를 연 화면에서 이전 화면으로 돌아갈 버튼을 글자로 또렷하게 — AI 쇼핑 링크면 '← AI 쇼핑으로' */
             val backWord = when {
@@ -9612,13 +9714,19 @@ class MainActivity : Activity() {
                 else -> "← 뒤로"
             }
             val backBtn = TextView(this).apply {
+                /* v374: 1줄 헤더 — 화살표만 [←] (설명은 contentDescription) */
                 text = "←"
-                text = backWord
                 setTextColor(Color.WHITE)
-                textSize = if (shop) 13.5f else 14.5f
+                textSize = 19f
                 gravity = Gravity.CENTER
-                setPadding(dp(10), dp(8), dp(10), dp(8))
-                setBackgroundColor(Color.parseColor(if (shop) "#F97316" else "#334155"))
+                includeFontPadding = false
+                minWidth = dp(36)
+                minHeight = dp(36)
+                setPadding(dp(6), 0, dp(6), 0)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.parseColor(if (shop) "#F97316" else "#334155"))
+                    cornerRadius = dp(18).toFloat()
+                }
                 isClickable = true
                 isFocusable = true
                 isSingleLine = true
@@ -9629,27 +9737,24 @@ class MainActivity : Activity() {
                     } catch (e: Exception) { closeAppBrowser() }
                 }
             }
-            val head = TextView(this).apply {
-                text = if (title.isNotEmpty()) title else "🌐"
-                setTextColor(Color.WHITE)
-                textSize = 13f
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-                setPadding(dp(6), 0, dp(4), 0)
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            }
+            /* v374: 자동 번역 토글은 주소 알약 안의 작은 지구본 아이콘으로 (기본 ON 유지) */
             val trBtn = TextView(this).apply {
-                textSize = 12f
+                textSize = 15f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
-                setPadding(dp(8), dp(6), dp(8), dp(6))
+                includeFontPadding = false
+                minWidth = dp(30)
+                minHeight = dp(30)
+                setPadding(dp(4), 0, dp(4), 0)
                 isClickable = true
                 isFocusable = true
+                contentDescription = "🌐 자동 번역"
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(4) }
             }
             fun v233PaintTr() {
-                trBtn.text = if (trOn) "🌐 자동 번역 ON" else "🌐 자동 번역 OFF"
-                trBtn.setBackgroundColor(if (trOn) Color.parseColor("#F97316") else Color.parseColor("#334155"))
+                trBtn.text = if (trOn) "🌐" else "🌐̶"
+                trBtn.alpha = if (trOn) 1f else 0.45f
+                trBtn.setTextColor(if (trOn) Color.parseColor("#FDBA74") else Color.parseColor("#94A3B8"))
             }
             v233PaintTr()
             trBtn.setOnClickListener {
@@ -9661,21 +9766,32 @@ class MainActivity : Activity() {
             val closeBtn = TextView(this).apply {
                 text = "✕"
                 setTextColor(Color.WHITE)
-                textSize = 16f
+                textSize = 15f
                 gravity = Gravity.CENTER
-                setPadding(dp(11), dp(7), dp(11), dp(7))
-                setBackgroundColor(Color.parseColor("#334155"))
+                includeFontPadding = false
+                minWidth = dp(36)
+                minHeight = dp(36)
+                setPadding(dp(6), 0, dp(6), 0)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.parseColor("#334155"))
+                    cornerRadius = dp(18).toFloat()
+                }
                 isClickable = true
                 isFocusable = true
                 contentDescription = if (trTl == "ko") "닫기" else "Close"
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(4) }
                 setOnClickListener { closeAppBrowser() }
             }
+            /* v374: 주소창 + (이동) 을 한 알약 안에 — 1줄 헤더의 가운데 */
             val addrRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(8), dp(6), dp(8), dp(6))
-                setBackgroundColor(Color.parseColor("#0B1220"))
+                setPadding(dp(4), dp(2), dp(3), dp(2))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.parseColor("#1E293B"))
+                    cornerRadius = dp(19).toFloat()
+                }
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(5); rightMargin = dp(2) }
             }
             val v233Go = {
                 val raw = addrEdit.text?.toString() ?: ""
@@ -9772,13 +9888,12 @@ class MainActivity : Activity() {
                 try { if (!dUrl.isNullOrBlank()) openExternal(Uri.parse(dUrl)) } catch (t: Throwable) { Log.w(TAG, "v225 인앱 브라우저 내려받기 실패: ${t.message}") }
             })
             bar.addView(backBtn)
-            bar.addView(head)
-            bar.addView(trBtn)
-            bar.addView(closeBtn)
+            addrRow.addView(trBtn)
             addrRow.addView(addrEdit)
             addrRow.addView(goBtn)
+            bar.addView(addrRow)
+            bar.addView(closeBtn)
             root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            root.addView(addrRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             root.addView(wv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             dlg.setContentView(root)
             dlg.setCanceledOnTouchOutside(false)

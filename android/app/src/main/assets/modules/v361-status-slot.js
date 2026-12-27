@@ -270,14 +270,24 @@
     var c = d.current, hl = d.hourly || {}, dl = d.daily || {};
     var curCode = Number(c.weather_code);
     var hcode = hl.weather_code || [], hprob = hl.precipitation_probability || [], hsnow = hl.snowfall || [];
+    /* v374: 지금 시각부터 다음 24시간만 본다 (오늘 지난 시간·며칠 뒤 예보로 배너가 뜨지 않게) */
+    var startIdx = 0;
+    try{
+      if(hl.time && hl.time.length){
+        var nowH = Date.now();
+        for(var t0 = 0; t0 < hl.time.length; t0++){
+          var tv = Date.parse(hl.time[t0]);
+          if(isFinite(tv) && tv + 3600000 > nowH){ startIdx = t0; break; }
+        }
+      }
+    }catch(eSi){ startIdx = 0; }
     var probMax = 0, snowHour = false, rainHour = false;
-    for(var i = 0; i < hprob.length && i < 12; i++){
+    for(var i = startIdx; i < hprob.length && i < startIdx + 12; i++){
       var p = Number(hprob[i] || 0); if(p > probMax) probMax = p;
       if(isRainCode(hcode[i])) rainHour = true;
     }
-    /* v373: 눈 예보 과민 알림 완화 — 눈 코드(71·73·75·77·85·86) 한 시간만 있어도 띄우던 조건을 고쳤다.
-       해당 시간 강수확률 ≥ 50% 이거나 시간당 적설 ≥ 1cm 인 눈 코드가 있을 때만 snowHour = true */
-    for(var j = 0; j < hcode.length; j++){
+    /* v374: 눈 예보는 앞으로 24시간 안에 눈 코드(71·73·75·77·85·86)이면서 강수확률 ≥ 50% 또는 시간당 적설 ≥ 1cm 일 때만 */
+    for(var j = startIdx; j < hcode.length && j < startIdx + 24; j++){
       if(!isSnowCode(hcode[j])) continue;
       var pj = Number(hprob[j] || 0), sj = Number(hsnow[j] || 0);
       if(pj >= 50 || sj >= 1){ snowHour = true; break; }
@@ -403,8 +413,8 @@
     try{
       var w = loadWxCache();
       if(w && (nowMs() - Number(w.ts || 0)) < MAX_STALE){
-        /* v373: snowfall_sum ≥ 1cm 또는 (눈 코드 + 강수확률 ≥ 50% / 지금 눈) 일 때만 — 과민 알림 완화 */
-        var snow = (Number(w.snowfall) >= 1) || !!w.snowHour || (isSnowCode(w.code) && (Number(w.probMax) >= 50 || Number(w.precipNow) > 0));
+        /* v374: 오늘/앞으로 24시간 안의 확실한 눈만 — (다음 24시간 눈 코드 + 강수확률 ≥ 50% / 적설 ≥ 1cm) · 지금 눈 코드 + 확률 ≥ 50% */
+        var snow = !!w.snowHour || (isSnowCode(w.code) && (Number(w.probMax) >= 50 || Number(w.precipNow) > 0)) || ((Number(w.snowfall) >= 1) && isSnowCode(w.dailyCode));
         var rain = isRainCode(w.code) || isRainCode(w.dailyCode) || (Number(w.dailyPrecip) >= 20) || (Number(w.probMax) >= 70) || !!w.rainHour;
         var dust = (isFinite(Number(w.pm25)) && Number(w.pm25) >= 36) || (isFinite(Number(w.pm10)) && Number(w.pm10) >= 81);
         if(snow) push({ key:'weather:snow', type:'weather', icon:'🌧️', text:tr('wxSnow'), priority:PRIORITY.weather, color:'weather', src:'open-meteo' });

@@ -472,3 +472,26 @@
     }
   }catch(e){}
 })();
+
+
+/* ==== v374-loader — index.html 스크립트 줄을 늘리지 않고 v374 모듈을 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v374-airports-data.js : 🌍 전 세계 공항 흡연실 2026 (119곳 = 4탭 114 + 아프리카 보너스 5)
+   · v374-airports.js      : 🚬 공항 흡연실 4지역 2단 아코디언
+   · v374-maps.js          : 🗺️ 지도 길찾기 3-way 0원 딥링크(네이버/카카오 · 고덕 Amap · 구글)
+   · v374-ui.js            : 🎨 UI 폴리시 · 햅틱 · 스와이프 탭 · QR 구분 · 커뮤니티 계정 통합 · 화면 전환
+   · v374-lens.js          : 🔍 AI 렌즈 /shop/image-search · raw JSON 가드 · 앱전환 유지 · 선명도 · 다시 번역
+   · v374-beechat.js       : 🐝 알림음 2종 · 전송 버튼 · 라인 SVG 마이크 · 사진 라이트박스 · 번역 전화 다이얼
+   · v374-cards.js         : 🪪 명함 생성기 · 지갑 검색/정렬 · 연락처 저장 */
+(function v374Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v374-airports-data.js', 'v374-airports.js', 'v374-maps.js', 'v374-ui.js', 'v374-lens.js', 'v374-beechat.js', 'v374-cards.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v374-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

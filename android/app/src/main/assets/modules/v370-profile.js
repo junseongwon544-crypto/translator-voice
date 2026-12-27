@@ -110,12 +110,23 @@
     } catch (e) { return null; }
   }
   /* 영구 아바타(av_…)는 공개 주소 GET /ch3/avatars/<avId> 를 <img src> 에 바로 쓴다 */
+  /* v374: 워커 v376 — GET /ch3/avatars/:id · /ch3/files/av_… 는 기본(또는 ?raw=1)만 실제 이미지 바이너리를 준다.
+     기존 폰 WebView 에 옛 JSON 응답이 24시간 캐시돼 깨진 이미지가 남지 않도록 항상 ?raw=1 을 붙인다. */
+  function rawBust(u) {
+    var s = String(u || '');
+    if (!s) return '';
+    try {
+      if (/[?&]raw=/.test(s)) return s;
+      if (/\/ch3\/(?:avatars|files)\/[^?#]+/i.test(s)) return s + (s.indexOf('?') >= 0 ? '&raw=1' : '?raw=1');
+    } catch (eRb) { }
+    return s;
+  }
   function srcOf(av) {
     if (!av) return '';
     var fid = String(av.fileId || av.avatarId || '');
-    if (fid && /^av_/i.test(fid)) return ch3Base() + AVATAR_FETCH_PATH + encodeURIComponent(fid);
-    if (av.url && /^https?:\/\//i.test(String(av.url))) return String(av.url);
-    if (av.src && /^https?:\/\//i.test(String(av.src))) return String(av.src);
+    if (fid && /^av_/i.test(fid)) return ch3Base() + AVATAR_FETCH_PATH + encodeURIComponent(fid) + '?raw=1';
+    if (av.url && /^https?:\/\//i.test(String(av.url))) return rawBust(String(av.url));
+    if (av.src && /^https?:\/\//i.test(String(av.src))) return rawBust(String(av.src));
     return '';
   }
   /* DELETE /ch3/avatars/<avId> Bearer (본인만) */

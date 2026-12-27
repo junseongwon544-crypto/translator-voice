@@ -71,15 +71,15 @@ def has7(d):
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 373 · index 용량 · 미러 · 권한 · esprima · 공지 · v372 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 373 · versionName "1.0.173"',
-      re.search(r'versionCode\s*=\s*373\b', GRADLE_TXT) is not None and 'versionName = "1.0.173"' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.173 푸터 2곳 · V265_VERSION 173 · V265_VERSION_CODE 373 · 1.0.171 잔존 0',
-      html.count('June bee Version 1.0.173') == 2
-      and "var V265_VERSION = '1.0.' + '173', V265_VERSION_CODE = 373;" in html
-      and "if(!ver) ver = '1.0.' + '173';" in html and '1.0.171' not in html)
-check('⓪-3 v160 appVersion 1.0.173 (7개) · v349 verFallback 1.0.173 · v342 오류보고 1.0.173/373',
-      V160.count('June bee Version 1.0.173') == 7 and 'June bee Version 1.0.173' in V349F
-      and "var VERSION = '1.0.173', VERSION_CODE = 373;" in V342B)
+check('⓪-1 build.gradle.kts versionCode 374 · versionName "1.0.174"',
+      re.search(r'versionCode\s*=\s*374\b', GRADLE_TXT) is not None and 'versionName = "1.0.174"' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.174 푸터 2곳 · V265_VERSION 174 · V265_VERSION_CODE 374 · 1.0.173 잔존 0',
+      html.count('June bee Version 1.0.174') == 2
+      and "var V265_VERSION = '1.0.' + '174', V265_VERSION_CODE = 374;" in html
+      and "if(!ver) ver = '1.0.' + '174';" in html and '1.0.173' not in html)
+check('⓪-3 v160 appVersion 1.0.174 (7개) · v349 verFallback 1.0.174 · v342 오류보고 1.0.174/374',
+      V160.count('June bee Version 1.0.174') == 7 and 'June bee Version 1.0.174' in V349F
+      and "var VERSION = '1.0.174', VERSION_CODE = 374;" in V342B)
 check('⓪-4 모듈 VERSION 373 — var VERSION = 373 / version: 373 · 잔존 371 0 (모듈 전체) · v372-* 373',
       'var VERSION = 373;' in ICONS and 'var VERSION = 373;' in FIX and 'var VERSION = 373;' in VOICE and 'var VERSION = 373;' in ADD and 'var VERSION = 373;' in CARD
       and all(('var VERSION = 371;' not in mod(f)) and ('version: 371,' not in mod(f)) and ('version: 371 ' not in mod(f))
@@ -110,20 +110,20 @@ check('⓪-8 금지 권한 0건 · 패키지명 유지', forbidden == [] and 'co
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
-check('⓪-9 notices.js 한국어 맨 위 = v373 업데이트 (명함 테마 · 명함 지갑 · 밀기/당기기 · 그룹 채팅 · AI 튜터 · 흡연실 30개 공항) · v372 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>')
-      and '명함' in nb and '명함 지갑' in nb and '그룹채팅' in nb and 'AI 튜터' in nb and '흡연실' in nb and '0/3' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>'))
+check('⓪-9 notices.js 한국어 맨 위 = v374 업데이트 (AI 렌즈 · 공항 흡연실 114곳 · 알림음 2종 · 명함 생성기) · 그 아래 v373 카드',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>')
+      and 'AI 렌즈' in nb and '흡연실' in nb and '비챗~' in nb and '명함' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v372'):
-        ok_n = False; det_n.append(lg + ':v371not2nd')
-check('⓪-10 notices v372 카드 7개 국어 맨 위 · v371 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
+        ok_n = False; det_n.append(lg + ':v373not2nd')
+check('⓪-10 notices v374 카드 7개 국어 맨 위 · v373 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 check('⓪-11 v372Loader — v347-gems 에서 v372-icons.js → v372-fixes.js 순서 로드 (async=false) · index 직접 태그 0',
       "var files = ['v372-icons.js', 'v372-fixes.js'];" in GEMS and 'v372Loader' in GEMS
       and "sc.setAttribute('data-v372-mod', files[i]);" in GEMS and 'sc.async = false;' in GEMS)
@@ -157,9 +157,9 @@ print('\n[B. BeeChat 알림 3종 + 필수 권한 6종 — 정적]')
 # ============================================================
 pv_i = CH3.find('function previewNotification()')
 pv_body = CH3[pv_i:pv_i + 2600] if pv_i >= 0 else ''
-check('B-1 previewNotification — 네이티브 jb342.testNotification(mode) 먼저 → notifyInApp → 있으면 WebAudio 안 울림 · 웹만 880Hz 폴백',
+check('B-1 previewNotification — 네이티브 jb342.testNotification(mode) 먼저 → notifyInApp → 있으면 웹 미리듣기 안 울림 · v374: 옛 880Hz 가짜 삑 제거하고 jb374Beep.preview()(비챗~ / 왔어!) 폴백',
       pv_i >= 0 and 'typeof window.jb342.testNotification' in pv_body and 'jb342.notifyInApp(mode' in pv_body and 'if (nativeDone) return;' in pv_body
-      and 'o.frequency.value = 880' in pv_body and pv_body.index('jb342.testNotification') < pv_body.index('o.frequency.value = 880'))
+      and 'jb374Beep.preview' in pv_body and 'createOscillator' not in pv_body)
 check('B-2 FCM 토큰 능동 조회 — MainActivity.onCreate 에서 FirebaseMessaging.getInstance().token 조회 → BeeChatPush.saveToken · 페이지에 jb372OnFcmToken 전달',
       'FirebaseMessaging.getInstance().token.addOnSuccessListener' in MA and 'BeeChatPush.saveToken(applicationContext, tok)' in MA
       and 'deliverV372FcmToken' in MA and 'window.jb372OnFcmToken' in FIX and 'ensurePushRegistered' in FIX and 'window.jb372OnFcmToken' in MA)
@@ -175,9 +175,9 @@ check('B-5 설정 「필수 권한 한눈에 보기」 버튼(#v372PermBtn → #
       and "v ? '✅' : '⬜'" in FIX or ("'✅' : '⬜'" in FIX) 
       if False else ("b.id = 'v372PermBtn'" in FIX and 'openPermSheet' in FIX and "PERM_IDS = ['notif', 'battery', 'mic', 'cam', 'bt', 'loc']" in FIX and 'paintPermSheet' in FIX and 'data-v372-permgo' in FIX and 'setInterval(function(){ if (el(\'v372PermSheet\')' in FIX))
 BNOTIF = open(os.path.join(KT_DIR, 'BeeChatNotifications.kt'), encoding='utf-8').read()
-check('B-7 FCM 기본 알림 채널 — AndroidManifest default_notification_channel_id = beechat_sound_v2 (구 beechat_sound 잔존 0 · BeeChatNotifications.CH_SOUND 와 일치)',
-      'android:value="beechat_sound_v2"' in MANIFEST and 'android:value="beechat_sound"' not in MANIFEST
-      and 'const val CH_SOUND = "beechat_sound_v2"' in BNOTIF)
+check('B-7 FCM 기본 알림 채널 — AndroidManifest default_notification_channel_id = beechat_sound_v3 (v374 · 구 beechat_sound·v2 잔존 0 · CH_SOUND 와 일치)',
+      'android:value="beechat_sound_v3"' in MANIFEST and 'android:value="beechat_sound"' not in MANIFEST and 'android:value="beechat_sound_v2"' not in MANIFEST
+      and 'const val CH_SOUND = "beechat_sound_v3"' in BNOTIF)
 check('B-6 네이티브 브리지 — v372PermStatus(6종 JSON: notif·battery·mic·cam·bt·loc) · v372PermRequest(id) → granted|requested|settings · REQ_V372_PERM 결과 → jb372PermChanged',
       'fun v372PermStatus(): String' in MA and 'o.put("notif"' in MA and 'o.put("battery"' in MA and 'o.put("mic"' in MA
       and 'o.put("cam"' in MA and 'o.put("bt"' in MA and 'o.put("loc"' in MA
@@ -188,9 +188,9 @@ print('\n[C. 꾹 누르기 · 첫 안내 · 사용설명서 현행화 — 정적
 # ============================================================
 aictx = row_of(V160, 'aiContext')
 d = langs_of(aictx)
-check('C-1 v160 aiContext 7개 국어 — 「탭하면 바텀시트 · 원터치 말하기 · One by One · 화면 모드 2선택」 · 비한국어 한글 0',
-      has7(d) and '바텀시트' in d['ko'] and 'One by One' in d['ko'] and '화면 모드' in d['ko']
-      and not any(HANGUL.search(d[lg]) for lg in LANGS[1:]) and '원터치 또는 꾹 누르기' not in V160)
+check('C-1 v160 aiContext 7개 국어 — v374 카피 「필요한 여행 도구를 골라 바로 열어 보세요」 · 비한국어 한글 0 · One by One 제거',
+      has7(d) and d['ko'] == '필요한 여행 도구를 골라 바로 열어 보세요' and 'One by One' not in d['ko']
+      and not any(HANGUL.search(d[lg]) for lg in LANGS[1:]))
 hint = row_of(V356F, 'hintAdd'); added = row_of(V356F, 'addedToast')
 dh = langs_of(hint); da = langs_of(added)
 check('C-2 v356-front hintAdd/addedToast 7개 국어 — 바텀시트 안내 + 꾹 누르기(홈으로 꺼내기/빼기) · 비한국어 한글 0',
@@ -533,8 +533,8 @@ try:
         check('R13 ▦ QR 모달 — 상단 탭 [QR] | [명함] 2개만 보임(친구 검색 탭 버튼 숨김) · QR 탭 기본 · 카드·캔버스 표시',
               Q0['open'] and Q0['tabs'] == ['QR', '명함'] and Q0['tabAttr'] == 'qr' and Q0['qr'] and Q0['canvas'] and Q0['tabIdShown'] is False, Q0)
         pg.screenshot(path=os.path.join(SHOTS, 'v372_390_dark_qr_tab.png'))
-        pg.evaluate("() => { var b=document.getElementById('v363TabCard'); if(b) b.click(); }")
-        pg.wait_for_timeout(600)
+        pg.evaluate("""() => { try{ localStorage.setItem('jb358_bizcard_v1', JSON.stringify({name:'JUN', tagline:'여행과 앱', city:'대구', country:'KR', avatar:'bee', contacts:{kakao:{on:false,id:''},insta:{on:false,id:''},email:{on:false,id:''},phone:{on:false,id:''}}})); }catch(e){} var b=document.getElementById('v363TabCard'); if(b) b.click(); window.jb363Add && 0; }""")
+        pg.wait_for_timeout(800)
         Q1 = J(pg, """(function(){
           var w = document.getElementById('v358MyCard'); var host = document.getElementById('v363CardHost'); var cv = document.getElementById('v358MyCardCanvas');
           var r = w ? w.getBoundingClientRect() : null; var cr = cv ? cv.getBoundingClientRect() : null;

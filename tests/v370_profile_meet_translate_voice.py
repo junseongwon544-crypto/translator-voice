@@ -67,15 +67,15 @@ def seven_clean(row):
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 370 · index 용량 · 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 373 · versionName "1.0.173"',
-      re.search(r'versionCode\s*=\s*373\b', GRADLE_TXT) is not None and 'versionName = "1.0.173"' in GRADLE_TXT)
+check('⓪-1 build.gradle.kts versionCode 374 · versionName "1.0.174"',
+      re.search(r'versionCode\s*=\s*374\b', GRADLE_TXT) is not None and 'versionName = "1.0.174"' in GRADLE_TXT)
 check('⓪-2 index.html 버전 — 1.0.173 푸터 2곳 · V265_VERSION 170 · V265_VERSION_CODE 370 · 1.0.169 잔존 0',
-      html.count('June bee Version 1.0.173') == 2
-      and "var V265_VERSION = '1.0.' + '173', V265_VERSION_CODE = 373;" in html
-      and "if(!ver) ver = '1.0.' + '173';" in html and '1.0.169' not in html)
+      html.count('June bee Version 1.0.174') == 2
+      and "var V265_VERSION = '1.0.' + '174', V265_VERSION_CODE = 374;" in html
+      and "if(!ver) ver = '1.0.' + '174';" in html and '1.0.173' not in html)
 check('⓪-3 v160 appVersion 1.0.173 (7개) · v349 verFallback 1.0.173 · v342 오류보고 1.0.173/370',
-      V160.count('June bee Version 1.0.173') == 7 and 'June bee Version 1.0.173' in V349F
-      and "var VERSION = '1.0.173', VERSION_CODE = 373;" in V342B)
+      V160.count('June bee Version 1.0.174') == 7 and 'June bee Version 1.0.174' in V349F
+      and "var VERSION = '1.0.174', VERSION_CODE = 374;" in V342B)
 check('⓪-4 모듈 VERSION 370 — var VERSION = 370 · version: 373 · 잔존 369 없음 (v370 3모듈 포함)',
       'var VERSION = 373;' in MEET and 'var VERSION = 373;' in VOICE and 'var VERSION = 373;' in PROF
       and 'var VERSION = 373;' in ADD and 'var VERSION = 373;' in IDJS
@@ -107,18 +107,18 @@ check('⓪-8 금지 권한 0건 · 패키지명 유지', forbidden == [] and 'co
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
-check('notices.js — 한국어 맨 위 ncard = v373 업데이트 (명함 테마 · 명함 지갑 · 밀기/당기기 · 그룹 채팅 · AI 튜터 · 흡연실 30개 공항) · v372 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>')
-      and '명함' in nb and '명함 지갑' in nb and '그룹채팅' in nb and 'AI 튜터' in nb and '흡연실' in nb and '0/3' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v374 업데이트 (AI 렌즈 · 흡연실 114곳 · 알림음 2종 · 명함 생성기) · v373 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>')
+      and 'AI 렌즈' in nb and '흡연실' in nb and '비챗~' in nb and '명함' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v372'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
         ok_n = False; det_n.append(lg + ':v369not2nd')
 check('⓪-10 notices v370 카드 7개 국어 맨 위 · v369 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 
@@ -163,7 +163,7 @@ check('①-9 워커 v371 영구 아바타 — POST /ch3/profile/avatar Bearer ·
       "var AVATAR_PATH = '/profile/avatar';" in PROF and "var AVATAR_FETCH_PATH = '/avatars/';" in PROF
       and "var body = { data: d, mime: (meta && meta.mime) || 'image/jpeg' };" in PROF
       and "apiFetch(AVATAR_PATH, { method: 'POST', body: body })" in PROF
-      and "if (fid && /^av_/i.test(fid)) return ch3Base() + AVATAR_FETCH_PATH + encodeURIComponent(fid);" in PROF
+      and "if (fid && /^av_/i.test(fid)) return ch3Base() + AVATAR_FETCH_PATH + encodeURIComponent(fid) + '?raw=1';" in PROF
       and "apiFetch(AVATAR_FETCH_PATH + encodeURIComponent(fid), { method: 'DELETE' })" in PROF
       and "if (auth) { var tk = session(); if (tk) h['Authorization'] = 'Bearer ' + tk; }" in PROF
       and "function usePersistent() { return !!session() && !!AVATAR_PATH; }" in PROF)
@@ -562,9 +562,9 @@ try:
               and last_pp.get('avatar') == {'type': 'photo', 'fileId': 'av_123'}
               and A2['status'] == '태국 여행 중' and A2['sheet'] is False and '프로필을 저장했어요' in A2['toast'], (last_pp, A2))
         A2b = json.loads(pg.evaluate("() => JSON.stringify({ img: (document.querySelector('#v366ProfileLine .ch3-av img')||{}).src || '', myimg: (document.querySelector('.ch3-mycard .ch3-av img')||{}).src || '' })"))
-        check('A-R5 저장 뒤 내 줄 — 🇰🇷 KR · 사진(photo av_123) 아바타 · 이름 준b · 공개 아바타 주소 GET /ch3/avatars/av_123 를 <img src> 에 바로',
+        check('A-R5 저장 뒤 내 줄 — 🇰🇷 KR · 사진(photo av_123) 아바타 · 이름 준b · 공개 아바타 주소 GET /ch3/avatars/av_123?vraw=1(캐시 버스트) 를 <img src> 에 바로',
               '🇰🇷 KR' in A2['line'] and '준b' in A2['line'] and (A2['prof'].get('avatar') or {}).get('type') == 'photo'
-              and A2b['img'].endswith('/ch3/avatars/av_123') and A2b['myimg'].endswith('/ch3/avatars/av_123'), (A2['line'], A2['prof'].get('avatar'), A2b))
+              and A2b['img'].endswith('/ch3/avatars/av_123?raw=1') and A2b['myimg'].endswith('/ch3/avatars/av_123?raw=1'), (A2['line'], A2['prof'].get('avatar'), A2b))
         # 다시 열어 사진 빼기 → 저장 시 photoFileId 없음
         pg.evaluate("() => { document.querySelector('.ch3-mycard').click(); }")
         pg.wait_for_timeout(400)
@@ -615,7 +615,7 @@ try:
         B2 = json.loads(pg.evaluate("() => JSON.stringify({ list: (document.getElementById('v370MbList')||{}).textContent || '', toast: (document.getElementById('ch3Toast')||{}).textContent || '', text: (document.getElementById('v370MbText')||{}).value })"))
         check('B-R4 올리기 → POST /community/posts {kind:"meet" · city:"파타야" · room:"<from>~<to>" · title:"같이 여행 가실 분 구해요" · uid·nick} · 목록에 바로 📅 날짜 · 📍 파타야 · 한 줄 내용 · 「동행 글을 올렸어요」',
               cp.get('body', {}).get('kind') == 'meet' and cp.get('body', {}).get('city') == '파타야' and cp.get('body', {}).get('title') == '같이 여행 가실 분 구해요'
-              and cp.get('body', {}).get('room') == (today_s + '~' + to_exp) and cp.get('body', {}).get('uid') and cp.get('body', {}).get('nick')
+              and cp.get('body', {}).get('room') == (today_s + '~' + to_exp) and cp.get('body', {}).get('nick') and ('uid' not in cp.get('body', {}))   # v374: 로그인(Bearer) 글은 워커가 계정에 연결하므로 uid 를 보내지 않는다
               and '같이 여행 가실 분 구해요' in B2['list'] and '파타야' in B2['list'] and '📅' in B2['list'] and '동행 글을 올렸어요' in B2['toast'] and B2['text'] == '',
               (cp, B2))
         pg.screenshot(path=os.path.join(SHOTS, 'v370_390_dark_meet_board.png'))
@@ -735,7 +735,7 @@ try:
               and N1['cards'] == 2 and '미나' in N1['list'] and '@mina_kr' in N1['list'] and '같은 동네' in N1['list'] and '가까운 동네' in N1['list']
               and '유키' in N1['list'] and N1['off'] is True, (N1, cfg['nearby_checkins'][:1], len(cfg['nearby_gets'])))
         check('N-R3 주변 친구 카드 — 캐릭터 아바타는 기본 아바타 웹p · 영구 사진 아바타(av_777)는 GET /ch3/avatars/av_777 주소 · 정확한 거리 숫자 없음',
-              any(x.endswith('/ch3/avatars/av_777') for x in N1.get('imgs', [])) and any('avatar-camera.webp' in x for x in N1.get('imgs', []))
+              any(x.endswith('/ch3/avatars/av_777?raw=1') for x in N1.get('imgs', [])) and any('avatar-camera.webp' in x for x in N1.get('imgs', []))
               and re.search(r'\d+\s*(m|km)\b', N1['list']) is None, N1)
         pg.screenshot(path=os.path.join(SHOTS, 'v370_390_dark_nearby_list.png'))
         # 숨기기(체크인 끄기) → DELETE /ch3/nearby/checkin

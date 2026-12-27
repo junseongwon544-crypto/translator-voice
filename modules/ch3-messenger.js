@@ -1704,7 +1704,7 @@
       if (!pav) { try { var pr = findProfile(m.from); if (pr && pr.avatar) pav = pr.avatar; } catch (eA) {} }
       av = '<span class="ch3-mavwrap" aria-hidden="true">' + avatarHtml(pav, m.fromName || '', 'ch3-av-xs') + '</span>';
     }
-    var html = '<div class="ch3-msg' + (mine ? ' mine' : '') + '" data-mid="' + esc(m.id) + '">' + av +
+    var html = '<div class="ch3-msg' + (mine ? ' mine' : '') + (m.pending ? ' pending' : '') + (m.failed ? ' failed' : '') + '" data-mid="' + esc(m.id) + '">' + av +
       '<div class="ch3-msgbody">';
     if (!mine && r.type === 'group') html += '<div class="ch3-sender">' + esc(m.fromName || '') + '</div>';
     if (m.type === 'contact_card') {
@@ -1734,7 +1734,9 @@
     }
     html += '</div>' +
       '<div class="ch3-msgmeta"><span class="ch3-mtime">' + esc(fmtTime(m.at)) + '</span>' +
-      (cnt > 0 ? '<span class="ch3-unreadnum" data-unread="' + cnt + '" aria-label="' + esc(t('unreadAria', { n: cnt })) + '">' + cnt + '</span>' : '') +
+      (m.pending ? '<span class="v374Pending" aria-label="sending">⏳</span>' : '') +
+      (m.failed ? '<span class="v374Pending" style="color:#EF4444" aria-label="failed">!</span>' : '') +
+      (!m.pending && !m.failed && cnt > 0 ? '<span class="ch3-unreadnum" data-unread="' + cnt + '" aria-label="' + esc(t('unreadAria', { n: cnt })) + '">' + cnt + '</span>' : '') +
       '</div></div>';
     return html;
   }
@@ -2336,6 +2338,30 @@
     if (!text) return;
     var rid = state.roomId;
     var wasRequest = state.room.state === 'request' && state.room.requestFor === ((state.profile && state.profile.userId) || 'me');
+    /* v374 ⚡ 낙관적(optimistic) 전송 — 누른 즉시 0ms 에 말풍선 먼저 표시(⏳) → 응답 오면 실제 메시지로 교체 */
+    var tmpId = 'v374tmp_' + Date.now().toString(36) + Math.floor(Math.random() * 9999).toString(16);
+    var tmpMsg = { id: tmpId, from: 'me', type: 'text', text: text, at: Date.now(), pending: true, roomId: rid };
+    try {
+      state.messages.push(tmpMsg);
+      state.drafts[rid] = '';
+      if (inp) { try { inp.value = ''; } catch (eIv) { } }
+      paintRoomMessages();
+      scrollRoomToBottom();
+      try { requestAnimationFrame(scrollRoomToBottom); } catch (eRa0) { }
+    } catch (eOpt) { }
+    function settleTmp(real, failed) {
+      try {
+        for (var ti = 0; ti < state.messages.length; ti++) {
+          if (state.messages[ti] && state.messages[ti].id === tmpId) {
+            if (real) { state.messages[ti] = real; }
+            else if (failed) { state.messages.splice(ti, 1); }   /* v374: 실패한 ⏳ 말풍선은 지우고 입력창 글을 되돌린다 */
+            else { state.messages[ti].pending = false; }
+            return true;
+          }
+        }
+      } catch (eSt) { }
+      return false;
+    }
     state.busy = true;
     try {
       var res = await api().sendMessage(rid, { text: text });
@@ -2354,12 +2380,15 @@
         /* v369 낙관적 표시 — 응답의 message 를 바로 말풍선에 붙이고, 입력창(textarea)·포커스·키보드는 그대로 둔다.
            reloadRoom() 전체 재렌더를 하지 않으므로 보내기 버튼의 1~2초 지연·포커스 풀림이 없다. */
         var msg = res.message || null;
-        if (!msg) { state.focusInput = true; await reloadRoom(false); return; }
+        if (!msg) { settleTmp(null, false); state.focusInput = true; await reloadRoom(false); return; }
         if (msg.roomId == null) msg.roomId = rid;
-        var dup = false;
+        /* v374: ⏳ 임시 말풍선 자리에 실제 메시지를 바로 꽂는다 */
+        var settled = settleTmp(msg, false);
+        var dup = settled;
         for (var i = 0; i < state.messages.length; i++) {
           var ex = state.messages[i];
-          if (ex && ((msg.id && ex.id === msg.id) || (Number(msg.seq) > 0 && Number(ex.seq) === Number(msg.seq)))) { dup = true; break; }
+          if (ex === msg) continue;   /* 방금 꽂은 실제 메시지 자신은 건너뛴다 */
+          if (ex && ex.id !== tmpId && ((msg.id && ex.id === msg.id) || (Number(msg.seq) > 0 && Number(ex.seq) === Number(msg.seq)))) { dup = true; if (settled) { try { state.messages.splice(i, 1); i--; } catch (eD) { } } break; }
         }
         if (!dup) state.messages.push(msg);
         var atMs = Number(msg.at) || Date.now();
@@ -2377,9 +2406,15 @@
         try { requestAnimationFrame(scrollRoomToBottom); } catch (eRA) {}
         return;
       } else {
+        settleTmp(null, true); try { paintRoomMessages(); } catch (eP0) { }
+        if (inp && !String(inp.value || '').trim()) { try { inp.value = text; } catch (eR1) { } }
         toast(errMsg(res));
       }
-    } catch (e) { toast(errMsg(e)); }
+    } catch (e) {
+      settleTmp(null, true); try { paintRoomMessages(); } catch (eP1) { }
+      if (inp && !String(inp.value || '').trim()) { try { inp.value = text; } catch (eR2) { } }
+      toast(errMsg(e));
+    }
     state.busy = false;
     /* 실패 — 입력창 글은 그대로 남는다 (바로 다시 보낼 수 있게) */
   }
@@ -2685,16 +2720,8 @@
     if (mode === 'sound') {
       toast(t('notifyPreviewSound'));
       if (nativeDone) return;
-      try {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) {
-          var ctx = new AC();
-          var o = ctx.createOscillator(); var g = ctx.createGain();
-          o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.06;
-          o.connect(g); g.connect(ctx.destination); o.start();
-          setTimeout(function () { try { o.stop(); ctx.close(); } catch (e0) {} }, 160);
-        }
-      } catch (e1) { /* sound may be blocked — toast still shows */ }
+      /* v374: 옛 880Hz 가짜 삑 소리 제거 — 새 알림음 2종(비챗~ / 왔어!) 웹 미리듣기로 바꾼다 */
+      try { if (window.jb374Beep && typeof window.jb374Beep.preview === 'function') window.jb374Beep.preview(); } catch (e1n) { }
     } else if (mode === 'vibrate') {
       toast(t('notifyPreviewVibrate'));
       if (!nativeDone) { try { if (navigator.vibrate) navigator.vibrate(220); } catch (e2) { /* ignore */ } }

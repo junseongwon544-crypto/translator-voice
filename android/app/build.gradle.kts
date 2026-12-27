@@ -40,8 +40,8 @@ android {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 36
-        versionCode = 373
-        versionName = "1.0.173"
+        versionCode = 374
+        versionName = "1.0.174"
 
         // v201: ⚡ Deepgram Nova-3 직접 마이크 — BuildConfig.DEEPGRAM_API_KEY (local.properties 에서만 읽는다)
         buildConfigField("String", "DEEPGRAM_API_KEY", "\"$dgKey\"")
@@ -143,8 +143,9 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
         jniLibs {
-            // .so 를 APK 안에서 압축해 둔다 (설치할 때 풀림) — APK 를 80MB 아래로 줄이기 위해
-            useLegacyPackaging = true
+            // v374: Android 16KB 페이지 정렬 대응 — .so 를 압축하지 않고 16KB 정렬해 싣는다 (AGP 8.5.1+).
+            //   (예전에는 useLegacyPackaging = true 로 압축해 APK 크기를 줄였으나 16KB 호환성 검사에서 불리)
+            useLegacyPackaging = false
         }
     }
 

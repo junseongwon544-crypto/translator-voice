@@ -42,11 +42,11 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 373 · index 용량 · 미러 · esprima · 공지 · 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 373 · versionName "1.0.173"',
-      re.search(r'versionCode\s*=\s*373\b', GRADLE_TXT) is not None and 'versionName = "1.0.173"' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.173 푸터 2곳 · V265_VERSION 173 · V265_VERSION_CODE 373 · 1.0.172 잔존 0',
-      html.count('June bee Version 1.0.173') == 2 and "var V265_VERSION = '1.0.' + '173', V265_VERSION_CODE = 373;" in html
-      and '1.0.172' not in html)
+check('⓪-1 build.gradle.kts versionCode 373 이상(v374) · versionName "1.0.174"',
+      re.search(r'versionCode\s*=\s*37[34]\b', GRADLE_TXT) is not None and 'versionName = "1.0.174"' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.174 푸터 2곳 · V265_VERSION 174 · V265_VERSION_CODE 374 · 1.0.173 잔존 0',
+      html.count('June bee Version 1.0.174') == 2 and "var V265_VERSION = '1.0.' + '174', V265_VERSION_CODE = 374;" in html
+      and '1.0.173' not in html)
 size = os.path.getsize(INDEX)
 check('⓪-3 index.html ≤ 4,290,000 B (%d B) · v373 script 태그 0 (v373Loader 로)' % size,
       size <= 4290000 and 'v373-cardthemes.js' not in html and 'v373-fixes.js' not in html)
@@ -70,20 +70,19 @@ try:
 except Exception as e:
     check('⓪-6 esprima 구문 검사', False, str(e))
 nb = re.search(r"noticeBody:\{ko:'(.*?)'\}", NOTICES, re.S)
-check('⓪-7 notices.js 최상단 v373 공지 · 다음 v372 · 7개 국어(비한국어 한글 0)',
-      bool(nb) and nb.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>')
-      and nb.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v372 업데이트</b>')
-      and all(('✨ June bee v373' in NOTICES) for _ in [0]))
-# 7개 국어 v373 카드 존재 + 비한국어 한글 0
+check('⓪-7 notices.js 최상단 v374 공지 · 다음 v373 · 7개 국어(비한국어 한글 0)',
+      bool(nb) and nb.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>')
+      and '<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>' in nb.group(1))
+# 7개 국어 v374 카드 존재 + 비한국어 한글 0 (v373 카드도 이력으로 유지)
 ok7 = True; det7 = []
-for lg, ttl in [('ko','✨ June bee v373 업데이트'),('en','✨ June bee v373 Update'),('ja','✨ June bee v373 アップデート'),('zh','✨ June bee v373 更新'),('th','✨ June bee v373 อัปเดต'),('vi','✨ June bee v373 cập nhật'),('es','✨ June bee v373 actualización')]:
+for lg, ttl in [('ko','✨ June bee v374 업데이트'),('en','✨ June bee v374 Update'),('ja','✨ June bee v374 アップデート'),('zh','✨ June bee v374 更新'),('th','✨ June bee v374 อัปเดต'),('vi','✨ June bee v374 cập nhật'),('es','✨ June bee v374 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
-    seg = NOTICES[i:i+4000]
+    seg = NOTICES[i:i+7000]
     end = seg.find('</span></div>')
     seg = seg[:end]
     if lg != 'ko' and HANGUL.search(seg): ok7 = False; det7.append(lg + ':hangul')
-check('⓪-8 v373 공지 7개 국어 카드 존재 · 비한국어 한글 0', ok7, det7)
+check('⓪-8 v374 공지 7개 국어 카드 존재 · 비한국어 한글 0', ok7, det7)
 MANIFEST = open(os.path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), encoding='utf-8').read()
 FORB = ['ACCESS_FINE_LOCATION"\n', 'QUERY_ALL_PACKAGES']
 check('⓪-9 금지 권한 0 — READ_SMS/READ_CALL_LOG/QUERY_ALL_PACKAGES 없음',
@@ -198,11 +197,11 @@ check('④-8 레스토랑에 공항 레스토랑 섹션 — ensureAirRestSection
 # ============================================================
 print('\n[⑤ 눈 예보 과민 알림 완화 (정적)]')
 # ============================================================
-check('⑤-1 눈 코드여도 snowfall ≥ 1cm 또는 강수확률 ≥ 50% 인 시간만 snowHour — hourly snowfall 추가 요청 · 24시간 전체 검사',
+check('⑤-1 눈 코드여도 snowfall ≥ 1cm 또는 강수확률 ≥ 50% 인 시간만 snowHour — v374: 지금부터 앞으로 24시간(startIdx~startIdx+24) 안에서만',
       'hourly=precipitation_probability,weather_code,snowfall' in V361 and 'var hcode = hl.weather_code || [], hprob = hl.precipitation_probability || [], hsnow = hl.snowfall || [];' in V361
-      and 'if(pj >= 50 || sj >= 1){ snowHour = true; break; }' in V361 and 'for(var j = 0; j < hcode.length; j++){' in V361)
-check('⑤-2 snow 표시 조건 — snowfall_sum ≥ 1 || snowHour || (현재 눈 코드 && probMax ≥ 50 || 지금 강수) · 기존 무조건 snowHour = true 제거',
-      'var snow = (Number(w.snowfall) >= 1) || !!w.snowHour || (isSnowCode(w.code) && (Number(w.probMax) >= 50 || Number(w.precipNow) > 0));' in V361
+      and 'if(pj >= 50 || sj >= 1){ snowHour = true; break; }' in V361 and 'Date.now()' in V361 and 'startIdx + 24' in V361 and 'for(var j = startIdx; j < hcode.length && j < startIdx + 24; j++){' in V361)
+check('⑤-2 snow 표시 조건 — snowHour || (현재 눈 코드 && probMax ≥ 50 || 지금 강수) || (적설 ≥ 1cm && 오늘 눈 코드) · 먼 날 예보 무시',
+      'var snow = !!w.snowHour || (isSnowCode(w.code) && (Number(w.probMax) >= 50 || Number(w.precipNow) > 0)) || ((Number(w.snowfall) >= 1) && isSnowCode(w.dailyCode));' in V361
       and 'if(isSnowCode(hcode[i])) snowHour = true;' not in V361)
 
 # ============================================================
@@ -357,11 +356,11 @@ try:
           var prev=document.querySelector('#v373MinePrev .v373Card');
           var host=document.getElementById('v363CardHost'); var v358=document.getElementById('v358MyCard');
           return { open:!!(document.getElementById('v363Add')&&!document.getElementById('v363Add').hidden), tabs: !!tabs, tabTxt: tabs? tabs.textContent : '',
-                   chips: chips.length, prev: !!prev, hostVis: !!(host && host.getBoundingClientRect().width>0), v358: !!(v358 && v358.getBoundingClientRect().width>0),
+                   chips: chips.length, prev: !!prev, hostVis: !!(host && host.getBoundingClientRect().width>0), v358: !!(v358 && v358.getBoundingClientRect().width>0), genVis: !!(document.getElementById('v374GenBox') && document.getElementById('v374GenBox').getBoundingClientRect().width>0),
                    sub: document.getElementById('v363PaneCard') ? document.getElementById('v363PaneCard').getAttribute('data-v373-sub') : '' };
         })()""")
-        check('R3 [명함] 탭 — 서브탭 [내 명함]|[명함 지갑] · 업종 테마 칩 12개(11+직접) · 실시간 미리보기 카드 · 기존 내 명함 카드 유지',
-              C0['open'] and C0['tabs'] and '내 명함' in C0['tabTxt'] and '명함 지갑' in C0['tabTxt'] and C0['chips'] >= 12 and C0['prev'] and C0['hostVis'] and C0['v358'] and C0['sub'] == 'mine', C0)
+        check('R3 [명함] 탭 — 서브탭 [내 명함]|[명함 지갑] · 업종 테마 칩 12개(11+직접) · 미리보기(또는 v374 제너레이터) · 미저장이면 완성 카드 대신 입력+생성 버튼(v374)',
+              C0['open'] and C0['tabs'] and '내 명함' in C0['tabTxt'] and '명함 지갑' in C0['tabTxt'] and C0['chips'] >= 12 and C0['prev'] and ((C0['hostVis'] and C0['v358']) or (C0['genVis'] and not C0['hostVis'])) and C0['sub'] == 'mine', C0)
         pg.screenshot(path=os.path.join(SHOTS, 'v373_390_dark_card_mine.png'))
         # 프리셋 선택 → 미리보기 테마 변경
         pg.evaluate("() => { var b=document.querySelector('#v373ThemeChips [data-v373-preset=massage]'); if(b) b.click(); }")
@@ -549,9 +548,9 @@ try:
         H1 = J(pg, "(function(){ return document.documentElement.classList.contains('v373-noscroll'); })()")
         check('R24 사용설명서 모달 열림 → html.v373-noscroll · overflow hidden (배경 스크롤 잠금) · 닫으면 해제', H0['open'] and H0['cls'] and H0['ov'] == 'hidden' and H0['ovb'] == 'hidden' and H1 is False, (H0, H1))
         # 9-2 카메라 아이콘 탭 하이라이트 제거 CSS
-        TG = J(pg, "(function(){ var c=document.getElementById('v269CamBtn'); var cs=c?getComputedStyle(c):null; var ico=c?c.querySelector('.v269qico'):null; var ci=ico?getComputedStyle(ico):null; return { tap: cs?cs.webkitTapHighlightColor:'', br: ci?ci.borderRadius:'', rule: Array.from(document.styleSheets).some(function(ss){ try{ return Array.from(ss.cssRules||[]).some(function(r){ var ct=String(r.cssText||'').replace(/\s+/g,''); return ct.indexOf('-webkit-tap-highlight-color:transparent') >= 0 && ct.indexOf('#bottomToolsBar.v269qbtn') >= 0; }); }catch(e){ return false; } }) }; })()")
-        check('R25 하단 카메라 아이콘 — -webkit-tap-highlight-color transparent · 둥근 아이콘(13px) · :active 배경 transparent 규칙 적용',
-              TG['tap'] in ('rgba(0, 0, 0, 0)', 'transparent') and TG['br'] == '13px' and TG['rule'], TG)
+        TG = J(pg, "(function(){ var c=document.getElementById('v269CamBtn'); var cs=c?getComputedStyle(c):null; var ico=c?c.querySelector('.v269qico'):null; var ci=ico?getComputedStyle(ico):null; var tile=ico?ico.querySelector('.v372tile'):null; var ti=tile?getComputedStyle(tile):null; return { tap: cs?cs.webkitTapHighlightColor:'', br: ci?ci.borderRadius:'', tileBr: ti?ti.borderRadius:'', rule: Array.from(document.styleSheets).some(function(ss){ try{ return Array.from(ss.cssRules||[]).some(function(r){ var ct=String(r.cssText||'').replace(/\s+/g,''); return ct.indexOf('-webkit-tap-highlight-color:transparent') >= 0 && ct.indexOf('#bottomToolsBar.v269qbtn') >= 0; }); }catch(e){ return false; } }) }; })()")
+        check('R25 하단 카메라 아이콘 — -webkit-tap-highlight-color transparent · 둥근 타일 아이콘(13px, v374 A안 .v372tile) · :active 규칙 적용',
+              TG['tap'] in ('rgba(0, 0, 0, 0)', 'transparent') and (TG['tileBr'] == '13px' or TG['br'] == '13px') and TG['rule'], TG)
         # 9-3 택시 ← 뒤로가기
         pg.evaluate("() => { try{ if(typeof window.v234RunTool === 'function') window.v234RunTool('taxi'); }catch(e){} var b=document.getElementById('v373TaxiBack'); if(!b){ var t=document.getElementById('taxiModal'); if(t) t.hidden=false; } }")
         pg.wait_for_timeout(700)
@@ -612,24 +611,24 @@ try:
         # ---------- 10. 공항 흡연실 UI — 30곳 · 기준일·공식/제보 배지 · BKK · CXR ----------
         pg.evaluate("() => { try{ var gs=document.getElementById('v366Sheet'); if(gs) gs.hidden=true; }catch(e){} try{ window.jb363Add.close(); }catch(e){} try{ window.jb215.toolOpen('smoke'); }catch(e){} }")
         pg.wait_for_timeout(900)
-        SM = J(pg, """(function(){ var sc=document.getElementById('v215ToolScroll'); var accs=sc?sc.querySelectorAll('details.v215acc'):[];
-          var bkk=null, cxr=null;
-          for(var i=0;i<accs.length;i++){ var code=(accs[i].querySelector('.v215acctxt .v215tag')||{}).textContent||''; if(code==='BKK') bkk=accs[i]; if(code==='CXR') cxr=accs[i]; }
-          var cnt=accs.length;
-          var badges=sc?sc.querySelectorAll('.v373smAsOf').length:0; var srcs=sc?sc.querySelectorAll('.v373smSrc').length:0;
-          var srcOff=sc?sc.querySelectorAll('.v373smSrc.off').length:0; var srcUsr=sc?sc.querySelectorAll('.v373smSrc.usr').length:0;
+        SM = J(pg, """(function(){ var sc=document.getElementById('v215ToolScroll'); var A=window.jb374Airports;
+          var tabs=sc?Array.from(sc.querySelectorAll('#v374SmTabs [data-v374-region]')):[];
+          var all=A?A.all().length:0; var bonus=A?A.bonusAfrica().length:0;
+          var G=A?A.groups():{}; var regs={}; for(var k in G){ var n=0; for(var cc in G[k]) n+=G[k][cc].length; regs[k]=n; }
+          if(A){ A.search('BKK'); } var bkkAir=sc?sc.querySelector('.v374SmAir[data-v374-air="BKK"]'):null;
+          if(A){ A.search('CXR'); } var cxrAir=sc?sc.querySelector('.v374SmAir[data-v374-air="CXR"]'):null;
+          if(A){ A.search(''); }
           var title=(document.getElementById('v215ToolTitle')||{}).textContent||'';
-          var codes={}; for(var i2=0;i2<accs.length;i2++){ var cc2=(accs[i2].querySelector('.v215acctxt .v215tag')||{}).textContent||''; if(cc2) codes[cc2]=1; }
-          return { cnt:cnt, uniq:Object.keys(codes).length, badges:badges, srcs:srcs, off:srcOff, usr:srcUsr, title:title, hasBKK: !!bkk, hasCXR: !!cxr,
-            bkkTxt: bkk ? bkk.textContent : '', cxrTxt: cxr ? cxr.textContent : '', asOfTxt: (sc&&sc.querySelector('.v373smAsOf')) ? sc.querySelector('.v373smAsOf').textContent : '' };
+          return { tabs: tabs.map(function(b){return b.textContent.trim();}), all: all, bonus: bonus, regs: regs, title: title,
+            bkkTxt: bkkAir ? bkkAir.textContent : '', cxrTxt: cxrAir ? cxrAir.textContent : '', badge: bkkAir && bkkAir.querySelector('[data-v374-status]') ? bkkAir.querySelector('[data-v374-status]').textContent : '' };
         })()""")
-        check('R33 공항 흡연실 — 30개 공항(터미널별 카드 33장) · 모든 카드 「기준일 2026-12」 배지 · 공식 안내/여행자 제보(변동 가능) 배지 둘 다 표시',
-              SM['uniq'] == 30 and SM['cnt'] == 33 and SM['badges'] == SM['cnt'] and SM['srcs'] >= 45 and SM['off'] >= 10 and SM['usr'] >= 10 and SM['asOfTxt'] == '기준일 2026-12', SM)
-        check('R34 흡연실 카드 — BKK(에어컨 부스·버거킹 뒤·Miracle Lounge D5·SAT-1·5,000바트) · CXR(나트랑 · 냉방 실내·6번 게이트·터미널 앞 야외)',
-              SM['hasBKK'] and SM['hasCXR'] and '에어컨 부스' in SM['bkkTxt'] and '버거킹' in SM['bkkTxt'] and 'Miracle Business Lounge' in SM['bkkTxt'] and 'SAT-1' in SM['bkkTxt'] and '5,000바트' in SM['bkkTxt']
+        check('R33 공항 흡연실 v374 — 4개 지역 탭(아시아·유럽·미주·오세아니아) · 4탭 114곳(asia37·europe32·americas31·oceania14) + 아프리카 보너스 5 · 상태 배지', 
+              len(SM['tabs']) == 4 and SM['all'] == 114 and SM['bonus'] == 5 and SM['regs'] == {'asia': 37, 'europe': 32, 'americas': 31, 'oceania': 14} and SM['badge'] != '', SM)
+        check('R34 흡연실 카드 v374 — BKK(미확인 / 공식 1층 야외만 · 버거킹 뒤 제보 · 미라클 라운지 D5 · 전자담배 불법) · CXR(냉방 흡연실 · 6번 게이트 · 캐노피)',
+              '미확인 / 공식 1층 야외만' in SM['bkkTxt'] and '버거킹' in SM['bkkTxt'] and '미라클 라운지(D5)' in SM['bkkTxt'] and '전자담배' in SM['bkkTxt']
               and '냉방' in SM['cxrTxt'] and '6번 게이트' in SM['cxrTxt'] and '캐노피' in SM['cxrTxt'], {'bkk': SM['bkkTxt'][:160], 'cxr': SM['cxrTxt'][:160]})
-        # BKK·CXR 펼쳐서 스크린샷
-        pg.evaluate("() => { var sc=document.getElementById('v215ToolScroll'); var accs=sc?sc.querySelectorAll('details.v215acc'):[]; var last=null; for(var i=0;i<accs.length;i++){ var code=(accs[i].querySelector('.v215acctxt .v215tag')||{}).textContent||''; if(code==='BKK'||code==='CXR'){ accs[i].setAttribute('open',''); last=accs[i]; } } if(last && last.scrollIntoView) last.scrollIntoView({block:'start'}); }")
+        # BKK·CXR 검색해서 스크린샷
+        pg.evaluate("() => { try{ window.jb374Airports.search('BKK'); }catch(e){} }")
         pg.wait_for_timeout(500)
         pg.screenshot(path=os.path.join(SHOTS, 'v373_390_dark_smoke_bkk_cxr.png'))
         pg.evaluate("() => { try{ window.jb215.toolClose(); }catch(e){} }")
@@ -661,10 +660,10 @@ try:
         pg2.wait_for_timeout(400)
         pg2.evaluate("() => { try{ window.jb215.toolOpen('smoke'); }catch(e){} }")
         pg2.wait_for_timeout(900)
-        pg2.evaluate("() => { var sc=document.getElementById('v215ToolScroll'); var accs=sc?sc.querySelectorAll('details.v215acc'):[]; var last=null; for(var i=0;i<accs.length;i++){ var code=(accs[i].querySelector('.v215acctxt .v215tag')||{}).textContent||''; if(code==='BKK'||code==='CXR'){ accs[i].setAttribute('open',''); last=accs[i]; } } if(last&&last.scrollIntoView) last.scrollIntoView({block:'start'}); }")
+        pg2.evaluate("() => { try{ window.jb374Airports.region('europe'); }catch(e){} var de=document.querySelector('.v374SmCTop[data-v374-country=\"DE\"]'); if(de) de.click(); }")
         pg2.wait_for_timeout(500)
-        SM2 = J(pg2, "(function(){ var sc=document.getElementById('v215ToolScroll'); return { cnt: sc?sc.querySelectorAll('details.v215acc').length:0, vis: !!sc && sc.getBoundingClientRect().height > 200 }; })()")
-        check('R38 메인 위 공항 흡연실 도구 — 카드 33장 렌더 · 화면에 보임', SM2['cnt'] == 33 and SM2['vis'], SM2)
+        SM2 = J(pg2, "(function(){ var sc=document.getElementById('v215ToolScroll'); return { wrap: sc?!!sc.querySelector('#v374SmWrap'):false, tabs: sc?sc.querySelectorAll('#v374SmTabs [data-v374-region]').length:0, vis: !!sc && sc.getBoundingClientRect().height > 200, airs: sc?sc.querySelectorAll('.v374SmCountry.open .v374SmAir').length:0 }; })()")
+        check('R38 메인 위 공항 흡연실 도구 — v374 아코디언(4탭) 렌더 · 독일 펼침 4곳 · 화면에 보임', SM2['wrap'] and SM2['tabs'] == 4 and SM2['airs'] == 4 and SM2['vis'], SM2)
         pg2.screenshot(path=os.path.join(SHOTS, 'v373_390_dark_smoke_bkk_cxr.png'))
         ctx2.close()
         browser.close()

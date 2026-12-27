@@ -88,13 +88,18 @@
       if (holdMs) statT = setTimeout(function () { try { var ee = byId('v370VoiceStat'); if (ee) { ee.classList.remove('on'); ee.textContent = ''; } } catch (e1) { } }, holdMs);
     } catch (e2) { }
   }
+  /* v374: 기울어진 🎤 이모지 대신 깔끔한 단색 라인 SVG 마이크 아이콘 */
+  var MIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3M8.5 21h7"/></svg>';
   function setBtn(on, busy) {
     var b = byId('v370MicBtn'); if (!b) return setBtn._wanted = { on: !!on, busy: !!busy };
     try { b.classList.toggle('on', !!on); b.classList.toggle('busy', !!busy); } catch (e0) { }
+    try { b.classList.add('v374MicSvg'); } catch (e0b) { }
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.setAttribute('aria-label', on ? t('micStop') : t('mic'));
     b.setAttribute('title', on ? t('micStop') : t('mic'));
-    b.textContent = on ? '■' : (busy ? '…' : '🎤');
+    if (on) { b.textContent = '■'; try { b.removeAttribute('data-v374-mic'); } catch (e0c) { } }
+    else if (busy) { b.textContent = '…'; try { b.removeAttribute('data-v374-mic'); } catch (e0d) { } }
+    else { b.innerHTML = MIC_SVG; b.setAttribute('data-v374-mic', '1'); }
     return true;
   }
   function clearTimers() { try { clearTimeout(startTimer); } catch (e0) { } try { clearTimeout(stopTimer); } catch (e1) { } startTimer = 0; stopTimer = 0; }
@@ -251,7 +256,8 @@
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'v370MicBtn'; b.className = 'ch3-mic';
     b.setAttribute('aria-label', t('mic')); b.setAttribute('title', t('mic')); b.setAttribute('aria-pressed', 'false');
-    b.textContent = '🎤';
+    b.className = 'ch3-mic v374MicSvg';
+    b.innerHTML = MIC_SVG; b.setAttribute('data-v374-mic', '1');
     b.addEventListener('click', function (ev) {
       try { ev.preventDefault(); ev.stopPropagation(); } catch (e1) { }
       toggle();

@@ -281,6 +281,8 @@
       kakao: f('kakao', 50), line: f('line', 50), whatsapp: f('whatsapp', 50), zalo: f('zalo', 50),
       website: f('website', 100), tagline: f('tagline', 90), memo: f('memo', 120),
       handle: f('handle', 30), userId: f('userId', 40), country: f('country', 2).toUpperCase(),
+      /* v374: 지갑 검색·분류·향후 번역 전화용 필드 보존 */
+      city: f('city', 40), lang: f('lang', 8).toLowerCase(), fav: !!r.fav,
       theme: sanitize(r.theme),
       photo: (typeof r.photo === 'string' && r.photo.indexOf('data:image/') === 0) ? r.photo : '',
       source: (r.source === 'paper' || r.source === 'airdrop' || r.source === 'manual' || r.source === 'lens') ? r.source : 'manual',

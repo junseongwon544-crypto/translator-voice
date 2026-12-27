@@ -15,7 +15,7 @@
   var VERSION = 373;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V355D_T = {
-    title:{ko:'🔥 오늘 땡처리', en:'🔥 Last-minute deals today', ja:'🔥 今日の激安航空券', zh:'🔥 今日特价机票', th:'🔥 ดีลตั๋วเครื่องบินวันนี้', vi:'🔥 Deal vé máy bay hôm nay', es:'🔥 Ofertas de vuelo de hoy'},
+    title:{ko:'오늘 땡처리', en:'Last-minute deals today', ja:'今日の激安航空券', zh:'今日特价机票', th:'ดีลตั๋วเครื่องบินวันนี้', vi:'Deal vé máy bay hôm nay', es:'Ofertas de vuelo de hoy'},
     lead:{ko:'오늘 가장 싸게 떨어진 항공권만 모았어요 · 가격·경유·수하물은 예약 전에 꼭 확인하세요', en:'Only the biggest flight price drops of today · check price, stops and baggage before booking', ja:'今日いちばん安くなった航空券だけ · 価格・乗り継ぎ・荷物は予約前に確認してください', zh:'只收集今天降价最多的机票 · 预订前请确认价格、经停和行李', th:'รวมเฉพาะตั๋วเครื่องบินที่ราคาลดมากที่สุดของวันนี้ · ตรวจสอบราคา จุดต่อเครื่อง และสัมภาระก่อนจอง', vi:'Chỉ gồm vé máy bay giảm giá mạnh nhất hôm nay · kiểm tra giá, quá cảnh và hành lý trước khi đặt', es:'Solo los billetes que más bajaron hoy · comprueba precio, escalas y equipaje antes de reservar'},
     closeTrans:{ko:'✕ 바로 번역기', en:'✕ Straight to translator', ja:'✕ 翻訳に戻る', zh:'✕ 直接去翻译', th:'✕ ไปที่ตัวแปลเลย', vi:'✕ Vào dịch ngay', es:'✕ Ir al traductor'},
     closeOnly:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
