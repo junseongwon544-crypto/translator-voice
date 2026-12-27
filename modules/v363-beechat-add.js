@@ -555,6 +555,8 @@
     return false;
   }
   function openProfileEditFromId(){
+    /* v377 ⑦: 친구 추가(QR 탭)에서 연 프로필 편집 — 시트를 닫으면 이 창으로 돌아오도록 복귀 탭을 기억 */
+    try{ window.__v363ReturnToAdd = ST.tab || 'qr'; window.__v363ReturnAt = Date.now(); }catch(eR0){}
     closeModal();
     try{
       var mc = qs('#ch3App .ch3-mycard');
@@ -759,6 +761,18 @@
         cardInfo: cardInfo, renderCardPng: renderCardPng, paintQr: paintQr,
         share: shareCard, copyLink: copyLink, copyText: copyText, scanQr: scanQr,
         doSearch: doIdSearch, doRequest: doIdRequest, paintResults: paintIdResults,
+        /* v377 ⑦: 프로필 편집 시트를 닫았을 때 친구 추가 창으로 돌아갈 탭 — 한 번 꺼내면 지운다 */
+        takeReturnTab: function(){
+          try{
+            var r = String(window.__v363ReturnToAdd || '');
+            var at = Number(window.__v363ReturnAt || 0);
+            window.__v363ReturnToAdd = ''; window.__v363ReturnAt = 0;
+            if(!r) return '';
+            if(at && (Date.now() - at) > 600000) return '';
+            return r;
+          }catch(eRT){ return ''; }
+        },
+        peekReturnTab: function(){ try{ return String(window.__v363ReturnToAdd || ''); }catch(eRP){ return ''; } },
         _state: function(){ return ST; }
       };
     }

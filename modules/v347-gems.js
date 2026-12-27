@@ -533,3 +533,22 @@
     }
   }catch(e){}
 })();
+
+/* ==== v377-loader — index.html 스크립트 줄을 늘리지 않고 v377 모듈을 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v377-haptic.js : 📳 탭 진동 보강 — jb374Haptic 래퍼(tap 13ms·진폭 190 네이티브 · 60ms 중복 무시) + 캡처 위임 1개
+                      (BeeChat 하단 탭 · 비서 홈 격자 타일 · 비서 헤더 버튼 · 전체 도구/전체 메뉴)
+   · v377-swipe.js  : 👆 분할 탭 화면 아무 데서나 좌우 스와이프 전환 (QR↔명함 · 내 명함↔명함 지갑 · 일기·코스 3탭 등)
+   · v377-cards.js  : 🪪 내 명함 생성기 — 이름 칸만 보이다가 이름을 쓰면 아래 칸 펼침 */
+(function v377Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v377-haptic.js', 'v377-swipe.js', 'v377-cards.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v377-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

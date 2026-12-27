@@ -42,10 +42,10 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[⓪ 버전 1.0.174 / 374 · index 용량 · 미러 · esprima · 공지 · 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 376 · versionName "1.0.176" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*376\b', GRADLE_TXT) is not None and 'versionName = "1.0.176"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.176 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
-      html.count('June bee Version 1.0.176') == 2 and "var V265_VERSION = '1.0.' + '176', V265_VERSION_CODE = 376;" in html
+check('⓪-1 build.gradle.kts versionCode 377 · versionName "1.0.177" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*377\b', GRADLE_TXT) is not None and 'versionName = "1.0.177"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.177 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
+      html.count('June bee Version 1.0.177') == 2 and "var V265_VERSION = '1.0.' + '177', V265_VERSION_CODE = 377;" in html
       and '1.0.175' not in html)
 size = os.path.getsize(INDEX)
 check('⓪-3 index.html ≤ 4,290,000 B (%d B) · v374 script 태그 0 (v374Loader 로)' % size,
@@ -70,14 +70,14 @@ try:
 except Exception as e:
     check('⓪-6 esprima 구문 검사', False, str(e))
 ok7 = True; det7 = []
-for lg, ttl in [('ko', '✨ June bee v376 업데이트'), ('en', '✨ June bee v376 Update'), ('ja', '✨ June bee v376 アップデート'), ('zh', '✨ June bee v376 更新'), ('th', '✨ June bee v376 อัปเดต'), ('vi', '✨ June bee v376 cập nhật'), ('es', '✨ June bee v376 actualización')]:
+for lg, ttl in [('ko', '✨ June bee v377 업데이트'), ('en', '✨ June bee v377 Update'), ('ja', '✨ June bee v377 アップデート'), ('zh', '✨ June bee v377 更新'), ('th', '✨ June bee v377 อัปเดต'), ('vi', '✨ June bee v377 cập nhật'), ('es', '✨ June bee v377 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i+6000]
     end = seg.find('</span></div>')
     seg = seg[:end]
     if lg != 'ko' and HANGUL.search(seg): ok7 = False; det7.append(lg + ':hangul')
-check('⓪-7 notices.js 최상단 v376 공지 7개 국어 · 비한국어 한글 0 · 바로 아래 v375 카드', ok7, det7)
+check('⓪-7 notices.js 최상단 v377 공지 7개 국어 · 비한국어 한글 0 · 바로 아래 v376 카드', ok7, det7)
 check('⓪-8 notices.js v373 공지 바로 뒤에 v372 · v374 뒤에 v373 (이력 보존)',
       all(NOTICES.find('June bee v374') < NOTICES.find('June bee v373') for _ in [0]) and 'June bee v372' in NOTICES)
 check('⓪-9 금지 권한 0 — READ_SMS/READ_CALL_LOG/QUERY_ALL_PACKAGES/WRITE_SMS 없음',

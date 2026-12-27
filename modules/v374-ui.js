@@ -239,7 +239,12 @@
     }
     var next = cur + (dx < 0 ? 1 : -1);
     if (next < 0 || next >= tabs.length) return false;
-    try { tabs[next].click(); haptic('tap'); return true; } catch (e2) { return false; }
+    var H377 = window.jb377Haptic;
+    var n377 = (H377 && typeof H377.last === 'function') ? H377.last().seq : -1;
+    try { tabs[next].click(); } catch (e2) { return false; }
+    var n377b = (H377 && typeof H377.last === 'function') ? H377.last().seq : -1;
+    if (n377b === n377) haptic('tap');
+    return true;
   }
   function wireSwipe() {
     if (window.__v374Swipe) return; window.__v374Swipe = true;
@@ -263,7 +268,9 @@
         /* 세로 스크롤 중이거나 입력칸·모달 내부 컨트롤은 건드리지 않는다 */
         var tg = s.tg;
         try { if (tg && tg.closest && tg.closest('input,textarea,select,[contenteditable="true"]')) return; } catch (eI) { }
-        swipeTabsHandler(tg, dx);
+        var v377handled = swipeTabsHandler(tg, dx);
+        /* v377: 커뮤니티 안 탭바 스와이프로 탭을 바꿨으면 v178 전역 스와이프(커뮤니티 닫기)까지 가지 않게 끊는다 */
+        if (v377handled) { try { if (tg && tg.closest && tg.closest('#v276CommModal')) ev.stopPropagation(); } catch (eP) { } }
       } catch (e2) { }
     }, { passive: true, capture: true });
   }

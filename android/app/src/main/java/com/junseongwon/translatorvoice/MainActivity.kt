@@ -4275,14 +4275,16 @@ class MainActivity : Activity() {
                 ui.post {
                     try {
                         /* v375: 꾹 누름(long)은 기존 LONG_PRESS 보다 또렷하게 — VibrationEffect.createOneShot(50, 240)
-                           (API 26+ · 미만은 vibrate(50)) + HEAVY_CLICK 보조. tap 은 기존 KEYBOARD_TAP 그대로. */
+                           (API 26+ · 미만은 vibrate(50)) + HEAVY_CLICK 보조.
+                           v377: tap 도 직접 진동 — VibrationEffect.createOneShot(13, 190) 우선(기기/설정에 따라 KEYBOARD_TAP 이
+                           조용히 무음이어도 울리게), 진동할 수 없거나 실패하면 기존 KEYBOARD_TAP → VIRTUAL_KEY 폴백. */
+                        val v: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            getSystemService(VibratorManager::class.java)?.defaultVibrator
+                        } else {
+                            @Suppress("DEPRECATION")
+                            getSystemService(Vibrator::class.java)
+                        }
                         if (isLong) {
-                            val v: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                getSystemService(VibratorManager::class.java)?.defaultVibrator
-                            } else {
-                                @Suppress("DEPRECATION")
-                                getSystemService(Vibrator::class.java)
-                            }
                             var done = false
                             if (v != null && v.hasVibrator()) {
                                 try {
@@ -4300,10 +4302,24 @@ class MainActivity : Activity() {
                                 try { webView.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK) } catch (t3: Throwable) { }
                             }
                         } else {
-                            val c = android.view.HapticFeedbackConstants.KEYBOARD_TAP
-                            var ok = false
-                            try { ok = webView.performHapticFeedback(c) } catch (t1: Throwable) { ok = false }
-                            if (!ok) { try { webView.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) } catch (t2: Throwable) { } }
+                            var tapped = false
+                            if (v != null && v.hasVibrator()) {
+                                try {
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                        v.vibrate(VibrationEffect.createOneShot(13L, 190))
+                                    } else {
+                                        @Suppress("DEPRECATION")
+                                        v.vibrate(13L)
+                                    }
+                                    tapped = true
+                                } catch (t4: Throwable) { tapped = false }
+                            }
+                            if (!tapped) {
+                                val c = android.view.HapticFeedbackConstants.KEYBOARD_TAP
+                                var ok = false
+                                try { ok = webView.performHapticFeedback(c) } catch (t1: Throwable) { ok = false }
+                                if (!ok) { try { webView.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) } catch (t2: Throwable) { } }
+                            }
                         }
                     } catch (t: Throwable) { Log.w(TAG, "hapticFeedback 실패: ${t.message}") }
                 }

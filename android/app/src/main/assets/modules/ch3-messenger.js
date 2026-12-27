@@ -2007,6 +2007,7 @@
     stopRoomPoll(); stopListPoll();
     state.open = false;
     state.view = 'tabs'; state.roomId = null; state.sheet = null;
+    try { window.__v363ReturnToAdd = ''; window.__v363ReturnAt = 0; } catch (eR3) {}
     try { document.body.classList.remove('ch3-open'); } catch (e) {}
     if (rootEl) rootEl.hidden = true;
     if (launcherEl) launcherEl.hidden = !!(window.JB_CH3_HIDE_LAUNCHER);
@@ -2277,7 +2278,12 @@
   /* v369: ◀ 뒤로가기 한 칸 — 시트를 닫거나 대화방 → 목록으로. 처리했으면 true */
   function backAction() {
     if (!state.open) return false;
-    if (state.sheet) { state.sheet = null; render(); return true; }
+    if (state.sheet) {
+      var wasPE1 = !!(state.sheet && state.sheet.type === 'profileEdit');
+      state.sheet = null;
+      if (wasPE1) returnToAddAfterProfile();
+      render(); return true;
+    }
     if (state.view === 'room') { goRoomBack(); return true; }
     return false;
   }
@@ -2326,7 +2332,22 @@
     else toast(t('pinUnavailable'));
   }
 
-  function sheetClose() { state.sheet = null; render(); }
+  /* v377 ⑦: 친구 추가(QR)에서 연 프로필 편집 시트를 닫으면 친구 추가 창으로 복귀 */
+  function returnToAddAfterProfile() {
+    try {
+      if (!window.jb363Add || typeof window.jb363Add.takeReturnTab !== 'function') return false;
+      var tab = window.jb363Add.takeReturnTab();
+      if (!tab) return false;
+      if (typeof window.jb363Add.open === 'function') window.jb363Add.open(tab === 'card' ? 'card' : 'qr');
+      return true;
+    } catch (eRA) { return false; }
+  }
+  function sheetClose() {
+    var wasPE = !!(state.sheet && state.sheet.type === 'profileEdit');
+    state.sheet = null;
+    if (wasPE) returnToAddAfterProfile();
+    render();
+  }
 
   async function sendTextAction() {
     if (state.busy || !state.roomId || !state.room) return;
@@ -2834,6 +2855,7 @@
         }
         state.avatarDraft = null;
         state.sheet = null;
+        returnToAddAfterProfile();   /* v377 ⑦: 친구 추가에서 연 경우 저장 후에도 QR 창으로 복귀 */
         toast(t('profileSaved'));
         await loadAll();
         render();
@@ -3098,7 +3120,7 @@
     openDmWith: function (uid) { return openDmWith(uid); },
     closeSheet: function () { try { sheetClose(); return true; } catch (e) { return false; } },
     /* v369: ◀ 뒤로가기 한 칸(시트 닫기 · 대화방→목록) · 앱 안 알림음/진동 · 실시간 폴링 상태 */
-    back: backAction,
+    back: backAction, returnToAdd: returnToAddAfterProfile,
     goRoomBack: goRoomBack,
     notifyIncoming: notifyIncoming,
     paintRoomTranslations: function () { try { if (window.jb347Ch3 && typeof window.jb347Ch3.paintRoomTranslations === 'function') window.jb347Ch3.paintRoomTranslations(); } catch (e) {} },

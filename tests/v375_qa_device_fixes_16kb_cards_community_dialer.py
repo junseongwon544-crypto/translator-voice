@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v375 검사 — June bee v375 (1.0.176 / versionCode 376)
+"""v375 검사 — June bee v375 (1.0.177 / versionCode 377)
   v374 실기기 제보 전부 + P0 Android 16KB 6/6 + 디지털 명함 생성기 확장(메신저 ID 3종 · 기본 정보 저장 ·
   아이콘 제거 · 블록 드래그 이동 · 블록별 스타일 미니 툴바)
   ① 16KB: ML Kit text-recognition 16.0.1 · arm64-v8a .so 6/6 16384 정렬 · ELF LOAD p_align 0x4000
@@ -47,16 +47,16 @@ LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 
 # ============================================================
-print('\n[⓪ 버전 1.0.176 / 375 · index 용량 · 미러 · esprima · 공지 · 로더 · 16KB 의존성]')
+print('\n[⓪ 버전 1.0.177 / 375 · index 용량 · 미러 · esprima · 공지 · 로더 · 16KB 의존성]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 376 · versionName "1.0.176" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*376\b', GRADLE_TXT) is not None and 'versionName = "1.0.176"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.176 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
-      html.count('June bee Version 1.0.176') == 2 and "var V265_VERSION = '1.0.' + '176', V265_VERSION_CODE = 376;" in html
-      and '1.0.175' not in html and "if(!ver) ver = '1.0.' + '176';" in html)
-check('⓪-3 v160 appVersion 1.0.176 (7개) · v349 verFallback 1.0.176 · v342 오류보고 1.0.176/376',
-      mod('v160-i18n.js').count('June bee Version 1.0.176') == 7 and 'June bee Version 1.0.176' in mod('v349-fixes.js')
-      and "var VERSION = '1.0.176', VERSION_CODE = 376;" in mod('v342-beechat-error-report.js'))
+check('⓪-1 build.gradle.kts versionCode 377 · versionName "1.0.177" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*377\b', GRADLE_TXT) is not None and 'versionName = "1.0.177"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.177 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
+      html.count('June bee Version 1.0.177') == 2 and "var V265_VERSION = '1.0.' + '177', V265_VERSION_CODE = 377;" in html
+      and '1.0.175' not in html and "if(!ver) ver = '1.0.' + '177';" in html)
+check('⓪-3 v160 appVersion 1.0.177 (7개) · v349 verFallback 1.0.177 · v342 오류보고 1.0.177/376',
+      mod('v160-i18n.js').count('June bee Version 1.0.177') == 7 and 'June bee Version 1.0.177' in mod('v349-fixes.js')
+      and "var VERSION = '1.0.177', VERSION_CODE = 377;" in mod('v342-beechat-error-report.js'))
 size = os.path.getsize(INDEX)
 check('⓪-4 index.html ≤ 4,290,000 B (%d B) · v375 모듈 직접 script 태그 0' % size,
       size <= 4290000 and 'v375-fixes.js' not in html and 'v375-beechat.js' not in html and 'v375-cards.js' not in html)
@@ -83,13 +83,13 @@ except ImportError:
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else ''
-check('⓪-8 notices.js 한국어 맨 위 = v376 업데이트 · 바로 아래 v375 카드',
-      nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v376 업데이트</b>')
-      and '디자인 선택' in nb and '미니 QR' in nb and '글씨' in nb and '기본 명함' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v375 업데이트</b>'))
+check('⓪-8 notices.js 한국어 맨 위 = v377 업데이트 · 바로 아래 v376 카드',
+      nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v377 업데이트</b>')
+      and '진동' in nb and '제휴 특가' in nb and '밀어 넘겨요' in nb and '프로필 편집' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v376 업데이트</b>'))
 ok7 = True; det7 = []
-ttls = [('ko', '✨ June bee v376 업데이트'), ('en', '✨ June bee v376 Update'), ('ja', '✨ June bee v376 アップデート'),
-        ('zh', '✨ June bee v376 更新'), ('th', '✨ June bee v376 อัปเดต'), ('vi', '✨ June bee v376 cập nhật'), ('es', '✨ June bee v376 actualización')]
+ttls = [('ko', '✨ June bee v377 업데이트'), ('en', '✨ June bee v377 Update'), ('ja', '✨ June bee v377 アップデート'),
+        ('zh', '✨ June bee v377 更新'), ('th', '✨ June bee v377 อัปเดต'), ('vi', '✨ June bee v377 cập nhật'), ('es', '✨ June bee v377 actualización')]
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
     if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'):
@@ -330,8 +330,8 @@ try:
         boot = json.loads(J("""() => JSON.stringify({ fixes: !!window.jb375, beep: !!window.jb375Beep, cards: !!window.jb375Cards,
             mods: Array.from(document.querySelectorAll('script[data-v375-mod]')).map(s => s.getAttribute('data-v375-mod')),
             ver: (document.getElementById('aiTripVer')||{}).textContent || '' })"""))
-        check('⑧-1 부팅 — v375 모듈 3개 로드(fixes→beechat→cards) · pageerror 0 · 푸터 1.0.176',
-              boot['fixes'] and boot['beep'] and boot['cards'] and boot['mods'] == ['v375-fixes.js', 'v375-beechat.js', 'v375-cards.js'] and boot['ver'].endswith('1.0.176') and errs == [], (boot, errs[:3]))
+        check('⑧-1 부팅 — v375 모듈 3개 로드(fixes→beechat→cards) · pageerror 0 · 푸터 1.0.177',
+              boot['fixes'] and boot['beep'] and boot['cards'] and boot['mods'] == ['v375-fixes.js', 'v375-beechat.js', 'v375-cards.js'] and boot['ver'].endswith('1.0.177') and errs == [], (boot, errs[:3]))
 
         # --- 맛집 후기 ---
         J("() => { try { window.jb285.open(); } catch(e){} }"); pg.wait_for_timeout(500)
@@ -385,23 +385,37 @@ try:
         J("() => { try { window.jb276.panelOpen('share'); } catch(e){} }"); pg.wait_for_timeout(600)
         sub = json.loads(J("""() => { const card = document.getElementById('v276CommCard'); const b = document.getElementById('v358PlaceComm'), f = document.getElementById('v287CommFoot');
             const tabs = Array.from(document.querySelectorAll('#v375DTabs [data-v375-dtab]')).map(x => x.textContent);
+            const subs = Array.from(document.querySelectorAll('#v377DiarySubTabs [data-v377-dsub]')).map(x => x.textContent);
             const p = document.getElementById('v276SharePanel').getBoundingClientRect();
             const head = card.querySelector('.aihead').getBoundingClientRect();
-            return JSON.stringify({ sub: card.classList.contains('v375sub'), banner: getComputedStyle(b).display, foot: getComputedStyle(f).display, tabs: tabs, gap: Math.round(p.top - head.bottom) }); }"""))
-        check('⑧-8 일기·코스 서브 화면 — v375sub · 배너/푸터 display:none · 서브 헤더가 최상단 헤더 바로 아래(gap<40) · 3탭 [내 일기, AI 코스, 여행기·코스]',
-              sub['sub'] and sub['banner'] == 'none' and sub['foot'] == 'none' and sub['tabs'] == ['내 일기', 'AI 코스', '여행기·코스'] and sub['gap'] < 40, sub)
+            return JSON.stringify({ sub: card.classList.contains('v375sub'), banner: getComputedStyle(b).display, foot: getComputedStyle(f).display, tabs: tabs, subs: subs, gap: Math.round(p.top - head.bottom) }); }"""))
+        check('⑧-8 일기·코스 서브 화면 — v375sub · 배너/푸터 display:none · 서브 헤더가 최상단 헤더 바로 아래(gap<40) · [v377] 상위 3탭 [일기, AI 코스, 공유] · 일기 하위 3탭 [AI 생성, 직접 쓰기, 내 일기]',
+              sub['sub'] and sub['banner'] == 'none' and sub['foot'] == 'none' and sub['tabs'] == ['일기', 'AI 코스', '공유']
+              and sub['subs'] == ['AI 생성', '직접 쓰기', '내 일기'] and sub['gap'] < 40, sub)
         pg.screenshot(path=os.path.join(SHOTS, 'v375_390_community_share.png'))
-        J("() => { document.querySelector('#v375DTabs [data-v375-dtab=\"my\"]').click(); }"); pg.wait_for_timeout(400)
+        J("() => { document.querySelector('#v377DiarySubTabs [data-v377-dsub=\"write\"]').click(); }"); pg.wait_for_timeout(400)
         J("() => { document.getElementById('v375MyTitle').value = '방콕 3일'; document.getElementById('v375MyBody').value = '왓아룬 야경이 최고'; document.getElementById('v375MySave').click(); }"); pg.wait_for_timeout(500)
+        J("() => { document.querySelector('#v377DiarySubTabs [data-v377-dsub=\"my\"]').click(); }"); pg.wait_for_timeout(400)
         diary = json.loads(J("""() => { const a = JSON.parse(localStorage.getItem('jb375_my_diary_v1') || '[]');
-            return JSON.stringify({ n: a.length, t: a[0] && a[0].title, share: a[0] && a[0].share, visible: !document.getElementById('v375MyDiary').hidden, list: (document.getElementById('v375MyList')||{}).textContent || '' }); }"""))
-        check('⑧-9 내 일기 — 비공개 기본 저장(LS jb375_my_diary_v1) · 목록에 표시 · 연도·시간 표기', diary['n'] == 1 and diary['t'] == '방콕 3일' and diary['share'] is False and diary['visible'] and '방콕 3일' in diary['list'], diary)
-        J("() => { document.querySelector('#v375DTabs [data-v375-dtab=\"ai\"]').click(); }"); pg.wait_for_timeout(400)
-        ai_tab = json.loads(J("""() => JSON.stringify({ box: !document.getElementById('v375AiBox').hidden, code: !document.getElementById('v276ShareCodeBox').hidden, my: document.getElementById('v375MyDiary').hidden, btn: (document.getElementById('v375AiCourseBtn')||{}).textContent || '' })"""))
-        check('⑧-10 AI 코스 탭 — AI 코스 상자(✨ 버튼) + 기존 공유 코드 박스 · 내 일기 숨김', ai_tab['box'] and ai_tab['code'] and ai_tab['my'], ai_tab)
-        J("() => { document.querySelector('#v375DTabs [data-v375-dtab=\"trips\"]').click(); }"); pg.wait_for_timeout(400)
-        trips = json.loads(J("""() => JSON.stringify({ ai: document.getElementById('v375AiBox').hidden, my: document.getElementById('v375MyDiary').hidden, flt: Array.from(document.querySelectorAll('#v375TripFilters [data-v375-tflt]')).map(x => x.textContent), post: !document.getElementById('v276DiaryPost').hidden })"""))
-        check('⑧-11 여행기·코스 탭 — 기존 화면 그대로 + 필터 [전체, 베스트] · 글쓰기 버튼 보임', trips['ai'] and trips['my'] and trips['flt'] == ['전체', '🏆 베스트'] and trips['post'], trips)
+            const grp = document.querySelector('#v375MyList .v377DateGrp'); const hd = grp && grp.querySelector('.v377DateHd'); const bd = grp && grp.querySelector('.v377DateBody');
+            return JSON.stringify({ n: a.length, t: a[0] && a[0].title, share: a[0] && a[0].share, visible: !document.getElementById('v377DiaryMyBox').hidden,
+              groups: document.querySelectorAll('#v375MyList .v377DateGrp').length, collapsed: !!(bd && bd.hidden), list: (document.getElementById('v375MyList') || {}).textContent || '' }); }"""))
+        check('⑧-9 내 일기 — 비공개 기본 저장(LS jb375_my_diary_v1) · 날짜별 그룹 기본 접힘 · 목록에 표시(제목 포함)',
+              diary['n'] == 1 and diary['t'] == '방콕 3일' and diary['share'] is False and diary['visible']
+              and diary['groups'] == 1 and diary['collapsed'] and '방콕 3일' in diary['list'], diary)
+        J("() => { document.querySelector('#v375MyList .v377DateHd').click(); }"); pg.wait_for_timeout(350)
+        exp = json.loads(J("""() => JSON.stringify({ hidden: document.querySelector('#v375MyList .v377DateBody').hidden, cards: document.querySelectorAll('#v375MyList .v377DiaryCard').length })"""))
+        check('⑧-9b 날짜 헤더 탭 → 그 날 일기 카드 펼침', exp['hidden'] is False and exp['cards'] == 1, exp)
+        J("() => { document.querySelector('#v375DTabs [data-v375-dtab=\"aicourse\"]').click(); }"); pg.wait_for_timeout(400)
+        ai_tab = json.loads(J("""() => JSON.stringify({ box: !document.getElementById('v375AiBox').hidden, subs: Array.from(document.querySelectorAll('#v377AiSubTabs [data-v377-asub]')).map(x => x.textContent),
+          mine: document.getElementById('v377AiMineBox').hidden, btn: (document.getElementById('v375AiCourseBtn') || {}).textContent || '', diaryHidden: document.getElementById('v377DiaryWrap').hidden })"""))
+        check('⑧-10 AI 코스 탭 — [v377] 하위 2탭 [AI 코스 생성, 내 코스] · AI 코스 상자(✨ 버튼) · 내 코스 숨김 · 일기 래퍼 숨김',
+              ai_tab['box'] and ai_tab['subs'] == ['AI 코스 생성', '내 코스'] and ai_tab['mine'] and 'AI' in ai_tab['btn'] and ai_tab['diaryHidden'], ai_tab)
+        J("() => { document.querySelector('#v375DTabs [data-v375-dtab=\"share\"]').click(); }"); pg.wait_for_timeout(400)
+        trips = json.loads(J("""() => JSON.stringify({ ai: document.getElementById('v377AiWrap').hidden, diary: document.getElementById('v377DiaryWrap').hidden,
+          flt: Array.from(document.querySelectorAll('#v375TripFilters [data-v375-tflt]')).map(x => x.textContent),
+          listVis: !document.getElementById('v276DiaryList').classList.contains('v377Hide') })"""))
+        check('⑧-11 공유 탭 — [v377] 공유 피드 목록 보임 + 필터 [전체, 🏆 베스트] · 일기/AI 코스 래퍼 숨김', trips['ai'] and trips['diary'] and trips['flt'] == ['전체', '🏆 베스트'] and trips['listVis'], trips)
         J("() => { try { window.jb276.panelBack ? window.jb276.panelBack() : null; } catch(e){} }"); pg.wait_for_timeout(500)
         home2 = J("() => document.getElementById('v276CommCard').classList.contains('v375sub')")
         check('⑧-12 커뮤니티 메인으로 돌아오면 v375sub 해제(배너·푸터 다시 보임)', home2 is False, home2)

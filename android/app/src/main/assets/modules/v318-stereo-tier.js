@@ -1063,7 +1063,7 @@
   }
 
   /* ---------- 등급 게이트 클릭 가로채기 (window capture — 모듈 documentary capture 보다 먼저) ---------- */
-  var BLOCK_IDS = { v221EarBtn:1, v304EarModeBtn:1, v276IcoMeet:1, v276IcoDeals:1, v210RetModeBtn:1, v203FlightSave:1, v202QuickTicketSave:1, dialogBtn:1, micBtn:1, micBtn2:1,
+  var BLOCK_IDS = { v221EarBtn:1, v304EarModeBtn:1, v276IcoMeet:1, v210RetModeBtn:1, v203FlightSave:1, v202QuickTicketSave:1, dialogBtn:1, micBtn:1, micBtn2:1,
     v258SetOffline:1, packTranslate:1, packSpeech:1, packTts:1, offpackToggle:1, mPackTranslate:1, mPackSpeech:1, mPackTts:1, mPackAskSpeech:1, mPackAskTts:1, helpProBtn:1 };
   function inOfflineBox(node){
     var d = 0;
@@ -1144,9 +1144,8 @@
         if(!pocketOnNow() && tier !== 'premium'){ block = true; guidePremium('handsfreeDual'); }
       } else if(id === 'v276IcoMeet'){
         if(!chatMeetAllowed()){ block = true; guidePremium('meet'); }
-      } else if(id === 'v276IcoDeals'){
-        if(tier !== 'premium'){ block = true; guidePremium('deals'); }
       } else if(id === 'v210RetModeBtn'){
+        /* v377 ②: 🎁 제휴 특가(#v276IcoDeals)는 프리미엄 전용 잠금 해제 — 무료 포함 모든 회원 열람 가능 (2026-12-27 준 확정) */
         if(tier === 'free'){ block = true; guidePro('airportRet'); }
       } else if(id === 'v203FlightSave' || id === 'v202QuickTicketSave'){
         if(tier === 'free'){ block = true; guidePro('flightAlert'); }

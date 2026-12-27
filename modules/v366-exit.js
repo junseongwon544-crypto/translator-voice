@@ -48,7 +48,14 @@
   function closeCh3Sheet(){
     try{
       var st = ch3state();
-      if(st && st.sheet){ st.sheet = null; try{ window.JB_CH3_MESSENGER.render(); }catch(e0){} return true; }
+      if(st && st.sheet){
+        var wasPE = !!(st.sheet && st.sheet.type === 'profileEdit');
+        st.sheet = null;
+        /* v377 ⑦: 친구 추가에서 연 프로필 편집이면 하드웨어 뒤로가기로 닫아도 친구 추가 창으로 복귀 */
+        try{ if(wasPE && window.JB_CH3_MESSENGER && typeof window.JB_CH3_MESSENGER.returnToAdd === 'function') window.JB_CH3_MESSENGER.returnToAdd(); }catch(eR1){}
+        try{ window.JB_CH3_MESSENGER.render(); }catch(e0){}
+        return true;
+      }
     }catch(e1){}
     return false;
   }

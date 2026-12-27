@@ -380,9 +380,10 @@ check('v318 shortPro/shortPremium 7개 국어 · 비한국어 한글 0건',
 gp = V318[V318.find('function guidePro(kind){'):V318.find('function guidePro(kind){') + 1200]
 check('guidePro/guidePremium — 짧은 토스트만 (showProModal 없음 · 비서·커뮤니티 잠금도 같은 문구)',
       "toast(t('shortPro'));" in gp and "'shortPremium'" in gp and "toast(t(kind === 'meet' ? 'shortPro' : 'shortPremium'));" in gp and 'showProModal()' not in gp)
-check('동행·번개(meet) · 땡처리(deals) — free 도 「프리미엄 회원만 사용이 가능해요」 로 통일',
+check('동행·번개(meet) — free 도 「프리미엄 회원만 사용이 가능해요」 로 통일 · 🎁 제휴 특가(deals)는 v377 에서 전 회원 개방(등급 차단 제거)',
       "if(!chatMeetAllowed()){ block = true; guidePremium('meet'); }" in V318
-      and "if(tier !== 'premium'){ block = true; guidePremium('deals'); }" in V318)
+      and "id === 'v276IcoDeals'" not in V318 and "guidePremium('deals')" not in V318
+      and 'v276IcoDeals' not in V318.split('var BLOCK_IDS = ')[1].split(';')[0])
 check('jbGetTier — window.v338TierOverride() 를 가장 먼저 참조 (free|pro|premium 만 · 빈 값은 일반 정책)',
       'typeof window.v338TierOverride === \'function\'' in V318 and "if(__ov === 'free' || __ov === 'pro' || __ov === 'premium') return __ov;" in V318)
 check('jb318TierCheck — 운영자 모드(premium 오버라이드)면 기존 30일 체험 게이트까지 전부 허용',

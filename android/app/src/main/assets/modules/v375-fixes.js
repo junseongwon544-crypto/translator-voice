@@ -44,6 +44,20 @@
     dtabMy: { ko: '내 일기', en: 'My diary', ja: 'マイ日記', zh: '我的日记', th: 'ไดอารี่ของฉัน', vi: 'Nhật ký của tôi', es: 'Mi diario' },
     dtabAi: { ko: 'AI 코스', en: 'AI course', ja: 'AIコース', zh: 'AI 路线', th: 'เส้นทาง AI', vi: 'Lộ trình AI', es: 'Ruta IA' },
     dtabTrips: { ko: '여행기·코스', en: 'Trip logs·courses', ja: '旅日記・コース', zh: '游记·路线', th: 'บันทึก·เส้นทาง', vi: 'Nhật ký·lộ trình', es: 'Diarios·rutas' },
+    /* v377 ⑧: 상위 3탭(일기·AI 코스·공유) + 하위 서브탭 */
+    dtabDiary: { ko: '일기', en: 'Diary', ja: '日記', zh: '日记', th: 'ไดอารี่', vi: 'Nhật ký', es: 'Diario' },
+    dtabShare: { ko: '공유', en: 'Share', ja: '共有', zh: '分享', th: 'แชร์', vi: 'Chia sẻ', es: 'Compartir' },
+    dsubAi: { ko: 'AI 생성', en: 'AI create', ja: 'AI 作成', zh: 'AI 生成', th: 'สร้างด้วย AI', vi: 'Tạo bằng AI', es: 'Crear con IA' },
+    dsubWrite: { ko: '직접 쓰기', en: 'Write myself', ja: '自分で書く', zh: '自己写', th: 'เขียนเอง', vi: 'Tự viết', es: 'Escribir' },
+    asubGen: { ko: 'AI 코스 생성', en: 'Create AI course', ja: 'AIコース作成', zh: 'AI 路线生成', th: 'สร้างเส้นทาง AI', vi: 'Tạo lộ trình AI', es: 'Crear ruta IA' },
+    asubMine: { ko: '내 코스', en: 'My courses', ja: 'マイコース', zh: '我的路线', th: 'เส้นทางของฉัน', vi: 'Lộ trình của tôi', es: 'Mis rutas' },
+    aiDiaryHint: { ko: '사진을 고르면 AI가 날짜별로 여행 일기를 써 줘요', en: 'Pick photos and AI writes a travel diary by date', ja: '写真を選ぶと AI が日付ごとに旅行日記を書きます', zh: '选择照片，AI 会按日期写旅行日记', th: 'เลือกรูปแล้ว AI จะเขียนไดอารี่เที่ยวตามวันให้', vi: 'Chọn ảnh, AI sẽ viết nhật ký du lịch theo ngày', es: 'Elige fotos y la IA escribe un diario de viaje por fecha' },
+    courseEmpty: { ko: '저장한 코스가 없어요', en: 'No saved courses yet', ja: '保存したコースはありません', zh: '还没有保存的路线', th: 'ยังไม่มีเส้นทางที่บันทึกไว้', vi: 'Chưa có lộ trình đã lưu', es: 'Aún no hay rutas guardadas' },
+    saveDiaryFromShare: { ko: '📥 내 일기로 저장', en: '📥 Save to my diary', ja: '📥 マイ日記に保存', zh: '📥 保存到我的日记', th: '📥 บันทึกในไดอารี่ของฉัน', vi: '📥 Lưu vào nhật ký của tôi', es: '📥 Guardar en mi diario' },
+    saveDiaryDone: { ko: '📥 내 일기에 저장했어요', en: '📥 Saved to my diary', ja: '📥 マイ日記に保存しました', zh: '📥 已保存到我的日记', th: '📥 บันทึกในไดอารี่ของฉันแล้ว', vi: '📥 Đã lưu vào nhật ký của tôi', es: '📥 Guardado en mi diario' },
+    shareBtn: { ko: '📤 공유', en: '📤 Share', ja: '📤 共有', zh: '📤 分享', th: '📤 แชร์', vi: '📤 Chia sẻ', es: '📤 Compartir' },
+    aiTag: { ko: '🤖 AI 일기', en: '🤖 AI diary', ja: '🤖 AI 日記', zh: '🤖 AI 日记', th: '🤖 ไดอารี่ AI', vi: '🤖 Nhật ký AI', es: '🤖 Diario IA' },
+    openBtn: { ko: '📖 열기', en: '📖 Open', ja: '📖 開く', zh: '📖 打开', th: '📖 เปิด', vi: '📖 Mở', es: '📖 Abrir' },
     myHint: { ko: '나만 보는 비공개 일기도, 여행자들과 나누는 공유 일기도 여기에 적어 두세요', en: 'Write private diaries only you can see, or share one with travelers', ja: '自分だけの非公開日記も、旅行者と共有する日記もここに書けます', zh: '只给自己看的私密日记，或与旅行者分享的日记，都在这里写', th: 'เขียนไดอารี่ส่วนตัวหรือแชร์ให้นักเดินทางที่นี่', vi: 'Viết nhật ký riêng tư hoặc chia sẻ với du khách tại đây', es: 'Escribe diarios privados o comparte uno con los viajeros aquí' },
     myTitlePh: { ko: '제목 (예: 방콕 첫째 날)', en: 'Title (e.g. Bangkok day 1)', ja: 'タイトル（例：バンコク初日）', zh: '标题（例：曼谷第一天）', th: 'หัวเรื่อง (เช่น วันแรกในกรุงเทพฯ)', vi: 'Tiêu đề (vd: Ngày 1 ở Bangkok)', es: 'Título (p. ej. Bangkok día 1)' },
     myBodyPh: { ko: '오늘의 여행 일기를 적어 주세요', en: 'Write today’s travel diary', ja: '今日の旅日記を書いてください', zh: '写写今天的旅行日记', th: 'เขียนไดอารี่วันนี้', vi: 'Viết nhật ký hôm nay', es: 'Escribe el diario de hoy' },
@@ -60,6 +74,8 @@
     mySharedTag: { ko: '📤 공유됨', en: '📤 Shared', ja: '📤 共有済み', zh: '📤 已分享', th: '📤 แชร์แล้ว', vi: '📤 Đã chia sẻ', es: '📤 Compartido' },
     aiHint: { ko: '항공권 · 숙소를 반영해 AI가 여행 코스를 짜 줘요 · 다른 여행자의 코스는 아래 공유 코드로 가져올 수 있어요', en: 'AI builds a route from your flight and hotel · import other travelers’ courses with a share code below', ja: '航空券・宿泊を反映して AI がコースを作ります · 他の旅行者のコースは下の共有コードで取り込めます', zh: 'AI 会结合机票和住宿规划路线 · 下方分享代码可导入其他旅行者的路线', th: 'AI จะวางเส้นทางจากเที่ยวบินและที่พัก · นำเข้าเส้นทางของนักเดินทางท่านอื่นได้ด้วยโค้ดแชร์ด้านล่าง', vi: 'AI lên lộ trình dựa trên vé máy bay và khách sạn · nhập lộ trình của người khác bằng mã chia sẻ bên dưới', es: 'La IA crea una ruta según tu vuelo y hotel · importa rutas de otros viajeros con el código de abajo' },
     aiBtn: { ko: '✨ AI 여행 코스 짜기', en: '✨ Plan an AI course', ja: '✨ AI 旅行コースを作る', zh: '✨ 规划 AI 路线', th: '✨ วางเส้นทาง AI', vi: '✨ Tạo lộ trình AI', es: '✨ Crear ruta IA' },
+    /* v377 ⑧: 커뮤니티 일기·코스 — 사진으로 AI 여행 일기 진입점 복구 */
+    aiDiaryBtn: { ko: '📸 사진으로 AI 여행 일기', en: '📸 AI travel diary from photos', ja: '📸 写真からAI旅行日記', zh: '📸 用照片写 AI 旅行日记', th: '📸 เขียนไดอารี่เที่ยวด้วย AI จากรูป', vi: '📸 Viết nhật ký du lịch AI từ ảnh', es: '📸 Diario de viaje con IA desde fotos' },
     fltAll: { ko: '전체', en: 'All', ja: 'すべて', zh: '全部', th: 'ทั้งหมด', vi: 'Tất cả', es: 'Todo' },
     fltBest: { ko: '🏆 베스트', en: '🏆 Best', ja: '🏆 ベスト', zh: '🏆 精选', th: '🏆 ยอดนิยม', vi: '🏆 Hay nhất', es: '🏆 Mejores' },
     fltEmpty: { ko: '아직 좋아요가 많은 여행기가 없어요', en: 'No popular trip logs yet', ja: 'まだ人気の旅日記がありません', zh: '还没有热门的游记', th: 'ยังไม่มีบันทึกยอดนิยม', vi: 'Chưa có nhật ký nổi bật', es: 'Aún no hay diarios populares' },
@@ -233,117 +249,289 @@
   }
 
   /* =====================================================================
-     3. 📔 여행 비서 여행 일기 → 커뮤니티 일기·코스 3탭 통합
+     3. 📔 커뮤니티 〈일기·코스〉 — 2단 폴더(상위 3탭 + 하위 서브탭) (v377 ⑧)
+       상위(고정): 일기 · AI 코스 · 공유
+       · 일기    하위(고정 순서): AI 생성 · 직접 쓰기 · 내 일기(날짜별 기본 접힘)
+       · AI 코스 하위: AI 코스 생성 · 내 코스
+       · 공유    : 다른 여행자가 공유한 일기·코스 피드 + 📥 내 일기로 저장 / 📥 내 코스에 담기 + 공유 코드
+       (v377: 이전 여행기·코스 탭 이름은 「공유」로 대체 · 중복 안내 문구 1회만)
      ===================================================================== */
-  var DTAB = 'trips', TRIPF = 'all';
+  var DTAB = 'diary', DSUB_D = 'ai', DSUB_A = 'gen', TRIPF = 'all';
   var LS_MYDIARY = 'jb375_my_diary_v1';
+  var LS_AIDIARY = 'jb265_diaries_v1';
+  var OPEN_DATES = {};
+  var lastListSig = '', lastCourseSig = '';
+  var WK = {
+    ko: ['일', '월', '화', '수', '목', '금', '토'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    ja: ['日', '月', '火', '水', '木', '金', '土'], zh: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
+    th: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'], vi: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+    es: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
+  };
   function myDiaryLoad() { try { var a = JSON.parse(localStorage.getItem(LS_MYDIARY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function myDiarySave(a) { try { localStorage.setItem(LS_MYDIARY, JSON.stringify(a || [])); return true; } catch (e) { return false; } }
-  function dt(d) { try { var x = new Date(Number(d) || 0); function p(n) { return (n < 10 ? '0' : '') + n; } return x.getFullYear() + '.' + p(x.getMonth() + 1) + '.' + p(x.getDate()) + ' ' + p(x.getHours()) + ':' + p(x.getMinutes()); } catch (e) { return ''; } }
-  function myDiaryListHtml() {
-    var a = myDiaryLoad(); if (!a.length) return '<p class="v375dEmpty">' + esc(t('myEmpty')) + '</p>';
-    var h = '';
+  function aiDiaryLoad() { try { var a = JSON.parse(localStorage.getItem(LS_AIDIARY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function aiDiarySave(a) { try { localStorage.setItem(LS_AIDIARY, JSON.stringify((a || []).slice(0, 30))); return true; } catch (e) { return false; } }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dt(d) { try { var x = new Date(Number(d) || 0); return x.getFullYear() + '.' + pad2(x.getMonth() + 1) + '.' + pad2(x.getDate()) + ' ' + pad2(x.getHours()) + ':' + pad2(x.getMinutes()); } catch (e) { return ''; } }
+  function dateKeyOf(ms, explicit) {
+    try {
+      var ex = String(explicit || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(ex)) return ex.slice(0, 10);
+      var x = new Date(Number(ms) || Date.now());
+      return x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate());
+    } catch (e) { return ''; }
+  }
+  function dateHead(dk) {
+    try {
+      var p = String(dk || '').split('-');
+      var d = new Date(Number(p[0]) || 1970, (Number(p[1]) || 1) - 1, Number(p[2]) || 1);
+      var w = (WK[lang()] || WK.en)[d.getDay()] || '';
+      return '📅 ' + dk + (w ? ' ' + w : '');
+    } catch (e) { return '📅 ' + dk; }
+  }
+  function collectMyDiaries() {
+    var out = [];
+    var a = myDiaryLoad();
     for (var i = 0; i < a.length; i++) {
       var it = a[i] || {};
-      h += '<article class="v375dItem" data-v375-did="' + esc(it.id) + '">' +
-        '<div class="v375dItemTop"><b class="v375dItemTtl">' + esc(it.title || '') + '</b><span class="v375dItemTag' + (it.share ? ' on' : '') + '">' + esc(it.share ? t('mySharedTag') : t('myPrivateTag')) + '</span></div>' +
-        '<p class="v375dItemBody">' + esc(it.body || '') + '</p>' +
-        '<div class="v375dItemFoot"><small>' + esc(dt(it.at)) + '</small><button type="button" class="v375dDel" data-v375-ddel="' + esc(it.id) + '">' + esc(t('myDel')) + '</button></div>' +
-        '</article>';
+      out.push({ kind: 'manual', id: String(it.id || ''), title: String(it.title || ''), body: String(it.body || ''), date: dateKeyOf(it.at, it.date), at: Number(it.at) || 0, share: !!it.share, range: '' });
     }
+    var ai = aiDiaryLoad();
+    for (var j = 0; j < ai.length; j++) {
+      var e = ai[j] || {}; var days = e.days || []; var d0 = days[0] || {};
+      var title = String(d0.title || '').trim() || String(e.dateRange || '').trim() || t('aiTag');
+      var parts = [];
+      for (var k = 0; k < days.length; k++) { var dd = days[k] || {}; var tx = String(dd.diary || dd.body || '').trim(); if (tx) parts.push(tx); }
+      out.push({ kind: 'ai', id: String(e.id || ''), title: title, body: parts.join('\n\n'), date: dateKeyOf(e.createdAt, d0.date), at: Number(e.createdAt) || 0, share: false, range: String(e.dateRange || '') });
+    }
+    out.sort(function (x, y) { if (x.date !== y.date) return x.date < y.date ? 1 : -1; return (y.at || 0) - (x.at || 0); });
+    return out;
+  }
+  function diaryCardHtml(it) {
+    var tag = it.kind === 'ai' ? t('aiTag') : (it.share ? t('mySharedTag') : t('myPrivateTag'));
+    var h = '<article class="v375dItem v377DiaryCard" data-v377-did="' + esc(it.id) + '" data-v377-kind="' + esc(it.kind) + '">' +
+      '<div class="v375dItemTop"><b class="v375dItemTtl">' + esc(it.title) + '</b><span class="v375dItemTag' + (it.share ? ' on' : '') + '">' + esc(tag) + '</span></div>' +
+      '<p class="v375dItemBody">' + esc(it.body || '') + '</p>' +
+      '<div class="v375dItemFoot"><small>' + esc(dt(it.at) + (it.range ? ' · ' + it.range : '')) + '</small><span class="v377ItemActs">';
+    if (it.kind === 'ai') h += '<button type="button" class="v375dDel v377Act" data-v377-open-ai="' + esc(it.id) + '">' + esc(t('openBtn')) + '</button>';
+    if (it.kind === 'manual' && !it.share) h += '<button type="button" class="v375dDel v377Act" data-v377-share-diary="' + esc(it.id) + '">' + esc(t('shareBtn')) + '</button>';
+    h += '<button type="button" class="v375dDel" data-v377-del="' + esc(it.id) + '" data-v375-ddel="' + esc(it.id) + '">' + esc(t('myDel')) + '</button>';
+    h += '</span></div></article>';
     return h;
+  }
+  function paintDateList() {
+    try {
+      var box = el('v375MyList'); if (!box) return false;
+      var items = collectMyDiaries();
+      if (!items.length) { box.innerHTML = '<p class="v375dEmpty" data-v377-empty="1">' + esc(t('myEmpty')) + '</p>'; return true; }
+      var groups = [], curKey = '', cur = null;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].date !== curKey) { curKey = items[i].date; cur = { date: curKey, items: [] }; groups.push(cur); }
+        cur.items.push(items[i]);
+      }
+      var h = '';
+      for (var g = 0; g < groups.length; g++) {
+        var gr = groups[g], open = !!OPEN_DATES[gr.date];
+        h += '<div class="v377DateGrp">' +
+          '<button type="button" class="v377DateHd' + (open ? ' on' : '') + '" data-v377-date="' + esc(gr.date) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="v377DateLab">' + esc(dateHead(gr.date)) + '</span><span class="v377DateN">' + gr.items.length + '</span><i aria-hidden="true">▾</i></button>' +
+          '<div class="v377DateBody"' + (open ? '' : ' hidden') + '>';
+        for (var j = 0; j < gr.items.length; j++) h += diaryCardHtml(gr.items[j]);
+        h += '</div></div>';
+      }
+      box.innerHTML = h;
+      return true;
+    } catch (e) { return false; }
+  }
+  function paintMyDiary() { return paintDateList(); }
+  function paintAiCourseList() {
+    try {
+      var box = el('v377AiCourseList'); if (!box) return false;
+      var list = null;
+      try { list = (window.jb215 && window.jb215.v261 && typeof window.jb215.v261.savedLoad === 'function') ? window.jb215.v261.savedLoad() : null; } catch (e0) { list = null; }
+      if (!list || !list.length) { box.innerHTML = '<p class="v375dEmpty">' + esc(t('courseEmpty')) + '</p>'; return true; }
+      var h = '';
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i] || {}; var ttl = String(c.title || '').trim() || t('asubMine');
+        var dest = String(c.dest || '').trim(); var n = (c.days && c.days.length) || 0;
+        var dates = '';
+        try { dates = (window.jb215 && window.jb215.v261 && window.jb215.v261.savedDatesText) ? String(window.jb215.v261.savedDatesText(c) || '') : ''; } catch (e1) { }
+        h += '<button type="button" class="v375dItem v377CourseRow" data-v377-course-open="' + i + '">' +
+          '<span class="v375dItemTop"><b class="v375dItemTtl">📖 ' + esc(ttl) + '</b></span>' +
+          '<span class="v377CourseMeta">' + (dest ? '📍 ' + esc(dest) + ' · ' : '') + '🗓️ ' + n + '일' + (dates ? ' · 📅 ' + esc(dates) : '') + '</span></button>';
+      }
+      box.innerHTML = h;
+      return true;
+    } catch (e) { return false; }
+  }
+  function injectDiaryCss() {
+    try {
+      if (el('v377DiaryCss')) return;
+      var st = document.createElement('style'); st.id = 'v377DiaryCss';
+      st.textContent =
+        '#v276SharePanel.v377NewDiary > .v276hint,#v276SharePanel.v377NewDiary > .v276mode,#v276SharePanel.v377NewDiary > .v276warn,#v276SharePanel.v377NewDiary > .v276field,#v276SharePanel.v377NewDiary > .v276daily,#v276SharePanel.v377NewDiary > #v276DiaryPost{display:none !important}' +
+        '.v377Hide{display:none !important}' +
+        '#v377DiaryWrap,#v377AiWrap{display:flex;flex-direction:column;gap:8px}' +
+        '#v377DiaryWrap[hidden],#v377AiWrap[hidden]{display:none !important}' +
+        '.v377DSubTabs{display:flex;gap:6px;margin:0 0 4px}' +
+        '.v377DSubTabs .v377dsub{flex:1 1 0;min-width:0;min-height:36px;padding:4px 6px;border-radius:11px;border:1.5px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer}' +
+        '.v377DSubTabs .v377dsub.on{border-color:#2563EB;background:#EFF6FF;color:#1D4ED8}' +
+        'html[data-theme="dark"] .v377DSubTabs .v377dsub.on{background:#1e3a8a;color:#dbeafe;border-color:#60a5fa}' +
+        '.v377SubPanel{display:flex;flex-direction:column;gap:8px}' +
+        '.v377SubPanel[hidden]{display:none !important}' +
+        '.v377DateList{display:flex;flex-direction:column;gap:8px}' +
+        '.v377DateGrp{border:1.5px solid var(--line,#e2e8f0);border-radius:14px;background:var(--card,#fff);overflow:hidden}' +
+        '.v377DateHd{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;text-align:left}' +
+        '.v377DateHd .v377DateLab{flex:1 1 auto;min-width:0}' +
+        '.v377DateHd .v377DateN{flex:none;min-width:22px;padding:2px 7px;border-radius:999px;background:var(--soft,#f1f5f9);color:var(--sub,#64748b);font-size:11px;text-align:center}' +
+        '.v377DateHd i{flex:none;font-style:normal;font-size:11px;transition:transform .18s}' +
+        '.v377DateHd.on{background:#FFF7DB;color:#92400E}' +
+        'html[data-theme="dark"] .v377DateHd.on{background:#3a2e10;color:#fde68a}' +
+        '.v377DateHd.on i{transform:rotate(180deg)}' +
+        '.v377DateBody{padding:8px;display:flex;flex-direction:column;gap:8px;border-top:1.5px solid var(--line,#e2e8f0)}' +
+        '.v377DateBody[hidden]{display:none !important}' +
+        '.v377ItemActs{display:inline-flex;gap:6px;flex:0 0 auto}' +
+        '.v377Act{color:var(--ink,#0f172a)}' +
+        '.v377CourseRow{width:100%;text-align:left;border:1.5px solid var(--line,#e2e8f0);border-radius:14px;background:var(--card,#fff);color:var(--ink,#0f172a);font-family:inherit;cursor:pointer}' +
+        '.v377CourseMeta{font-size:11.5px;font-weight:700;color:var(--sub,#64748b)}' +
+        '.v377SaveDiary{color:#166534;border-color:#86efac !important;background:#f0fdf4 !important}' +
+        'html[data-theme="dark"] .v377SaveDiary{color:#bbf7d0;border-color:#166534 !important;background:#052e16 !important}' +
+        '.v377SavedDone{opacity:.7}';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (e) { }
   }
   function ensureDiaryTabs() {
     try {
       var panel = el('v276SharePanel'); if (!panel) return null;
+      injectDiaryCss();
+      try { panel.classList.add('v377NewDiary'); } catch (eC) { }
       var bar = el('v375DTabs');
       if (!bar) {
         bar = document.createElement('div'); bar.id = 'v375DTabs'; bar.setAttribute('role', 'tablist');
-        bar.innerHTML = '<button type="button" class="v375dtab" data-v375-dtab="my" role="tab">' + esc(t('dtabMy')) + '</button>' +
-          '<button type="button" class="v375dtab" data-v375-dtab="ai" role="tab">' + esc(t('dtabAi')) + '</button>' +
-          '<button type="button" class="v375dtab" data-v375-dtab="trips" role="tab">' + esc(t('dtabTrips')) + '</button>';
+        bar.innerHTML = '<button type="button" class="v375dtab" data-v375-dtab="diary" role="tab">' + esc(t('dtabDiary')) + '</button>' +
+          '<button type="button" class="v375dtab" data-v375-dtab="aicourse" role="tab">' + esc(t('dtabAi')) + '</button>' +
+          '<button type="button" class="v375dtab" data-v375-dtab="share" role="tab">' + esc(t('dtabShare')) + '</button>';
         var ph = panel.querySelector('.v276ph');
         if (ph && ph.parentNode === panel && ph.nextSibling) panel.insertBefore(bar, ph.nextSibling); else panel.insertBefore(bar, panel.firstChild);
-        bar.addEventListener('click', function (ev) {
-          var b = ev.target && ev.target.closest ? ev.target.closest('[data-v375-dtab]') : null; if (!b) return;
-          try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) { }
-          diaryTab(b.getAttribute('data-v375-dtab')); hap('tap');
-        });
       }
-      if (!el('v375TripFilters')) {
-        var flt = document.createElement('div'); flt.id = 'v375TripFilters'; flt.setAttribute('role', 'group');
-        flt.innerHTML = '<button type="button" class="v375dflt on" data-v375-tflt="all">' + esc(t('fltAll')) + '</button>' +
-          '<button type="button" class="v375dflt" data-v375-tflt="best">' + esc(t('fltBest')) + '</button>';
-        var dp = el('v276DiaryPost');
-        if (dp && dp.parentNode === panel && dp.nextSibling) panel.insertBefore(flt, dp.nextSibling); else panel.appendChild(flt);
-        flt.addEventListener('click', function (ev) {
-          var b = ev.target && ev.target.closest ? ev.target.closest('[data-v375-tflt]') : null; if (!b) return;
-          try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) { }
-          applyTripFilter(b.getAttribute('data-v375-tflt'));
-        });
-      }
-      if (!el('v375MyDiary')) {
-        var box = document.createElement('div'); box.id = 'v375MyDiary'; box.hidden = true;
-        box.innerHTML = '<p class="v375dHint">' + esc(t('myHint')) + '</p>' +
+      var dw = el('v377DiaryWrap');
+      if (!dw) {
+        dw = document.createElement('div'); dw.id = 'v377DiaryWrap';
+        var subD = document.createElement('div'); subD.id = 'v377DiarySubTabs'; subD.className = 'v377DSubTabs'; subD.setAttribute('role', 'tablist');
+        subD.innerHTML = '<button type="button" class="v377dsub" data-v377-dsub="ai" role="tab">' + esc(t('dsubAi')) + '</button>' +
+          '<button type="button" class="v377dsub" data-v377-dsub="write" role="tab">' + esc(t('dsubWrite')) + '</button>' +
+          '<button type="button" class="v377dsub" data-v377-dsub="my" role="tab">' + esc(t('dtabMy')) + '</button>';
+        dw.appendChild(subD);
+        var aiBox = document.createElement('div'); aiBox.id = 'v377DiaryAiBox'; aiBox.className = 'v377SubPanel';
+        aiBox.innerHTML = '<p class="v375dHint">' + esc(t('aiDiaryHint')) + '</p>' +
+          '<button type="button" class="v276btn v377AiDiaryTop" id="v377DiaryAiBtn">' + esc(t('aiDiaryBtn')) + '</button>';
+        dw.appendChild(aiBox);
+        var wbox = document.createElement('div'); wbox.id = 'v375MyDiary'; wbox.className = 'v377SubPanel'; wbox.hidden = true;
+        wbox.innerHTML = '<p class="v375dHint">' + esc(t('myHint')) + '</p>' +
           '<div class="v375dField"><input id="v375MyTitle" type="text" maxlength="80" autocomplete="off" placeholder="' + esc(t('myTitlePh')) + '"></div>' +
           '<div class="v375dField"><textarea id="v375MyBody" maxlength="2000" placeholder="' + esc(t('myBodyPh')) + '"></textarea></div>' +
           '<div class="v375dSeg" role="group"><button type="button" class="v375dSegBtn on" data-v375-share="0" aria-pressed="true">' + esc(t('myPrivate')) + '</button>' +
           '<button type="button" class="v375dSegBtn" data-v375-share="1" aria-pressed="false">' + esc(t('myShare')) + '</button></div>' +
-          '<button type="button" class="v276btn" id="v375MySave">' + esc(t('mySave')) + '</button>' +
-          '<div id="v375MyList" class="v375dList"></div>';
-        panel.appendChild(box);
-        box.addEventListener('click', function (ev) {
-          var b = ev.target && ev.target.closest ? ev.target.closest('[data-v375-share]') : null;
-          if (b) {
-            try { ev.preventDefault(); } catch (e0) { }
-            var on = b.getAttribute('data-v375-share') === '1';
-            qsa('[data-v375-share]', box).forEach(function (x) { var o = x.getAttribute('data-v375-share') === '1' ? x === b : false; x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-            return;
-          }
-          var d = ev.target && ev.target.closest ? ev.target.closest('[data-v375-ddel]') : null;
-          if (d) {
-            try { ev.preventDefault(); } catch (e1) { }
-            var id = d.getAttribute('data-v375-ddel'); var a = myDiaryLoad().filter(function (x) { return x && x.id !== id; });
-            myDiarySave(a); paintMyDiary(); toast(t('myDeleted')); return;
-          }
-          var s = ev.target && ev.target.closest ? ev.target.closest('#v375MySave') : null;
-          if (s) { try { ev.preventDefault(); } catch (e2) { } myDiarySubmit(); }
-        });
+          '<button type="button" class="v276btn" id="v375MySave">' + esc(t('mySave')) + '</button>';
+        dw.appendChild(wbox);
+        var myBox = document.createElement('div'); myBox.id = 'v377DiaryMyBox'; myBox.className = 'v377SubPanel'; myBox.hidden = true;
+        myBox.innerHTML = '<div id="v375MyList" class="v377DateList"></div>';
+        dw.appendChild(myBox);
+        panel.insertBefore(dw, bar.nextSibling);
       }
-      if (!el('v375AiBox')) {
-        var ab = document.createElement('div'); ab.id = 'v375AiBox'; ab.hidden = true;
-        ab.innerHTML = '<p class="v375dHint">' + esc(t('aiHint')) + '</p>' +
+      var aw = el('v377AiWrap');
+      if (!aw) {
+        aw = document.createElement('div'); aw.id = 'v377AiWrap';
+        var subA = document.createElement('div'); subA.id = 'v377AiSubTabs'; subA.className = 'v377DSubTabs'; subA.setAttribute('role', 'tablist');
+        subA.innerHTML = '<button type="button" class="v377dsub" data-v377-asub="gen" role="tab">' + esc(t('asubGen')) + '</button>' +
+          '<button type="button" class="v377dsub" data-v377-asub="mine" role="tab">' + esc(t('asubMine')) + '</button>';
+        aw.appendChild(subA);
+        var genBox = document.createElement('div'); genBox.id = 'v375AiBox'; genBox.className = 'v377SubPanel';
+        genBox.innerHTML = '<p class="v375dHint">' + esc(t('aiHint')) + '</p>' +
           '<button type="button" class="v276btn" id="v375AiCourseBtn">' + esc(t('aiBtn')) + '</button>';
-        panel.appendChild(ab);
-        var abtn = el('v375AiCourseBtn');
-        if (abtn) abtn.addEventListener('click', function (ev) { try { ev.preventDefault(); } catch (e0) { } openAiCourse(); });
+        aw.appendChild(genBox);
+        var mineBox = document.createElement('div'); mineBox.id = 'v377AiMineBox'; mineBox.className = 'v377SubPanel'; mineBox.hidden = true;
+        mineBox.innerHTML = '<div id="v377AiCourseList" class="v375dList"></div>';
+        aw.appendChild(mineBox);
+        panel.insertBefore(aw, dw.nextSibling);
       }
+      var flt = el('v375TripFilters');
+      if (!flt) {
+        flt = document.createElement('div'); flt.id = 'v375TripFilters'; flt.setAttribute('role', 'group');
+        flt.innerHTML = '<button type="button" class="v375dflt on" data-v375-tflt="all">' + esc(t('fltAll')) + '</button>' +
+          '<button type="button" class="v375dflt" data-v375-tflt="best">' + esc(t('fltBest')) + '</button>';
+      }
+      var dl = el('v276DiaryList');
+      if (dl && dl.parentNode === panel && flt.nextSibling !== dl) panel.insertBefore(flt, dl);
+      if (!panel.__v377bind) {
+        panel.__v377bind = true;
+        panel.addEventListener('click', function (ev) { onDiaryPanelClick(ev); });
+      }
+      applyDiaryVis();
       return bar;
     } catch (e) { return null; }
   }
-  function myDiarySubmit() {
-    var ti = el('v375MyTitle'), bo = el('v375MyBody');
-    var title = ti ? String(ti.value || '').trim() : '', body = bo ? String(bo.value || '').trim() : '';
-    if (!title) { toast(t('myNeedTitle')); try { ti.focus(); } catch (e0) { } return false; }
-    var shareBtn = el('v375MyDiary') ? el('v375MyDiary').querySelector('[data-v375-share="1"].on') : null;
-    var share = !!shareBtn;
-    if (share && !loggedIn()) { openGate({ el: el('v375MySave') }); return false; }
-    var a = myDiaryLoad();
-    a.unshift({ id: 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), title: title.slice(0, 80), body: body.slice(0, 2000), at: Date.now(), share: share });
-    myDiarySave(a);
-    if (ti) ti.value = ''; if (bo) bo.value = '';
-    paintMyDiary(); hap('tap');
-    if (share) {
-      toast(t('myShared'));
-      try {
-        var dtEl = el('v276DiaryTitle'), dbEl = el('v276DiaryBody');
-        if (dtEl) dtEl.value = title; if (dbEl) dbEl.value = body;
-        if (window.jb276 && typeof window.jb276.diarySubmit === 'function') window.jb276.diarySubmit();
-      } catch (e1) { }
-    } else toast(t('mySaved'));
-    return true;
+  function onDiaryPanelClick(ev) {
+    try {
+      var tg = ev && ev.target; if (!tg || !tg.closest) return;
+      var b;
+      b = tg.closest('[data-v375-dtab]');
+      if (b) { ev.preventDefault(); diaryTab(b.getAttribute('data-v375-dtab')); hap('tap'); return; }
+      b = tg.closest('[data-v377-dsub]');
+      if (b) { ev.preventDefault(); diarySub(b.getAttribute('data-v377-dsub')); hap('tap'); return; }
+      b = tg.closest('[data-v377-asub]');
+      if (b) { ev.preventDefault(); aiSub(b.getAttribute('data-v377-asub')); hap('tap'); return; }
+      b = tg.closest('[data-v375-tflt]');
+      if (b) { ev.preventDefault(); applyTripFilter(b.getAttribute('data-v375-tflt')); return; }
+      if (tg.closest('#v375AiCourseBtn')) { ev.preventDefault(); openAiCourse(); return; }
+      if (tg.closest('#v377DiaryAiBtn')) { ev.preventDefault(); openAiDiary(); return; }
+      if (tg.closest('#v375MySave')) { ev.preventDefault(); myDiarySubmit(); return; }
+      b = tg.closest('#v375MyDiary [data-v375-share]');
+      if (b) {
+        ev.preventDefault();
+        qsa('#v375MyDiary [data-v375-share]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        return;
+      }
+      b = tg.closest('[data-v377-date]');
+      if (b) { ev.preventDefault(); var dk = b.getAttribute('data-v377-date') || ''; OPEN_DATES[dk] = !OPEN_DATES[dk]; paintDateList(); hap('tap'); return; }
+      b = tg.closest('[data-v377-del]');
+      if (b) { ev.preventDefault(); ev.stopPropagation(); deleteDiaryById(b.getAttribute('data-v377-del'), b.closest ? b.closest('[data-v377-kind]') : null); return; }
+      b = tg.closest('[data-v377-open-ai]');
+      if (b) { ev.preventDefault(); openAiDiarySaved(b.getAttribute('data-v377-open-ai')); return; }
+      b = tg.closest('[data-v377-share-diary]');
+      if (b) { ev.preventDefault(); shareDiaryById(b.getAttribute('data-v377-share-diary')); return; }
+      b = tg.closest('[data-v377-course-open]');
+      if (b) {
+        ev.preventDefault();
+        var ix = parseInt(b.getAttribute('data-v377-course-open'), 10);
+        try { if (window.jb215 && window.jb215.v261 && typeof window.jb215.v261.savedOpenCourse === 'function') window.jb215.v261.savedOpenCourse(ix); } catch (e2) { }
+        return;
+      }
+    } catch (e) { }
   }
-  function paintMyDiary() { try { var l = el('v375MyList'); if (l) l.innerHTML = myDiaryListHtml(); } catch (e) { } }
+  function applyDiaryVis() {
+    try {
+      var panel = el('v276SharePanel'); if (!panel) return false;
+      var tops = qsa('#v375DTabs [data-v375-dtab]');
+      for (var i = 0; i < tops.length; i++) { var on = tops[i].getAttribute('data-v375-dtab') === DTAB; tops[i].classList.toggle('on', on); tops[i].setAttribute('aria-selected', on ? 'true' : 'false'); }
+      var subs = qsa('#v377DiarySubTabs [data-v377-dsub]');
+      for (var j = 0; j < subs.length; j++) { var onD = subs[j].getAttribute('data-v377-dsub') === DSUB_D; subs[j].classList.toggle('on', onD); subs[j].setAttribute('aria-selected', onD ? 'true' : 'false'); }
+      var asubs = qsa('#v377AiSubTabs [data-v377-asub]');
+      for (var k = 0; k < asubs.length; k++) { var onA = asubs[k].getAttribute('data-v377-asub') === DSUB_A; asubs[k].classList.toggle('on', onA); asubs[k].setAttribute('aria-selected', onA ? 'true' : 'false'); }
+      var dw = el('v377DiaryWrap'), aw = el('v377AiWrap');
+      if (dw) dw.hidden = (DTAB !== 'diary');
+      if (aw) aw.hidden = (DTAB !== 'aicourse');
+      var aiBox = el('v377DiaryAiBox'); if (aiBox) aiBox.hidden = (DSUB_D !== 'ai');
+      var wBox = el('v375MyDiary'); if (wBox) wBox.hidden = (DSUB_D !== 'write');
+      var mBox = el('v377DiaryMyBox'); if (mBox) mBox.hidden = (DSUB_D !== 'my');
+      var genB = el('v375AiBox'); if (genB) genB.hidden = (DSUB_A !== 'gen');
+      var mineB = el('v377AiMineBox'); if (mineB) mineB.hidden = (DSUB_A !== 'mine');
+      var shareOn = (DTAB === 'share');
+      var dl = el('v276DiaryList'); if (dl) dl.classList.toggle('v377Hide', !shareOn);
+      var flt = el('v375TripFilters'); if (flt) flt.classList.toggle('v377Hide', !shareOn);
+      var codeBox = el('v276ShareCodeBox'); if (codeBox) codeBox.classList.toggle('v377Hide', !shareOn);
+      return true;
+    } catch (e) { return false; }
+  }
   function applyTripFilter(f) {
     TRIPF = (f === 'best') ? 'best' : 'all';
     var box = el('v375TripFilters');
@@ -367,36 +555,152 @@
     }
   }
   function diaryTab(tab) {
-    tab = (tab === 'my' || tab === 'ai') ? tab : 'trips';
-    DTAB = tab;
+    if (tab === 'trips' || tab === 'share') { DTAB = 'share'; }
+    else if (tab === 'ai' || tab === 'aicourse') { DTAB = 'aicourse'; }
+    else if (tab === 'my') { DTAB = 'diary'; DSUB_D = 'my'; }
+    else if (tab === 'write') { DTAB = 'diary'; DSUB_D = 'write'; }
+    else { DTAB = 'diary'; }
     try {
-      var panel = el('v276SharePanel'); if (!panel) return tab;
+      var panel = el('v276SharePanel'); if (!panel) return DTAB;
       ensureDiaryTabs();
-      var skip = { v276SharePanel: 1, v375DTabs: 1, v375MyDiary: 1, v375AiBox: 1, v375TripFilters: 1, v276ShareCodeBox: 1 };
-      var kids = panel.children || [];
-      for (var i = 0; i < kids.length; i++) {
-        var c = kids[i]; var id = c.id || '';
-        if (skip[id]) continue;
-        if (c.classList && (c.classList.contains('v276ph') || c.classList.contains('v375dPersist'))) continue;
-        c.classList.toggle('v375dhide', tab !== 'trips');
+      applyDiaryVis();
+      if (DTAB === 'diary' && DSUB_D === 'my') paintDateList();
+      if (DTAB === 'aicourse' && DSUB_A === 'mine') paintAiCourseList();
+      if (DTAB === 'share') {
+        try { if (window.jb276 && typeof window.jb276.paintFeed === 'function') window.jb276.paintFeed('diary'); } catch (eL) { }
+        try { if (window.jb276 && typeof window.jb276.diaryLoad === 'function') window.jb276.diaryLoad(false); } catch (eL2) { }
+        decorateShareFeed();
+        try { applyTripFilter(TRIPF); } catch (eF) { }
       }
-      var flt = el('v375TripFilters'); if (flt) flt.classList.toggle('v375dhide', tab !== 'trips');
-      var code = el('v276ShareCodeBox'); if (code) { code.classList.toggle('v375dhide', tab !== 'ai'); if (tab === 'ai') { try { code.open = true; } catch (e0) { } } }
-      var my = el('v375MyDiary'); if (my) my.hidden = (tab !== 'my');
-      var ai = el('v375AiBox'); if (ai) ai.hidden = (tab !== 'ai');
-      if (tab === 'my') paintMyDiary();
-      if (tab === 'trips') applyTripFilter(TRIPF);
-      var bs = qsa('#v375DTabs [data-v375-dtab]');
-      for (var j = 0; j < bs.length; j++) { var on = bs[j].getAttribute('data-v375-dtab') === tab; bs[j].classList.toggle('on', on); bs[j].setAttribute('aria-selected', on ? 'true' : 'false'); }
       try { panel.scrollIntoView && panel.scrollIntoView({ block: 'start' }); } catch (e1) { }
     } catch (e) { }
-    return tab;
+    return DTAB;
+  }
+  function diarySub(sub) {
+    DSUB_D = (sub === 'write' || sub === 'my') ? sub : 'ai';
+    DTAB = 'diary';
+    try { ensureDiaryTabs(); applyDiaryVis(); if (DSUB_D === 'my') paintDateList(); } catch (e) { }
+    return DSUB_D;
+  }
+  function aiSub(sub) {
+    DSUB_A = (sub === 'mine') ? 'mine' : 'gen';
+    DTAB = 'aicourse';
+    try { ensureDiaryTabs(); applyDiaryVis(); if (DSUB_A === 'mine') paintAiCourseList(); } catch (e) { }
+    return DSUB_A;
+  }
+  function myDiarySubmit() {
+    var ti = el('v375MyTitle'), bo = el('v375MyBody');
+    var title = ti ? String(ti.value || '').trim() : '', body = bo ? String(bo.value || '').trim() : '';
+    if (!title) { toast(t('myNeedTitle')); try { ti.focus(); } catch (e0) { } return false; }
+    var shareBtn = el('v375MyDiary') ? el('v375MyDiary').querySelector('[data-v375-share="1"].on') : null;
+    var share = !!shareBtn;
+    if (share && !loggedIn()) { openGate({ el: el('v375MySave') }); return false; }
+    var a = myDiaryLoad();
+    a.unshift({ id: 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), title: title.slice(0, 80), body: body.slice(0, 2000), at: Date.now(), share: share });
+    myDiarySave(a);
+    if (ti) ti.value = ''; if (bo) bo.value = '';
+    paintDateList(); hap('tap');
+    if (share) {
+      toast(t('myShared'));
+      try {
+        var dtEl = el('v276DiaryTitle'), dbEl = el('v276DiaryBody');
+        if (dtEl) dtEl.value = title; if (dbEl) dbEl.value = body;
+        if (window.jb276 && typeof window.jb276.diarySubmit === 'function') window.jb276.diarySubmit();
+      } catch (e1) { }
+    } else toast(t('mySaved'));
+    return true;
+  }
+  function deleteDiaryById(id, kindNode) {
+    if (!id) return false;
+    var kind = kindNode ? String(kindNode.getAttribute('data-v377-kind') || '') : '';
+    if (kind === 'ai') {
+      aiDiarySave(aiDiaryLoad().filter(function (x) { return !(x && String(x.id) === String(id)); }));
+    } else {
+      myDiarySave(myDiaryLoad().filter(function (x) { return !(x && String(x.id) === String(id)); }));
+    }
+    paintDateList(); toast(t('myDeleted'));
+    return true;
+  }
+  function shareDiaryById(id) {
+    var a = myDiaryLoad(); var it = null;
+    for (var i = 0; i < a.length; i++) if (a[i] && String(a[i].id) === String(id)) { it = a[i]; break; }
+    if (!it) return false;
+    if (!loggedIn()) { openGate({ el: el('v375MyList') }); return false; }
+    it.share = true; myDiarySave(a);
+    try {
+      var dtEl = el('v276DiaryTitle'), dbEl = el('v276DiaryBody');
+      if (dtEl) dtEl.value = it.title || '';
+      if (dbEl) dbEl.value = it.body || '';
+      if (window.jb276 && typeof window.jb276.diarySubmit === 'function') window.jb276.diarySubmit();
+    } catch (e) { }
+    paintDateList(); toast(t('myShared'));
+    return true;
+  }
+  function openAiDiarySaved(id) {
+    try {
+      if (window.jb265 && typeof window.jb265.diaryOpen === 'function') window.jb265.diaryOpen();
+      else { var db = el('v265DiaryBtn'); if (db && db.click) db.click(); }
+      setTimeout(function () {
+        try {
+          var box = el('v265DiarySaved'); if (!box) return;
+          var b = box.querySelector('[data-v265-diary="' + String(id).replace(/[^0-9A-Za-z_-]/g, '') + '"]');
+          if (b && b.click) b.click();
+        } catch (e1) { }
+      }, 90);
+      return true;
+    } catch (e) { return false; }
+  }
+  /* 공유 탭 피드 — 일반 일기 글에 「📥 내 일기로 저장」 버튼 (AI 코스 글은 기존 📥 내 코스에 담기) */
+  function decorateShareFeed() {
+    try {
+      var list = el('v276DiaryList'); if (!list || list.classList.contains('v377Hide')) return false;
+      var arts = qsa('article.v276post', list);
+      for (var i = 0; i < arts.length; i++) {
+        var art = arts[i]; if (!art || art.getAttribute('data-v377-sfd') === '1') continue;
+        art.setAttribute('data-v377-sfd', '1');
+        if (art.querySelector('[data-v288-save-course]')) continue;
+        var acts = art.querySelector('.v276postActs'); if (!acts) continue;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'v276act v377SaveDiary'; b.setAttribute('data-v377-save-diary', '1');
+        b.textContent = t('saveDiaryFromShare');
+        acts.insertBefore(b, acts.firstChild);
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function saveSharedDiaryFromArticle(btn) {
+    try {
+      var art = btn && btn.closest ? btn.closest('article.v276post') : null; if (!art) return false;
+      if (btn.getAttribute('data-v377-saved') === '1') return false;
+      var ttlEl = art.querySelector('.v276postTtl'), bdEl = art.querySelector('.v276postBody'), atEl = art.querySelector('.v276postAt'), meEl = art.querySelector('.v276postMe');
+      var title = ttlEl ? String(ttlEl.textContent || '').trim() : '';
+      var body = bdEl ? String(bdEl.textContent || '').trim() : '';
+      if (!title && !body) return false;
+      var date = atEl ? String(atEl.textContent || '').trim() : '';
+      var a = myDiaryLoad();
+      a.unshift({ id: 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), title: title.slice(0, 80), body: body.slice(0, 2000), at: Date.now(), share: false, date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '', from: 'share', src: meEl ? String(meEl.textContent || '').trim() : '' });
+      myDiarySave(a);
+      btn.setAttribute('data-v377-saved', '1'); btn.classList.add('v377SavedDone'); btn.disabled = true;
+      btn.textContent = '✓ ' + String(t('saveDiaryDone')).replace(/^📥\s*/, '');
+      paintDateList(); toast(t('saveDiaryDone')); hap('tap');
+      return true;
+    } catch (e) { return false; }
   }
   function openAiCourse() {
     try {
       if (window.jb215 && typeof window.jb215.toolOpen === 'function') { window.jb215.toolOpen('course'); return true; }
     } catch (e0) { }
     try { var b = el('v229CourseIn'); if (b && b.click) { b.click(); return true; } } catch (e1) { }
+    return false;
+  }
+  /* v377 ⑧: 사진으로 AI 여행 일기 — v375 에서 숨긴 비서 타일 대신 커뮤니티 일기·코스에서 기존 #v265DiaryModal 을 연다 */
+  function openAiDiary() {
+    try { if (window.jb265 && typeof window.jb265.diaryOpen === 'function') { window.jb265.diaryOpen(); return true; } } catch (e0) { }
+    try { if (typeof window.v265DiaryOpen === 'function') { window.v265DiaryOpen(); return true; } } catch (e1) { }
+    try { var db = el('v265DiaryBtn'); if (db && db.click) { db.click(); } } catch (e2) { }
+    try {
+      var m = el('v265DiaryModal');
+      if (m) { m.hidden = false; return true; }
+    } catch (e3) { }
     return false;
   }
 
@@ -579,6 +883,8 @@
         '#v375CommSlot[data-type="congestion"]{background:linear-gradient(135deg,#f87171 0%,#ef4444 45%,#dc2626 100%);color:#fff;border-color:#991b1b}' +
         /* 일기·코스 3탭 */
         '#v375DTabs{display:flex;gap:6px;margin:2px 0 6px}' +
+        /* v377 ⑧: 사진으로 AI 여행 일기 버튼 (패널 맨 위 + 내 일기 탭 상단) */
+        '.v377AiDiaryTop{width:100%;margin:2px 0 8px;min-height:42px}' +
         '#v375DTabs .v375dtab{flex:1 1 0;min-height:38px;padding:4px 6px;border-radius:12px;border:1.5px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:12.5px;font-weight:900;white-space:nowrap;cursor:pointer}' +
         '#v375DTabs .v375dtab.on{border-color:#F59E0B;background:#FFF7DB;color:#92400E}' +
         'html[data-theme="dark"] #v375DTabs .v375dtab.on{background:#3a2e10;color:#fde68a}' +
@@ -639,7 +945,21 @@
         var sig = (card.hidden ? 'h' : 'v') + (commSubOpen() ? 's' : 'm');
         if (sig !== lastCommSig) { lastCommSig = sig; syncCommunity(); }
         if (!card.hidden) { ensureCommSlot(); syncCommSlot(); }
-        if (!card.hidden && !el('v276SharePanel').hidden) { ensureDiaryTabs(); if (el('v375MyDiary') && !el('v375MyDiary').hidden) paintMyDiary(); }
+        if (!card.hidden && !el('v276SharePanel').hidden) {
+          ensureDiaryTabs();
+          if (DTAB === 'share') decorateShareFeed();
+          var mb = el('v377DiaryMyBox');
+          if (mb && !mb.hidden) {
+            var dsig = String((localStorage.getItem(LS_MYDIARY) || '').length) + '|' + String((localStorage.getItem(LS_AIDIARY) || '').length);
+            if (dsig !== lastListSig) { lastListSig = dsig; paintDateList(); }
+          }
+          var ab = el('v377AiMineBox');
+          if (ab && !ab.hidden) {
+            var csig = '';
+            try { var sk = (window.jb215 && window.jb215.v261 && window.jb215.v261.savedKey) || ''; csig = sk ? String((localStorage.getItem(sk) || '').length) : ''; } catch (eSk) { }
+            if (csig !== lastCourseSig) { lastCourseSig = csig; paintAiCourseList(); }
+          }
+        }
       }
     } catch (e3) { }
     try { ensureLiveX(); } catch (e4) { }
@@ -656,6 +976,17 @@
     try { watchFood(); } catch (e3) { }
     try { watchSharePanel(); } catch (e4) { }
     try { document.addEventListener('click', gateClick, true); } catch (e5) { }
+    /* v377 ⑧: 공유 피드 글의 「📥 내 일기로 저장」 — 글 상세 열기보다 먼저 가로채 내 일기에 저장 */
+    try {
+      document.addEventListener('click', function (ev) {
+        try {
+          var b = ev && ev.target && ev.target.closest ? ev.target.closest('[data-v377-save-diary]') : null;
+          if (!b) return;
+          ev.preventDefault(); ev.stopPropagation();
+          saveSharedDiaryFromArticle(b);
+        } catch (eSd) { }
+      }, true);
+    } catch (eSd0) { }
     try { document.addEventListener('change', function (ev) { try { if (ev && ev.target && ev.target.id === 'uiLangSel') { setTimeout(applyFood, 420); setTimeout(paintGate, 480); setTimeout(function () { try { ensureDiaryTabs(); diaryTab(DTAB); } catch (e0) { } }, 460); } } catch (e0) { } }, true); } catch (e6) { }
     try { setInterval(function () { try { if (document.hidden) return; } catch (eH) { } tick(); }, 350); } catch (e7) { }
     try { tick(); } catch (e8) { }
@@ -674,8 +1005,12 @@
     version: VERSION, T: T, t: t,
     mergeI18n: mergeI18n, applyFood: applyFood, iconifyFoodClose: iconifyFoodClose, V285_T: V285_T,
     syncCommunity: syncCommunity, commSubOpen: commSubOpen, syncCommSlot: syncCommSlot,
-    diaryTab: diaryTab, diaryTabNow: function () { return DTAB; }, applyTripFilter: applyTripFilter,
+    diaryTab: diaryTab, diaryTabNow: function () { return DTAB; }, diarySub: diarySub, aiSub: aiSub,
+    diarySubNow: function () { return { top: DTAB, dsub: DSUB_D, asub: DSUB_A }; },
+    paintDateList: paintDateList, paintAiCourseList: paintAiCourseList, decorateShareFeed: decorateShareFeed,
+    saveSharedDiaryFromArticle: saveSharedDiaryFromArticle, applyTripFilter: applyTripFilter,
     myDiaryLoad: myDiaryLoad, myDiarySave: myDiarySave, myDiarySubmit: myDiarySubmit,
+    openAiDiary: openAiDiary, openAiDiarySaved: openAiDiarySaved, deleteDiaryById: deleteDiaryById, shareDiaryById: shareDiaryById,
     openGate: openGate, closeGate: closeGate, gateOpen: function () { return GATE.open; },
     isShopMode: isShopMode, ensureLiveX: ensureLiveX, killDupAmazon: killDupAmazon, closeLive: closeLive,
     loggedIn: loggedIn, openAiCourse: openAiCourse, tick: tick
