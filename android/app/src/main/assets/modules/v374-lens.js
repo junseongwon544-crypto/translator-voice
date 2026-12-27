@@ -174,7 +174,7 @@
     if (p && p.length >= 1 && !/[{}]/.test(p)) return p;
     return '';
   }
-  var FALLBACK_TXT = { ko: '상품 이름을 읽지 못했어요 · 다시 찍어 보세요', en: 'Could not read the product · please take another photo', ja: '商品名を読み取れませんでした · もう一度撮ってください', zh: '未能识别商品 · 请重新拍摄', th: 'อ่านชื่อสินค้าไม่ได้ · ลองถ่ายใหม่', vi: 'Không đọc được tên sản phẩm · hãy chụp lại', es: 'No se pudo leer el producto · vuelve a tomar la foto' };
+  var FALLBACK_TXT = { ko: '가격표·영수증을 촬영해 주세요', en: 'Capture the price tag or receipt', ja: '値札・レシートを撮影してください', zh: '请拍摄价签或收据', th: 'ถ่ายป้ายราคาหรือใบเสร็จ', vi: 'Hãy chụp bảng giá hoặc hóa đơn', es: 'Fotografía la etiqueta de precio o el recibo' };
   function fbTxt() { return FALLBACK_TXT[lang()] || FALLBACK_TXT.en; }
 
   function sanitizeCard(card) {

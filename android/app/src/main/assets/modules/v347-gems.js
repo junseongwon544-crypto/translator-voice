@@ -590,3 +590,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v380-loader — index.html 스크립트 줄을 늘리지 않고 v380 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v380-ux.js : AI 렌즈 결과 닫기 ✕·모드 칩 라벨(설명·제품 찾기·약국·화장품·면세환급·명소 해설) · 도크 5칸(번역·AI 대화·AI 렌즈·택시·＋)
+                  · AI 대화 꿀벌 아이콘(ai-chat-bee.png) · 수하물 공항별 접힘 폴더 30곳 · 항공권 싼 시기 클룩(AID 150406) 링크 */
+(function v380Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v380-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v380-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

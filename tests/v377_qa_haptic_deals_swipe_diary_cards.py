@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v377 검사 — June bee v377 (1.0.179 / versionCode 379)
+"""v377 검사 — June bee v377 (1.0.180 / versionCode 380)
   ① 📳 탭 진동(햅틱) 보강 — BeeChat 하단 탭 · 비서 홈 격자 타일 · 비서 헤더(날씨·Pro·설정) · 전체 도구/전체 메뉴
       + 네이티브 tap 직접 진동 VibrationEffect.createOneShot(13ms, 진폭 190) 우선 · 실패 시 KEYBOARD_TAP 폴백
   ② 🎁 커뮤니티 「제휴 특가」 프리미엄 잠금 해제 — 무료 포함 모든 회원 열람 가능
@@ -24,7 +24,7 @@ ASSETS = os.path.join(ROOT, 'android/app/src/main/assets')
 SHOTS = '/workspace/work/v377-shots'
 os.makedirs(SHOTS, exist_ok=True)
 EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
-APK = '/workspace/work/june-bee-v379-1.0.179-debug.apk'
+APK = '/workspace/work/june-bee-v380-1.0.180-debug.apk'
 KOT_DIR = os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translatorvoice')
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
@@ -47,16 +47,16 @@ V318 = mod('v318-stereo-tier.js'); V376TH = mod('v376-themes.js'); V377H = mod('
 V374UI = mod('v374-ui.js'); V375FIX = mod('v375-fixes.js'); V363ADD = mod('v363-beechat-add.js'); CH3 = mod('ch3-messenger.js'); V366EXIT = mod('v366-exit.js')
 
 # ============================================================
-print('\n[⓪ 버전 1.0.179 / 377 · index 용량 · 미러 · esprima · 로더 · 공지 · APK]')
+print('\n[⓪ 버전 1.0.180 / 377 · index 용량 · 미러 · esprima · 로더 · 공지 · APK]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 379 · versionName "1.0.179" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*379\b', GRADLE_TXT) is not None and 'versionName = "1.0.179"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.179 푸터 2곳 · V265_VERSION 177/377 · 1.0.176 잔존 0 · 4,290,000 B 이하 (%d B)' % os.path.getsize(INDEX),
-      html.count('June bee Version 1.0.179') == 2 and "var V265_VERSION = '1.0.' + '179', V265_VERSION_CODE = 379;" in html
+check('⓪-1 build.gradle.kts versionCode 380 · versionName "1.0.180" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*380\b', GRADLE_TXT) is not None and 'versionName = "1.0.180"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.180 푸터 2곳 · V265_VERSION 177/377 · 1.0.176 잔존 0 · 4,290,000 B 이하 (%d B)' % os.path.getsize(INDEX),
+      html.count('June bee Version 1.0.180') == 2 and "var V265_VERSION = '1.0.' + '180', V265_VERSION_CODE = 380;" in html
       and '1.0.176' not in html and os.path.getsize(INDEX) <= 4290000)
-check('⓪-3 v160 appVersion 1.0.179 (7개) · v349 verFallback · v342 오류보고 1.0.179/377',
-      mod('v160-i18n.js').count('June bee Version 1.0.179') == 7 and 'June bee Version 1.0.179' in mod('v349-fixes.js')
-      and "var VERSION = '1.0.179', VERSION_CODE = 379;" in mod('v342-beechat-error-report.js'))
+check('⓪-3 v160 appVersion 1.0.180 (7개) · v349 verFallback · v342 오류보고 1.0.180/377',
+      mod('v160-i18n.js').count('June bee Version 1.0.180') == 7 and 'June bee Version 1.0.180' in mod('v349-fixes.js')
+      and "var VERSION = '1.0.180', VERSION_CODE = 380;" in mod('v342-beechat-error-report.js'))
 check('⓪-4 v377Loader — v347-gems 가 3개 모듈(haptic→swipe→cards) async=false · data-v377-mod · index 직접 태그 0',
       "var files = ['v377-haptic.js', 'v377-swipe.js', 'v377-cards.js'];" in GEMS and 'v377Loader' in GEMS
       and "sc.setAttribute('data-v377-mod', files[i]);" in GEMS and 'sc.async = false;' in GEMS
@@ -82,7 +82,7 @@ check('⓪-7 v377 모듈 3종 존재 · 내보내기 (jb377Haptic·jb377Swipe·j
       all(x in s for s, x in [(V377H, 'window.jb377Haptic'), (V377S, 'window.jb377Swipe'), (V377C, 'window.jb377Cards')])
       and all(os.path.exists(os.path.join(MOD_DIR, f)) for f in ['v377-haptic.js', 'v377-swipe.js', 'v377-cards.js']))
 ok7 = True; det7 = []
-for lg, ttl in [('ko', 'June bee v379 업데이트'), ('en', 'June bee v379 Update'), ('ja', 'June bee v379 アップデート'), ('zh', 'June bee v379 更新'), ('th', 'June bee v379 อัปเดต'), ('vi', 'June bee v379 cập nhật'), ('es', 'June bee v379 actualización')]:
+for lg, ttl in [('ko', 'June bee v380 업데이트'), ('en', 'June bee v380 Update'), ('ja', 'June bee v380 アップデート'), ('zh', 'June bee v380 更新'), ('th', 'June bee v380 อัปเดต'), ('vi', 'June bee v380 cập nhật'), ('es', 'June bee v380 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i + 6000]; end = seg.find('</span></div>'); seg = seg[:end]
@@ -91,7 +91,7 @@ check('⓪-8 notices.js 최상단 v377 공지 7개 국어 · 비한국어 한글
 check('⓪-9 notices.js v377 아래 v376·v375·v374·v373 이력 보존',
       NOTICES.find('June bee v379') < NOTICES.find('June bee v377') < NOTICES.find('June bee v376') < NOTICES.find('June bee v375') < NOTICES.find('June bee v374') < NOTICES.find('June bee v373'))
 
-print('\n[⓪-B APK (v377) — arm64 .so 6/6 16KB · badging 377/1.0.179 · v377 모듈 포함]')
+print('\n[⓪-B APK (v377) — arm64 .so 6/6 16KB · badging 377/1.0.180 · v377 모듈 포함]')
 if os.path.exists(APK):
     z = zipfile.ZipFile(APK)
     fh = open(APK, 'rb')
@@ -117,13 +117,13 @@ if os.path.exists(APK):
         r = subprocess.run([sorted(zls)[-1], '-c', '-P', '16', '-v', '4', APK], capture_output=True, text=True)
         check('APK-3 zipalign -c -P 16 -v 4 → Verification successful', r.returncode == 0 and 'Verification successful' in (r.stdout or ''), (r.returncode, (r.stdout or '')[-200:]))
         bg = subprocess.run([sorted(aapts)[-1], 'dump', 'badging', APK], capture_output=True, text=True).stdout or ''
-        check('APK-4 aapt2 badging versionCode 379 · versionName 1.0.179 · package com.junseongwon.translatorvoice',
-              "versionCode='379'" in bg and "versionName='1.0.179'" in bg and 'com.junseongwon.translatorvoice' in bg, bg[:200])
+        check('APK-4 aapt2 badging versionCode 380 · versionName 1.0.180 · package com.junseongwon.translatorvoice',
+              "versionCode='380'" in bg and "versionName='1.0.180'" in bg and 'com.junseongwon.translatorvoice' in bg, bg[:200])
     names = set(z.namelist())
     in_apk_idx = z.read('assets/index.html').decode('utf-8', 'ignore') if 'assets/index.html' in names else ''
-    check('APK-5 APK assets — modules/v377-haptic.js·v377-swipe.js·v377-cards.js 포함 · assets/index.html 1.0.179',
+    check('APK-5 APK assets — modules/v377-haptic.js·v377-swipe.js·v377-cards.js 포함 · assets/index.html 1.0.180',
           'assets/modules/v377-haptic.js' in names and 'assets/modules/v377-swipe.js' in names and 'assets/modules/v377-cards.js' in names
-          and 'June bee Version 1.0.179' in in_apk_idx)
+          and 'June bee Version 1.0.180' in in_apk_idx)
 else:
     check('APK 존재: ' + APK, False, 'APK 없음')
 
@@ -291,10 +291,10 @@ with sync_playwright() as p:
         return JSON.stringify(out); }""")
     check('L1-4 비서 헤더 우상단(Pro · 🎨 배경 · ⚙️ 설정 · 🌤️ 날씨) — 모두 tap 진동', bool(hd) and all(v['hit'] == 'aihead' and v['calls'] == ['tap'] for v in hd.values()), hd)
     J(pg, "() => { try { window.jb175.closeAssistant && window.jb175.closeAssistant(); } catch(e){} }"); pg.wait_for_timeout(600)
-    at = JS(pg, """() => { window.__hapticCalls.length = 0; const b = document.querySelector('[data-v269-run="alltools"]');
+    at = JS(pg, """() => { window.__hapticCalls.length = 0; const b = document.getElementById('v234DrawerBtn');
         if (!b) return JSON.stringify({ none: true }); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, pointerType: 'touch' }));
         return JSON.stringify({ hit: window.jb377Haptic.hitTarget(b), calls: window.__hapticCalls.slice() }); }""")
-    check('L1-5 번역기 하단 「전체 메뉴」(alltools) pointerdown → hit=alltools · tap 진동', at.get('hit') == 'alltools' and at.get('calls') == ['tap'], at)
+    check('L1-5 [v380] 번역기 하단 도크 개편 — 전체 메뉴 버튼(#v234DrawerBtn) pointerdown → hit=alltools · tap 진동', at.get('hit') == 'alltools' and at.get('calls') == ['tap'], at)
     # L1 의 pointerdown 이 실제로 연 퀵시트/백드롭을 닫아 다음 검사 화면을 가리지 않게 정리
     J(pg, "() => { const bd = document.getElementById('v347SheetBackdrop'); if (bd) { try { bd.click(); } catch(e){} } const sheets = Array.from(document.querySelectorAll('.v347sheet,.v347Sheet,.v347qsheet')).filter(x => x.offsetParent !== null); }")
     pg.wait_for_timeout(300)

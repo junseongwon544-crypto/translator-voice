@@ -34,8 +34,12 @@
     shopReturnHint:{ko:'🔗 쇼핑몰에서 ← 뒤로 돌아오면 AI 쇼핑 결과 화면 그대로 이어져요', en:'🔗 Press ← Back from the shop to return to the same AI shopping result', ja:'🔗 ショップから ← 戻ると AI ショッピング結果画面にそのまま戻ります', zh:'🔗 从商城按 ← 返回即可回到原 AI 购物结果画面', th:'🔗 กด ← กลับจากร้านค้า จะกลับมาที่หน้าผลลัพธ์ AI ช้อปปิ้งเดิม', vi:'🔗 Nhấn ← quay lại từ cửa hàng để về đúng màn hình kết quả AI mua sắm', es:'🔗 Pulsa ← atrás en la tienda para volver a la misma pantalla de compras IA'},
     shopReturned:{ko:'🛍️ AI 쇼핑 화면으로 돌아왔어요', en:'🛍️ Back to your AI shopping result', ja:'🛍️ AI ショッピング画面に戻りました', zh:'🛍️ 已回到 AI 购物画面', th:'🛍️ กลับมาที่หน้าผลลัพธ์ AI ช้อปปิ้งแล้ว', vi:'🛍️ Đã trở lại màn hình AI mua sắm', es:'🛍️ De vuelta a tu compra IA'},
     micCredit:{ko:'📷 Wikimedia Commons', en:'📷 Wikimedia Commons', ja:'📷 Wikimedia Commons', zh:'📷 Wikimedia Commons', th:'📷 Wikimedia Commons', vi:'📷 Wikimedia Commons', es:'📷 Wikimedia Commons'},
-    dockPickTitle:{ko:'⚡ 바로가기 2칸 고르기', en:'⚡ Choose 2 shortcuts', ja:'⚡ ショートカット2枠を選ぶ', zh:'⚡ 选择 2 个快捷方式', th:'⚡ เลือกทางลัด 2 ช่อง', vi:'⚡ Chọn 2 ô lối tắt', es:'⚡ Elige 2 accesos directos'},
-    dockPickHint:{ko:'🚕 택시는 고정이에요 · 나머지 2칸만 넣거나 뺄 수 있어요 (넣은 걸 누르면 빠져요) · 🌏 커뮤니티 아이콘도 넣을 수 있고 꾹 눌러 끌면 순서가 바뀌어요', en:'🚕 Taxi is fixed · only the other 2 slots can be added or removed (tap an added one to remove) · 🌏 community icons can be added too; long-press and drag to reorder', ja:'🚕 タクシーは固定 · 残り2枠だけ追加・削除できます（入れたものを押すと外れます）· 🌏 コミュニティアイコンも追加でき、長押しドラッグで順番を変えられます', zh:'🚕 出租车为固定 · 只有其余 2 格可以添加或移除（点已添加的可移除）· 🌏 也可添加社区图标，长按拖动可调整顺序', th:'🚕 แท็กซี่เป็นช่องตายตัว · อีก 2 ช่องเพิ่ม/ลบได้ (แตะที่ใส่แล้วเพื่อเอาออก) · 🌏 เพิ่มไอคอนชุมชนได้ กดค้างแล้วลากเพื่อสลับลำดับ', vi:'🚕 Taxi là cố định · chỉ 2 ô còn lại được thêm/bỏ (chạm mục đã thêm để bỏ) · 🌏 thêm được biểu tượng cộng đồng, nhấn giữ và kéo để đổi thứ tự', es:'🚕 El taxi es fijo · solo los otros 2 huecos se pueden añadir o quitar (toca uno añadido para quitarlo) · 🌏 también puedes añadir iconos de comunidad; mantén pulsado y arrastra para reordenar'},
+    dockPickTitle:{ko:'바로가기 고르기', en:'Choose shortcuts', ja:'ショートカットを選ぶ', zh:'选择快捷方式', th:'เลือกทางลัด', vi:'Chọn lối tắt', es:'Elegir accesos directos'},
+    v380DockTr:{ko:'번역', en:'Translate', ja:'翻訳', zh:'翻译', th:'แปล', vi:'Dịch', es:'Traducir'},
+    v380DockChat:{ko:'AI 대화', en:'AI chat', ja:'AI会話', zh:'AI 对话', th:'คุยกับ AI', vi:'Trò chuyện AI', es:'Charla IA'},
+    v380DockLens:{ko:'AI 렌즈', en:'AI lens', ja:'AIレンズ', zh:'AI 镜头', th:'เลนส์ AI', vi:'Ống kính AI', es:'Lente IA'},
+    dockReplaced:{ko:'바로가기를 바꿨어요', en:'Shortcut replaced', ja:'ショートカットを入れ替えました', zh:'已替换快捷方式', th:'เปลี่ยนทางลัดแล้ว', vi:'Đã thay lối tắt', es:'Acceso directo reemplazado'},
+    dockPickHint:{ko:'번역 · AI 대화는 고정이에요 · 나머지 2칸은 바꿀 수 있어요 (넣은 걸 누르면 빠지고, 꽉 찼을 때 다른 걸 누르면 바로 바뀌어요) · 꾹 눌러 끌면 순서가 바뀌어요', en:'Translate and AI chat are fixed · the other 2 slots can be changed (tap an added one to remove; when full, tapping another replaces it) · long-press and drag to reorder', ja:'翻訳・AI会話は固定です · 残り2枠は変更できます（入っているものを押すと外れ、満杯のとき別のものを押すと入れ替わります）· 長押しドラッグで並び替え', zh:'翻译·AI 对话固定 · 其余 2 格可更换（点已加入的会移除，已满时点别的会直接替换）· 长按拖动可排序', th:'แปล · คุยกับ AI ตายตัว · อีก 2 ช่องเปลี่ยนได้ (แตะที่ใส่แล้วเพื่อเอาออก ถ้าเต็มแล้วแตะอื่นจะเปลี่ยนให้ทันที) · กดค้างแล้วลากเพื่อจัดลำดับ', vi:'Dịch · Trò chuyện AI cố định · 2 ô còn lại có thể đổi (nhấn ô đã thêm để bỏ; khi đầy, nhấn ô khác sẽ thay ngay) · nhấn giữ kéo để đổi thứ tự', es:'Traducir y Charla IA son fijos · los otros 2 accesos se pueden cambiar (toca uno añadido para quitarlo; si está lleno, tocar otro lo reemplaza) · mantén pulsado y arrastra para reordenar'},
     dockFixed:{ko:'🚕 택시 부르기 (고정)', en:'🚕 Call a taxi (fixed)', ja:'🚕 タクシー呼出（固定）', zh:'🚕 叫出租车（固定）', th:'🚕 เรียกแท็กซี่ (ตายตัว)', vi:'🚕 Gọi taxi (cố định)', es:'🚕 Pedir taxi (fijo)'},
     dockFull:{ko:'바로가기는 2칸까지 넣을 수 있어요', en:'You can add up to 2 shortcuts', ja:'ショートカットは2枠までです', zh:'快捷方式最多 2 格', th:'ทางลัดเพิ่มได้สูงสุด 2 ช่อง', vi:'Tối đa 2 ô lối tắt', es:'Máximo 2 accesos directos'},
     dockRemoved:{ko:'바로가기에서 뺐어요', en:'Removed from shortcuts', ja:'ショートカットから外しました', zh:'已从快捷方式移除', th:'เอาออกจากทางลัดแล้ว', vi:'Đã bỏ khỏi lối tắt', es:'Quitado de los accesos directos'},
@@ -349,10 +353,11 @@
     if(v !== 'red' && v !== 'green' && v !== 'yellow') return { show:false, kind:'', key:'' };
     return { show:true, kind:v, key:(v === 'red' ? 'liveVerdictRed' : (v === 'green' ? 'liveVerdictGreen' : 'liveVerdictYellow')) };
   }
-  var V311_DOCK_FIXED = ['taxi'];
+  /* v380: 도크 5칸 — [번역] [AI 대화] 고정 + 커스텀 2칸(기본 AI 렌즈 · 택시) + 빈 ＋ 슬롯 */
+  var V311_DOCK_FIXED = ['translate', 'aiChat'];
   var V311_DOCK_MAX = 2;
-  var V311_DOCK_DEF = ['alltools', 'airport'];
-  var V311_DOCK_IDS = ['alltools', 'airport', 'prep', 'live', 'diary', 'call', 'viewer', 'transit', 'fx', 'sos', 'nearby', 'michelin',
+  var V311_DOCK_DEF = ['lens', 'taxi'];
+  var V311_DOCK_IDS = ['lens', 'taxi', 'alltools', 'airport', 'prep', 'live', 'diary', 'call', 'viewer', 'transit', 'fx', 'sos', 'nearby', 'michelin',
     /* v328: 🌏 커뮤니티 아이콘 7개를 바로가기 ＋ 목록에도 추가 */
     'cShare', 'cBoard', 'cQa', 'cMeet', 'cBest', 'cDeals', 'cFood'];
   function v311DockValid(id){ return V311_DOCK_IDS.indexOf(String(id || '')) >= 0; }
@@ -362,7 +367,6 @@
     if(Object.prototype.toString.call(arr) === '[object Array]'){
       for(var i = 0; i < arr.length; i++){
         var id = String(arr[i] || '');
-        if(id === 'taxi') continue;
         if(!v311DockValid(id)) continue;
         if(out.indexOf(id) >= 0) continue;
         if(out.length >= V311_DOCK_MAX) break;
@@ -384,7 +388,7 @@
         michelinPhoto: v311MichelinPhoto,
         priceBadge: v311PriceBadge,
         dockNormalize: v311DockNormalize,
-        dockFixed: V311_DOCK_FIXED.slice(), dockMax: V311_DOCK_MAX, dockDefaults: V311_DOCK_DEF.slice(),
+        dockFixed: V311_DOCK_FIXED.slice(), dockMax: V311_DOCK_MAX, dockDefaults: V311_DOCK_DEF.slice(), dockDecorate: v311DecorateDock,
         svgPlate: V311_SVG_PLATE,
         photoKeys: (function(){ var a = []; for(var k in V311_MI_PHOTOS){ if(Object.prototype.hasOwnProperty.call(V311_MI_PHOTOS, k)) a.push(k); } return a; })()
       };
@@ -1160,6 +1164,8 @@
   var V311_DOCK_KEY = 'jb311_dock_v1';
   var V311_DOCK_OLD_KEY = 'jb287_quick_row_v1';
   var V311_DOCK_META = {
+    /* v380: 고정 2칸(번역 · AI 대화) + 커스텀 기본값(AI 렌즈 · 택시) */
+    translate:{ico:'🌐', k:'v380DockTr'}, aiChat:{ico:'💬', k:'v380DockChat'}, lens:{ico:'🔍', k:'v380DockLens'}, taxi:{ico:'🚕', k:'dockTaxi'},
     alltools:{ico:'🧰', k:'v240AllTools'}, airport:{ico:'🛫', k:'q_airport'}, prep:{ico:'🧳', k:'v273PrepLab'},
     live:{ico:'🎥', k:'v234Live'}, diary:{ico:'📸', k:'v265DiaryLab'}, call:{ico:'🗣️', k:'v265CallLab'},
     viewer:{ico:'🪪', k:'v180ViewLab'}, transit:{ico:'🚇', k:'v210Transit'}, fx:{ico:'💱', k:'q_fx'},
@@ -1168,9 +1174,12 @@
     cShare:{ico:'📔', k:'v276Book'}, cBoard:{ico:'🗣️', k:'v276Board'}, cQa:{ico:'💬', k:'v276Qa'}, cMeet:{ico:'🤝', k:'v276Meet'},
     cBest:{ico:'🏆', k:'v276Best'}, cDeals:{ico:'🎁', k:'v276Deals'}, cFood:{ico:'🍽️', k:'v285FoodTitle'}
   };
-  var V311_DOCK_ITEM_ORDER = ['cShare', 'cBoard', 'cQa', 'cMeet', 'cBest', 'cDeals', 'cFood', 'alltools', 'airport', 'prep', 'live', 'diary', 'call', 'viewer', 'transit', 'fx', 'sos', 'nearby', 'michelin'];
+  var V311_DOCK_ITEM_ORDER = ['lens', 'taxi', 'fx', 'sos', 'airport', 'prep', 'alltools', 'transit', 'diary', 'call', 'viewer', 'live', 'nearby', 'michelin', 'cShare', 'cBoard', 'cQa', 'cMeet', 'cBest', 'cDeals', 'cFood'];
   var V311_DOCK_BUSY = false;
   function v311DockLabel(id){
+    if(id === 'translate') return v311T('v380DockTr');
+    if(id === 'aiChat') return v311T('v380DockChat');
+    if(id === 'lens') return v311T('v380DockLens');
     if(id === 'taxi') return v311T('dockTaxi');
     var m = V311_DOCK_META[id]; if(!m) return id;
     var t = '';
@@ -1201,7 +1210,18 @@
   function v311DockLoad(){
     try{
       var raw = localStorage.getItem(V311_DOCK_KEY);
-      if(raw != null){ var a = JSON.parse(raw); return v311DockNormalize(a, true); }
+      if(raw != null){
+        var a = JSON.parse(raw);
+        /* v380: 예전 기본값(['alltools','airport'] — v311 가 처음 실행 때 자동 저장)은 새 기본값(AI 렌즈 · 택시)으로 한 번만 옮긴다.
+           사용자가 직접 바꿔 저장해 둔 값은 그대로 유지한다. */
+        try{
+          if(Object.prototype.toString.call(a) === '[object Array]' && a.length === 2 && String(a[0]) === 'alltools' && String(a[1]) === 'airport' && localStorage.getItem('jb380_dock_mig_v1') !== '1'){
+            localStorage.setItem('jb380_dock_mig_v1', '1');
+            var nd = V311_DOCK_DEF.slice(); v311DockSave(nd); return nd;
+          }
+        }catch(eMig){}
+        return v311DockNormalize(a, true);
+      }
     }catch(e){}
     var old = null, hadOld = false;
     try{ var r2 = localStorage.getItem(V311_DOCK_OLD_KEY); if(r2 != null){ hadOld = true; old = JSON.parse(r2); } }catch(e2){}
@@ -1213,31 +1233,70 @@
   function v311DockRender(){
     var row = v311El('v269QuickRow'); if(!row) return false;
     var arr = v311DockLoad();
-    var sig = v311DockSig(arr);
+    var sig = 'v380|' + v311DockSig(arr);
     var cur = row.getAttribute ? row.getAttribute('data-v311-sig') : '';
     if(cur === sig && row.querySelector && row.querySelector('.v311dockFixed')) return true;
     V311_DOCK_BUSY = true;
     try{
-      var h = '<button type="button" class="v269qbtn v311dockFixed" data-v269-run="taxi" data-v311-fixed="1" aria-label="' + v311Esc(v311T('dockFixed')) + '" title="' + v311Esc(v311T('dockFixed')) + '"><span class="v269qico v273i-taxi" aria-hidden="true">🚕</span><span class="v311dockLock" aria-hidden="true">🔒</span></button>';
+      var h = '';
+      /* v380 5칸: [번역] [AI 대화] [커스텀 1] [커스텀 2] [＋] — 텍스트 라벨 없이 아이콘만 */
+      for(var f = 0; f < V311_DOCK_FIXED.length; f++){
+        var fid = V311_DOCK_FIXED[f], fm = V311_DOCK_META[fid] || { ico:'' };
+        var flab = v311DockLabel(fid);
+        h += '<button type="button" class="v269qbtn v311dockFixed" data-v269-run="' + v311Esc(fid) + '" data-v311-fixed="1" data-v380-fixed="' + v311Esc(fid) + '" aria-label="' + v311Esc(flab) + '" title="' + v311Esc(flab) + '"><span class="v269qico v273i-' + v311Esc(fid) + '" aria-hidden="true" data-v374-tile="1">' + fm.ico + '</span></button>';
+      }
       for(var i = 0; i < arr.length; i++){
         var id = arr[i], m = V311_DOCK_META[id]; if(!m) continue;
         var lab = v311DockLabel(id);
-        h += '<button type="button" class="v269qbtn" data-v269-run="' + v311Esc(id) + '" data-v311-custom="1" aria-label="' + v311Esc(lab) + '" title="' + v311Esc(lab) + '"><span class="v269qico v273i-' + v311Esc(id) + '" aria-hidden="true">' + m.ico + '</span></button>';
+        h += '<button type="button" class="v269qbtn" data-v269-run="' + v311Esc(id) + '" data-v311-custom="1" aria-label="' + v311Esc(lab) + '" title="' + v311Esc(lab) + '"><span class="v269qico v273i-' + v311Esc(id) + '" aria-hidden="true" data-v374-tile="1">' + m.ico + '</span></button>';
       }
-      if(arr.length < V311_DOCK_MAX){
-        var la = v311T('dockPickTitle');
-        h += '<button type="button" class="v269qbtn" id="v269AddBtn" aria-label="' + v311Esc(la) + '" title="' + v311Esc(la) + '"><span class="v269qico v273i-add" aria-hidden="true">＋</span></button>';
-      }
+      /* 오른쪽 5번째 칸 = 점선/반투명 빈 ＋ 슬롯 — 누르면 기능 추가·교체 선택기 */
+      var la = v311T('dockPickTitle');
+      h += '<button type="button" class="v269qbtn" id="v269AddBtn" aria-label="' + v311Esc(la) + '" title="' + v311Esc(la) + '"><span class="v269qico v273i-add" id="v380DockPlus" aria-hidden="true" data-v374-tile="1">＋</span></button>';
       row.innerHTML = h;
       try{ row.setAttribute('data-v311-sig', sig); }catch(eS){}
+      try{ if(typeof v311DecorateDock === 'function') v311DecorateDock(); }catch(eD){}
     }catch(e){}
     V311_DOCK_BUSY = false;
+    return true;
+  }
+  /* v380: 도크 아이콘 — 번역(translate) · AI 대화(꿀벌 캐릭터 PNG + 말풍선) · AI 렌즈(lens) · ＋(점선 슬롯) */
+  function v311DecorateDock(){
+    var row = v311El('v269QuickRow'); if(!row || !row.querySelector) return false;
+    var icons = window.jb372Icons;
+    function tileSvg(g){ try{ return icons && typeof icons.svg === 'function' ? icons.svg(g) : ''; }catch(e){ return ''; } }
+    var tr = row.querySelector('[data-v269-run="translate"] .v269qico');
+    if(tr && tr.getAttribute('data-v380-ico') !== '1'){
+      var s1 = tileSvg('translate');
+      if(s1){ tr.innerHTML = '<span class="v372tile">' + s1 + '</span>'; tr.setAttribute('data-v380-ico', '1'); }
+    }
+    var ch = row.querySelector('[data-v269-run="aiChat"] .v269qico');
+    if(ch && ch.getAttribute('data-v380-ico') !== 'bee'){
+      ch.innerHTML = '<span class="v372tile v380tileBee"><img class="v380beeImg" src="ai-chat-bee.png" alt="" draggable="false"></span>';
+      ch.setAttribute('data-v380-ico', 'bee');
+    }
+    /* 커스텀 칸(기본 AI 렌즈 · 택시, 사용자가 바꾼 기능까지) — v372 아이콘 세트로 통일 */
+    var cust = row.querySelectorAll('.v269qbtn[data-v311-custom] .v269qico');
+    for(var ci = 0; ci < cust.length; ci++){
+      var cq = cust[ci], cbtn = cq.parentNode;
+      var cid = cbtn && cbtn.getAttribute ? String(cbtn.getAttribute('data-v269-run') || '') : '';
+      if(cid === 'aiChat' || cid === 'translate') continue;
+      if(cq.getAttribute('data-v380-ico') === '1') continue;
+      var s3 = tileSvg(cid === 'lens' ? 'lens' : cid);
+      if(s3){ cq.innerHTML = '<span class="v372tile">' + s3 + '</span>'; cq.setAttribute('data-v380-ico', '1'); }
+    }
+    var pl = row.querySelector('#v380DockPlus');
+    if(pl && pl.getAttribute('data-v380-ico') !== 'plus'){ pl.textContent = '＋'; pl.setAttribute('data-v380-ico', 'plus'); }
     return true;
   }
   function v311DockPickerPaint(){
     var grid = v311El('v269PickerGrid'); if(!grid) return false;
     var arr = v311DockLoad();
-    var h = '<button type="button" class="v269ptile v311fixedTile" data-v311-fixedtile="taxi" aria-disabled="true"><span class="v269qico v273i-taxi" aria-hidden="true">🚕</span><span class="v269qtilelab">' + v311Esc(v311T('dockFixed')) + '</span></button>';
+    var h = '';
+    for(var fx = 0; fx < V311_DOCK_FIXED.length; fx++){
+      var fid2 = V311_DOCK_FIXED[fx], fm2 = V311_DOCK_META[fid2] || { ico:'' };
+      h += '<button type="button" class="v269ptile v311fixedTile" data-v311-fixedtile="' + v311Esc(fid2) + '" aria-disabled="true"><span class="v269qico v273i-' + v311Esc(fid2) + '" aria-hidden="true">' + fm2.ico + '</span><span class="v269qtilelab">' + v311Esc(v311DockLabel(fid2)) + ' (고정)</span></button>';
+    }
     for(var i = 0; i < V311_DOCK_ITEM_ORDER.length; i++){
       var id = V311_DOCK_ITEM_ORDER[i], m = V311_DOCK_META[id]; if(!m) continue;
       var on = arr.indexOf(id) >= 0, full = !on && arr.length >= V311_DOCK_MAX;
@@ -1254,15 +1313,16 @@
     return true;
   }
   function v311DockToggle(id){
-    if(id === 'taxi'){ v311Toast(v311T('dockTaxiLocked')); return false; }
+    if(V311_DOCK_FIXED.indexOf(id) >= 0) return false;
     if(!v311DockValid(id)) return false;
     var arr = v311DockLoad(), i = arr.indexOf(id);
     if(i >= 0){ arr.splice(i, 1); v311DockSave(arr); v311DockRender(); v311DockPickerPaint(); v311Toast(v311T('dockRemoved')); return true; }
-    if(arr.length >= V311_DOCK_MAX){ v311Toast(v311T('dockFull')); return false; }
+    /* v380: 2칸이 꽉 찼으면 ＋ 칸 바로 왼쪽(마지막 칸)을 새 기능으로 바로 교체 */
+    if(arr.length >= V311_DOCK_MAX){ arr[arr.length - 1] = id; v311DockSave(arr); v311DockRender(); v311DockPickerPaint(); v311Toast(v311T('dockReplaced')); return true; }
     arr.push(id); v311DockSave(arr); v311DockRender(); v311DockPickerPaint(); return true;
   }
   function v311DockRemove(id){
-    if(id === 'taxi'){ v311Toast(v311T('dockTaxiLocked')); return false; }
+    if(V311_DOCK_FIXED.indexOf(id) >= 0) return false;
     var arr = v311DockLoad(), i = arr.indexOf(id);
     if(i < 0) return false;
     arr.splice(i, 1); v311DockSave(arr); v311DockRender(); v311DockPickerPaint();
@@ -1308,7 +1368,7 @@
         if(!rowEl || !btn) return;
         try{ ev.stopPropagation(); }catch(e1){}
         var id = String(btn.getAttribute('data-v269-run') || '');
-        var isFixed = !!btn.getAttribute('data-v311-fixed') || id === 'taxi';
+        var isFixed = !!btn.getAttribute('data-v311-fixed');
         if(isFixed){
           dockDrag = { fixed:true, id:id, x:Number(ev.clientX) || 0, y:Number(ev.clientY) || 0, t:null, armed:false, moved:false, el:btn };
           try{ dockDrag.t = setTimeout(function(){ if(!dockDrag || !dockDrag.fixed) return; dockDrag.armed = true; v311Toast(v311T('dockTaxiLocked')); }, 420); }catch(e2){}
@@ -1367,7 +1427,7 @@
           var t = ev && ev.target, d = 0, tile = null;
           while(t && d < 8){
             try{ if(t.getAttribute && t.getAttribute('data-v311-dockpick') != null){ tile = t; break; }
-              if(t.getAttribute && t.getAttribute('data-v311-fixedtile')){ v311Toast(v311T('dockTaxiLocked')); return; } }catch(e){}
+              if(t.getAttribute && t.getAttribute('data-v311-fixedtile')){ return; } }catch(e){}
             t = t.parentNode; d++;
           }
           if(tile){ try{ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }catch(e1){} v311DockToggle(String(tile.getAttribute('data-v311-dockpick') || '')); }

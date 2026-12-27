@@ -102,7 +102,7 @@
   }
 
   /* ---------- 상태 ---------- */
-  var STATE = { injected:false, curKey:'', curType:'', curIdx:-1, hookAlerts:[], congBusy:false, flightBusy:false, wxBusy:false, lastRefresh:0, lastErr:'' };
+  var STATE = { injected:false, curKey:'', curType:'', curIdx:-1, curAlert:null, hookAlerts:[], congBusy:false, flightBusy:false, wxBusy:false, lastRefresh:0, lastErr:'' };
   var PRIORITY = { congestion:100, flight:80, protest:70, traffic:70, weather:60, info:50, event:40, deals:30 };
   var ICONS = { congestion:'🛫', flight:'✈️', protest:'🚧', traffic:'🚧', weather:'🌧️', info:'ℹ️', event:'🎉', deals:'🔥' };
   var DEFAULT_COLOR = { congestion:'congestion', flight:'flight', protest:'protest', traffic:'protest', weather:'weather', info:'flight', event:'event', deals:'deals' };
@@ -525,13 +525,15 @@
       var items = buildAlerts();
       if(!items.length || !splashGone()){
         if(!bar.hidden) bar.hidden = true;
-        STATE.curKey = ''; STATE.curType = ''; STATE.curIdx = -1;
+        STATE.curKey = ''; STATE.curType = ''; STATE.curIdx = -1; STATE.curAlert = null;
         return false;
       }
       var n = nowMs();
       var idx = Math.floor(n / SLOT_MS) % items.length; if(idx < 0) idx = 0;
       var a = items[idx];
       STATE.curKey = a.key; STATE.curType = a.type; STATE.curIdx = idx;
+      /* v380: 화면에 그려 둔 알림 객체를 그대로 고정 — 클릭 시 nowMs() 재계산으로 다른 알림이 열리던 경계 버그 수정 */
+      STATE.curAlert = a;
       try{ bar.setAttribute('data-type', a.color || 'flight'); bar.setAttribute('data-key', a.key); bar.setAttribute('data-slot', String(idx)); }catch(e0){}
       var ico = el('v361SlotIco'); if(ico && ico.textContent !== a.icon) ico.textContent = a.icon;
       var tx = el('v361SlotTxt'); if(tx && tx.textContent !== a.text) tx.textContent = a.text;
@@ -558,8 +560,9 @@
   }
   function openCurrent(){
     try{
-      var cur = currentAlert(); if(!cur) return false;
-      var a = cur.alert;
+      /* v380: 클릭 순간의 nowMs() 가 아니라 지금 화면에 표시된 알림(STATE.curAlert)으로 이동한다 */
+      var a = STATE.curAlert || (currentAlert() ? currentAlert().alert : null);
+      if(!a) return false;
       if(a.type === 'congestion') return openAirportModal(a.code || '');
       if(a.type === 'flight'){
         var ok = openAirportModal('');
@@ -588,8 +591,9 @@
   }
   function hideCurrent(){
     try{
-      var cur = currentAlert(); if(!cur) return false;
-      var a = cur.alert;
+      var a0 = STATE.curAlert || (currentAlert() ? currentAlert().alert : null);
+      if(!a0) return false;
+      var a = a0;
       var until = todayIso();
       if(a.type === 'event' && a.until && a.until >= until) until = a.until;
       hideSet(a.key, until);
@@ -693,6 +697,7 @@
         enabled: function(){ return true; },
         alerts: function(){ return buildAlerts(); },
         current: function(){ var c = currentAlert(); return c ? c.alert : null; },
+        shown: function(){ return STATE.curAlert; },
         tick: tick, render: render, refresh: refresh,
         setNow: setNow, setAlerts: setAlerts, clearAlerts: clearAlerts, setLocation: setLocation,
         hideCurrent: hideCurrent, hideGet: hideGet, hideClear: hideClear, isHidden: isHidden,

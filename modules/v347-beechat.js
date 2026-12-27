@@ -207,13 +207,129 @@
     if(row && row[to]) return row[to];
     return '';
   }
+  /* ===================== v380 ③ BeeChat 슬랭 3단계 가드 (0원 · 번역 API 호출 전) =====================
+     ① 정규화 — 공백·기호·이모지 제거, 반복 문자 압축 (gogogo→go, gooo→go, ㅋㅋㅋㅋ→ㅋㅋ)
+     ② 글로벌 슬랭·인사 미니 사전 (go·gogo·lol·ㅋㅋ·ㅎㅎ·ok·thx·brb·omw·np·555 등) → 자연스러운 번역 고정
+     ③ 기존 신고 경로(/translate/report)와 조용히 연동 — 동의(jb374_retrans_consent_v1==='1')일 때만, 실패해도 조용히 통과 */
+  var V380_SLANG = {
+    'go':      { src:'en', ko:'가자!', en:"Let's go!", ja:'行こう！', zh:'走吧！', th:'ไปกันเลย!', vi:'Đi thôi!', es:'¡Vamos!' },
+    'gogo':    { src:'en', ko:'가자!', en:"Let's go!", ja:'行こう！', zh:'走吧！', th:'ไปกันเลย!', vi:'Đi thôi!', es:'¡Vamos!' },
+    'lol':     { src:'en', ko:'ㅋㅋㅋ', en:'lol', ja:'www', zh:'哈哈哈', th:'555', vi:'haha', es:'jaja' },
+    'lmao':    { src:'en', ko:'ㅋㅋㅋ', en:'lmao', ja:'www', zh:'哈哈哈', th:'555', vi:'haha', es:'jaja' },
+    'haha':    { src:'en', ko:'ㅎㅎ', en:'haha', ja:'あはは', zh:'哈哈', th:'555', vi:'haha', es:'jaja' },
+    'hehe':    { src:'en', ko:'ㅎㅎ', en:'hehe', ja:'ふふ', zh:'呵呵', th:'555', vi:'hihi', es:'jeje' },
+    'xd':      { src:'en', ko:'ㅋㅋ', en:'XD', ja:'www', zh:'哈哈', th:'555', vi:'haha', es:'jaja' },
+    'ㅋㅋ':    { src:'ko', ko:'ㅋㅋ', en:'lol', ja:'www', zh:'哈哈', th:'555', vi:'haha', es:'jaja' },
+    'ㅎㅎ':    { src:'ko', ko:'ㅎㅎ', en:'hehe', ja:'ふふ', zh:'呵呵', th:'555', vi:'hihi', es:'jeje' },
+    '555':     { src:'th', ko:'ㅋㅋㅋ', en:'haha', ja:'www', zh:'哈哈哈', th:'555', vi:'haha', es:'jaja' },
+    'ok':      { src:'en', ko:'오케이', en:'OK', ja:'オッケー', zh:'好的', th:'โอเค', vi:'OK', es:'OK' },
+    'okay':    { src:'en', ko:'오케이', en:'Okay', ja:'オッケー', zh:'好的', th:'โอเค', vi:'OK', es:'Vale' },
+    'thx':     { src:'en', ko:'고마워', en:'Thanks', ja:'ありがとう', zh:'谢谢', th:'ขอบคุณ', vi:'Cảm ơn', es:'Gracias' },
+    'thanks':  { src:'en', ko:'고마워', en:'Thanks', ja:'ありがとう', zh:'谢谢', th:'ขอบคุณ', vi:'Cảm ơn', es:'Gracias' },
+    'ty':      { src:'en', ko:'고마워', en:'Thanks', ja:'ありがとう', zh:'谢谢', th:'ขอบคุณ', vi:'Cảm ơn', es:'Gracias' },
+    'brb':     { src:'en', ko:'곧 돌아올게', en:'Be right back', ja:'すぐ戻る', zh:'马上回来', th:'เดี๋ยวกลับมา', vi:'Quay lại ngay', es:'Vuelvo enseguida' },
+    'omw':     { src:'en', ko:'가는 중', en:'On my way', ja:'向かってる', zh:'在路上了', th:'กำลังไป', vi:'Đang tới', es:'En camino' },
+    'np':      { src:'en', ko:'천만에', en:'No problem', ja:'どういたしまして', zh:'不客气', th:'ไม่เป็นไร', vi:'Không có gì', es:'De nada' },
+    'hi':      { src:'en', ko:'안녕', en:'Hi', ja:'こんにちは', zh:'你好', th:'สวัสดี', vi:'Xin chào', es:'Hola' },
+    'hello':   { src:'en', ko:'안녕하세요', en:'Hello', ja:'こんにちは', zh:'你好', th:'สวัสดี', vi:'Xin chào', es:'Hola' },
+    'bye':     { src:'en', ko:'잘 가', en:'Bye', ja:'バイバイ', zh:'再见', th:'บาย', vi:'Tạm biệt', es:'Adiós' },
+    'yes':     { src:'en', ko:'응', en:'Yes', ja:'うん', zh:'嗯', th:'ใช่', vi:'Vâng', es:'Sí' },
+    'no':      { src:'en', ko:'아니', en:'No', ja:'ううん', zh:'不', th:'ไม่', vi:'Không', es:'No' },
+    'sure':    { src:'en', ko:'좋아', en:'Sure', ja:'いいよ', zh:'好啊', th:'ได้เลย', vi:'Được', es:'Claro' },
+    'idk':     { src:'en', ko:'몰라', en:"I don't know", ja:'わからない', zh:'不知道', th:'ไม่รู้', vi:'Không biết', es:'No sé' },
+    'ttyl':    { src:'en', ko:'나중에 얘기해', en:'Talk to you later', ja:'またあとで', zh:'回头聊', th:'เดี๋ยวคุยกันใหม่', vi:'Nói chuyện sau nhé', es:'Hablamos luego' },
+    'gn':      { src:'en', ko:'잘 자', en:'Good night', ja:'おやすみ', zh:'晚安', th:'ฝันดี', vi:'Chúc ngủ ngon', es:'Buenas noches' },
+    'gm':      { src:'en', ko:'좋은 아침', en:'Good morning', ja:'おはよう', zh:'早上好', th:'อรุณสวัสดิ์', vi:'Chào buổi sáng', es:'Buenos días' },
+    'wow':     { src:'en', ko:'와', en:'Wow', ja:'わあ', zh:'哇', th:'โอ้โห', vi:'Ồ', es:'Guau' },
+    'omg':     { src:'en', ko:'세상에', en:'OMG', ja:'うそ', zh:'天哪', th:'โอ้โห', vi:'Trời ơi', es:'Dios mío' }
+  };
+  function v380SlangNorm(text){
+    var t = String(text == null ? '' : text);
+    /* NFKC 는 ㅋㅋ 같은 호환 자모를 첫가끝 자모(ᄏᄏ)로 바꿔 사전 조회를 깨뜨리므로 쓰지 않는다 */
+    t = t.toLowerCase();
+    t = t.replace(/[\u2000-\u206F\u2600-\u27BF\uFE0F\u200D]+/g, ' ');
+    t = t.replace(/[^0-9a-z\u00C0-\u024F\u1E00-\u1EFF\u0370-\u03FF\u0400-\u04FF\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]+/g, ' ');
+    t = t.replace(/\s+/g, ' ').trim();
+    if(!t) return '';
+    var toks = t.split(' '), out = [];
+    for(var i = 0; i < toks.length; i++){
+      var w = toks[i]; if(!w) continue;
+      if(!/^\d+$/.test(w)) w = w.replace(/(.)\1{2,}/g, '$1$1');   /* ㅋㅋㅋㅋ → ㅋㅋ · gooo → goo (555 같은 숫자 반복은 그대로) */
+      var mm = /^(.{2,3})\1+$/.exec(w);                          /* gogogo → go · lolol → lol · hahaha → ha */
+      if(mm){
+        var base = mm[1];
+        if(!V380_SLANG[base] && V380_SLANG[base + base]) base = base + base;   /* hahaha → ha → haha */
+        w = base;
+      }
+      if(!V380_SLANG[w]){                                  /* goo → go · thxx → thx */
+        var c1 = w.replace(/(.)\1+$/, '$1');
+        if(V380_SLANG[c1]) w = c1;
+      }
+      out.push(w);
+    }
+    var j = out.join(' ');
+    if(out.length > 1){
+      var same = true;
+      for(var k = 1; k < out.length; k++) if(out[k] !== out[0]){ same = false; break; }
+      if(same && V380_SLANG[out[0]]) j = out[0];            /* go go go → go */
+    }
+    return j;
+  }
+  function v380SlangCheck(src, to){
+    var norm = v380SlangNorm(src);
+    if(!norm) return { hit:true, val:'', key:'', sound:true };   /* 기호·이모지만 → 번역 생략(원문 유지) */
+    var row = V380_SLANG[norm] || V380_SLANG[norm.replace(/ /g, '')] || null;
+    var key = row ? (V380_SLANG[norm] ? norm : norm.replace(/ /g, '')) : '';
+    if(row){
+      if(String(to || '') === row.src) return { hit:true, val:'', key:key, row:row };
+      var out = String(row[String(to || '').toLowerCase()] || row.en || '');
+      return { hit:true, val:out, key:key, row:row };
+    }
+    /* 짧은 무의미 영문 1토큰(aj·xk 등 모음 없는 2~3글자) → 오역 방지용 번역 생략 */
+    if(/^[a-z]{2,3}$/.test(norm) && V380_COMMON_2_3.indexOf(norm) < 0) return { hit:true, val:'', key:norm };
+    return { hit:false };
+  }
+  var V380_COMMON_2_3 = ['so','to','in','on','it','my','me','we','he','am','is','be','do','if','of','or','at','by','up','us','as','an','the','you','and','for','but','not','can','are','was','has','had','did','get','got','let','say','see','now','out','new','old','big','one','two','six','ten','hoy','que','por','con','una','los','las','del','por','est'];
+  var V380_SLANG_REPORTED = {};
+  function v380SlangReport(src, from, to, sg){
+    try{
+      if(!sg || !sg.hit || !sg.val) return false;
+      try{ if(String(localStorage.getItem('jb374_retrans_consent_v1') || '') !== '1') return false; }catch(e0){ return false; }
+      var rk = String(to || '') + '|' + String(sg.key || '');
+      if(V380_SLANG_REPORTED[rk]) return false;
+      V380_SLANG_REPORTED[rk] = 1;
+      var body = { from: from || 'auto', to: to || 'en', source: String(src || '').slice(0, 300), firstOut: ('slang:' + String(sg.key || '')).slice(0, 500), secondOut: String(sg.val || '').slice(0, 500), consent: true };
+      if(window.jb374Lens && typeof window.jb374Lens.report === 'function'){
+        var pr = window.jb374Lens.report({ from: body.from, to: body.to, source: body.source, firstOut: body.firstOut, secondOut: body.secondOut, consent: true });
+        if(pr && typeof pr.then === 'function') pr.then(function(){}, function(){});
+        return true;
+      }
+      var url = 'https://june-bee-ai.junseongwon544.workers.dev/translate/report';
+      if(typeof fetch !== 'function') return false;
+      var hd = { 'Content-Type': 'application/json' };
+      try{ if(typeof window.jb283WorkerHeaders === 'function') hd = window.jb283WorkerHeaders(url, hd) || hd; }catch(eH){}
+      var pf = fetch(url, { method:'POST', headers:hd, body:JSON.stringify(body) });
+      if(pf && typeof pf.then === 'function') pf.then(function(){}, function(){});
+      return true;
+    }catch(e){ return false; }
+  }
   function translate(text, to, cb){
     var src = String(text || '');
     var from = detectLangOf(src);
-    if(!src || !from || from === to){ try{ cb(''); }catch(e0){} return; }
+    if(!src){ try{ cb(''); }catch(e0){} return; }
     var key = to + '|' + src;
     var c = cacheLoad();
     if(c[key]){ try{ cb(String(c[key])); }catch(e1){} return; }
+    /* v380 ②③ 슬랭·인사 미니 사전 + 신고 조용히 연동 (번역 API 호출 전 0원) */
+    var v380sg = null;
+    try{ v380sg = v380SlangCheck(src, to); }catch(eS0){ v380sg = null; }
+    if(v380sg && v380sg.hit){
+      if(v380sg.val){ c[key] = v380sg.val; cacheSave(); }
+      try{ v380SlangReport(src, from, to, v380sg); }catch(eS1){}
+      try{ cb(String(v380sg.val || '')); }catch(eS2){}
+      return;
+    }
+    if(!from || from === to){ try{ cb(''); }catch(e0){} return; }
     var done = function(val){
       var v = String(val || '').trim();
       if(v && v !== src){ c[key] = v; cacheSave(); }
@@ -844,6 +960,7 @@
       window.jb347Ch3 = {
         version: 347, afterRender: afterRender,
         autoTranslateOn: autoTrOn, setAutoTranslate: setAutoTr, translate: translate, detectLang: detectLangOf, dict: TR_DICT,
+        slang: V380_SLANG, slangNorm: v380SlangNorm, slangCheck: v380SlangCheck, slangReport: v380SlangReport,
         paintRoomTranslations: paintRoomTranslations,
         inviteCode: inviteCode, inviteLink: inviteLink, parseInvite: parseInvite, pendingInvite: pendingInvite,
         openQrInvite: openQrInvite, closeModal: closeModal, scanInviteQr: scanInviteQr, applyScannedInvite: applyScannedInvite, parseInviteCodeFromText: parseInviteCodeFromText, stopQrScan: stopQrScan,
