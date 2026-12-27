@@ -67,15 +67,15 @@ def seven_clean(row):
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 370 · index 용량 · 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 379 · versionName "1.0.179"',
-      re.search(r'versionCode\s*=\s*379\b', GRADLE_TXT) is not None and 'versionName = "1.0.179"' in GRADLE_TXT)
+check('⓪-1 build.gradle.kts versionCode 381 · versionName "1.0.181"',
+      re.search(r'versionCode\s*=\s*381\b', GRADLE_TXT) is not None and 'versionName = "1.0.181"' in GRADLE_TXT)
 check('⓪-2 index.html 버전 — 1.0.173 푸터 2곳 · V265_VERSION 170 · V265_VERSION_CODE 370 · 1.0.169 잔존 0',
-      html.count('June bee Version 1.0.179') == 2
-      and "var V265_VERSION = '1.0.' + '179', V265_VERSION_CODE = 379;" in html
-      and "if(!ver) ver = '1.0.' + '179';" in html and '1.0.175' not in html)
+      html.count('June bee Version 1.0.181') == 2
+      and "var V265_VERSION = '1.0.' + '181', V265_VERSION_CODE = 381;" in html
+      and "if(!ver) ver = '1.0.' + '181';" in html and '1.0.175' not in html)
 check('⓪-3 v160 appVersion 1.0.173 (7개) · v349 verFallback 1.0.173 · v342 오류보고 1.0.173/370',
-      V160.count('June bee Version 1.0.179') == 7 and 'June bee Version 1.0.179' in V349F
-      and "var VERSION = '1.0.179', VERSION_CODE = 379;" in V342B)
+      V160.count('June bee Version 1.0.181') == 7 and 'June bee Version 1.0.181' in V349F
+      and "var VERSION = '1.0.181', VERSION_CODE = 381;" in V342B)
 check('⓪-4 모듈 VERSION 370 — var VERSION = 370 · version: 373 · 잔존 369 없음 (v370 3모듈 포함)',
       'var VERSION = 373;' in MEET and 'var VERSION = 373;' in VOICE and 'var VERSION = 373;' in PROF
       and 'var VERSION = 373;' in ADD and 'var VERSION = 373;' in IDJS
@@ -108,17 +108,17 @@ mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v377 업데이트 (탭 진동 · 제휴 특가 · 밀어 넘기기 · 프로필 편집) · v376 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">June bee v379 업데이트</b>')
-      and '친구 삭제' in nb and '핸즈프리' in nb and '48시간' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v378 업데이트</b>'))
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">June bee v381 업데이트</b>')
+      and '예약 메시지' in nb and '오너 모드' in nb and '시간표' in nb and '업체 홍보 게시판' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v380 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">June bee v379'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">June bee v381'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v378'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v380'):
         ok_n = False; det_n.append(lg + ':v369not2nd')
 check('⓪-10 notices v376 카드 7개 국어 맨 위 · v375 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 

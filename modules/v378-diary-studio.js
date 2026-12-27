@@ -1666,9 +1666,22 @@
     } catch (e) { }
   }
 
+  function attachMyListMo() {
+    try {
+      var ml = el('v375MyList');
+      if (ml && !ml.__v378mo && typeof MutationObserver !== 'undefined') {
+        ml.__v378mo = true;
+        var mo = new MutationObserver(function () { setTimeout(function () { decorateMyList(); }, 30); });
+        mo.observe(ml, { childList: true });
+        return true;
+      }
+    } catch (e) { }
+    return false;
+  }
   var lastMisc = 0, modalWasOpen = false;
   function tick() {
     try {
+      try { attachMyListMo(); } catch (eMo) { }
       var now = Date.now();
       /* 내 일기 목록 장식 */
       if (now - lastMisc > 500) {

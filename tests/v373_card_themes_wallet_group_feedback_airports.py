@@ -42,10 +42,10 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 373 · index 용량 · 미러 · esprima · 공지 · 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 379 · versionName "1.0.179"',
-      re.search(r'versionCode\s*=\s*379\b', GRADLE_TXT) is not None and 'versionName = "1.0.179"' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.179 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.173 잔존 0',
-      html.count('June bee Version 1.0.179') == 2 and "var V265_VERSION = '1.0.' + '179', V265_VERSION_CODE = 379;" in html
+check('⓪-1 build.gradle.kts versionCode 381 · versionName "1.0.181"',
+      re.search(r'versionCode\s*=\s*381\b', GRADLE_TXT) is not None and 'versionName = "1.0.181"' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.181 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.173 잔존 0',
+      html.count('June bee Version 1.0.181') == 2 and "var V265_VERSION = '1.0.' + '181', V265_VERSION_CODE = 381;" in html
       and '1.0.175' not in html)
 size = os.path.getsize(INDEX)
 check('⓪-3 index.html ≤ 4,290,000 B (%d B) · v373 script 태그 0 (v373Loader 로)' % size,
@@ -71,11 +71,11 @@ except Exception as e:
     check('⓪-6 esprima 구문 검사', False, str(e))
 nb = re.search(r"noticeBody:\{ko:'(.*?)'\}", NOTICES, re.S)
 check('⓪-7 notices.js 최상단 v377 공지 · 다음 v375·v373 이력 · 7개 국어(비한국어 한글 0)',
-      bool(nb) and nb.group(1).startswith('<div class="ncard"><b class="nttl">June bee v379 업데이트</b>')
+      bool(nb) and nb.group(1).startswith('<div class="ncard"><b class="nttl">June bee v381 업데이트</b>')
       and '<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>' in nb.group(1))
 # 7개 국어 v374 카드 존재 + 비한국어 한글 0 (v373 카드도 이력으로 유지)
 ok7 = True; det7 = []
-for lg, ttl in [('ko','June bee v379 업데이트'),('en','June bee v379 Update'),('ja','June bee v379 アップデート'),('zh','June bee v379 更新'),('th','June bee v379 อัปเดต'),('vi','June bee v379 cập nhật'),('es','June bee v379 actualización')]:
+for lg, ttl in [('ko','June bee v381 업데이트'),('en','June bee v381 Update'),('ja','June bee v381 アップデート'),('zh','June bee v381 更新'),('th','June bee v381 อัปเดต'),('vi','June bee v381 cập nhật'),('es','June bee v381 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i+7000]
@@ -572,7 +572,7 @@ try:
         pg.wait_for_timeout(300)
         # 9-5 하단 5아이콘 구조
         BB = J(pg, "window.jb373.bottomBarInfo()")
-        check('R29 하단 바 — 고정 📷 + 🗺️ + 바로가기 3 = 보이는 아이콘 5개(구조 확인 결과 보고서 기재)', BB and BB['visible'] == 5 and BB['total'] == 5, BB)
+        check('R29 [v380] 하단 바 — 도크 5칸(번역 · AI 대화 · AI 렌즈 · 택시 · ＋) 보이는 아이콘 5개 · 지도/카메라 줄은 숨김(전체 7 · 표시 5)', BB and BB['visible'] == 5 and BB['total'] == 7, BB)
         # 9-6 0/3 카운터 즉시 갱신 + 분리
         D0 = J(pg, """(function(){
           var d=new Date(); var at=Date.now();

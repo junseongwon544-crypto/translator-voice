@@ -19,7 +19,7 @@
     var add = {
       q_drawer:{ko:'전체 도구', en:'All tools', ja:'すべてのツール', zh:'全部工具', th:'เครื่องมือทั้งหมด', vi:'Tất cả công cụ', es:'Todas las herramientas'},
       q_airport:{ko:'공항 혼잡도', en:'Airport congestion', ja:'空港混雑度', zh:'机场拥挤度', th:'ความแออัดสนามบิน', vi:'Độ đông sân bay', es:'Congestión aeropuerto'},
-      q_docent:{ko:'AI 여행 도슨트', en:'AI travel docent', ja:'AI旅行ドーセント', zh:'AI旅行讲解', th:'ไกด์นำเที่ยว AI', vi:'Hướng dẫn viên AI', es:'Guía de viaje IA'},
+      q_docent:{ko:'AI 명소 해설', en:'AI landmark guide', ja:'AI名所解説', zh:'AI景点讲解', th:'ไกด์สถานที่ AI', vi:'Thuyết minh danh thắng AI', es:'Guía de lugares IA'},
       v234Title:{ko:'전체 여행 도구', en:'All travel tools', ja:'すべての旅行ツール', zh:'全部旅行工具', th:'เครื่องมือท่องเที่ยวทั้งหมด', vi:'Tất cả công cụ du lịch', es:'Todas las herramientas de viaje'},
       v234SearchPh:{ko:'검색: 흡연실, 환율, 택시, 약국, 비자...', en:'Search: smoking, exchange, taxi, pharmacy, visa...', ja:'検索: 喫煙所・両替・タクシー・薬局・ビザ…', zh:'搜索：吸烟室、汇率、打车、药店、签证…', th:'ค้นหา: ห้องสูบบุหรี่, อัตราแลกเปลี่ยน, แท็กซี่, ร้านยา, วีซ่า...', vi:'Tìm: phòng hút thuốc, tỷ giá, taxi, nhà thuốc, visa...', es:'Buscar: fumar, cambio, taxi, farmacia, visado...'},
       v234Fav:{ko:'자주 쓰는 핵심', en:'Favorites', ja:'よく使うもの', zh:'常用核心', th:'ใช้บ่อย', vi:'Hay dùng', es:'Favoritos'},

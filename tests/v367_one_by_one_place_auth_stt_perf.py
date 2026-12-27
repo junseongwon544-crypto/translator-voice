@@ -55,15 +55,15 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[① 버전 · index 용량 · 로더 · 자산 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('①-1 build.gradle.kts versionCode 379 · versionName "1.0.179"',
-      re.search(r'versionCode\s*=\s*379\b', GRADLE_TXT) is not None and 'versionName = "1.0.179"' in GRADLE_TXT)
+check('①-1 build.gradle.kts versionCode 381 · versionName "1.0.181"',
+      re.search(r'versionCode\s*=\s*381\b', GRADLE_TXT) is not None and 'versionName = "1.0.181"' in GRADLE_TXT)
 check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 367 · ver 1.0.167',
-      html.count('June bee Version 1.0.179') == 2
-      and "var V265_VERSION = '1.0.' + '179', V265_VERSION_CODE = 379;" in html
-      and "if(!ver) ver = '1.0.' + '179';" in html and '1.0.167' not in html)
+      html.count('June bee Version 1.0.181') == 2
+      and "var V265_VERSION = '1.0.' + '181', V265_VERSION_CODE = 381;" in html
+      and "if(!ver) ver = '1.0.' + '181';" in html and '1.0.167' not in html)
 check('①-3 v160 appVersion 1.0.167 (7개) · v349 verFallback 1.0.167 · v342 오류보고 1.0.167/367',
-      V160.count('June bee Version 1.0.179') == 7 and 'June bee Version 1.0.179' in V349F
-      and "var VERSION = '1.0.179', VERSION_CODE = 379;" in V342B)
+      V160.count('June bee Version 1.0.181') == 7 and 'June bee Version 1.0.181' in V349F
+      and "var VERSION = '1.0.181', VERSION_CODE = 381;" in V342B)
 check('①-4 v367 신규 모듈 2개 모두 version 367 · 기존 모듈 VERSION 367 · 잔존 VERSION = 366 0',
       all(('var VERSION = 373;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in ['v367-beechat-auth.js', 'v367-perf.js'])
       and all(('var VERSION = 366;' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) and ('version: 366,' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read())
@@ -99,13 +99,13 @@ mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S) if mb else None
 nb = mko.group(1) if mko else None
 check('notices.js — 한국어 맨 위 ncard = v377 업데이트 (탭 진동 · 제휴 특가 · 밀어 넘기기 · 프로필 편집) · v376 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">June bee v379 업데이트</b>')
-      and '친구 삭제' in nb and '핸즈프리' in nb and '48시간' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v378 업데이트</b>'))
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">June bee v381 업데이트</b>')
+      and '예약 메시지' in nb and '오너 모드' in nb and '시간표' in nb and '업체 홍보 게시판' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v380 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">June bee v379'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">June bee v381'):
         ok_n = False; det_n.append(lg + ':top'); continue
     head = mm.group(1).split('</div>', 1)[0]
     if lg != 'ko' and HANGUL.search(head):

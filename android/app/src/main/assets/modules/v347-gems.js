@@ -590,3 +590,39 @@
     }
   }catch(e){}
 })();
+
+/* ==== v380-loader — index.html 스크립트 줄을 늘리지 않고 v380 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v380-ux.js : AI 렌즈 결과 닫기 ✕·모드 칩 라벨(설명·제품 찾기·약국·화장품·면세환급·명소 해설) · 도크 5칸(번역·AI 대화·AI 렌즈·택시·＋)
+                  · AI 대화 꿀벌 아이콘(ai-chat-bee.png) · 수하물 공항별 접힘 폴더 30곳 · 항공권 싼 시기 클룩(AID 150406) 링크 */
+(function v380Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v380-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v380-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
+
+/* ==== v381-loader — index.html 스크립트 줄을 늘리지 않고 v381 모듈을 불러온다 (async=false) ====
+   · v381-booking.js : ① BeeChat 예약 메시지(친구 롱프레스 → 예약 메시지 · 목록·취소)
+                       ② BeeChat 오너 모드(1회성 6자리 PIN · 빈 시간표 편집 · 예약 승인/다른 시간 제안/거절/완료)
+                       ③ 예약 탭(업체 목록 → 실시간 시간표 → 직접/자동/AI 자동 예약(프리미엄) · 1:1 번역 채팅 · 내 예약)
+                       ④ 커뮤니티 업체 홍보 게시판(공식 제휴사 · 일반 업체 홍보 · 주의사항 동의 · 외부 연락처 차단) */
+(function v381Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v381-booking.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v381-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
