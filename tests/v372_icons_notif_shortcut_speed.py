@@ -71,15 +71,15 @@ def has7(d):
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 373 · index 용량 · 미러 · 권한 · esprima · 공지 · v372 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 374 · versionName "1.0.174"',
-      re.search(r'versionCode\s*=\s*374\b', GRADLE_TXT) is not None and 'versionName = "1.0.174"' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.174 푸터 2곳 · V265_VERSION 174 · V265_VERSION_CODE 374 · 1.0.173 잔존 0',
-      html.count('June bee Version 1.0.174') == 2
-      and "var V265_VERSION = '1.0.' + '174', V265_VERSION_CODE = 374;" in html
-      and "if(!ver) ver = '1.0.' + '174';" in html and '1.0.173' not in html)
-check('⓪-3 v160 appVersion 1.0.174 (7개) · v349 verFallback 1.0.174 · v342 오류보고 1.0.174/374',
-      V160.count('June bee Version 1.0.174') == 7 and 'June bee Version 1.0.174' in V349F
-      and "var VERSION = '1.0.174', VERSION_CODE = 374;" in V342B)
+check('⓪-1 build.gradle.kts versionCode 375 · versionName "1.0.175"',
+      re.search(r'versionCode\s*=\s*375\b', GRADLE_TXT) is not None and 'versionName = "1.0.175"' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.175 푸터 2곳 · V265_VERSION 175 · V265_VERSION_CODE 374 · 1.0.173 잔존 0',
+      html.count('June bee Version 1.0.175') == 2
+      and "var V265_VERSION = '1.0.' + '175', V265_VERSION_CODE = 375;" in html
+      and "if(!ver) ver = '1.0.' + '175';" in html and '1.0.173' not in html)
+check('⓪-3 v160 appVersion 1.0.175 (7개) · v349 verFallback 1.0.175 · v342 오류보고 1.0.175/374',
+      V160.count('June bee Version 1.0.175') == 7 and 'June bee Version 1.0.175' in V349F
+      and "var VERSION = '1.0.175', VERSION_CODE = 375;" in V342B)
 check('⓪-4 모듈 VERSION 373 — var VERSION = 373 / version: 373 · 잔존 371 0 (모듈 전체) · v372-* 373',
       'var VERSION = 373;' in ICONS and 'var VERSION = 373;' in FIX and 'var VERSION = 373;' in VOICE and 'var VERSION = 373;' in ADD and 'var VERSION = 373;' in CARD
       and all(('var VERSION = 371;' not in mod(f)) and ('version: 371,' not in mod(f)) and ('version: 371 ' not in mod(f))
@@ -110,20 +110,20 @@ check('⓪-8 금지 권한 0건 · 패키지명 유지', forbidden == [] and 'co
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
-check('⓪-9 notices.js 한국어 맨 위 = v374 업데이트 (AI 렌즈 · 공항 흡연실 114곳 · 알림음 2종 · 명함 생성기) · 그 아래 v373 카드',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>')
-      and 'AI 렌즈' in nb and '흡연실' in nb and '비챗~' in nb and '명함' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>'))
+check('⓪-9 notices.js 한국어 맨 위 = v375 업데이트 (AI 렌즈 · 공항 흡연실 114곳 · 알림음 2종 · 명함 생성기) · 그 아래 v373 카드',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v375 업데이트</b>')
+      and '맛집 후기' in nb and '비챗~' in nb and '명함' in nb and '다이얼' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v375'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
         ok_n = False; det_n.append(lg + ':v373not2nd')
-check('⓪-10 notices v374 카드 7개 국어 맨 위 · v373 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
+check('⓪-10 notices v375 카드 7개 국어 맨 위 · v374 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 check('⓪-11 v372Loader — v347-gems 에서 v372-icons.js → v372-fixes.js 순서 로드 (async=false) · index 직접 태그 0',
       "var files = ['v372-icons.js', 'v372-fixes.js'];" in GEMS and 'v372Loader' in GEMS
       and "sc.setAttribute('data-v372-mod', files[i]);" in GEMS and 'sc.async = false;' in GEMS)
@@ -175,9 +175,9 @@ check('B-5 설정 「필수 권한 한눈에 보기」 버튼(#v372PermBtn → #
       and "v ? '✅' : '⬜'" in FIX or ("'✅' : '⬜'" in FIX) 
       if False else ("b.id = 'v372PermBtn'" in FIX and 'openPermSheet' in FIX and "PERM_IDS = ['notif', 'battery', 'mic', 'cam', 'bt', 'loc']" in FIX and 'paintPermSheet' in FIX and 'data-v372-permgo' in FIX and 'setInterval(function(){ if (el(\'v372PermSheet\')' in FIX))
 BNOTIF = open(os.path.join(KT_DIR, 'BeeChatNotifications.kt'), encoding='utf-8').read()
-check('B-7 FCM 기본 알림 채널 — AndroidManifest default_notification_channel_id = beechat_sound_v3 (v374 · 구 beechat_sound·v2 잔존 0 · CH_SOUND 와 일치)',
-      'android:value="beechat_sound_v3"' in MANIFEST and 'android:value="beechat_sound"' not in MANIFEST and 'android:value="beechat_sound_v2"' not in MANIFEST
-      and 'const val CH_SOUND = "beechat_sound_v3"' in BNOTIF)
+check('B-7 FCM 기본 알림 채널 — AndroidManifest default_notification_channel_id = beechat_sound_v4 (v375 · 구 beechat_sound·v2·v3 잔존 0 · CH_SOUND 와 일치)',
+      'android:value="beechat_sound_v4"' in MANIFEST and 'android:value="beechat_sound"' not in MANIFEST and 'android:value="beechat_sound_v2"' not in MANIFEST and 'android:value="beechat_sound_v3"' not in MANIFEST
+      and 'const val CH_SOUND = "beechat_sound_v4"' in BNOTIF)
 check('B-6 네이티브 브리지 — v372PermStatus(6종 JSON: notif·battery·mic·cam·bt·loc) · v372PermRequest(id) → granted|requested|settings · REQ_V372_PERM 결과 → jb372PermChanged',
       'fun v372PermStatus(): String' in MA and 'o.put("notif"' in MA and 'o.put("battery"' in MA and 'o.put("mic"' in MA
       and 'o.put("cam"' in MA and 'o.put("bt"' in MA and 'o.put("loc"' in MA
@@ -364,7 +364,7 @@ try:
 
         def fresh(w=390, h=800, lang='ko', theme='dark', wait=3000, pre=''):
             ctx = browser.new_context(viewport={'width': w, 'height': h}, timezone_id='Asia/Seoul')
-            ctx.add_init_script(BRIDGE)
+            ctx.add_init_script(BRIDGE + ";window.__jb375GateBypass=1;")
             init = ("try{localStorage.setItem('ui_lang_v1','" + lang + "');"
                     "localStorage.setItem('jb371_screen_main_v1','assistant');localStorage.setItem('jb371_screen_left_v1','community');"
                     "localStorage.setItem('jb180_seen_v1','1');localStorage.setItem('jb271_tr_manual_done','1');localStorage.setItem('jb271_as_manual_done','1');localStorage.setItem('jb271_asst_manual_done','1');"

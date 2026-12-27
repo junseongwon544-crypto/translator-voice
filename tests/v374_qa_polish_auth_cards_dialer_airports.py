@@ -42,11 +42,11 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[⓪ 버전 1.0.174 / 374 · index 용량 · 미러 · esprima · 공지 · 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 374 · versionName "1.0.174" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*374\b', GRADLE_TXT) is not None and 'versionName = "1.0.174"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.174 푸터 2곳 · V265_VERSION 174 · V265_VERSION_CODE 374 · 1.0.173 잔존 0',
-      html.count('June bee Version 1.0.174') == 2 and "var V265_VERSION = '1.0.' + '174', V265_VERSION_CODE = 374;" in html
-      and '1.0.173' not in html)
+check('⓪-1 build.gradle.kts versionCode 375 · versionName "1.0.175" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*375\b', GRADLE_TXT) is not None and 'versionName = "1.0.175"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.175 푸터 2곳 · V265_VERSION 175 · V265_VERSION_CODE 375 · 1.0.174 잔존 0',
+      html.count('June bee Version 1.0.175') == 2 and "var V265_VERSION = '1.0.' + '175', V265_VERSION_CODE = 375;" in html
+      and '1.0.174' not in html)
 size = os.path.getsize(INDEX)
 check('⓪-3 index.html ≤ 4,290,000 B (%d B) · v374 script 태그 0 (v374Loader 로)' % size,
       size <= 4290000 and 'v374-ui.js' not in html and 'v374-lens.js' not in html and 'v374-airports.js' not in html)
@@ -70,14 +70,14 @@ try:
 except Exception as e:
     check('⓪-6 esprima 구문 검사', False, str(e))
 ok7 = True; det7 = []
-for lg, ttl in [('ko', '✨ June bee v374 업데이트'), ('en', '✨ June bee v374 Update'), ('ja', '✨ June bee v374 アップデート'), ('zh', '✨ June bee v374 更新'), ('th', '✨ June bee v374 อัปเดต'), ('vi', '✨ June bee v374 cập nhật'), ('es', '✨ June bee v374 actualización')]:
+for lg, ttl in [('ko', '✨ June bee v375 업데이트'), ('en', '✨ June bee v375 Update'), ('ja', '✨ June bee v375 アップデート'), ('zh', '✨ June bee v375 更新'), ('th', '✨ June bee v375 อัปเดต'), ('vi', '✨ June bee v375 cập nhật'), ('es', '✨ June bee v375 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i+6000]
     end = seg.find('</span></div>')
     seg = seg[:end]
     if lg != 'ko' and HANGUL.search(seg): ok7 = False; det7.append(lg + ':hangul')
-check('⓪-7 notices.js 최상단 v374 공지 7개 국어 · 비한국어 한글 0 · 바로 아래 v373 카드', ok7, det7)
+check('⓪-7 notices.js 최상단 v375 공지 7개 국어 · 비한국어 한글 0 · 바로 아래 v374 카드', ok7, det7)
 check('⓪-8 notices.js v373 공지 바로 뒤에 v372 · v374 뒤에 v373 (이력 보존)',
       all(NOTICES.find('June bee v374') < NOTICES.find('June bee v373') for _ in [0]) and 'June bee v372' in NOTICES)
 check('⓪-9 금지 권한 0 — READ_SMS/READ_CALL_LOG/QUERY_ALL_PACKAGES/WRITE_SMS 없음',
@@ -159,11 +159,11 @@ raw_dir = os.path.join(ROOT, 'android/app/src/main/res/raw')
 raw_files = sorted(os.listdir(raw_dir))
 check('④-1 res/raw — 옛 beechat_notif.mp3 삭제 · 새 2종(beechat_v3_clean.mp3 · beechat_v3_wasseo.mp3)',
       'beechat_notif.mp3' not in raw_files and 'beechat_v3_clean.mp3' in raw_files and 'beechat_v3_wasseo.mp3' in raw_files)
-check('④-2 새 알림음 파일이 원본과 바이트 동일(비챗~ 0.64s / 왔어! 0.84s)',
-      sha(os.path.join(raw_dir, 'beechat_v3_clean.mp3')) == sha('/workspace/downloads/beechat_v4_cut_clean.mp3')
+check('④-2 새 알림음 파일이 원본과 바이트 동일(v375 비챗~ = beechat_v6_full_128k.mp3 · 왔어! = v4_cut_wasseo)',
+      sha(os.path.join(raw_dir, 'beechat_v3_clean.mp3')) == sha('/workspace/downloads/beechat_v6_full_128k.mp3')
       and sha(os.path.join(raw_dir, 'beechat_v3_wasseo.mp3')) == sha('/workspace/downloads/beechat_v4_cut_wasseo.mp3'))
-check('④-3 알림 채널 ID beechat_sound_v3 · wasseo 채널 · 옛 채널(beechat_sound · v2) 삭제 · Manifest default 채널 v3',
-      'CH_SOUND = "beechat_sound_v3"' in KOT and 'beechat_sound_v3_wasseo' in KOT and 'beechat_sound_v2' in KOT and 'android:value="beechat_sound_v3"' in MANIFEST and 'R.raw.beechat_notif' not in KOT)
+check('④-3 알림 채널 ID beechat_sound_v4 · wasseo 채널 · 옛 채널(v1·v2·v3) 삭제 · Manifest default 채널 v4',
+      'CH_SOUND = "beechat_sound_v4"' in KOT and 'beechat_sound_v4_wasseo' in KOT and 'beechat_sound_v3' in KOT and 'beechat_sound_v2' in KOT and 'android:value="beechat_sound_v4"' in MANIFEST and 'R.raw.beechat_notif' not in KOT)
 check('④-4 Kotlin soundVariant/setSoundVariant/soundResFor/soundUri · showMessage/showIncomingCall/notifyInApp 에 variant 반영',
       all(x in KOT for x in ['fun soundVariant(', 'fun setSoundVariant(', 'fun soundResFor(', 'fun soundUri(', 'fun channelIdFor(', 'KEY_SOUND_VARIANT = "notif_sound"', 'SOUND_WASSEO', 'SOUND_CLEAN']) and 'soundVariant(ctx)' in KOT and 'channelIdFor(mode, soundVariant(ctx))' in KOT)
 check('④-5 Kotlin JsBridge — beechatNotifSound / beechatSetNotifSound / beechatPreviewSound / hapticFeedback / saveContact',
@@ -273,7 +273,7 @@ try:
 
         def fresh(w=390, h=844, lang='ko', theme=None, wait=3400, pre='', worker=None):
             ctx = browser.new_context(viewport={'width': w, 'height': h}, timezone_id='Asia/Seoul')
-            ctx.add_init_script(BRIDGE)
+            ctx.add_init_script(BRIDGE + ";window.__jb375GateBypass=1;")
             tp = ("localStorage.setItem('theme','" + theme + "');") if theme else ''
             init = ("try{localStorage.setItem('ui_lang_v1','" + lang + "');"
                     "localStorage.setItem('jb371_screen_main_v1','assistant');localStorage.setItem('jb371_screen_left_v1','community');"

@@ -72,15 +72,15 @@ EMOJI = re.compile(r'[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF]')
 # ============================================================
 print('\n[① 버전 · index 용량 · 로더 · 자산 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('①-1 build.gradle.kts versionCode 374 · versionName "1.0.174"',
-      re.search(r'versionCode\s*=\s*374\b', GRADLE_TXT) is not None and 'versionName = "1.0.174"' in GRADLE_TXT)
-check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 169 · V265_VERSION_CODE 367 · ver 1.0.167',
-      html.count('June bee Version 1.0.174') == 2
-      and "var V265_VERSION = '1.0.' + '174', V265_VERSION_CODE = 374;" in html
-      and "if(!ver) ver = '1.0.' + '174';" in html and '1.0.165' not in html)
+check('①-1 build.gradle.kts versionCode 375 · versionName "1.0.175"',
+      re.search(r'versionCode\s*=\s*375\b', GRADLE_TXT) is not None and 'versionName = "1.0.175"' in GRADLE_TXT)
+check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 175 · V265_VERSION_CODE 367 · ver 1.0.167',
+      html.count('June bee Version 1.0.175') == 2
+      and "var V265_VERSION = '1.0.' + '175', V265_VERSION_CODE = 375;" in html
+      and "if(!ver) ver = '1.0.' + '175';" in html and '1.0.165' not in html)
 check('①-3 v160 appVersion 1.0.167 (7개) · v349 verFallback 1.0.167 · v342 오류보고 1.0.167/366',
-      V160.count('June bee Version 1.0.174') == 7 and 'June bee Version 1.0.174' in V349F
-      and "var VERSION = '1.0.174', VERSION_CODE = 374;" in V342B)
+      V160.count('June bee Version 1.0.175') == 7 and 'June bee Version 1.0.175' in V349F
+      and "var VERSION = '1.0.175', VERSION_CODE = 375;" in V342B)
 v366mods = ['v366-beechat-clean.js', 'v366-groups.js', 'v366-exit.js', 'v366-mode-screens.js', 'v366-settings-modes.js', 'v366-aff-amazon.js', 'v366-inapp-links.js']
 check('①-4 v366 신규 모듈 7개 모두 version 366 · 기존 모듈 VERSION 366 · 잔존 VERSION = 365 0',
       all(('var VERSION = 373;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in v366mods)
@@ -125,19 +125,19 @@ nb = None
 if mb:
     mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
     nb = mko.group(1) if mko else None
-check('notices.js — 한국어 맨 위 ncard = v374 업데이트 (AI 렌즈 · 흡연실 114곳 · 알림음 2종 · 명함 생성기) · v373 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>')
-      and 'AI 렌즈' in nb and '흡연실' in nb and '비챗~' in nb and '명함' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v375 업데이트 (AI 렌즈 · 흡연실 114곳 · 알림음 2종 · 명함 생성기) · v373 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v375 업데이트</b>')
+      and '맛집 후기' in nb and '비챗~' in nb and '명함' in nb and '다이얼' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v375'):
         ok_n = False; det_n.append(lg + ':top'); continue
     head = mm.group(1).split('</div>', 1)[0]
     if lg != 'ko' and HANGUL.search(head):
         ok_n = False; det_n.append(lg + ':hangul')
-check('①-11 공지 v366 7개 국어 모두 맨 위 · 비한국어 v366 카드에 한글 0', ok_n, det_n)
+check('①-11 공지 v375 7개 국어 모두 맨 위 · 비한국어 v375 카드에 한글 0', ok_n, det_n)
 
 # ============================================================
 print('\n[② B. 앱 아이콘 교체]')
@@ -359,7 +359,7 @@ with sync_playwright() as p:
         ctx = browser.new_context(viewport={'width': 390, 'height': 800}, timezone_id='Asia/Seoul')
         ctx.route(re.compile(r'^https?://'), lambda r: r.fulfill(status=404, content_type='text/plain', body='blocked'))
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
-        pg.add_init_script(BRIDGE); pg.add_init_script("try{ %s }catch(e){}" % (PRE + pre_extra))
+        pg.add_init_script(BRIDGE + ";window.__jb375GateBypass=1;"); pg.add_init_script("try{ %s }catch(e){}" % (PRE + pre_extra))
         pg.goto(URL, wait_until='load'); pg.wait_for_timeout(wait)
         try:
             pg.wait_for_function("() => { var s = document.getElementById('jbSplash'); if(!s) return true; var c = getComputedStyle(s); return s.hidden || c.display === 'none' || Number(c.opacity) < 0.05 || s.hasAttribute('data-gone'); }", timeout=6000)
@@ -371,8 +371,8 @@ with sync_playwright() as p:
     # ---- ⑤-A translator 모드 ----
     ctx, pg, errs = fresh()
     J = pg.evaluate
-    r = json.loads(J("() => JSON.stringify({ui:!!window.jb366UI, grp:!!window.jb366Groups, ex:!!window.jb366Exit, mode:!!window.jb366Mode, modes:!!window.jb366Modes, aff:!!window.jb366Aff, links:!!window.jb366Links, ver:(document.documentElement.innerHTML.indexOf('June bee Version 1.0.174') >= 0 ? '1.0.174' : ''), code:(document.documentElement.innerHTML.indexOf('1.0.174') >= 0 ? 374 : 0)})"))
-    check('⑤A-1 번역기 모드 부팅 — v366 모듈 7개 로드 · V265_VERSION 1.0.167 / 367 · pageerror 0', all(r[k] for k in ['ui','grp','ex','mode','modes','aff','links']) and r['ver'] == '1.0.174' and r['code'] == 374 and errs == [], (r, errs[:3]))
+    r = json.loads(J("() => JSON.stringify({ui:!!window.jb366UI, grp:!!window.jb366Groups, ex:!!window.jb366Exit, mode:!!window.jb366Mode, modes:!!window.jb366Modes, aff:!!window.jb366Aff, links:!!window.jb366Links, ver:(document.documentElement.innerHTML.indexOf('June bee Version 1.0.175') >= 0 ? '1.0.175' : ''), code:(document.documentElement.innerHTML.indexOf('1.0.175') >= 0 ? 375 : 0)})"))
+    check('⑤A-1 번역기 모드 부팅 — v366 모듈 7개 로드 · V265_VERSION 1.0.167 / 367 · pageerror 0', all(r[k] for k in ['ui','grp','ex','mode','modes','aff','links']) and r['ver'] == '1.0.175' and r['code'] == 375 and errs == [], (r, errs[:3]))
     ml = json.loads(J("() => JSON.stringify(window.jb217.mallLinks('coffee'))"))
     amz = [x for x in ml if x.get('amz')]
     check('⑤A-2 v217MallLinks — 아마존 항목이 tag=junbee20-20 으로 · 네이버·쿠팡은 원본 그대로(제휴 태그 없음)',
@@ -490,7 +490,7 @@ with sync_playwright() as p:
     # 방 안 ⋮ 메뉴 (그룹방: 알림 끄기·나가기·삭제)
     J("() => { var b=document.querySelector('#ch3App .ch3-roomhead [data-act=\"v366RoomMore\"]'); if(b) b.click(); }"); pg.wait_for_timeout(300)
     G4 = json.loads(J("() => JSON.stringify(Array.from(document.querySelectorAll('#v366Sheet [data-v366-sh] b')).map(function(b){return b.textContent;}))"))
-    check('#28 방 안 ⋮ 더보기 — 알림 끄기 · 나가기 · 삭제(단체방) · 취소', G4 == ['알림 끄기', '나가기', '삭제', '취소'], G4)
+    check('#28 방 안 ⋮ 더보기 — v375 단체방 개설자(방장): 나가기 · 방 삭제 · 취소', G4 == ['나가기', '방 삭제', '취소'], G4)
     J("() => { var b=document.querySelector('#v366Sheet [data-v366-sh=\"close\"]'); if(b) b.click(); }"); pg.wait_for_timeout(200)
     # 채팅 탭 → 방 목록 롱프레스
     J("() => { window.JB_CH3_MESSENGER.getState().view='tabs'; window.JB_CH3_MESSENGER.getState().roomId=null; window.JB_CH3_MESSENGER.getState().tab='chats'; window.JB_CH3_MESSENGER.render(); }"); pg.wait_for_timeout(700)

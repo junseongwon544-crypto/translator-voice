@@ -55,15 +55,15 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[① 버전 · index 용량 · 로더 · 자산 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('①-1 build.gradle.kts versionCode 374 · versionName "1.0.174"',
-      re.search(r'versionCode\s*=\s*374\b', GRADLE_TXT) is not None and 'versionName = "1.0.174"' in GRADLE_TXT)
-check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 169 · V265_VERSION_CODE 367 · ver 1.0.167',
-      html.count('June bee Version 1.0.174') == 2
-      and "var V265_VERSION = '1.0.' + '174', V265_VERSION_CODE = 374;" in html
-      and "if(!ver) ver = '1.0.' + '174';" in html and '1.0.167' not in html)
+check('①-1 build.gradle.kts versionCode 375 · versionName "1.0.175"',
+      re.search(r'versionCode\s*=\s*375\b', GRADLE_TXT) is not None and 'versionName = "1.0.175"' in GRADLE_TXT)
+check('①-2 index.html 버전 — 1.0.167 푸터 2곳 · V265_VERSION 175 · V265_VERSION_CODE 367 · ver 1.0.167',
+      html.count('June bee Version 1.0.175') == 2
+      and "var V265_VERSION = '1.0.' + '175', V265_VERSION_CODE = 375;" in html
+      and "if(!ver) ver = '1.0.' + '175';" in html and '1.0.167' not in html)
 check('①-3 v160 appVersion 1.0.167 (7개) · v349 verFallback 1.0.167 · v342 오류보고 1.0.167/367',
-      V160.count('June bee Version 1.0.174') == 7 and 'June bee Version 1.0.174' in V349F
-      and "var VERSION = '1.0.174', VERSION_CODE = 374;" in V342B)
+      V160.count('June bee Version 1.0.175') == 7 and 'June bee Version 1.0.175' in V349F
+      and "var VERSION = '1.0.175', VERSION_CODE = 375;" in V342B)
 check('①-4 v367 신규 모듈 2개 모두 version 367 · 기존 모듈 VERSION 367 · 잔존 VERSION = 366 0',
       all(('var VERSION = 373;' in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) for f in ['v367-beechat-auth.js', 'v367-perf.js'])
       and all(('var VERSION = 366;' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read()) and ('version: 366,' not in open(os.path.join(MOD_DIR, f), encoding='utf-8').read())
@@ -98,19 +98,19 @@ except ImportError:
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S) if mb else None
 nb = mko.group(1) if mko else None
-check('notices.js — 한국어 맨 위 ncard = v374 업데이트 (AI 렌즈 · 흡연실 114곳 · 알림음 2종 · 명함 생성기) · v373 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>')
-      and 'AI 렌즈' in nb and '흡연실' in nb and '비챗~' in nb and '명함' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v375 업데이트 (AI 렌즈 · 흡연실 114곳 · 알림음 2종 · 명함 생성기) · v373 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v375 업데이트</b>')
+      and '맛집 후기' in nb and '비챗~' in nb and '명함' in nb and '다이얼' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1) if mb else '', re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v375'):
         ok_n = False; det_n.append(lg + ':top'); continue
     head = mm.group(1).split('</div>', 1)[0]
     if lg != 'ko' and HANGUL.search(head):
         ok_n = False; det_n.append(lg + ':hangul')
-check('①-11 공지 v367 7개 국어 모두 맨 위 · 비한국어 v367 카드에 한글 0', ok_n, det_n)
+check('①-11 공지 v375 7개 국어 모두 맨 위 · 비한국어 v375 카드에 한글 0', ok_n, det_n)
 
 # ============================================================
 print('\n[② A. 대화 모드 이름·설명 정리 — One by One · 핸즈프리 모드 · 핸즈프리 이어폰 모드]')
@@ -373,7 +373,7 @@ try:
         pg.on('pageerror', lambda e: errs.append(str(e)[:240]))
         pg.add_init_script("""try{ Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: function(ok){ try{ ok({ coords: { latitude: 35.8714, longitude: 128.6014 } }); }catch(e){} }, watchPosition: function(){ return 1; }, clearWatch: function(){} } }); }catch(e){}""")
         pg.add_init_script(PERF_INIT)
-        pg.add_init_script(BRIDGE)
+        pg.add_init_script(BRIDGE + ";window.__jb375GateBypass=1;")
         pre0 = ("localStorage.setItem('ui_lang_v1','%s');localStorage.setItem('theme_v1','%s');" % (lang, theme))
         pre0 += ("localStorage.setItem('jb318_tier','pro'); localStorage.setItem('jb318_pro_until', String(Date.now()+86400000*30));"
                  "localStorage.setItem('jb271_tr_manual_done','1'); localStorage.setItem('jb271_asst_manual_done','1');"

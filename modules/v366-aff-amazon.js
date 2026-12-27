@@ -114,6 +114,8 @@
   }
   function ensureLensAmazon(){
     try{
+      /* v375: 주황 「아마존에서 찾기」 중복 버튼 제거 — 「현지 최저가 검색」의 아마존 1개만 남긴다 (v375-fixes.js 가 플래그 설정) */
+      if(typeof window !== 'undefined' && window.__jb375HideLensAmz){ var oldAz = el('v366LensAmazonBtn'); if(oldAz && oldAz.parentNode) oldAz.parentNode.removeChild(oldAz); return; }
       var live = el('liveFullModal'); if(!live || live.hidden) return;
       var card = el('v217LiveCard'); if(!card || card.hidden) return;
       var res = card.querySelector('.v217res'); if(!res) return;

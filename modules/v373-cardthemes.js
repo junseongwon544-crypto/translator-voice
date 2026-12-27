@@ -159,6 +159,12 @@
      1. 테마 스키마 (12키 평면 JSON ≤ 512B)
      ===================================================================== */
   var KEYS = ['bg','fg','accent','pattern','icon','layout','name','palette','style','border','textColor','gradient'];
+  /* v375: 글씨 블록(이름·소개·도시·전화·메신저…) 개별 스타일·좌표 — 기본값과 다를 때만 theme 에 짧게 저장 (없으면 12키 그대로) */
+  var V375_BLOCKS = ['n','s','t','c','ph','em','ha','kk','wc','wa','ln','zl','wb'];
+  var V375_FONTS = ['d','s','g','r','h','m'];
+  var V375_BASE = { n:20, s:10.5, t:10.5, c:10.5, ph:11, em:11, ha:11, kk:11, wc:11, wa:11, ln:11, zl:11, wb:11 };
+  var V375_FF = { d:"inherit", s:"Georgia,'Times New Roman',serif", g:"'Noto Sans KR',Arial,sans-serif", r:"'Varela Round','Noto Sans KR',sans-serif", h:"'Nanum Pen Script','Comic Sans MS',cursive", m:"ui-monospace,'Courier New',monospace" };
+
   var PATTERNS = ['none','honeycomb','dots','stripes','waves','leaves','grid'];
   var LAYOUTS = ['center','left','banner','minimal'];
   var STYLES = ['modern','classic','bold'];
@@ -199,6 +205,41 @@
     var s = JSON.stringify(o);
     while(byteLen(s) > 512 && o.name.length > 0){ o.name = o.name.slice(0, Math.max(0, o.name.length - 2)); s = JSON.stringify(o); }
     if(byteLen(s) > 512){ o.palette = o.palette.slice(0, 8); o.icon = o.icon.slice(0, 4); s = JSON.stringify(o); }
+    /* v375: 선택 필드 — 글씨 블록 좌표(pos [x,y] %) · 개별 스타일(sty {s:크기%,f:글씨체,c:색}) — 기본값과 다를 때만 넣는다.
+       필드가 없으면 예전 그대로 12키 JSON (하위 호환) · 512B 를 넘으면 sty → pos → name 순으로 덜어 낸다 */
+    try{
+      if(r.pos && typeof r.pos === 'object'){
+        var vp = {};
+        for(var pk in r.pos){
+          if(!Object.prototype.hasOwnProperty.call(r.pos, pk) || V375_BLOCKS.indexOf(pk) < 0) continue;
+          var pv = r.pos[pk];
+          if(!pv) continue;
+          var px = Array.isArray(pv) ? pv[0] : pv.x, py = Array.isArray(pv) ? pv[1] : pv.y;
+          px = Math.round(Number(px)); py = Math.round(Number(py));
+          if(isFinite(px) && isFinite(py)){ vp[pk] = [Math.max(4, Math.min(96, px)), Math.max(4, Math.min(96, py))]; }
+        }
+        if(Object.keys(vp).length) o.pos = vp;
+      }
+      if(r.sty && typeof r.sty === 'object'){
+        var vs = {};
+        for(var sk in r.sty){
+          if(!Object.prototype.hasOwnProperty.call(r.sty, sk) || V375_BLOCKS.indexOf(sk) < 0) continue;
+          var sv = r.sty[sk] || {}; var se = {};
+          var sz = Math.round(Number(sv.s));
+          if(isFinite(sz) && sz > 0 && sz !== 100){ se.s = Math.max(60, Math.min(220, sz)); }
+          var ff = String(sv.f || '');
+          if(V375_FONTS.indexOf(ff) >= 0 && ff !== 'd') se.f = ff;
+          var cc = hexOf(sv.c, '');
+          if(cc && cc !== String(o.textColor || '').toLowerCase()) se.c = cc;
+          if(Object.keys(se).length) vs[sk] = se;
+        }
+        if(Object.keys(vs).length) o.sty = vs;
+      }
+      var sj = JSON.stringify(o);
+      while(byteLen(sj) > 512 && o.sty && Object.keys(o.sty).length){ var stk = Object.keys(o.sty).pop(); delete o.sty[stk]; if(!Object.keys(o.sty).length) delete o.sty; sj = JSON.stringify(o); }
+      while(byteLen(sj) > 512 && o.pos && Object.keys(o.pos).length){ var pkk = Object.keys(o.pos).pop(); delete o.pos[pkk]; if(!Object.keys(o.pos).length) delete o.pos; sj = JSON.stringify(o); }
+      while(byteLen(sj) > 512 && o.name.length > 0){ o.name = o.name.slice(0, Math.max(0, o.name.length - 2)); sj = JSON.stringify(o); }
+    }catch(eV375){}
     return o;
   }
   function toJson(theme){ return JSON.stringify(sanitize(theme)); }
@@ -481,35 +522,68 @@
     if(d.title) subParts.push(String(d.title));
     if(!d.company && !d.title && d.country) subParts.push(String(d.country).toUpperCase());
     var sub = subParts.join(' · ');
-    var tag = String(d.tagline || d.address || '').trim();
-    var con = [];
-    if(d.phone) con.push('☎ ' + d.phone);
-    if(d.email) con.push('✉ ' + d.email);
-    if(d.handle) con.push('@' + String(d.handle).replace(/^@/, ''));
-    if(d.kakao) con.push('Kakao ' + d.kakao);
-    if(d.line) con.push('LINE ' + d.line);
-    if(d.whatsapp) con.push('WhatsApp ' + d.whatsapp);
-    if(d.zalo) con.push('Zalo ' + d.zalo);
-    if(!con.length && d.website) con.push(String(d.website));
-    /* v358 내 명함은 contacts 배열 [{type,value}] 로 온다 */
+    var tag = String(d.tagline || '').trim();
+    var city = String(d.city || d.address || '').trim();
+    /* v375: 글씨 블록 목록 — 아이콘·이모지 없이 타이포그래피만 쓴다 */
+    var blocks = [];
+    function addB(id, cls, text){ if(text) blocks.push({ id:id, cls:cls, text:String(text) }); }
+    addB('n', 'v373CardName', name);
+    addB('s', 'v373CardSub', sub);
+    addB('t', 'v373CardTag', tag);
+    addB('c', 'v375CardCity', city);
+    var seenC = {};
+    function addC(id, label, val){
+      val = String(val == null ? '' : val).trim(); if(!val) return;
+      var k = id + '|' + val; if(seenC[k]) return; seenC[k] = 1;
+      addB(id, 'v375CardCon', label ? (label + ' ' + val) : val);
+    }
+    if(d.phone) addC('ph', '', d.phone);
+    if(d.email) addC('em', '', d.email);
+    if(d.handle) addC('ha', '', '@' + String(d.handle).replace(/^@/, ''));
+    if(d.kakao) addC('kk', 'KakaoTalk', d.kakao);
+    if(d.kk) addC('kk', 'KakaoTalk', d.kk);
+    if(d.wechat) addC('wc', 'WeChat', d.wechat);
+    if(d.wc) addC('wc', 'WeChat', d.wc);
+    if(d.whatsapp) addC('wa', 'WhatsApp', d.whatsapp);
+    if(d.wa) addC('wa', 'WhatsApp', d.wa);
+    if(d.line) addC('ln', 'LINE', d.line);
+    if(d.zalo) addC('zl', 'Zalo', d.zalo);
+    if(!blocks.length || blocks.length <= 4 && d.website && !d.phone) addC('wb', '', d.website);
+    /* v358 내 명함 — contacts 배열 [{type,value}] (짧은 키: ph·em·kk·wc·wa·ha·ln·zl) */
     if(Array.isArray(d.contacts)){
-      for(var i = 0; i < d.contacts.length && con.length < 3; i++){
-        var c = d.contacts[i] || {};
-        if(!c.value) continue;
-        con.push((c.type === 'phone' ? '☎ ' : c.type === 'email' ? '✉ ' : '◆ ') + String(c.value));
+      for(var i = 0; i < d.contacts.length && blocks.length < 9; i++){
+        var c = d.contacts[i] || {}; if(!c.value) continue;
+        var ty = String(c.type || '').toLowerCase();
+        if(ty === 'phone' || ty === 'tel') addC('ph', '', c.value);
+        else if(ty === 'email') addC('em', '', c.value);
+        else if(ty === 'kakao' || ty === 'kk') addC('kk', 'KakaoTalk', c.value);
+        else if(ty === 'wechat' || ty === 'wc') addC('wc', 'WeChat', c.value);
+        else if(ty === 'whatsapp' || ty === 'wa') addC('wa', 'WhatsApp', c.value);
+        else if(ty === 'insta' || ty === 'instagram' || ty === 'handle') addC('ha', '', '@' + String(c.value).replace(/^@/, ''));
+        else if(ty === 'line' || ty === 'ln') addC('ln', 'LINE', c.value);
+        else if(ty === 'zalo' || ty === 'zl') addC('zl', 'Zalo', c.value);
+        else addC('wb', '', c.value);
       }
     }
-    var h = '<div class="v373Card v373pat-' + th.pattern + ' v373lay-' + th.layout + ' v373sty-' + th.style + ' v373bd-' + th.border + '"' +
+    /* v375: 위치(pos)·스타일(sty) — 있으면 개별 블록에 인라인 적용 */
+    var hasPos = !!(th.pos && typeof th.pos === 'object' && Object.keys(th.pos).length);
+    var hb = '';
+    for(var b = 0; b < blocks.length; b++){
+      var bl = blocks[b]; var st = (th.sty && th.sty[bl.id]) || null; var po = (th.pos && th.pos[bl.id]) || null;
+      var stl = '';
+      if(st){
+        if(st.s) stl += 'font-size:' + (Math.round((V375_BASE[bl.id] || 11) * Number(st.s) / 100) * 10) / 10 + 'px;';
+        if(st.f && V375_FF[st.f]) stl += 'font-family:' + V375_FF[st.f] + ';';
+        if(st.c) stl += 'color:' + st.c + ';';
+      }
+      if(po){ stl += 'position:absolute;left:' + po[0] + '%;top:' + po[1] + '%;transform:translate(-50%,-50%);white-space:nowrap;max-width:88%;'; }
+      hb += '<span class="v375Blk ' + bl.cls + (po ? ' v375Pos' : '') + '" data-v375-blk="' + bl.id + '"' + (stl ? ' style="' + stl + '"' : '') + '>' + esc(bl.text) + '</span>';
+    }
+    var h = '<div class="v373Card v373pat-' + th.pattern + ' v373lay-' + th.layout + ' v373sty-' + th.style + ' v373bd-' + th.border + (hasPos ? ' v375HasPos' : '') + '"' +
       ' style="--cbg:' + th.bg + ';--cfg:' + th.fg + ';--cacc:' + th.accent + ';--ctxt:' + th.textColor + ';background:' + bgCss + '"' +
-      (opts.attr || '') + ' data-v373-theme="' + esc(th.name) + '" data-v373-key="' + esc(th.palette) + '">' +
+      (opts.attr || '') + ' data-v373-theme="' + esc(th.name) + '" data-v373-key="' + esc(th.palette) + '" data-v375-card="1">' +
       '<i class="v373CardPat" aria-hidden="true"></i>' +
-      '<div class="v373CardIn">' +
-        '<span class="v373CardIco" aria-hidden="true">' + esc(th.icon) + '</span>' +
-        '<b class="v373CardName">' + esc(name) + '</b>' +
-        (sub ? '<span class="v373CardSub">' + esc(sub) + '</span>' : '') +
-        (tag ? '<span class="v373CardTag">' + esc(tag) + '</span>' : '') +
-        (con.length ? '<span class="v373CardCon">' + con.slice(0, 4).map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</span>' : '') +
-      '</div></div>';
+      '<div class="v373CardIn v375CardIn">' + hb + '</div></div>';
     return h;
   }
 

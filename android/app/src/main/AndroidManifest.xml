@@ -31,6 +31,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- v179: 🔔 숙소 막차 출발 1시간 전 알림 (Android 13+ 알림 런타임 권한) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- v375 📞 번역 전화 다이얼 「연락처」 탭 — 주소록을 읽을 때만 런타임 권한 요청 (설치 시 강제 금지 · 거부해도 앱 내 연락처·명함만 표시) -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- v348 🐝 챕터 3 BeeChat: 잠금 화면 위 수신 전화 화면 (Android 10+ · Play '통화/알람' 앱만 · App content 신고 필요) -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
@@ -274,7 +276,7 @@
         <!-- v348 🐝 FCM 기본 알림 채널 · 아이콘 · 색 (앱이 data 메시지로 직접 채널을 고르므로 시스템이 직접 띄울 때만 쓰인다) -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="beechat_sound_v3" />
+            android:value="beechat_sound_v4" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@android:drawable/ic_dialog_email" />

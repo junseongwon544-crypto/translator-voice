@@ -495,3 +495,22 @@
     }
   }catch(e){}
 })();
+
+/* ==== v375-loader — index.html 스크립트 줄을 늘리지 않고 v375 모듈을 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v375-fixes.js  : v285 맛집 후기 i18n 누출 수정 · 커뮤니티 서브 화면 공백 제거 · 상단 알림 바 · 여행 일기 3탭 통합
+                      · 입국 패스 무료 · AI 튜터 PRO 배지 · AI 쇼핑 ✕ 닫기/아마존 중복 제거 · 미로그인 Google 연동 팝업
+   · v375-beechat.js: 롱프레스 진동 강화 · 오른쪽 세로 탭 제거 · 직전 화면 복귀 · 아바타 폴백 · 후후 스타일 번역 전화 다이얼
+   · v375-cards.js  : 디지털 명함 — 메신저 ID(kk·wc·wa) · 기본 정보 저장 · 아이콘 제거 · 글씨 드래그 · 블록 스타일 툴바 */
+(function v375Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v375-fixes.js', 'v375-beechat.js', 'v375-cards.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v375-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

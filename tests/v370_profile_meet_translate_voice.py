@@ -67,15 +67,15 @@ def seven_clean(row):
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 370 · index 용량 · 미러 · 권한 · esprima · 공지]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 374 · versionName "1.0.174"',
-      re.search(r'versionCode\s*=\s*374\b', GRADLE_TXT) is not None and 'versionName = "1.0.174"' in GRADLE_TXT)
+check('⓪-1 build.gradle.kts versionCode 375 · versionName "1.0.175"',
+      re.search(r'versionCode\s*=\s*375\b', GRADLE_TXT) is not None and 'versionName = "1.0.175"' in GRADLE_TXT)
 check('⓪-2 index.html 버전 — 1.0.173 푸터 2곳 · V265_VERSION 170 · V265_VERSION_CODE 370 · 1.0.169 잔존 0',
-      html.count('June bee Version 1.0.174') == 2
-      and "var V265_VERSION = '1.0.' + '174', V265_VERSION_CODE = 374;" in html
-      and "if(!ver) ver = '1.0.' + '174';" in html and '1.0.173' not in html)
+      html.count('June bee Version 1.0.175') == 2
+      and "var V265_VERSION = '1.0.' + '175', V265_VERSION_CODE = 375;" in html
+      and "if(!ver) ver = '1.0.' + '175';" in html and '1.0.173' not in html)
 check('⓪-3 v160 appVersion 1.0.173 (7개) · v349 verFallback 1.0.173 · v342 오류보고 1.0.173/370',
-      V160.count('June bee Version 1.0.174') == 7 and 'June bee Version 1.0.174' in V349F
-      and "var VERSION = '1.0.174', VERSION_CODE = 374;" in V342B)
+      V160.count('June bee Version 1.0.175') == 7 and 'June bee Version 1.0.175' in V349F
+      and "var VERSION = '1.0.175', VERSION_CODE = 375;" in V342B)
 check('⓪-4 모듈 VERSION 370 — var VERSION = 370 · version: 373 · 잔존 369 없음 (v370 3모듈 포함)',
       'var VERSION = 373;' in MEET and 'var VERSION = 373;' in VOICE and 'var VERSION = 373;' in PROF
       and 'var VERSION = 373;' in ADD and 'var VERSION = 373;' in IDJS
@@ -107,18 +107,18 @@ check('⓪-8 금지 권한 0건 · 패키지명 유지', forbidden == [] and 'co
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
-check('notices.js — 한국어 맨 위 ncard = v374 업데이트 (AI 렌즈 · 흡연실 114곳 · 알림음 2종 · 명함 생성기) · v373 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>')
-      and 'AI 렌즈' in nb and '흡연실' in nb and '비챗~' in nb and '명함' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v375 업데이트 (AI 렌즈 · 흡연실 114곳 · 알림음 2종 · 명함 생성기) · v373 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v375 업데이트</b>')
+      and '맛집 후기' in nb and '비챗~' in nb and '명함' in nb and '다이얼' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v375'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
         ok_n = False; det_n.append(lg + ':v369not2nd')
 check('⓪-10 notices v370 카드 7개 국어 맨 위 · v369 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 
@@ -480,7 +480,7 @@ try:
             pg = ctx.new_page()
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
-            pg.add_init_script(BRIDGE)
+            pg.add_init_script(BRIDGE + ";window.__jb375GateBypass=1;")
             pre = "localStorage.setItem('ui_lang_v1','%s');localStorage.setItem('theme_v1','%s');" % (lang, theme)
             pre += ("localStorage.setItem('jb318_tier','pro'); localStorage.setItem('jb318_pro_until', String(Date.now()+86400000*30));"
                     "localStorage.setItem('jb271_tr_manual_done','1'); localStorage.setItem('jb271_asst_manual_done','1');"

@@ -20,8 +20,8 @@ import androidx.core.app.NotificationManagerCompat
 /**
  * 챕터 3 🐝 BeeChat — 알림 채널 3종 + 메시지/수신전화 알림 (초안 · v343 적용용)
  *
- *  · v374: 알림음 2종 선택 — '비챗~'(기본 · beechat_v3_clean.mp3) / '왔어!'(beechat_v3_wasseo.mp3)
- *    · 소리 채널 2개: beechat_sound_v3(비챗~) · beechat_sound_v3_wasseo(왔어!)
+ *  · v375: 알림음 2종 선택 — '비챗~'(기본 · beechat_v3_clean.mp3 = v6 128k CBR 0.84s) / '왔어!'(beechat_v3_wasseo.mp3)
+ *    · 소리 채널 2개: beechat_sound_v4(비챗~) · beechat_sound_v4_wasseo(왔어!)
  *    · 예전 '비 챗!'(beechat_notif.mp3 · beechat_sound_v2)은 완전히 제거
  *  · 채널 ID: beechat_sound_v3 / beechat_sound_v3_wasseo (소리+진동) / beechat_vibrate(진동만) / beechat_silent(무음)
  *    - v364: Android 는 알림 채널을 처음 만든 순간의 소리를 고정한다 → 예전 기본음으로 만들어진 폰에서도
@@ -37,9 +37,11 @@ import androidx.core.app.NotificationManagerCompat
 object BeeChatNotifications {
     private const val TAG = "BeeChatNotif"
 
-    /* v374: 채널 v3 — 알림음 2종(비챗~ 기본 · 왔어!) · 예전 v1/v2 채널은 조용히 삭제 */
-    const val CH_SOUND = "beechat_sound_v3"
-    const val CH_SOUND_WASSEO = "beechat_sound_v3_wasseo"
+    /* v375: 채널 v4 — 알림음 2종(비챗~ v6 128k CBR 기본 · 왔어!) · 예전 v1/v2/v3 채널은 조용히 삭제 */
+    const val CH_SOUND = "beechat_sound_v4"
+    const val CH_SOUND_WASSEO = "beechat_sound_v4_wasseo"
+    const val CH_SOUND_V3_LEGACY = "beechat_sound_v3"
+    const val CH_SOUND_V3_WASSEO_LEGACY = "beechat_sound_v3_wasseo"
     const val CH_SOUND_V2_LEGACY = "beechat_sound_v2"
     const val CH_SOUND_LEGACY = "beechat_sound"
     const val CH_VIBRATE = "beechat_vibrate"
@@ -133,7 +135,7 @@ object BeeChatNotifications {
                     enableLights(true)
                     lightColor = Color.parseColor("#FFC107")
                     lockscreenVisibility = android.app.Notification.VISIBILITY_PRIVATE
-                    try { setSound(soundUri(ctx, SOUND_CLEAN), audioAttr) } catch (t: Throwable) { Log.w(TAG, "beechat_sound_v3 setSound 실패: ${t.message}") }
+                    try { setSound(soundUri(ctx, SOUND_CLEAN), audioAttr) } catch (t: Throwable) { Log.w(TAG, "beechat_sound_v4 setSound 실패: ${t.message}") }
                 }
                 nm.createNotificationChannel(ch)
             }
@@ -145,15 +147,17 @@ object BeeChatNotifications {
                     enableLights(true)
                     lightColor = Color.parseColor("#FFC107")
                     lockscreenVisibility = android.app.Notification.VISIBILITY_PRIVATE
-                    try { setSound(soundUri(ctx, SOUND_WASSEO), audioAttr) } catch (t: Throwable) { Log.w(TAG, "beechat_sound_v3_wasseo setSound 실패: ${t.message}") }
+                    try { setSound(soundUri(ctx, SOUND_WASSEO), audioAttr) } catch (t: Throwable) { Log.w(TAG, "beechat_sound_v4_wasseo setSound 실패: ${t.message}") }
                 }
                 nm.createNotificationChannel(ch)
             }
 
-            /* v374: 구 채널(v1·v2)은 더 이상 쓰지 않는다 — 조용히 삭제 */
+            /* v375: 구 채널(v1·v2·v3)은 더 이상 쓰지 않는다 — 조용히 삭제 */
             try {
                 if (nm.getNotificationChannel(CH_SOUND_LEGACY) != null) nm.deleteNotificationChannel(CH_SOUND_LEGACY)
                 if (nm.getNotificationChannel(CH_SOUND_V2_LEGACY) != null) nm.deleteNotificationChannel(CH_SOUND_V2_LEGACY)
+                if (nm.getNotificationChannel(CH_SOUND_V3_LEGACY) != null) nm.deleteNotificationChannel(CH_SOUND_V3_LEGACY)
+                if (nm.getNotificationChannel(CH_SOUND_V3_WASSEO_LEGACY) != null) nm.deleteNotificationChannel(CH_SOUND_V3_WASSEO_LEGACY)
             } catch (t: Throwable) { Log.w(TAG, "beechat_sound 구 채널 삭제 실패: ${t.message}") }
 
             if (nm.getNotificationChannel(CH_VIBRATE) == null) {

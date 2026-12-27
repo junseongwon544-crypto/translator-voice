@@ -397,6 +397,7 @@ class MainActivity : Activity() {
     @Volatile private var tutorBasicActive = false
     // v246 🎧 블루투스 "근처 기기"(BLUETOOTH_CONNECT) 권한이 없을 때 묻는 간격 — 이어폰 루프는 400ms 마다 다시 부르므로 몇 초에 한 번만 묻는다
     @Volatile private var btPermAskedAt = 0L
+    @Volatile private var contactsPermAsked = false   // v375: 주소록 권한을 한 번 물었는지
     // v241 🎧 이어폰 마이크(SCO) 자동 폴백 — SCO 입력이 3초 동안 무음이면 잠시(2분) 폰 본체 마이크로 듣는다
     @Volatile private var scoBlockedUntil = 0L
     //  · 📞 통화 감지: READ_PHONE_STATE 권한을 새로 요구하지 않고 AudioManager.getMode() 폴링
@@ -819,6 +820,7 @@ class MainActivity : Activity() {
         const val REQ_ALBUM = 3003          // v123: 🤖 AI 도우미의 🖼️ 앨범 선택
         const val REQ_CAMERA_PICK = 3004    // v140: 📷 사진찍기 전 카메라 런타임 권한
         const val REQ_V372_PERM = 5201      // v372: 🔐 필수 권한 시트의 1탭 허용(카메라·위치)
+        const val REQ_CONTACTS = 5202       // v375: 📞 번역 전화 다이얼 「연락처」 탭 — 주소록 읽기 권한 (탭 진입 시에만)
         const val REQ_ENTRY_PICK = 3005     // v176: 🛂 입국사이트 안의 파일 선택(여권 사진 등)
         // v176: 입국사이트에서 내려받은 파일을 base64 data URL 로 페이지에 넘기는데,
         //   너무 큰 파일(수십 MB PDF)은 WebView JS 문자열 한계에 걸리므로 12MB 넘으면 저장하지 않는다
@@ -4237,10 +4239,37 @@ class MainActivity : Activity() {
             try {
                 ui.post {
                     try {
-                        val c = if (isLong) android.view.HapticFeedbackConstants.LONG_PRESS else android.view.HapticFeedbackConstants.KEYBOARD_TAP
-                        var ok = false
-                        try { ok = webView.performHapticFeedback(c) } catch (t1: Throwable) { ok = false }
-                        if (!ok) { try { webView.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) } catch (t2: Throwable) { } }
+                        /* v375: 꾹 누름(long)은 기존 LONG_PRESS 보다 또렷하게 — VibrationEffect.createOneShot(50, 240)
+                           (API 26+ · 미만은 vibrate(50)) + HEAVY_CLICK 보조. tap 은 기존 KEYBOARD_TAP 그대로. */
+                        if (isLong) {
+                            val v: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                getSystemService(VibratorManager::class.java)?.defaultVibrator
+                            } else {
+                                @Suppress("DEPRECATION")
+                                getSystemService(Vibrator::class.java)
+                            }
+                            var done = false
+                            if (v != null && v.hasVibrator()) {
+                                try {
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                        v.vibrate(VibrationEffect.createOneShot(50L, 240))
+                                    } else {
+                                        @Suppress("DEPRECATION")
+                                        v.vibrate(50L)
+                                    }
+                                    done = true
+                                } catch (t0: Throwable) { done = false }
+                            }
+                            if (!done) {
+                                try { webView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS) } catch (t2: Throwable) { }
+                                try { webView.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK) } catch (t3: Throwable) { }
+                            }
+                        } else {
+                            val c = android.view.HapticFeedbackConstants.KEYBOARD_TAP
+                            var ok = false
+                            try { ok = webView.performHapticFeedback(c) } catch (t1: Throwable) { ok = false }
+                            if (!ok) { try { webView.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) } catch (t2: Throwable) { } }
+                        }
                     } catch (t: Throwable) { Log.w(TAG, "hapticFeedback 실패: ${t.message}") }
                 }
                 return true
@@ -4272,6 +4301,89 @@ class MainActivity : Activity() {
                 }
                 true
             } catch (t: Throwable) { Log.w(TAG, "saveContact 실패: ${t.message}"); false }
+        }
+
+        /* ================================================================
+         * v375 📞 번역 전화 다이얼 「연락처」 탭 — 주소록(READ_CONTACTS)은 「연락처」 탭을 열 때만 묻는다
+         *   (설치 시 강제 금지 · 거부/웹이면 앱 내 저장 연락처·명함만 표시)
+         *   · contactsPermStatus()    → "granted" | "denied" | "prompt"
+         *   · requestContactsPermission() → "granted" | "requested" (결과는 window.jb375OnContactsPerm(granted))
+         *   · contactsJson()          → [{ n: 이름, p: 번호, g: 그룹 }] (최대 1200명 · 없으면 "[]")
+         * ================================================================ */
+        @JavascriptInterface
+        fun contactsPermStatus(): String {
+            return try {
+                if (checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) "granted"
+                else if (contactsPermAsked) "denied"
+                else "prompt"
+            } catch (t: Throwable) { "prompt" }
+        }
+
+        @JavascriptInterface
+        fun requestContactsPermission(): String {
+            return try {
+                if (checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) "granted"
+                else {
+                    contactsPermAsked = true
+                    ui.post { try { requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), REQ_CONTACTS) } catch (t: Throwable) { } }
+                    "requested"
+                }
+            } catch (t: Throwable) { "failed" }
+        }
+
+        @JavascriptInterface
+        fun contactsJson(): String {
+            return try {
+                if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return "[]"
+                val out = org.json.JSONArray()
+                /* ① 그룹 이름: GroupMembership(CONTACT_ID·GROUP_ROW_ID) → Groups(_ID·TITLE) */
+                val groupName = HashMap<Long, String>()
+                try {
+                    val gTitle = HashMap<Long, String>()
+                    val gc = contentResolver.query(android.provider.ContactsContract.Groups.CONTENT_URI,
+                        arrayOf(android.provider.ContactsContract.Groups._ID, android.provider.ContactsContract.Groups.TITLE), null, null, null)
+                    if (gc != null) {
+                        while (gc.moveToNext()) {
+                            val gid = gc.getLong(0); val ttl = (gc.getString(1) ?: "").trim()
+                            if (ttl.isNotEmpty()) gTitle[gid] = ttl
+                        }
+                        gc.close()
+                    }
+                    val gmc = contentResolver.query(android.provider.ContactsContract.Data.CONTENT_URI,
+                        arrayOf(android.provider.ContactsContract.Data.CONTACT_ID, android.provider.ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID),
+                        android.provider.ContactsContract.Data.MIMETYPE + "=?",
+                        arrayOf(android.provider.ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE), null)
+                    if (gmc != null) {
+                        while (gmc.moveToNext()) {
+                            val cid = gmc.getLong(0); val grid = gmc.getLong(1)
+                            val ttl = gTitle[grid]
+                            if (ttl != null && !groupName.containsKey(cid)) groupName[cid] = ttl
+                        }
+                        gmc.close()
+                    }
+                } catch (tg: Throwable) { Log.w(TAG, "contacts group 읽기 실패: ${tg.message}") }
+                /* ② 이름·번호 — 같은 사람의 번호가 여럿이면 첫 번호만 */
+                val seen = HashSet<String>()
+                val cur = contentResolver.query(android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    arrayOf(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                        android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER,
+                        android.provider.ContactsContract.CommonDataKinds.Phone.CONTACT_ID), null, null, null)
+                if (cur != null) {
+                    while (cur.moveToNext() && out.length() < 1200) {
+                        val nm = (cur.getString(0) ?: "").trim()
+                        val ph = (cur.getString(1) ?: "").trim()
+                        val cid = cur.getLong(2)
+                        if (nm.isEmpty() && ph.isEmpty()) continue
+                        val key = nm + "|" + ph
+                        if (!seen.add(key)) continue
+                        val o = org.json.JSONObject()
+                        o.put("n", nm); o.put("p", ph); o.put("g", groupName[cid] ?: "")
+                        out.put(o)
+                    }
+                    cur.close()
+                }
+                out.toString()
+            } catch (t: Throwable) { Log.w(TAG, "contactsJson 실패: ${t.message}"); "[]" }
         }
 
         /**
@@ -9281,6 +9393,11 @@ class MainActivity : Activity() {
             REQ_V372_PERM -> {
                 // v372 🔐 필수 권한 시트 — 결과를 페이지에 알려 ✅/⬜ 를 다시 그린다
                 try { webView.evaluateJavascript("(function(){try{window.jb372PermChanged && window.jb372PermChanged();}catch(e){}})()", null) } catch (t: Throwable) { }
+            }
+            REQ_CONTACTS -> {
+                // v375 📞 연락처 권한 결과 — 페이지 다이얼에 알려 허용이면 주소록을 바로 그린다
+                val grantedC = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                try { webView.evaluateJavascript("(function(){try{window.jb375OnContactsPerm && window.jb375OnContactsPerm(" + (if (grantedC) "true" else "false") + ");}catch(e){}})()", null) } catch (t: Throwable) { }
             }
             REQ_LOC -> {
                 locDenied = !hasLocation()

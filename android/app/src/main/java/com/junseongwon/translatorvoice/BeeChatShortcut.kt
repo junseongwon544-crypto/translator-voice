@@ -48,10 +48,12 @@ object BeeChatShortcut {
                 addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 putExtra(EXTRA_MESSENGER_SHORTCUT, true)
             }
+            // v375: 홈 화면 바로가기 전용 아이콘 (노랑 #FFC933 바탕 + 짙은 네이비 말풍선 속 꿀벌 · 준 확정 1번 시안)
+            //   — 앱 본체 아이콘(ic_launcher)은 그대로 두고 바로가기만 ic_beechat_shortcut 으로 구분한다.
             val icon = try {
-                IconCompat.createWithResource(activity, R.mipmap.ic_launcher)
+                IconCompat.createWithResource(activity, R.mipmap.ic_beechat_shortcut)
             } catch (t: Throwable) {
-                null
+                try { IconCompat.createWithResource(activity, R.mipmap.ic_launcher) } catch (t2: Throwable) { null }
             }
             val builder = ShortcutInfoCompat.Builder(activity, SHORTCUT_ID)
                 .setShortLabel("BeeChat")

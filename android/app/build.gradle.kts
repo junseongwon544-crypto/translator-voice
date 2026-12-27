@@ -40,8 +40,8 @@ android {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 36
-        versionCode = 374
-        versionName = "1.0.174"
+        versionCode = 375
+        versionName = "1.0.175"
 
         // v201: ⚡ Deepgram Nova-3 직접 마이크 — BuildConfig.DEEPGRAM_API_KEY (local.properties 에서만 읽는다)
         buildConfigField("String", "DEEPGRAM_API_KEY", "\"$dgKey\"")
@@ -163,10 +163,10 @@ dependencies {
     implementation("androidx.work:work-runtime:2.9.1")
     implementation("com.google.mlkit:translate:17.0.3")
     // 파파고식 사진 번역: 기기 안 글자 인식 (ML Kit Text Recognition)
-    implementation("com.google.mlkit:text-recognition:16.0.0")
-    implementation("com.google.mlkit:text-recognition-korean:16.0.0")
-    implementation("com.google.mlkit:text-recognition-japanese:16.0.0")
-    implementation("com.google.mlkit:text-recognition-chinese:16.0.0")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+    implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
     // v194 🛂 입국서류 안의 QR 을 찾아 잘라 낸다 (기기 안 바코드 인식 · 모델을 앱에 품은 버전)
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
 

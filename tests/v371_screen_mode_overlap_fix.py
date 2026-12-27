@@ -71,15 +71,15 @@ def seven_clean(row):
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 371 · index 용량 · 미러 · 권한 · esprima · 공지 · v371 모듈 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 374 · versionName "1.0.174"',
-      re.search(r'versionCode\s*=\s*374\b', GRADLE_TXT) is not None and 'versionName = "1.0.174"' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.174 푸터 2곳 · V265_VERSION 174 · V265_VERSION_CODE 374 · 1.0.173 잔존 0',
-      html.count('June bee Version 1.0.174') == 2
-      and "var V265_VERSION = '1.0.' + '174', V265_VERSION_CODE = 374;" in html
-      and "if(!ver) ver = '1.0.' + '174';" in html and '1.0.173' not in html)
-check('⓪-3 v160 appVersion 1.0.174 (7개) · v349 verFallback 1.0.174 · v342 오류보고 1.0.174/374',
-      V160.count('June bee Version 1.0.174') == 7 and 'June bee Version 1.0.174' in V349F
-      and "var VERSION = '1.0.174', VERSION_CODE = 374;" in V342B)
+check('⓪-1 build.gradle.kts versionCode 375 · versionName "1.0.175"',
+      re.search(r'versionCode\s*=\s*375\b', GRADLE_TXT) is not None and 'versionName = "1.0.175"' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.175 푸터 2곳 · V265_VERSION 175 · V265_VERSION_CODE 374 · 1.0.173 잔존 0',
+      html.count('June bee Version 1.0.175') == 2
+      and "var V265_VERSION = '1.0.' + '175', V265_VERSION_CODE = 375;" in html
+      and "if(!ver) ver = '1.0.' + '175';" in html and '1.0.173' not in html)
+check('⓪-3 v160 appVersion 1.0.175 (7개) · v349 verFallback 1.0.175 · v342 오류보고 1.0.175/374',
+      V160.count('June bee Version 1.0.175') == 7 and 'June bee Version 1.0.175' in V349F
+      and "var VERSION = '1.0.175', VERSION_CODE = 375;" in V342B)
 check('⓪-4 모듈 VERSION 371 — var VERSION = 371 (v371 포함) · 잔존 var VERSION = 370 없음 · v371 371',
       'var VERSION = 373;' in SM371 and 'var VERSION = 373;' in SM366 and 'var VERSION = 373;' in MEET and 'var VERSION = 373;' in IDJS
       and all(('var VERSION = 370;' not in mod(f)) and ('version: 370,' not in mod(f)) and ('version: 370 ' not in mod(f))
@@ -110,20 +110,20 @@ check('⓪-8 금지 권한 0건 · 패키지명 유지', forbidden == [] and 'co
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
-check('notices.js — 한국어 맨 위 ncard = v374 업데이트 (AI 렌즈 · 흡연실 114곳 · 알림음 2종 · 명함 생성기) · v373 카드는 그 아래',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>')
-      and 'AI 렌즈' in nb and '흡연실' in nb and '비챗~' in nb and '명함' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>'))
+check('notices.js — 한국어 맨 위 ncard = v375 업데이트 (AI 렌즈 · 흡연실 114곳 · 알림음 2종 · 명함 생성기) · v373 카드는 그 아래',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v375 업데이트</b>')
+      and '맛집 후기' in nb and '비챗~' in nb and '명함' in nb and '다이얼' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v375'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v373'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
         ok_n = False; det_n.append(lg + ':v373not2nd')
-check('⓪-10 notices v374 카드 7개 국어 맨 위 · v373 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
+check('⓪-10 notices v375 카드 7개 국어 맨 위 · v374 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 check('⓪-11 v371-loader — v347-gems 에서 modules/v371-screen-modes.js 로드 · index 직접 태그 0',
       "var files = ['v371-screen-modes.js'];" in GEMS and 'v371-loader' in GEMS and "sc.setAttribute('data-v371-mod', files[i]);" in GEMS)
 
@@ -292,7 +292,7 @@ try:
             pg = ctx.new_page()
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
-            pg.add_init_script(BRIDGE)
+            pg.add_init_script(BRIDGE + ";window.__jb375GateBypass=1;")
             pre = ("localStorage.setItem('ui_lang_v1','%s');localStorage.setItem('theme_v1','%s');" % (lang, theme)
                    + "localStorage.setItem('jb318_tier','pro'); localStorage.setItem('jb318_pro_until', String(Date.now()+86400000*30));"
                    + "localStorage.setItem('jb271_tr_manual_done','1'); localStorage.setItem('jb271_asst_manual_done','1');"
@@ -397,10 +397,11 @@ try:
             fl = F(pg)
             expL = meta[prev]['label'] if prev else None
             expR = meta[nxt]['label'] if nxt else None
+            if screen == 'beechat': expR = None   # v375: BeeChat 오른쪽 세로 탭(번역기) 제거
             ok_l = (len(lefts) == 0 if not prev else (len(lefts) == 1 and lefts[0]['label'] == expL))
-            ok_r = (len(rights) == 0 if not nxt else (len(rights) == 1 and rights[0]['label'] == expR))
+            ok_r = (len(rights) == 0 if not expR else (len(rights) == 1 and rights[0]['label'] == expR))
             check('%s [%s·%s] %s — 왼쪽 엣지 탭 %s · 오른쪽 엣지 탭 %s' % (tag, main, left, screen,
-                  ('없음(닫힘)' if not prev else '1개 "' + expL + '"'), ('없음(닫힘)' if not nxt else '1개 "' + expR + '"')),
+                  ('없음(닫힘)' if not prev else '1개 "' + expL + '"'), ('없음(닫힘)' if not expR else '1개 "' + expR + '"')),
                   st['screen'] == screen and ok_l and ok_r,
                   {'screen': st['screen'], 'order': st['order'], 'lefts': lefts, 'rights': rights, 'edges': edges, 'prev': prev, 'nxt': nxt})
             if screen == 'beechat':
@@ -522,12 +523,12 @@ try:
               and [e['label'] for e in E(pg) if e['side'] == 'right'] == [meta['translator']['label']], E(pg))
         click(pg, 'v310ModeCh', 1100)
         st = S(pg); H4 = H(pg); meta = META(pg)
-        check('④-6 「BeeChat」 클릭 (비서 메인) → 조합 4: 비서·비챗 · BeeChat 화면 · 하이라이트 비서+BeeChat 2개 · 오른쪽 엣지 탭 "비서"',
+        check('④-6 「BeeChat」 클릭 (비서 메인) → 조합 4: 비서·비챗 · BeeChat 화면 · 하이라이트 비서+BeeChat 2개 · v375 오른쪽 세로 탭 없음',
               st['main'] == 'assistant' and st['left'] == 'beechat' and st['screen'] == 'beechat'
               and sorted([b['id'] for b in H4['btns'] if b['on']]) == ['v310ModeAs', 'v310ModeCh']
-              and [e['label'] for e in E(pg) if e['side'] == 'right'] == [meta['assistant']['label']], {'st': st, 'H': H4, 'edges': E(pg)})
-        # 비서 화면으로 → 왼쪽 탭이 💬 BeeChat 인지
-        click(pg, 'v366TrEdge', 1100)
+              and [e['label'] for e in E(pg) if e['side'] == 'right'] == [], {'st': st, 'H': H4, 'edges': E(pg)})
+        # 비서 화면으로 → 왼쪽 탭이 💬 BeeChat 인지 (v375: BeeChat 오른쪽 세로 탭 제거 → 메인 복귀 API 사용)
+        pg.evaluate("() => { try { window.jb371Modes.goMain(); } catch(e) {} }"); pg.wait_for_timeout(1100)
         st = S(pg); edges = E(pg)
         check('④-7 조합 4 BeeChat 오른쪽 엣지 탭 → 비서 화면(메인) · 왼쪽 엣지 탭 = 💬 BeeChat (커뮤니티 아님) · 오른쪽 엣지 탭 = 번역기',
               st['screen'] == 'assistant' and any((e['side'] == 'left' and e['label'] == 'BeeChat' and '💬' in e['raw']) for e in edges)
@@ -598,10 +599,10 @@ try:
               and 'v358hidden' in PG0['bigCls'] and PG0['myCardDisp'] == 'none' and PG0['seen'] == 0 and PG0['samples'] > 30, PG0)
         pg.evaluate("() => { window.__v371StopCard = true; }")
         fl = F(pg)
-        check('⑥-2 BeeChat 메인 탭(친구) — 여행자 커뮤니티 플로팅 버튼 화면에 1개 · DOM 1개 · BeeChat 알약 숨김 · 오른쪽 엣지 탭 1개(번역기)',
+        check('⑥-2 BeeChat 메인 탭(친구) — 여행자 커뮤니티 플로팅 버튼 화면에 1개 · BeeChat 알약 숨김 · v375 오른쪽 세로 탭 제거(엣지 0)',
               len(fl['visible']) == 1 and fl['visible'][0]['id'] == 'v366CommBtn' and '여행자 커뮤니티' in fl['visible'][0]['txt']
-              and fl['domCb'] == 1 and fl['domEdge'] == 1
-              and [(e['label'], e['side']) for e in E(pg)] == [('번역기', 'right')], {'fl': fl, 'edges': E(pg)})
+              and fl['domCb'] == 1
+              and [(e['label'], e['side']) for e in E(pg)] == [], {'fl': fl, 'edges': E(pg)})
         pg.screenshot(path=os.path.join(SHOTS, 'v371_390_dark_beechat_friends.png'))
         # 잠깐 더 기다려도 중복 없음 (틱 반복 후)
         pg.wait_for_timeout(1200)

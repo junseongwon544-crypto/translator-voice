@@ -81,6 +81,8 @@
     muteRoom:{ko:'알림 끄기', en:'Mute notifications', ja:'通知をオフ', zh:'关闭通知', th:'ปิดการแจ้งเตือน', vi:'Tắt thông báo', es:'Silenciar'},
     unmuteRoom:{ko:'알림 켜기', en:'Turn notifications on', ja:'通知をオン', zh:'开启通知', th:'เปิดการแจ้งเตือน', vi:'Bật thông báo', es:'Activar notificaciones'},
     leaveChat:{ko:'나가기', en:'Leave', ja:'退出', zh:'退出', th:'ออก', vi:'Rời đi', es:'Salir'},
+    deleteGroup:{ko:'방 삭제', en:'Delete room', ja:'部屋を削除', zh:'删除房间', th:'ลบห้อง', vi:'Xóa phòng', es:'Eliminar sala'},
+    deleteGroupDesc:{ko:'방을 삭제하면 모든 멤버의 목록에서 사라져요', en:'Deleting the room removes it for every member', ja:'部屋を削除すると全メンバーのリストから消えます', zh:'删除房间后所有成员的列表都会移除', th:'ลบห้องแล้วจะหายไปจากรายการของทุกคน', vi:'Xóa phòng sẽ biến mất khỏi danh sách của mọi thành viên', es:'Al eliminar la sala desaparece para todos los miembros'},
     deleteChat:{ko:'삭제', en:'Delete', ja:'削除', zh:'删除', th:'ลบ', vi:'Xóa', es:'Eliminar'},
     leaveChatTitle:{ko:'채팅방 나가기', en:'Leave chat', ja:'チャットルームを退出', zh:'退出聊天室', th:'ออกจากห้องแชท', vi:'Rời phòng chat', es:'Salir del chat'},
     leaveChatDesc:{ko:'이 채팅방에서 나갈까요?', en:'Leave this chat room?', ja:'このチャットルームから退出しますか？', zh:'要退出这个聊天室吗？', th:'ออกจากห้องแชทนี้ไหม?', vi:'Rời khỏi phòng chat này?', es:'¿Salir de esta sala de chat?'},
@@ -345,9 +347,15 @@
     var pinned = !!jmap(LS_PIN)[rid];
     var muted = !!(r.muted || r.notify === false);
     var html = shHead(r.name || '');
+    var isGroup = (r.type === 'group');
+    var isOwner = (r.owner === 'me');
     if (r.left) {
       /* v372: 이미 나간 방 — 삭제(목록에서 완전히 지우기)만 보여 준다 */
       html += row('delRoom', t('deleteChat'), '<small>' + esc(t('deleteChatDesc')) + '</small>', 'danger');
+    } else if (isGroup) {
+      /* v375: 단체방 — 일반 참여자는 「나가기」 1개만(퇴장 + 목록 제거) · 방장(개설자)만 「나가기」 + 「방 삭제」 */
+      html += row('leave', t('leaveChat'));
+      if (isOwner) html += row('delRoom', t('deleteGroup'), '<small>' + esc(t('deleteGroupDesc')) + '</small>', 'danger');
     } else {
       html += row('pin', pinned ? t('unpinTop') : t('pinTop'));
       html += row('mute', muted ? t('unmuteRoom') : t('muteRoom'));
@@ -365,8 +373,14 @@
     CUR = { kind: 'roommore', rid: rid };
     var muted = !!(r.muted || r.notify === false || r.state === 'request');
     var html = shHead(r.name || '');
+    var isGroup2 = (r.type === 'group');
+    var isOwner2 = (r.owner === 'me');
     if (r.left) {
       html += row('delRoom', t('deleteChat'), '<small>' + esc(t('deleteChatDesc')) + '</small>', 'danger');
+    } else if (isGroup2) {
+      /* v375: 단체방 — 일반 참여자는 「나가기」 1개만 · 방장만 「나가기」 + 「방 삭제」 */
+      html += row('leave', t('leaveChat'));
+      if (isOwner2) html += row('delRoom', t('deleteGroup'), '<small>' + esc(t('deleteGroupDesc')) + '</small>', 'danger');
     } else {
       html += row('mute', muted ? t('unmuteRoom') : t('muteRoom'));
       html += row('leave', t('leaveChat'));
@@ -398,8 +412,13 @@
   function confirmLeave(rid, hard){
     var r = roomById(rid) || (ch3state() && ch3state().room) || null;
     var g = r && r.type === 'group';
-    if(hard) openConfirm('room', t('deleteChatTitle'), t('deleteChatDesc'), t('deleteChat'), function(){ leaveRoomFlow(rid, true); });
-    else openConfirm('room', g ? t('leaveChatTitle') : t('leaveChatTitle'), t('leaveChatDesc'), t('leaveChat'), function(){ leaveRoomFlow(rid, false); });
+    var owner = !!(r && r.owner === 'me');
+    if(hard) openConfirm('room', g ? t('deleteGroup') : t('deleteChatTitle'), g ? t('deleteGroupDesc') : t('deleteChatDesc'), g ? t('deleteGroup') : t('deleteChat'), function(){ leaveRoomFlow(rid, true); });
+    else openConfirm('room', t('leaveChatTitle'), t('leaveChatDesc'), t('leaveChat'), function(){
+      leaveRoomFlow(rid, false);
+      /* v375: 단체방 일반 참여자의 「나가기」 = 퇴장 + 내 목록에서 제거 */
+      if(g && !owner && typeof window !== 'undefined' && typeof window.jb375MarkRoomRemoved === 'function'){ try{ window.jb375MarkRoomRemoved(rid); }catch(eMR){} }
+    });
   }
 
   function onSheetClick(ev){

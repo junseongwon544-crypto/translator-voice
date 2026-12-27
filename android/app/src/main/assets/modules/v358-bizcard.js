@@ -86,9 +86,10 @@
   /* ---------- 데이터 ---------- */
   var LS_CARD = 'jb358_bizcard_v1';
   var CONTACT_KEYS = ['kakao','insta','email','phone'];
+  var V375_MSG_KEYS = ['kk','wc','wa'];   /* v375: KakaoTalk·WeChat·WhatsApp ID — 짧은 키(12키/512B 페이로드) */
   function emptyCard(){
     return { name:'', tagline:'', city:'', country:'KR', avatar:'bee',
-      contacts:{ kakao:{ on:false, id:'' }, insta:{ on:false, id:'' }, email:{ on:false, id:'' }, phone:{ on:false, id:'' } } };
+      contacts:{ kakao:{ on:false, id:'' }, insta:{ on:false, id:'' }, email:{ on:false, id:'' }, phone:{ on:false, id:'' }, kk:{ on:false, id:'' }, wc:{ on:false, id:'' }, wa:{ on:false, id:'' } } };
   }
   function normalize(raw){
     var c = emptyCard(); if(!raw || typeof raw !== 'object') return c;
@@ -101,6 +102,12 @@
     for(var i = 0; i < CONTACT_KEYS.length; i++){
       var k = CONTACT_KEYS[i]; var row = rc[k] || {};
       c.contacts[k] = { on: !!row.on, id: String(row.id || '').slice(0, 48) };
+    }
+    /* v375: 메신저 ID 3종 — 카드에 값이 있으면 자동으로 공개(on) 처리 */
+    for(var m = 0; m < V375_MSG_KEYS.length; m++){
+      var mk = V375_MSG_KEYS[m]; var mr = rc[mk] || {};
+      var mid = String(mr.id || '').slice(0, 48);
+      c.contacts[mk] = { on: (mr.on !== undefined ? !!mr.on : !!mid.trim()), id: mid };
     }
     return c;
   }
@@ -122,6 +129,8 @@
   function publicContacts(c){
     var out = [];
     for(var i = 0; i < CONTACT_KEYS.length; i++){ var k = CONTACT_KEYS[i]; var row = c.contacts[k]; if(row && row.on && String(row.id || '').trim()) out.push({ type:k, value:String(row.id).trim() }); }
+    /* v375: 메신저 ID 3종은 짧은 키 kk·wc·wa 로 내보낸다 (QR/밀기 JSON 페이로드 절약) */
+    for(var m = 0; m < V375_MSG_KEYS.length; m++){ var mk = V375_MSG_KEYS[m]; var mr = (c.contacts || {})[mk]; if(mr && mr.on && String(mr.id || '').trim()) out.push({ type:mk, value:String(mr.id).trim() }); }
     return out;
   }
   function airPayload(){
