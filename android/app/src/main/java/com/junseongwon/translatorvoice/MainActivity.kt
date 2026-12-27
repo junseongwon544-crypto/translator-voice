@@ -3933,6 +3933,41 @@ class MainActivity : Activity() {
         }
 
         /**
+         * v376 ④ 📤 명함 지갑 롱프레스 빠른 전송 — 지정한 앱 패키지로 ACTION_SEND(text/plain).
+         *   · pkg = "com.kakao.talk" (카카오톡) · "jp.naver.line.android" (LINE) · 빈 문자열 = 일반 공유 시트
+         *   반환: "ok" | "noapp"(해당 앱 미설치) | "nocontent" | "failed"
+         */
+        @JavascriptInterface
+        fun shareToApp(pkg: String?, text: String?, title: String?): String {
+            val tx = (text ?: "").trim()
+            if (tx.isEmpty()) return "nocontent"
+            return try {
+                val tt = (title ?: "").trim()
+                val p = (pkg ?: "").trim()
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, tx)
+                    if (tt.isNotEmpty()) putExtra(Intent.EXTRA_SUBJECT, tt)
+                    if (p.isNotEmpty()) setPackage(p)
+                }
+                if (p.isNotEmpty()) {
+                    val can = try { send.resolveActivity(packageManager) != null } catch (t: Throwable) { false }
+                    if (!can) return "noapp"
+                }
+                ui.post {
+                    try {
+                        if (p.isNotEmpty()) startActivity(send)
+                        else startActivity(Intent.createChooser(send, if (tt.isNotEmpty()) tt else "Share"))
+                    } catch (t: Throwable) { Log.w(TAG, "v376 앱 공유 실패: ${t.message}") }
+                }
+                "ok"
+            } catch (t: Throwable) {
+                Log.w(TAG, "v376 앱 공유 실패: ${t.message}")
+                "failed"
+            }
+        }
+
+        /**
          * v307 📤 여행 사진 일기 포스트카드 PNG 공유 — data:image/png;base64,… 를 캐시에 저장하고
          *   FileProvider URI 로 ACTION_SEND(image/png) 공유 시트를 연다.
          *   반환: "ok" | "noimg" | "failed"

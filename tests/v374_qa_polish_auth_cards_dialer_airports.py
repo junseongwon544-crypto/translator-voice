@@ -42,11 +42,11 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[⓪ 버전 1.0.174 / 374 · index 용량 · 미러 · esprima · 공지 · 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 375 · versionName "1.0.175" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*375\b', GRADLE_TXT) is not None and 'versionName = "1.0.175"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.175 푸터 2곳 · V265_VERSION 175 · V265_VERSION_CODE 375 · 1.0.174 잔존 0',
-      html.count('June bee Version 1.0.175') == 2 and "var V265_VERSION = '1.0.' + '175', V265_VERSION_CODE = 375;" in html
-      and '1.0.174' not in html)
+check('⓪-1 build.gradle.kts versionCode 376 · versionName "1.0.176" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*376\b', GRADLE_TXT) is not None and 'versionName = "1.0.176"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.176 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
+      html.count('June bee Version 1.0.176') == 2 and "var V265_VERSION = '1.0.' + '176', V265_VERSION_CODE = 376;" in html
+      and '1.0.175' not in html)
 size = os.path.getsize(INDEX)
 check('⓪-3 index.html ≤ 4,290,000 B (%d B) · v374 script 태그 0 (v374Loader 로)' % size,
       size <= 4290000 and 'v374-ui.js' not in html and 'v374-lens.js' not in html and 'v374-airports.js' not in html)
@@ -70,14 +70,14 @@ try:
 except Exception as e:
     check('⓪-6 esprima 구문 검사', False, str(e))
 ok7 = True; det7 = []
-for lg, ttl in [('ko', '✨ June bee v375 업데이트'), ('en', '✨ June bee v375 Update'), ('ja', '✨ June bee v375 アップデート'), ('zh', '✨ June bee v375 更新'), ('th', '✨ June bee v375 อัปเดต'), ('vi', '✨ June bee v375 cập nhật'), ('es', '✨ June bee v375 actualización')]:
+for lg, ttl in [('ko', '✨ June bee v376 업데이트'), ('en', '✨ June bee v376 Update'), ('ja', '✨ June bee v376 アップデート'), ('zh', '✨ June bee v376 更新'), ('th', '✨ June bee v376 อัปเดต'), ('vi', '✨ June bee v376 cập nhật'), ('es', '✨ June bee v376 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i+6000]
     end = seg.find('</span></div>')
     seg = seg[:end]
     if lg != 'ko' and HANGUL.search(seg): ok7 = False; det7.append(lg + ':hangul')
-check('⓪-7 notices.js 최상단 v375 공지 7개 국어 · 비한국어 한글 0 · 바로 아래 v374 카드', ok7, det7)
+check('⓪-7 notices.js 최상단 v376 공지 7개 국어 · 비한국어 한글 0 · 바로 아래 v375 카드', ok7, det7)
 check('⓪-8 notices.js v373 공지 바로 뒤에 v372 · v374 뒤에 v373 (이력 보존)',
       all(NOTICES.find('June bee v374') < NOTICES.find('June bee v373') for _ in [0]) and 'June bee v372' in NOTICES)
 check('⓪-9 금지 권한 0 — READ_SMS/READ_CALL_LOG/QUERY_ALL_PACKAGES/WRITE_SMS 없음',
@@ -194,9 +194,9 @@ check('⑤-1 로그인 시 커뮤니티 요청 — Authorization Bearer sess_ �
       'wrapFetch' in UI and "delete o.uid" in UI and "'authorToken' in o" in UI and "uid=" in UI and 'Bearer\\s+sess_' in UI.replace('\\\\', '\\'))
 check('⑤-2 커뮤니티 글 작성자 아바타 /ch3/avatars/<fileId>?raw=1 렌더 · 연동 후 토스트 「연동되었습니다」 + 1줄 배지 ✅ 이름 (@handle) 연동됨',
       "encodeURIComponent(fid) + '?raw=1'" in UI and "toast('연동되었습니다')" in UI and 'v374AcctBadge' in UI and '연동됨</span>' in UI and 'commGoogleLink' in UI)
-check('⑤-3 QR 2종 — 내 친구 QR(👤 · 꿀벌 노랑 / v363PaneQr) vs 앱 설치 QR(📲 · 블루·민트 · 제목 June bee 앱 설치하기 · body.v374QrOpen 으로 BeeChat 플로팅 숨김)',
-      "textContent = '👤 내 친구 QR'" in UI and "textContent = '📲 앱 설치 QR'" in UI and "ti.textContent !== 'June bee 앱 설치하기'" in UI
-      and '#v341QrModal.v374InstallQr' in UI and 'body.v374QrOpen #ch3Launcher' in UI)
+check('⑤-3 QR 2종 — [v376 ⑥] 내 친구 QR 배지 완전 삭제(decorateFriendQr 가 제거) vs 앱 설치 QR(📲 · 블루·민트 · 제목 June bee 앱 설치하기 · body.v374QrOpen 으로 BeeChat 플로팅 숨김)',
+      "textContent = '👤 내 친구 QR'" not in UI and "textContent = '📲 앱 설치 QR'" in UI and "ti.textContent !== 'June bee 앱 설치하기'" in UI
+      and '#v341QrModal.v374InstallQr' in UI and 'body.v374QrOpen #ch3Launcher' in UI and 'v374QrBadge.friend' in UI)
 check('⑤-4 스와이프 탭 — |dx|>|dy|*1.5 · |dx|>=50px · light haptic · .v363-tabs/[role=tablist] 버튼 클릭 · 입력칸 제외',
       'Math.abs(dx) < 50' in UI and 'Math.abs(dy) * 1.5' in UI and "closest('.v363-tabs,[role=\"tablist\"],.v374SwipeTabs')" in UI and "closest('input,textarea,select" in UI)
 check('⑤-5 명함 생성 우선 — 미저장이면 입력(이름·한 줄 소개·도시·전화) + 스타일 칩(🎲 랜덤 기본 · 럭셔리 · 미니멀 · 내추럴 · 네온) + [✨ 명함 생성] · 완성 카드 미리 숨김(#v363CardHost hidden)',
@@ -491,7 +491,7 @@ try:
           add.parentNode.removeChild(add);
           return { ok: ok, badge: b ? b.textContent : '' };
         })()""")
-        check('⑥-21 내 친구 QR — 상단 배지 👤 내 친구 QR (.v374QrBadge.friend 꿀벌 노랑)', fqr['ok'] and fqr['badge'] == '👤 내 친구 QR', fqr)
+        check('⑥-21 내 친구 QR — [v376 ⑥] 상단 배지 👤 내 친구 QR 삭제 (decorateFriendQr 가 기존 배지만 제거 · 새로 안 만든다)', fqr['ok'] and fqr['badge'] == '', fqr)
         ctx.close()
 
         # ---------- 라이브 3: 명함 생성기 · 지갑 · 연락처 · 스와이프 탭 ----------
@@ -503,7 +503,8 @@ try:
           var vis = function(e){ if(!e) return false; var r = e.getBoundingClientRect(); return r.width>0 && r.height>0; };
           var pane = document.getElementById('v363PaneCard'), gen = document.getElementById('v374GenBox'), host = document.getElementById('v363CardHost'), reveal = document.getElementById('v374GenReveal');
           var out = { pane: vis(pane), gen: vis(gen), hostVis: vis(host), revealHidden: reveal ? reveal.hidden : null, styleChips: gen ? gen.querySelectorAll('[data-v374-style]').length : 0,
-                      defaultChip: gen && gen.querySelector('.v374gStyle.on') ? gen.querySelector('.v374gStyle.on').getAttribute('data-v374-style') : '' };
+                      defaultChip: gen && gen.querySelector('.v374gStyle.on') ? gen.querySelector('.v374gStyle.on').getAttribute('data-v374-style') : '',
+                      designBtn: !!(gen && gen.querySelector('.v376DesignBtn')) };
           document.getElementById('v374GenName').value = 'JUN';
           document.getElementById('v374GenTag').value = 'Bangkok massage shop';
           document.getElementById('v374GenCity').value = 'Bangkok';
@@ -518,8 +519,8 @@ try:
           var g2 = window.jb374Cards.state().gen.card;
           out.g2 = g2 ? { style: g2.style, theme: g2.theme, pattern: g2.pattern, icon: g2.icon } : null;
           out.changed = JSON.stringify(g1 && g1.theme) !== JSON.stringify(g2 && g2.theme);
-          /* 럭셔리 칩 */
-          gen.querySelector('[data-v374-style="luxury"]').click();
+          /* [v376 ②] 스타일 5칩 대신 「디자인 선택 ▾」 — 도쿄 테마 적용 */
+          try { window.jb376Themes.applyTheme('tokyo'); } catch(eD){}
           var g3 = window.jb374Cards.state().gen.card; out.g3 = { style: g3.style, theme: g3.theme };
           /* 저장 → 연락처 저장 제안 */
           document.getElementById('v374GenSave').click();
@@ -534,13 +535,13 @@ try:
         pg.wait_for_timeout(900)
         after25 = pg.evaluate("""(function(){ var vis = function(e){ if(!e) return false; var r = e.getBoundingClientRect(); return r.width>0 && r.height>0; }; return { hostAfter: vis(document.getElementById('v363CardHost')), genAfter: vis(document.getElementById('v374GenBox')) }; })()""")
         c1['hostAfter'] = after25['hostAfter']; c1['genAfter'] = after25['genAfter']
-        check('⑥-22 명함 생성 우선 — 미저장이면 입력+스타일 칩 5개(🎲 랜덤 기본)만 보이고 완성 카드 미리 숨김(reveal hidden)',
-              c1['pane'] and c1['gen'] and c1['hostVis'] == False and c1['revealHidden'] == True and c1['styleChips'] == 5 and c1['defaultChip'] == 'random', {k: c1[k] for k in ['pane','gen','hostVis','revealHidden','styleChips','defaultChip']})
+        check('⑥-22 명함 생성 우선 — 미저장이면 입력+[v376 ②] 스타일 5칩 제거·디자인 선택 버튼만 보이고 완성 카드 미리 숨김(reveal hidden)',
+              c1['pane'] and c1['gen'] and c1['hostVis'] == False and c1['revealHidden'] == True and c1['styleChips'] == 0 and c1['designBtn'], {k: c1[k] for k in ['pane','gen','hostVis','revealHidden','styleChips','designBtn']})
         g1 = c1['g1']
         check('⑥-23 [✨ 명함 생성] — 키워드(마사지)로 내추럴 스타일 · 12키 테마 ≤512B · 스파클 등장 · 미리보기 렌더',
               g1 and g1['style'] == 'natural' and g1['keys'] == 12 and 0 < c1['bytes'] <= 512 and c1['revealHidden2'] == False and c1['prevLen'] > 200, (g1, c1['bytes'], c1['prevLen']))
-        check('⑥-24 [🔄 다른 디자인] — 다시 굴리면 테마 바뀜 · 럭셔리 칩 → luxury 스타일',
-              c1['changed'] and c1['g3']['style'] == 'luxury' and c1['g2'] is not None, (c1['changed'], c1['g2'] and c1['g2']['theme'], c1['g3']))
+        check('⑥-24 [🔄 다른 디자인] — 다시 굴리면 테마 바뀜 · [v376 ②] 디자인 선택으로 도쿄 테마 적용(palette tokyo)',
+              c1['changed'] and c1['g3']['theme'].get('palette') == 'tokyo' and c1['g2'] is not None, (c1['changed'], c1['g2'] and c1['g2']['theme'], c1['g3']))
         check('⑥-25 저장 직후 「휴대폰 연락처에도 저장할까요?」 [취소]/[확인] → 확인 시 이름·전화·메모로 AndroidBridge.saveContact 호출 + 내 명함 저장',
               c1['promptVis'] and c1['promptTitle'] == '휴대폰 연락처에도 저장할까요?' and c1['promptBtns'] == ['취소', '확인']
               and len(c1['saved']) == 1 and c1['saved'][0][0] == 'JUN' and c1['saved'][0][2] == '+66 89 111 2222'

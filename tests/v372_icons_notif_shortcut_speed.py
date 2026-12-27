@@ -71,15 +71,15 @@ def has7(d):
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 373 · index 용량 · 미러 · 권한 · esprima · 공지 · v372 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 375 · versionName "1.0.175"',
-      re.search(r'versionCode\s*=\s*375\b', GRADLE_TXT) is not None and 'versionName = "1.0.175"' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.175 푸터 2곳 · V265_VERSION 175 · V265_VERSION_CODE 374 · 1.0.173 잔존 0',
-      html.count('June bee Version 1.0.175') == 2
-      and "var V265_VERSION = '1.0.' + '175', V265_VERSION_CODE = 375;" in html
-      and "if(!ver) ver = '1.0.' + '175';" in html and '1.0.173' not in html)
-check('⓪-3 v160 appVersion 1.0.175 (7개) · v349 verFallback 1.0.175 · v342 오류보고 1.0.175/374',
-      V160.count('June bee Version 1.0.175') == 7 and 'June bee Version 1.0.175' in V349F
-      and "var VERSION = '1.0.175', VERSION_CODE = 375;" in V342B)
+check('⓪-1 build.gradle.kts versionCode 376 · versionName "1.0.176"',
+      re.search(r'versionCode\s*=\s*376\b', GRADLE_TXT) is not None and 'versionName = "1.0.176"' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.176 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.173 잔존 0',
+      html.count('June bee Version 1.0.176') == 2
+      and "var V265_VERSION = '1.0.' + '176', V265_VERSION_CODE = 376;" in html
+      and "if(!ver) ver = '1.0.' + '176';" in html and '1.0.175' not in html)
+check('⓪-3 v160 appVersion 1.0.176 (7개) · v349 verFallback 1.0.176 · v342 오류보고 1.0.176/376',
+      V160.count('June bee Version 1.0.176') == 7 and 'June bee Version 1.0.176' in V349F
+      and "var VERSION = '1.0.176', VERSION_CODE = 376;" in V342B)
 check('⓪-4 모듈 VERSION 373 — var VERSION = 373 / version: 373 · 잔존 371 0 (모듈 전체) · v372-* 373',
       'var VERSION = 373;' in ICONS and 'var VERSION = 373;' in FIX and 'var VERSION = 373;' in VOICE and 'var VERSION = 373;' in ADD and 'var VERSION = 373;' in CARD
       and all(('var VERSION = 371;' not in mod(f)) and ('version: 371,' not in mod(f)) and ('version: 371 ' not in mod(f))
@@ -110,20 +110,20 @@ check('⓪-8 금지 권한 0건 · 패키지명 유지', forbidden == [] and 'co
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else None
-check('⓪-9 notices.js 한국어 맨 위 = v375 업데이트 (AI 렌즈 · 공항 흡연실 114곳 · 알림음 2종 · 명함 생성기) · 그 아래 v373 카드',
-      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v375 업데이트</b>')
-      and '맛집 후기' in nb and '비챗~' in nb and '명함' in nb and '다이얼' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>'))
+check('⓪-9 notices.js 한국어 맨 위 = v376 업데이트 (디자인 선택 · 미니 QR · 글씨 · 기본 명함) · 그 아래 v375 카드',
+      nb is not None and nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v376 업데이트</b>')
+      and '디자인 선택' in nb and '미니 QR' in nb and '글씨' in nb and '기본 명함' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v375 업데이트</b>'))
 ok_n = True; det_n = []
 for lg in LANGS:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
-    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v375'):
+    if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v376'):
         ok_n = False; det_n.append(lg + ':top'); continue
     if lg != 'ko' and HANGUL.search(mm.group(1).split('</div>', 1)[0]):
         ok_n = False; det_n.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v374'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v375'):
         ok_n = False; det_n.append(lg + ':v373not2nd')
-check('⓪-10 notices v375 카드 7개 국어 맨 위 · v374 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
+check('⓪-10 notices v376 카드 7개 국어 맨 위 · v375 카드 바로 아래 · 비한국어 한글 0', ok_n, det_n)
 check('⓪-11 v372Loader — v347-gems 에서 v372-icons.js → v372-fixes.js 순서 로드 (async=false) · index 직접 태그 0',
       "var files = ['v372-icons.js', 'v372-fixes.js'];" in GEMS and 'v372Loader' in GEMS
       and "sc.setAttribute('data-v372-mod', files[i]);" in GEMS and 'sc.async = false;' in GEMS)
@@ -536,19 +536,18 @@ try:
         pg.evaluate("""() => { try{ localStorage.setItem('jb358_bizcard_v1', JSON.stringify({name:'JUN', tagline:'여행과 앱', city:'대구', country:'KR', avatar:'bee', contacts:{kakao:{on:false,id:''},insta:{on:false,id:''},email:{on:false,id:''},phone:{on:false,id:''}}})); }catch(e){} var b=document.getElementById('v363TabCard'); if(b) b.click(); window.jb363Add && 0; }""")
         pg.wait_for_timeout(800)
         Q1 = J(pg, """(function(){
-          var w = document.getElementById('v358MyCard'); var host = document.getElementById('v363CardHost'); var cv = document.getElementById('v358MyCardCanvas');
-          var r = w ? w.getBoundingClientRect() : null; var cr = cv ? cv.getBoundingClientRect() : null;
-          var drawn = false, alpha = 0, rgb = [0,0,0];
-          try{ var ctx = cv.getContext('2d'); var d = ctx.getImageData(Math.floor(cv.width/2), Math.floor(cv.height/2), 1, 1).data; alpha = d[3]; rgb = [d[0], d[1], d[2]];
-            var d2 = ctx.getImageData(40, 40, 1, 1).data; drawn = (alpha > 0 && d2[3] > 0); }catch(e){}
-          return { tabAttr: document.getElementById('v363Add').getAttribute('data-v363-tab'), inHost: !!(w && host && host.contains(w)),
-            vis: !!(r && r.width > 0 && r.height > 0), cvW: cr ? Math.round(cr.width) : 0, cvH: cr ? Math.round(cr.height) : 0,
-            drawn: drawn, alpha: alpha, rgb: rgb, flag: cv ? cv.getAttribute('data-v372-drawn') : '', edit: (document.getElementById('v363CardEdit')||{}).textContent || '',
+          var w = document.getElementById('v358MyCard'); var host = document.getElementById('v363CardHost');
+          var top = host ? host.querySelector('#v376MineCard [data-v376-mycard]') : null;
+          var r = top ? top.getBoundingClientRect() : null;
+          return { tabAttr: document.getElementById('v363Add').getAttribute('data-v363-tab'), inHost: !!(top && host.contains(top)),
+            vis: !!(r && r.width > 0 && r.height > 0), oldDisp: w ? getComputedStyle(w).display : 'none',
+            cards: host ? host.querySelectorAll('.v373Card').length : 0,
+            edit: (document.getElementById('v363CardEdit')||{}).textContent || '',
             tabs: Array.from(document.querySelectorAll('#v363Add .v363-tab')).filter(function(b){ return b.offsetParent !== null; }).map(function(b){ return b.textContent.trim(); }) };
         })()""")
-        check('R14 [명함] 탭 — 내 명함 카드 정상 렌더(#363CardHost 안 · 캔버스 0 이상 픽셀 · data-v372-drawn · 빈 검은 네모 아님) · 디지털 명함 편집 버튼',
-              Q1['tabAttr'] == 'card' and Q1['inHost'] and Q1['vis'] and Q1['cvW'] > 100 and Q1['cvH'] > 150 and Q1['drawn'] and Q1['alpha'] == 255
-              and Q1['flag'] == '1' and Q1['edit'] == '디지털 명함 편집' and Q1['tabs'] == ['QR', '명함'], Q1)
+        check('R14 [명함] 탭 — [v376 ①] 단일 내 명함 카드 정상 렌더(#363CardHost 안 #v376MineCard [data-v376-mycard] · 크기 있음 · 카드 1장 · 기존 v358 캔버스 카드는 숨김) · 디지털 명함 편집 버튼',
+              Q1['tabAttr'] == 'card' and Q1['inHost'] and Q1['vis'] and Q1['cards'] == 1 and Q1['oldDisp'] == 'none'
+              and Q1['edit'] == '디지털 명함 편집' and Q1['tabs'] == ['QR', '명함'], Q1)
         pg.screenshot(path=os.path.join(SHOTS, 'v372_390_dark_card_tab.png'))
         pg.evaluate("() => { var b=document.getElementById('v363AddClose'); if(b) b.click(); }")
         pg.wait_for_timeout(300)

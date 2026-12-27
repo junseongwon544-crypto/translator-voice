@@ -235,9 +235,38 @@
         }
         if(Object.keys(vs).length) o.sty = vs;
       }
+      /* v376: 자유 글씨 블록(blocks:[{t,x,y,sz?,f?,c?}]) · 미니 QR(qr:1) · QR 위치(q:[x,y]) — 기본값과 다를 때만 넣는다 */
+      if(Array.isArray(r.blocks)){
+        var vb = [];
+        for(var bi = 0; bi < r.blocks.length && vb.length < 6; bi++){
+          var b0 = r.blocks[bi]; if(!b0 || typeof b0 !== 'object') continue;
+          var bt = cut(String(b0.t == null ? '' : b0.t).replace(/\s+/g, ' ').trim(), 40);
+          if(!bt) continue;
+          var bx = Math.round(Number(b0.x)), by = Math.round(Number(b0.y));
+          if(!isFinite(bx) || !isFinite(by)) continue;
+          var be = { t: bt, x: Math.max(4, Math.min(96, bx)), y: Math.max(4, Math.min(96, by)) };
+          var bsz = Math.round(Number(b0.sz));
+          if(isFinite(bsz) && bsz > 0 && bsz !== 100) be.sz = Math.max(60, Math.min(220, bsz));
+          var bf = String(b0.f || '');
+          if(V375_FONTS.indexOf(bf) >= 0 && bf !== 'd') be.f = bf;
+          var bc = hexOf(b0.c, '');
+          if(bc && bc !== String(o.textColor || '').toLowerCase()) be.c = bc;
+          vb.push(be);
+        }
+        if(vb.length) o.blocks = vb;
+      }
+      if(r.qr === 1 || r.qr === true || r.qr === '1') o.qr = 1;
+      if(r.q && typeof r.q === 'object'){
+        var qx = Array.isArray(r.q) ? r.q[0] : r.q.x, qy = Array.isArray(r.q) ? r.q[1] : r.q.y;
+        qx = Math.round(Number(qx)); qy = Math.round(Number(qy));
+        if(isFinite(qx) && isFinite(qy)) o.q = [Math.max(8, Math.min(92, qx)), Math.max(8, Math.min(92, qy))];
+      }
       var sj = JSON.stringify(o);
       while(byteLen(sj) > 512 && o.sty && Object.keys(o.sty).length){ var stk = Object.keys(o.sty).pop(); delete o.sty[stk]; if(!Object.keys(o.sty).length) delete o.sty; sj = JSON.stringify(o); }
       while(byteLen(sj) > 512 && o.pos && Object.keys(o.pos).length){ var pkk = Object.keys(o.pos).pop(); delete o.pos[pkk]; if(!Object.keys(o.pos).length) delete o.pos; sj = JSON.stringify(o); }
+      while(byteLen(sj) > 512 && o.blocks && o.blocks.length){ o.blocks.pop(); if(!o.blocks.length) delete o.blocks; sj = JSON.stringify(o); }
+      while(byteLen(sj) > 512 && o.q){ delete o.q; sj = JSON.stringify(o); }
+      while(byteLen(sj) > 512 && o.qr){ delete o.qr; sj = JSON.stringify(o); }
       while(byteLen(sj) > 512 && o.name.length > 0){ o.name = o.name.slice(0, Math.max(0, o.name.length - 2)); sj = JSON.stringify(o); }
     }catch(eV375){}
     return o;
@@ -513,7 +542,9 @@
     opts = opts || {};
     var d = (data && typeof data === 'object') ? data : {};
     var th = sanitize(d.theme);
-    var bgCss = th.gradient
+    var bgCss = '';
+    try{ if(window.jb376Themes && typeof window.jb376Themes.cardBg === 'function') bgCss = String(window.jb376Themes.cardBg(th) || ''); }catch(eBg){}
+    if(!bgCss) bgCss = th.gradient
       ? 'radial-gradient(circle at 86% 6%,' + hexA(th.accent, .36) + ' 0%,rgba(0,0,0,0) 56%),linear-gradient(150deg,' + th.bg + ' 0%,' + th.bg + ' 58%,' + hexA(th.accent, .22) + ' 100%)'
       : th.bg;
     var name = String(d.name || '').trim() || String(d.company || '').trim() || String(th.name || 'CARD');
@@ -565,8 +596,8 @@
         else addC('wb', '', c.value);
       }
     }
-    /* v375: 위치(pos)·스타일(sty) — 있으면 개별 블록에 인라인 적용 */
-    var hasPos = !!(th.pos && typeof th.pos === 'object' && Object.keys(th.pos).length);
+    /* v375: 위치(pos)·스타일(sty) — 있으면 개별 블록에 인라인 적용 · v376: 자유 글씨 블록(blocks) · 미니 QR(qr) */
+    var hasPos = !!(th.pos && typeof th.pos === 'object' && Object.keys(th.pos).length) || !!(th.blocks && th.blocks.length);
     var hb = '';
     for(var b = 0; b < blocks.length; b++){
       var bl = blocks[b]; var st = (th.sty && th.sty[bl.id]) || null; var po = (th.pos && th.pos[bl.id]) || null;
@@ -578,6 +609,27 @@
       }
       if(po){ stl += 'position:absolute;left:' + po[0] + '%;top:' + po[1] + '%;transform:translate(-50%,-50%);white-space:nowrap;max-width:88%;'; }
       hb += '<span class="v375Blk ' + bl.cls + (po ? ' v375Pos' : '') + '" data-v375-blk="' + bl.id + '"' + (stl ? ' style="' + stl + '"' : '') + '>' + esc(bl.text) + '</span>';
+    }
+    /* v376 ③ 자유 글씨 블록 — blocks:[{t,x,y,sz?,f?,c?}] (드래그 이동 · 스타일 툴바 동일) */
+    if(th.blocks && th.blocks.length){
+      for(var fi = 0; fi < th.blocks.length; fi++){
+        var fb0 = th.blocks[fi]; if(!fb0 || !fb0.t) continue;
+        var fstl = 'font-size:' + (Math.round(12 * (Number(fb0.sz) || 100) / 100) * 10) / 10 + 'px;';
+        if(fb0.f && V375_FF[fb0.f]) fstl += 'font-family:' + V375_FF[fb0.f] + ';';
+        if(fb0.c) fstl += 'color:' + fb0.c + ';';
+        var ftx = (fb0.x <= 22) ? '0%' : (fb0.x >= 78 ? '-100%' : '-50%');
+        fstl += 'position:absolute;left:' + fb0.x + '%;top:' + fb0.y + '%;transform:translate(' + ftx + ',-50%);white-space:nowrap;max-width:88%;z-index:2;';
+        hb += '<span class="v375Blk v375Pos v376FreeBlk" data-v375-blk="f' + fi + '" data-v376-free="' + fi + '" style="' + fstl + '">' + esc(fb0.t) + '</span>';
+      }
+    }
+    /* v376 ⑤ 미니 QR — 내 BeeChat @ID·초대 링크 (기본 우하단 · 드래그 이동 q:[x,y]%) */
+    if(th.qr){
+      var qhtml = '';
+      try{ if(window.jb376Themes && typeof window.jb376Themes.qrSvg === 'function') qhtml = window.jb376Themes.qrSvg(window.jb376Themes.qrPayload(), '#111827'); }catch(eQ){}
+      if(qhtml){
+        var qp = (th.q && th.q.length === 2) ? th.q : [84, 78];
+        hb += '<span class="v376QrBox" data-v376-qr="1" style="position:absolute;left:' + qp[0] + '%;top:' + qp[1] + '%;transform:translate(-50%,-50%);width:20%;aspect-ratio:1/1;background:#fff;border-radius:6px;padding:5%;z-index:4;box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center" aria-label="QR">' + qhtml + '</span>';
+      }
     }
     var h = '<div class="v373Card v373pat-' + th.pattern + ' v373lay-' + th.layout + ' v373sty-' + th.style + ' v373bd-' + th.border + (hasPos ? ' v375HasPos' : '') + '"' +
       ' style="--cbg:' + th.bg + ';--cfg:' + th.fg + ';--cacc:' + th.accent + ';--ctxt:' + th.textColor + ';background:' + bgCss + '"' +
@@ -1454,7 +1506,7 @@
         DEFAULT_THEME: DEFAULT_THEME,
         sanitize: sanitize, toJson: toJson, fromJson: fromJson, bytes: bytes, presetFor: presetFor, presetByKey: presetByKey,
         myTheme: myTheme, setMyTheme: setMyTheme, myIndustry: myIndustry,
-        cardHtml: cardHtml,
+        cardHtml: cardHtml, myCardData: myCardData,
         walletList: walletList, walletGet: walletGet, walletAdd: walletAdd, walletUpdate: walletUpdate, walletRemove: walletRemove,
         openThemeEditor: openThemeEditor, closeThemeEditor: closeThemeEditor, applyThemeDraft: applyThemeDraft,
         pickPhoto: pickPhoto, startOcr: startOcr, closeOcr: closeOcr, saveOcrForm: saveOcrForm, ocrParse: ocrParse, ocrFormData: ocrFormData,

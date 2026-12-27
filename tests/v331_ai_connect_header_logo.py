@@ -152,9 +152,9 @@ for nm, src in [('v238-v279.js', V238), ('v331-ui.js', V331), ('notices.js', NOT
     except Exception as exc:  # noqa: BLE001
         bad_m.append(nm + ': ' + str(exc)[:80])
 check('esprima — v238-v279 · v331-ui · notices · v160 · v318 문법 통과', not bad_m, str(bad_m))
-check('앱 아이콘 이름(android:label · app_name) = June bee 그대로 — 매니페스트 라벨 변경 0',
+check('앱 아이콘 이름(android:label · app_name) — [v376 준 확정] 홈 화면 2줄 TRAVEL\nVOICE · 매니페스트 라벨 참조 2곳 유지',
       re.search(r'android:label="@string/app_name"', MANIFEST) is not None
-      and '<string name="app_name">June bee</string>' in STRINGS
+      and '<string name="app_name">TRAVEL\nVOICE</string>' in STRINGS
       and MANIFEST.count('android:label="@string/app_name"') == 2)
 
 # ======================================================================

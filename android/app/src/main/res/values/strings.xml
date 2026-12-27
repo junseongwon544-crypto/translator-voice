@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">June bee</string>
+    <!-- v376 (준 확정 20:14): 홈 화면 앱 이름 2줄 — TRAVEL 위에 / VOICE 아래에 (앱 안 메인 타이틀 June bee 는 그대로) -->
+    <string name="app_name">TRAVEL\nVOICE</string>
     <!-- v186: 바깥 링크(지도·카카오톡·텔레그램)를 열 앱이 없을 때 한 줄 안내 -->
     <string name="open_link_fail">이 링크를 열 앱을 찾지 못했어요 · 브라우저를 설치했는지 확인해 주세요</string>
     <!-- v194: 처음 실행할 때 한 번만 — 🫧 플로팅 대기 아이콘의 '다른 앱 위에 표시' 권한 -->

@@ -277,17 +277,19 @@
       var mine = el('v373MineSec'); if (!mine) return false;
       var box = ensureGenBox(); if (!box) return false;
       var saved = hasSavedOwnCard();
+      /* v376 ①: 생성기가 열려 있으면(GEN.shown) 저장된 카드가 있어도 단일 카드 규칙 — 상단 카드 숨기고 생성기 미리보기만 */
+      var genOpen = (!saved) || !!GEN.shown;
       var host = el('v363CardHost'), prevWrap = el('v373MinePrevWrap'), themeBar = el('v373ThemeBar');
       var paneCard = el('v363PaneCard');
-      try { if (paneCard) paneCard.classList.toggle('v374GenMode', !!(!saved)); } catch (eC0) { }
-      if (!saved && !GEN.shown) {
-        /* 신규(미저장): 완성된 명함 미리보기는 숨기고 입력+생성 버튼만 */
+      try { if (paneCard) paneCard.classList.toggle('v374GenMode', !!genOpen); } catch (eC0) { }
+      if (genOpen) {
+        /* 신규(미저장) 또는 새 명함 만들기: 완성된 카드 미리보기는 숨기고 입력+생성 버튼만 */
         box.hidden = false;
         if (host) host.hidden = true;
         if (prevWrap) prevWrap.hidden = true;
         if (themeBar) themeBar.hidden = true;
         var sub = C() && C().sub ? C().sub() : 'mine';
-        if (sub === 'mine' && !GEN.prefilled) {
+        if (!saved && sub === 'mine' && !GEN.prefilled) {
           GEN.prefilled = true;
           try {
             var b = B(); var c0 = b && b.load ? (b.load() || {}) : {};
@@ -296,13 +298,11 @@
             if (el('v374GenTag') && !el('v374GenTag').value && c0.tagline) el('v374GenTag').value = c0.tagline;
           } catch (e0) { }
         }
-      } else if (!saved && GEN.shown) {
-        box.hidden = false;
-        if (host) host.hidden = true;
-        if (prevWrap) prevWrap.hidden = true;
-        if (themeBar) themeBar.hidden = true;
       } else {
         box.hidden = true;
+        if (host) host.hidden = false;
+        if (prevWrap) prevWrap.hidden = false;
+        if (themeBar) themeBar.hidden = false;
       }
       return true;
     } catch (e) { return false; }

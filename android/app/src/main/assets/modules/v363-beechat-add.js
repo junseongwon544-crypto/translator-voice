@@ -40,8 +40,8 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    addTitle:{ko:'Bee 친구 추가', en:'Add Bee friend', ja:'Bee 友だち追加', zh:'添加 Bee 好友', th:'เพิ่มเพื่อน Bee', vi:'Thêm bạn Bee', es:'Añadir amigo Bee'},
-    addAria:{ko:'Bee 친구 추가', en:'Add Bee friend', ja:'Bee 友だち追加', zh:'添加 Bee 好友', th:'เพิ่มเพื่อน Bee', vi:'Thêm bạn Bee', es:'Añadir amigo Bee'},
+    addTitle:{ko:'친구 추가', en:'Add friend', ja:'友だち追加', zh:'添加好友', th:'เพิ่มเพื่อน', vi:'Thêm bạn', es:'Añadir amigo'},
+    addAria:{ko:'친구 추가', en:'Add friend', ja:'友だち追加', zh:'添加好友', th:'เพิ่มเพื่อน', vi:'Thêm bạn', es:'Añadir amigo'},
     tabQr:{ko:'QR', en:'QR', ja:'QR', zh:'QR', th:'QR', vi:'QR', es:'QR'},
     tabCard:{ko:'명함', en:'Card', ja:'名刺', zh:'名片', th:'นามบัตร', vi:'Danh thiếp', es:'Tarjeta'},
     tabId:{ko:'친구 검색', en:'Friend search', ja:'友だち検索', zh:'好友搜索', th:'ค้นหาเพื่อน', vi:'Tìm bạn bè', es:'Buscar amigos'},

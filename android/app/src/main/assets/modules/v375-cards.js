@@ -54,6 +54,8 @@
     blockWc: { ko: 'WeChat', en: 'WeChat', ja: 'WeChat', zh: 'WeChat', th: 'WeChat', vi: 'WeChat', es: 'WeChat' },
     blockWa: { ko: 'WhatsApp', en: 'WhatsApp', ja: 'WhatsApp', zh: 'WhatsApp', th: 'WhatsApp', vi: 'WhatsApp', es: 'WhatsApp' },
     blockOther: { ko: '기타', en: 'Other', ja: 'その他', zh: '其他', th: 'อื่นๆ', vi: 'Khác', es: 'Otro' },
+    blockFree: { ko: '자유 글씨', en: 'Free text', ja: '自由テキスト', zh: '自由文字', th: 'ข้อความอิสระ', vi: 'Chữ tự do', es: 'Texto libre' },
+    tbDelete: { ko: '🗑 삭제', en: '🗑 Delete', ja: '🗑 削除', zh: '🗑 删除', th: '🗑 ลบ', vi: '🗑 Xóa', es: '🗑 Eliminar' },
     barHint: { ko: '글씨를 탭하면 스타일 · 길게 끌면 위치 이동', en: 'Tap text for style · drag to move', ja: '文字をタップでスタイル · 長押しドラッグで移動', zh: '点按文字改样式 · 拖动可移动位置', th: 'แตะข้อความเพื่อจัดสไตล์ · ลากเพื่อย้ายตำแหน่ง', vi: 'Chạm chữ để chỉnh kiểu · kéo để di chuyển', es: 'Toca el texto para estilo · arrastra para mover' },
     tbSize: { ko: '글씨 크기', en: 'Font size', ja: '文字サイズ', zh: '字号', th: 'ขนาดตัวอักษร', vi: 'Cỡ chữ', es: 'Tamaño' },
     tbFont: { ko: '글씨체', en: 'Font', ja: 'フォント', zh: '字体', th: 'ฟอนต์', vi: 'Phông chữ', es: 'Fuente' },
@@ -132,8 +134,9 @@
     } catch (e) { return false; }
   }
 
-  /* ---------- 현재 카드 상태 (블록 위치·스타일) ---------- */
-  var CX = { ref: null, pos: {}, sty: {}, sel: '' };
+  /* ---------- 현재 카드 상태 (블록 위치·스타일 · v376 자유 글씨 blocks · 미니 QR qr/q) ---------- */
+  var CX = { ref: null, pos: {}, sty: {}, blocks: [], qr: 0, q: null, sel: '' };
+  function freeIdx(id){ var m = /^f(\d+)$/.exec(String(id || '')); if(!m) return -1; var i = Number(m[1]); return (i >= 0 && i < CX.blocks.length) ? i : -1; }
   function newCardCheck(g) {
     if (!g) return;
     if (CX.ref !== g) {
@@ -141,6 +144,9 @@
       var th = null; try { th = C().sanitize(g.theme); } catch (e0) { }
       CX.pos = (th && th.pos) ? JSON.parse(JSON.stringify(th.pos)) : {};
       CX.sty = (th && th.sty) ? JSON.parse(JSON.stringify(th.sty)) : {};
+      CX.blocks = (th && th.blocks) ? JSON.parse(JSON.stringify(th.blocks)) : [];
+      CX.qr = (th && th.qr) ? 1 : 0;
+      CX.q = (th && th.q && th.q.length === 2) ? th.q.slice() : null;
     }
   }
   function applyExtrasToTheme(g) {
@@ -149,6 +155,8 @@
       var th = C().sanitize(g.theme);
       if (Object.keys(CX.pos).length) th.pos = JSON.parse(JSON.stringify(CX.pos)); else delete th.pos;
       if (Object.keys(CX.sty).length) th.sty = JSON.parse(JSON.stringify(CX.sty)); else delete th.sty;
+      if (CX.blocks && CX.blocks.length) th.blocks = JSON.parse(JSON.stringify(CX.blocks)); else delete th.blocks;
+      if (CX.qr) { th.qr = 1; if (CX.q && CX.q.length === 2) th.q = CX.q.slice(); else delete th.q; } else { delete th.qr; delete th.q; }
       g.theme = C().sanitize(th);
       return true;
     } catch (e) { return false; }
@@ -196,7 +204,7 @@
         var r = DRAG.rect;
         var px = Math.max(4, Math.min(96, ((ev.clientX - r.left) / r.width) * 100));
         var py = Math.max(4, Math.min(96, ((ev.clientY - r.top) / r.height) * 100));
-        DRAG.bl.style.position = 'absolute'; DRAG.bl.style.left = px.toFixed(1) + '%'; DRAG.bl.style.top = py.toFixed(1) + '%'; DRAG.bl.style.transform = 'translate(-50%,-50%)'; DRAG.bl.style.whiteSpace = 'nowrap';
+        DRAG.bl.style.position = 'absolute'; DRAG.bl.style.left = px.toFixed(1) + '%'; DRAG.bl.style.top = py.toFixed(1) + '%'; var ftx = (freeIdx(DRAG.id) >= 0) ? (px <= 22 ? '0%' : (px >= 78 ? '-100%' : '-50%')) : '-50%'; DRAG.bl.style.transform = 'translate(' + ftx + ',-50%)'; DRAG.bl.style.whiteSpace = 'nowrap';
         DRAG.px = Math.round(px); DRAG.py = Math.round(py);
         try { ev.preventDefault(); } catch (e1) { }
       } catch (e) { }
@@ -207,7 +215,12 @@
         var d = DRAG; DRAG = null;
         try { d.bl.classList.remove('v375Dragging'); } catch (e0) { }
         if (!d.moved) { openBlockBar(d.id); return; }
-        if (d.px != null && d.py != null) { CX.pos[d.id] = [d.px, d.py]; CX.sel = d.id; renderPreview(); hap('tap'); }
+        if (d.px != null && d.py != null) {
+          var fi = freeIdx(d.id);
+          if (fi >= 0) { CX.blocks[fi].x = d.px; CX.blocks[fi].y = d.py; }
+          else { CX.pos[d.id] = [d.px, d.py]; }
+          CX.sel = d.id; renderPreview(); hap('tap');
+        }
       } catch (e) { }
     }, true);
     document.addEventListener('pointercancel', function () { try { if (DRAG) { DRAG.bl.classList.remove('v375Dragging'); DRAG = null; } } catch (e) { } }, true);
@@ -224,20 +237,21 @@
           '<div class="v375bbRow v375bbCol"><span class="v375bbLab">' + esc(t('tbFont')) + '</span><div class="v375bbChips" id="v375BbFonts">' + FONT_CHIPS.map(function (f) { return '<button type="button" data-v375-font="' + f[0] + '">' + esc(t(f[1])) + '</button>'; }).join('') + '</div></div>' +
           '<div class="v375bbRow v375bbCol"><span class="v375bbLab">' + esc(t('tbColor')) + '</span><div class="v375bbChips" id="v375BbColors">' + SWATCH.map(function (c) { return '<button type="button" class="v375bbSw" data-v375-color="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>'; }).join('') +
           '<input type="color" id="v375BbColor" aria-label="' + esc(t('tbColor')) + '"></div></div>' +
-          '<div class="v375bbFoot"><button type="button" class="v375bbReset" id="v375BbReset">' + esc(t('tbReset')) + '</button><button type="button" class="v375bbDone" id="v375BbDone">' + esc(t('tbDone')) + '</button></div></div>';
+          '<div class="v375bbFoot"><button type="button" class="v375bbDel" id="v375BbDel" hidden>' + esc(t('tbDelete')) + '</button><button type="button" class="v375bbReset" id="v375BbReset">' + esc(t('tbReset')) + '</button><button type="button" class="v375bbDone" id="v375BbDone">' + esc(t('tbDone')) + '</button></div></div>';
         (document.body || document.documentElement).appendChild(m);
         m.addEventListener('click', function (ev) {
           try {
             var tg = ev.target; if (!tg || !tg.closest) return;
             if (tg === m) { closeBlockBar(); return; }
             if (tg.closest('#v375BbX') || tg.closest('#v375BbDone')) { ev.preventDefault(); closeBlockBar(); return; }
+            if (tg.closest('#v375BbDel')) { ev.preventDefault(); deleteFreeBlock(CX.sel); return; }
             var szb = tg.closest('[data-v375-sz]');
             if (szb) { ev.preventDefault(); stepBlockSize(Number(szb.getAttribute('data-v375-sz')) || 0); return; }
             var fb = tg.closest('[data-v375-font]');
             if (fb) { ev.preventDefault(); setBlockStyle('f', fb.getAttribute('data-v375-font')); return; }
             var cb = tg.closest('[data-v375-color]');
             if (cb) { ev.preventDefault(); setBlockStyle('c', cb.getAttribute('data-v375-color')); return; }
-            if (tg.closest('#v375BbReset')) { ev.preventDefault(); if (CX.sel) { delete CX.sty[CX.sel]; renderPreview(); paintBar(); hap('tap'); } return; }
+            if (tg.closest('#v375BbReset')) { ev.preventDefault(); if (CX.sel) { var rfi = freeIdx(CX.sel); if (rfi >= 0) { delete CX.blocks[rfi].sz; delete CX.blocks[rfi].f; delete CX.blocks[rfi].c; renderPreview(); paintBar(); hap('tap'); } else { delete CX.sty[CX.sel]; renderPreview(); paintBar(); hap('tap'); } } return; }
           } catch (e) { }
         });
         var ci = el('v375BbColor');
@@ -246,9 +260,25 @@
       return m;
     } catch (e) { return null; }
   }
-  function curStyle(id) { return (CX.sty[id] && typeof CX.sty[id] === 'object') ? CX.sty[id] : {}; }
+  function curStyle(id) { var fi = freeIdx(id); if (fi >= 0) { var bl = CX.blocks[fi] || {}; var o = {}; if (bl.sz) o.s = bl.sz; if (bl.f) o.f = bl.f; if (bl.c) o.c = bl.c; return o; } return (CX.sty[id] && typeof CX.sty[id] === 'object') ? CX.sty[id] : {}; }
+  function deleteFreeBlock(id) {
+    var fi = freeIdx(id); if (fi < 0) return false;
+    CX.blocks.splice(fi, 1);
+    closeBlockBar(); renderPreview(); hap('tap');
+    return true;
+  }
   function setBlockStyle(key, val, quiet) {
     var id = CX.sel; if (!id) return false;
+    var fi = freeIdx(id);
+    if (fi >= 0) {
+      var bl = CX.blocks[fi]; if (!bl) return false;
+      if (key === 's') { var nf = Math.max(60, Math.min(220, Math.round(Number(val) || 100))); bl.sz = nf; }
+      else if (key === 'f') { if (!val || val === 'd') delete bl.f; else bl.f = String(val); }
+      else if (key === 'c') { var cf = String(val || '').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(cf)) delete bl.c; else bl.c = cf; }
+      renderPreview(); paintBar();
+      if (!quiet) hap('tap');
+      return true;
+    }
     var s = curStyle(id);
     var base = null; try { var g = G().card; base = C().sanitize(g && g.theme).textColor || ''; } catch (e0) { }
     if (key === 's') { var n = Math.max(60, Math.min(220, Math.round(Number(val) || 100))); if (n === 100) delete s.s; else s.s = n; }
@@ -268,7 +298,8 @@
     try {
       var m = el('v375BlkBar'); if (!m || m.hidden) return;
       var id = CX.sel; var s = curStyle(id);
-      var tt = el('v375BbTitle'); if (tt) tt.textContent = t(BLK_NAME[id] || 'blockOther');
+      var tt = el('v375BbTitle'); var tfi = freeIdx(id); if (tt) tt.textContent = (tfi >= 0) ? t('blockFree') : t(BLK_NAME[id] || 'blockOther');
+      var dl = el('v375BbDel'); if (dl) dl.hidden = !(tfi >= 0);
       var sz = el('v375BbSz'); if (sz) sz.textContent = (Number(s.s) || 100) + '%';
       qsa('[data-v375-font]', m).forEach(function (b) { var f = b.getAttribute('data-v375-font'); var on = (f === 'd') ? (!s.f || s.f === 'd') : (s.f === f); b.classList.toggle('on', on); });
       var curC = s.c ? String(s.c).toLowerCase() : '';
@@ -402,7 +433,9 @@
         '#v375BlkBar input[type="color"]{width:38px;height:30px;padding:0;border:1.5px solid var(--line,#cbd5e1);border-radius:8px;background:transparent}' +
         '#v375BlkBar .v375bbFoot{display:flex;gap:8px}' +
         '#v375BlkBar .v375bbFoot button{flex:1 1 0;min-height:42px;border-radius:12px;border:1.5px solid var(--line,#cbd5e1);background:var(--bg,#f8fafc);color:inherit;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}' +
-        '#v375BlkBar .v375bbDone{border-color:#C2410C;background:linear-gradient(135deg,#FF9A3D,#F97316);color:#fff}';
+        '#v375BlkBar .v375bbDone{border-color:#C2410C;background:linear-gradient(135deg,#FF9A3D,#F97316);color:#fff}' +
+        '#v375BlkBar .v375bbDel{flex:0 0 auto !important;padding:0 12px;border-color:rgba(239,68,68,.6) !important;background:transparent !important;color:#EF4444 !important}' +
+        '#v375BlkBar .v375bbDel[hidden]{display:none !important}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) { }
   }
@@ -417,7 +450,7 @@
       /* 이름/소개/도시/전화/메신저 입력이 바뀌면 미리보기 갱신 (입력 디바운스) */
       var host = el('v374GenPrev'); if (!host) return;
       var inp = readInputs();
-      var sig = [inp.name, inp.tagline, inp.city, inp.phone, inp.kk, inp.wc, inp.wa, JSON.stringify(CX.pos), JSON.stringify(CX.sty), String(g.theme && g.theme.name), String(g.theme && g.theme.pattern), String(g.theme && g.theme.accent)].join('|');
+      var sig = [inp.name, inp.tagline, inp.city, inp.phone, inp.kk, inp.wc, inp.wa, JSON.stringify(CX.pos), JSON.stringify(CX.sty), JSON.stringify(CX.blocks), CX.qr, JSON.stringify(CX.q), String(g.theme && g.theme.name), String(g.theme && g.theme.pattern), String(g.theme && g.theme.accent)].join('|');
       if (host.getAttribute('data-v375-sig') !== sig) { host.setAttribute('data-v375-sig', sig); renderPreview(); }
     } catch (e) { }
   }
@@ -436,7 +469,7 @@
   window.jb375Cards = {
     version: VERSION, T: T, t: t,
     readInputs: readInputs, saveDefaults: saveDefaults, prefillDefaults: prefillDefaults, defaults: defaultsLoad,
-    renderPreview: renderPreview, state: function () { return CX; },
+    renderPreview: renderPreview, state: function () { return CX; }, freeIdx: freeIdx, deleteFreeBlock: deleteFreeBlock,
     openBlockBar: openBlockBar, closeBlockBar: closeBlockBar, setBlockStyle: setBlockStyle, stepBlockSize: stepBlockSize,
     applyExtrasToTheme: applyExtrasToTheme, copyText: copyText, syncPreview: syncPreview, ensureGenExtra: ensureGenExtra,
     LS_DEFAULTS: LS_DEFAULTS

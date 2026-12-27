@@ -274,11 +274,9 @@
   function decorateFriendQr() {
     try {
       var pane = el('v363PaneQr'); if (!pane) return false;
-      if (!pane.querySelector('.v374QrBadge.friend')) {
-        var b = document.createElement('div'); b.className = 'v374QrBadge friend'; b.id = 'v374FriendQrBadge';
-        b.textContent = '👤 내 친구 QR';
-        pane.insertBefore(b, pane.firstChild);
-      }
+      /* v376 ⑥: 「내 친구 QR」 배지 완전 삭제 — 큰 QR 만 깔끔하게 (앱 설치 QR 배지는 그대로) */
+      var olds = pane.querySelectorAll('.v374QrBadge.friend,#v374FriendQrBadge');
+      for (var i = 0; i < olds.length; i++) { try { if (olds[i].parentNode) olds[i].parentNode.removeChild(olds[i]); } catch (e0) { } }
       return true;
     } catch (e) { return false; }
   }

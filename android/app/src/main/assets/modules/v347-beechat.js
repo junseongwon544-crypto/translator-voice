@@ -34,7 +34,7 @@
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
     qrAria:{ko:'QR 개인 초대', en:'QR personal invite', ja:'QR 個人招待', zh:'QR 个人邀请', th:'QR เชิญส่วนตัว', vi:'QR mời cá nhân', es:'QR de invitación personal'},
-    addAria:{ko:'Bee 친구 추가', en:'Add Bee friend', ja:'Bee 友だち追加', zh:'添加 Bee 好友', th:'เพิ่มเพื่อน Bee', vi:'Thêm bạn Bee', es:'Añadir amigo Bee'},
+    addAria:{ko:'친구 추가', en:'Add friend', ja:'友だち追加', zh:'添加好友', th:'เพิ่มเพื่อน', vi:'Thêm bạn', es:'Añadir amigo'},
     qrTitle:{ko:'▦ QR 개인 초대', en:'▦ QR personal invite', ja:'▦ QR 個人招待', zh:'▦ QR 个人邀请', th:'▦ QR เชิญส่วนตัว', vi:'▦ QR mời cá nhân', es:'▦ QR de invitación personal'},
     qrGuide:{ko:'친구가 이 QR을 찍으면 내 초대 링크가 열려요 · 설치·가입하면 BeeChat 친구 요청이 자동으로 연결돼요', en:'When a friend scans this QR, your invite link opens · after installing/signing up, the BeeChat friend request connects automatically', ja:'友だちがこのQRを読み取ると招待リンクが開きます · インストール・登録するとBeeChatの友だち申請が自動でつながります', zh:'朋友扫描此二维码即可打开我的邀请链接 · 安装并注册后，BeeChat 好友申请会自动连接', th:'เมื่อเพื่อนสแกน QR นี้ ลิงก์เชิญจะเปิดขึ้น · หลังติดตั้ง/สมัคร BeeChat คำขอเพื่อนจะเชื่อมต่ออัตโนมัติ', vi:'Khi bạn bè quét QR này, liên kết mời của bạn sẽ mở · sau khi cài đặt/đăng ký, lời mời kết bạn BeeChat tự động kết nối', es:'Cuando un amigo escanee este QR se abre tu enlace de invitación · tras instalar/registrarse, la solicitud de amistad de BeeChat se conecta automáticamente'},
     qrMyLink:{ko:'내 초대 링크', en:'My invite link', ja:'招待リンク', zh:'我的邀请链接', th:'ลิงก์เชิญของฉัน', vi:'Liên kết mời của tôi', es:'Mi enlace de invitación'},

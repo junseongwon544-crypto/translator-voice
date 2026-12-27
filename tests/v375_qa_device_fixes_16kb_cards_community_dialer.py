@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v375 검사 — June bee v375 (1.0.175 / versionCode 375)
+"""v375 검사 — June bee v375 (1.0.176 / versionCode 376)
   v374 실기기 제보 전부 + P0 Android 16KB 6/6 + 디지털 명함 생성기 확장(메신저 ID 3종 · 기본 정보 저장 ·
   아이콘 제거 · 블록 드래그 이동 · 블록별 스타일 미니 툴바)
   ① 16KB: ML Kit text-recognition 16.0.1 · arm64-v8a .so 6/6 16384 정렬 · ELF LOAD p_align 0x4000
@@ -47,16 +47,16 @@ LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 
 # ============================================================
-print('\n[⓪ 버전 1.0.175 / 375 · index 용량 · 미러 · esprima · 공지 · 로더 · 16KB 의존성]')
+print('\n[⓪ 버전 1.0.176 / 375 · index 용량 · 미러 · esprima · 공지 · 로더 · 16KB 의존성]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 375 · versionName "1.0.175" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*375\b', GRADLE_TXT) is not None and 'versionName = "1.0.175"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.175 푸터 2곳 · V265_VERSION 175 · V265_VERSION_CODE 375 · 1.0.174 잔존 0',
-      html.count('June bee Version 1.0.175') == 2 and "var V265_VERSION = '1.0.' + '175', V265_VERSION_CODE = 375;" in html
-      and '1.0.174' not in html and "if(!ver) ver = '1.0.' + '175';" in html)
-check('⓪-3 v160 appVersion 1.0.175 (7개) · v349 verFallback 1.0.175 · v342 오류보고 1.0.175/375',
-      mod('v160-i18n.js').count('June bee Version 1.0.175') == 7 and 'June bee Version 1.0.175' in mod('v349-fixes.js')
-      and "var VERSION = '1.0.175', VERSION_CODE = 375;" in mod('v342-beechat-error-report.js'))
+check('⓪-1 build.gradle.kts versionCode 376 · versionName "1.0.176" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*376\b', GRADLE_TXT) is not None and 'versionName = "1.0.176"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.176 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.174 잔존 0',
+      html.count('June bee Version 1.0.176') == 2 and "var V265_VERSION = '1.0.' + '176', V265_VERSION_CODE = 376;" in html
+      and '1.0.175' not in html and "if(!ver) ver = '1.0.' + '176';" in html)
+check('⓪-3 v160 appVersion 1.0.176 (7개) · v349 verFallback 1.0.176 · v342 오류보고 1.0.176/376',
+      mod('v160-i18n.js').count('June bee Version 1.0.176') == 7 and 'June bee Version 1.0.176' in mod('v349-fixes.js')
+      and "var VERSION = '1.0.176', VERSION_CODE = 376;" in mod('v342-beechat-error-report.js'))
 size = os.path.getsize(INDEX)
 check('⓪-4 index.html ≤ 4,290,000 B (%d B) · v375 모듈 직접 script 태그 0' % size,
       size <= 4290000 and 'v375-fixes.js' not in html and 'v375-beechat.js' not in html and 'v375-cards.js' not in html)
@@ -83,13 +83,13 @@ except ImportError:
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S)
 nb = mko.group(1) if mko else ''
-check('⓪-8 notices.js 한국어 맨 위 = v375 업데이트 · 바로 아래 v374 카드',
-      nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v375 업데이트</b>')
-      and '맛집 후기' in nb and '16KB' in nb and '명함' in nb and '다이얼' in nb
-      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v374 업데이트</b>'))
+check('⓪-8 notices.js 한국어 맨 위 = v376 업데이트 · 바로 아래 v375 카드',
+      nb.startswith('<div class="ncard"><b class="nttl">✨ June bee v376 업데이트</b>')
+      and '디자인 선택' in nb and '미니 QR' in nb and '글씨' in nb and '기본 명함' in nb
+      and nb.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">✨ June bee v375 업데이트</b>'))
 ok7 = True; det7 = []
-ttls = [('ko', '✨ June bee v375 업데이트'), ('en', '✨ June bee v375 Update'), ('ja', '✨ June bee v375 アップデート'),
-        ('zh', '✨ June bee v375 更新'), ('th', '✨ June bee v375 อัปเดต'), ('vi', '✨ June bee v375 cập nhật'), ('es', '✨ June bee v375 actualización')]
+ttls = [('ko', '✨ June bee v376 업데이트'), ('en', '✨ June bee v376 Update'), ('ja', '✨ June bee v376 アップデート'),
+        ('zh', '✨ June bee v376 更新'), ('th', '✨ June bee v376 อัปเดต'), ('vi', '✨ June bee v376 cập nhật'), ('es', '✨ June bee v376 actualización')]
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
     if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'):
@@ -98,7 +98,7 @@ for lg, ttl in ttls:
         ok7 = False; det7.append(lg + ':hangul')
     if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">'):
         ok7 = False; det7.append(lg + ':no2nd')
-check('⓪-9 notices.js v375 카드 7개 국어 맨 위 · 비한국어 한글 0 · v374 카드가 바로 아래', ok7, det7)
+check('⓪-9 notices.js v376 카드 7개 국어 맨 위 · 비한국어 한글 0 · v375 카드가 바로 아래', ok7, det7)
 check('⓪-10 ML Kit 텍스트 인식 4개 의존성 16.0.1 (16.0.0 잔존 0)',
       all(('"com.google.mlkit:text-recognition%s:16.0.1"' % sfx) in GRADLE_TXT for sfx in ['', '-korean', '-japanese', '-chinese'])
       and 'text-recognition:16.0.0' not in GRADLE_TXT and '16.0.0")\n' not in GRADLE_TXT.split('text-recognition')[1][:2000] if 'text-recognition' in GRADLE_TXT else False)
@@ -330,8 +330,8 @@ try:
         boot = json.loads(J("""() => JSON.stringify({ fixes: !!window.jb375, beep: !!window.jb375Beep, cards: !!window.jb375Cards,
             mods: Array.from(document.querySelectorAll('script[data-v375-mod]')).map(s => s.getAttribute('data-v375-mod')),
             ver: (document.getElementById('aiTripVer')||{}).textContent || '' })"""))
-        check('⑧-1 부팅 — v375 모듈 3개 로드(fixes→beechat→cards) · pageerror 0 · 푸터 1.0.175',
-              boot['fixes'] and boot['beep'] and boot['cards'] and boot['mods'] == ['v375-fixes.js', 'v375-beechat.js', 'v375-cards.js'] and boot['ver'].endswith('1.0.175') and errs == [], (boot, errs[:3]))
+        check('⑧-1 부팅 — v375 모듈 3개 로드(fixes→beechat→cards) · pageerror 0 · 푸터 1.0.176',
+              boot['fixes'] and boot['beep'] and boot['cards'] and boot['mods'] == ['v375-fixes.js', 'v375-beechat.js', 'v375-cards.js'] and boot['ver'].endswith('1.0.176') and errs == [], (boot, errs[:3]))
 
         # --- 맛집 후기 ---
         J("() => { try { window.jb285.open(); } catch(e){} }"); pg.wait_for_timeout(500)

@@ -514,3 +514,22 @@
     }
   }catch(e){}
 })();
+
+/* ==== v376-loader — index.html 스크립트 줄을 늘리지 않고 v376 모듈을 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v376-themes.js : 🎨 디자인 선택 ▾ 2단 폴더형 테마 7카테고리 40종 (색상 13 · 도시 6 · 여행 5 · 푸드/카페 4 · 호텔/스파 3 · 비즈니스 4 · 자연 5 · 사진 배경 24종 오프라인 WebP)
+   · v376-card.js   : ①「내 명함」 단일 카드 동기화 · ③ 자유 글씨 블록 · ④ 내 명함 다중 저장 + ⭐ 기본 명함 · ⑤ 미니 QR ON/OFF
+   · v376-share.js  : ④ 명함 지갑 롱프레스 빠른 전송 (🐝 BeeChat · 카카오톡 · LINE · 기타 앱 공유 · 복사)
+   · v376-qr.js     : ⑥ 친구 추가 QR 정리 (제목 친구 추가 · 내 친구 QR 배지 제거 · 밀어/당겨 한 줄 + ? 도움말) */
+(function v376Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v376-themes.js', 'v376-card.js', 'v376-share.js', 'v376-qr.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v376-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

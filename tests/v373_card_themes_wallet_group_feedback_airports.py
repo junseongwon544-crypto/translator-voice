@@ -42,11 +42,11 @@ HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 # ============================================================
 print('\n[⓪ 버전 1.0.173 / 373 · index 용량 · 미러 · esprima · 공지 · 로더]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 373 이상(v375) · versionName "1.0.175"',
-      re.search(r'versionCode\s*=\s*37[45]\b', GRADLE_TXT) is not None and 'versionName = "1.0.175"' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.175 푸터 2곳 · V265_VERSION 175 · V265_VERSION_CODE 374 · 1.0.173 잔존 0',
-      html.count('June bee Version 1.0.175') == 2 and "var V265_VERSION = '1.0.' + '175', V265_VERSION_CODE = 375;" in html
-      and '1.0.173' not in html)
+check('⓪-1 build.gradle.kts versionCode 376 · versionName "1.0.176"',
+      re.search(r'versionCode\s*=\s*376\b', GRADLE_TXT) is not None and 'versionName = "1.0.176"' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.176 푸터 2곳 · V265_VERSION 176 · V265_VERSION_CODE 376 · 1.0.173 잔존 0',
+      html.count('June bee Version 1.0.176') == 2 and "var V265_VERSION = '1.0.' + '176', V265_VERSION_CODE = 376;" in html
+      and '1.0.175' not in html)
 size = os.path.getsize(INDEX)
 check('⓪-3 index.html ≤ 4,290,000 B (%d B) · v373 script 태그 0 (v373Loader 로)' % size,
       size <= 4290000 and 'v373-cardthemes.js' not in html and 'v373-fixes.js' not in html)
@@ -70,19 +70,19 @@ try:
 except Exception as e:
     check('⓪-6 esprima 구문 검사', False, str(e))
 nb = re.search(r"noticeBody:\{ko:'(.*?)'\}", NOTICES, re.S)
-check('⓪-7 notices.js 최상단 v374 공지 · 다음 v373 · 7개 국어(비한국어 한글 0)',
-      bool(nb) and nb.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v375 업데이트</b>')
+check('⓪-7 notices.js 최상단 v376 공지 · 다음 v375 · 7개 국어(비한국어 한글 0)',
+      bool(nb) and nb.group(1).startswith('<div class="ncard"><b class="nttl">✨ June bee v376 업데이트</b>')
       and '<div class="ncard"><b class="nttl">✨ June bee v373 업데이트</b>' in nb.group(1))
 # 7개 국어 v374 카드 존재 + 비한국어 한글 0 (v373 카드도 이력으로 유지)
 ok7 = True; det7 = []
-for lg, ttl in [('ko','✨ June bee v375 업데이트'),('en','✨ June bee v375 Update'),('ja','✨ June bee v375 アップデート'),('zh','✨ June bee v375 更新'),('th','✨ June bee v375 อัปเดต'),('vi','✨ June bee v375 cập nhật'),('es','✨ June bee v375 actualización')]:
+for lg, ttl in [('ko','✨ June bee v376 업데이트'),('en','✨ June bee v376 Update'),('ja','✨ June bee v376 アップデート'),('zh','✨ June bee v376 更新'),('th','✨ June bee v376 อัปเดต'),('vi','✨ June bee v376 cập nhật'),('es','✨ June bee v376 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i+7000]
     end = seg.find('</span></div>')
     seg = seg[:end]
     if lg != 'ko' and HANGUL.search(seg): ok7 = False; det7.append(lg + ':hangul')
-check('⓪-8 v374 공지 7개 국어 카드 존재 · 비한국어 한글 0', ok7, det7)
+check('⓪-8 v376 공지 7개 국어 카드 존재 · 비한국어 한글 0', ok7, det7)
 MANIFEST = open(os.path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), encoding='utf-8').read()
 FORB = ['ACCESS_FINE_LOCATION"\n', 'QUERY_ALL_PACKAGES']
 check('⓪-9 금지 권한 0 — READ_SMS/READ_CALL_LOG/QUERY_ALL_PACKAGES 없음',
