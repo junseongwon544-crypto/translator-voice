@@ -425,6 +425,8 @@
   }
   function money(amount, cur) { return comma(amount) + ' ' + String(cur || 'THB').toUpperCase(); }
   function contactScore(text) {
+    /* v384 ③(30번): 강화 CONTACT_RES 필터(전각숫자·우회 구분기호·+66/+84·인스타·오픈카톡·위챗·WhatsApp·LINE·링크) — modules/v384-promo.js */
+    try { if (window.jb384Promo && typeof window.jb384Promo.contactScore === 'function') return !!window.jb384Promo.contactScore(text); } catch (eHP) { }
     var res = [
       /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?)\d{3,4}[\s.-]\d{4}/, /\d{9,}/, /(https?:\/\/|www\.)/i,
       /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/,
@@ -1842,6 +1844,13 @@
     if (!name) return { ok: false, field: 'shopName', error: '업체명을 입력해 주세요' };
     if (!body) return { ok: false, field: 'body', error: '홍보 내용을 입력해 주세요' };
     if (!cardId) return { ok: false, field: 'cardId', error: '디지털 명함을 연결해 주세요' };
+    /* v384 ③(30번): 공개 본문 강화 필터 — 오탐(온라인: · deadline:) 없이 차단, 비공개 연락처는 별도 필드 */
+    try {
+      if (window.jb384Promo && typeof window.jb384Promo.validatePublic === 'function') {
+        var vp = window.jb384Promo.validatePublic({ shopName: name, body: body, city: city, category: cat, cardName: cardName });
+        if (vp && vp.ok === false) return { ok: false, field: 'contact', error: vp.error || CONTACT_MSG, match: vp.match || '' };
+      }
+    } catch (eVP) { }
     if (contactScore(name) || contactScore(body) || contactScore(city)) return { ok: false, field: 'contact', error: CONTACT_MSG };
     posts = posts || promoList();
     var nlow = name.toLowerCase();
@@ -1860,9 +1869,17 @@
     if (!v.ok) return v;
     var post = v.post;
     post.id = 'pr_' + hex(12); post.createdAt = nowMs(); post.mine = true; post.ratingAvg = null;
+    /* v384 ③(30번): 비공개 연락처(인스타·오픈카톡·위챗·WhatsApp·전화)는 글 객체에 넣지 않고 별도 저장소에 분리 */
+    var priv = null;
+    try {
+      if (window.jb384Promo && typeof window.jb384Promo.savePrivate === 'function') {
+        var pp = window.jb384Promo.pickPrivate(f);
+        if (window.jb384Promo.savePrivate(post.id, pp)) { post.hasPrivateContact = true; priv = pp; }
+      }
+    } catch (ePV) { }
     p.posts.unshift(post);
     saveJson(LS.PROMO, p);
-    return { ok: true, post: post };
+    return { ok: true, post: post, privateSaved: !!priv }; 
   }
   function promoOfficialHtml() {
     var h = '<div class="v381PromoHead"><b>공식 제휴사</b><span>실서버 등록 업체</span></div>'
@@ -1889,7 +1906,10 @@
         + '<div class="v381ShopTop"><b>' + esc(p.shopName) + '</b>' + (p.mine ? '<span class="v381Tier">내 글</span>' : '') + '</div>'
         + '<small style="font-size:11px;font-weight:800;color:#5B6472">' + esc(CATLAB[p.category] || p.category || '일반 업체') + (p.city ? ' · ' + esc(p.city) : '') + '</small>'
         + '<div class="v381PromoBody">' + esc(p.body) + '</div>'
-        + '<div class="v381CardLine">디지털 명함 연동됨 · ' + esc(p.cardName || '') + '</div></div>';
+        + '<div class="v381CardLine">디지털 명함 연동됨 · ' + esc(p.cardName || '') + '</div>'
+        /* v384 ③(30번): 운영자 모드일 때만 비공개 연락처 블록 — 일반 사용자 화면에는 절대 렌더하지 않는다 */
+        + (function () { try { if (window.jb384Promo && typeof window.jb384Promo.operatorViewHtml === 'function') return window.jb384Promo.operatorViewHtml(p.id); } catch (eOV) { } return ''; })()
+        + '</div>';
     }
     return h;
   }
@@ -1978,6 +1998,8 @@
       + '<label class="v381Fld"><span>도시</span><input type="text" id="v381PfCity" maxlength="40" placeholder="예: Pattaya"></label></div>'
       + '<label class="v381Fld"><span>디지털 명함 (필수)</span><select id="v381PfCard">' + opts + '</select></label>'
       + '<label class="v381Fld"><span>홍보 내용</span><textarea id="v381PfBody" maxlength="500" rows="4" placeholder="외부 연락처 없이 앱 안 디지털 명함으로 연락받도록 적어 주세요"></textarea></label>'
+      /* v384 ③(30번): 운영자 전용 비공개 연락처 입력칸(5개) — 공개 글에는 표시되지 않음 */
+      + (function () { try { if (window.jb384Promo && typeof window.jb384Promo.formFieldsHtml === 'function') return window.jb384Promo.formFieldsHtml(); } catch (eFF) { } return ''; })()
       + '<div class="v381Err" id="v381PfErr" role="alert"></div>'
       + '<button type="button" class="v381BtnPri" id="v381PfSubmit" data-v381-act="promoSubmit">등록</button>'
       + '<button type="button" class="v381BtnSm" style="width:100%" data-v381-act="closePromoForm">취소</button>');
@@ -1988,9 +2010,12 @@
     var cardName = '';
     try { var op = cdEl && cdEl.options && cdEl.selectedIndex >= 0 ? cdEl.options[cdEl.selectedIndex] : null; cardName = op ? String(op.getAttribute('data-name') || op.textContent || '') : ''; } catch (e0) { }
     var f = { shopName: nEl ? nEl.value : '', category: cEl ? cEl.value : 'shop', city: ciEl ? ciEl.value : '', body: bEl ? bEl.value : '', cardId: cardId, cardName: cardName };
+    /* v384 ③(30번): 비공개 연락처는 따로 읽어 privateContacts 로 넘긴다(공개 검증 대상 아님) */
+    try { if (window.jb384Promo && typeof window.jb384Promo.readFormPrivate === 'function') f.privateContacts = window.jb384Promo.readFormPrivate(); } catch (eRP) { }
     var r = promoAdd(f);
     var er = el('v381PfErr');
     if (!r.ok) { if (er) er.textContent = r.error; return; }
+    try { if (window.jb384Promo && typeof window.jb384Promo.clearFormPrivate === 'function') window.jb384Promo.clearFormPrivate(); } catch (eCP) { }
     closeOverlay('v381PromoForm');
     toast('업체 홍보 글을 올렸어요');
     var p = el('v381PromoPanel');

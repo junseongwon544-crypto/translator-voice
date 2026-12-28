@@ -662,3 +662,27 @@
     }
   }catch(e){}
 })();
+
+/* ==== v384-loader — index.html 스크립트 줄을 늘리지 않고 v384 모듈을 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v384-beechat.js : ① BeeChat 요청 탭 제거 · 친구 추가 숫자 배지 → 받은 친구 요청 화면 · 전화 다이얼로그 바텀시트
+                          (준비 중입니다 · 하단 탭 연락처·최근 기록·키패드·명함 좌우 스와이프 · 아래로 스와이프 닫기)
+                          · 한 줄 상태 메시지 여행 중 자동 「{국가} {도시} 여행 중」 + 숨김 토글
+                       ② 단체방/번개방 롱프레스 입장·삭제·나가기(+방장 방 삭제) · 방 안 ⋯ 나가기 · 대화방 맨 상단 검색창
+   · v384-promo.js   : ③ 강화 CONTACT_RES 외부 연락처 차단(우회 표기·전각숫자·+66/+84·인스타·오픈카톡·위챗·WhatsApp·LINE·링크,
+                          온라인:/deadline: 오탐 없음) + 운영자 전용 비공개 연락처 분리 저장(jb384_promo_private_v1)
+   · v384-flight.js  : ④ 기내 모니터 — 195개국 지도 재사용 100% 오프라인 · 자동 이륙 감지(8km 밖 + 200km/h) · [이륙했어요]
+                          · 대권항로 시간 추정 · 남은 시간/진행률/거리/GPS 보정됨·시간 추정 중 · 상공 국가 라벨 · 낮/밤 음영
+                          · GPS 자동 보정 · 탑승 전 지연·결항 오프라인 캐시 */
+(function v384Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v384-beechat.js', 'v384-promo.js', 'v384-flight.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v384-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

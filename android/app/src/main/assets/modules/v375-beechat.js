@@ -641,6 +641,7 @@
     var g = null;
     document.addEventListener('touchstart', function (ev) {
       try {
+        if (window.__v384DialSheet) { g = null; return; }   /* v384: 바텀시트 다이얼로그가 자체 스와이프를 처리 */
         if (!ev.touches || ev.touches.length !== 1) { g = null; return; }
         var dd = el('v374Dialer'); if (!dd) { g = null; return; }
         var t0 = ev.touches[0];
@@ -659,6 +660,7 @@
     }, { passive: true, capture: true });
     document.addEventListener('touchmove', function (ev) {
       try {
+        if (window.__v384DialSheet) return;
         if (!g || !ev.touches || ev.touches.length !== 1) return;
         var dd = el('v374Dialer'); if (!dd) return;
         var t0 = ev.touches[0]; var dx = t0.clientX - g.x, dy = t0.clientY - g.y;
@@ -678,6 +680,7 @@
     }, { passive: true, capture: true });
     document.addEventListener('touchend', function (ev) {
       try {
+        if (window.__v384DialSheet) { g = null; return; }
         if (!g) return;
         var gg = g; g = null;
         var dd = el('v374Dialer'); if (!dd) return;
