@@ -179,9 +179,16 @@
       }, function () { return { ok: false, status: 0, error: 'network' }; });
     } catch (e1) { return Promise.resolve({ ok: false, status: 0, error: 'network' }); }
   }
-  /* 404/405/501 + 본문 없음/라우트 없음 → not_deployed (실 오류 pin_invalid 등은 그대로) */
+  /* 워커 기본 헬스 응답 200 {"ok":true,"hasKey":true,"colo":...} → 미배포 라우트가 돌려주는 가짜 200 */
+  function isDefaultHealth(r) {
+    if (!r || !r.ok || !r.data || typeof r.data !== 'object') return false;
+    return r.data.hasKey === true && !('owner' in r.data) && !('shops' in r.data) && !('items' in r.data)
+      && !('booking' in r.data) && !('days' in r.data) && !('savedDays' in r.data) && !('scheduled' in r.data);
+  }
+  /* 404/405/501 + 본문 없음/라우트 없음 + 가짜 200 헬스 응답 → not_deployed (실 오류 pin_invalid 등은 그대로) */
   function isMissingRoute(r) {
-    if (!r || r.ok) return false;
+    if (!r) return false;
+    if (r.ok) return isDefaultHealth(r);
     if (r.status === 405 || r.status === 501) return true;
     if (r.status === 404) {
       if (!r.data) return true;
@@ -258,40 +265,41 @@
     if (p.roomId) {
       if (!isLive()) return Promise.resolve(localCreateSchedMsg(p));
       return httpJson('POST', ch3Base() + '/rooms/' + enc(p.roomId) + '/schedule', body).then(function (r) {
-        if (r.ok) { var sc = r.data.scheduled || (r.data.data && r.data.data.scheduled) || {}; return { ok: true, roomId: r.data.roomId || p.roomId, scheduled: sc, live: true }; }
-        if (shouldFallback(r)) return localCreateSchedMsg(p);
+        var sc = (r.ok && r.data) ? (r.data.scheduled || (r.data.data && r.data.data.scheduled)) : null;
+        if (sc && typeof sc === 'object') return { ok: true, roomId: r.data.roomId || p.roomId, scheduled: sc, live: true };
+        if (shouldFallback(r) || r.ok) { var lr = localCreateSchedMsg(p); lr.notDeployedFallback = true; return lr; }
         return r;
       });
     }
     body.targetUid = String(p.targetUid || '');
     if (!isLive()) return Promise.resolve(localCreateSchedMsg(p));
     return httpJson('POST', ch3Base() + '/schedule', body).then(function (r) {
-      if (r.ok) { var sc2 = r.data.scheduled || {}; return { ok: true, roomId: r.data.roomId || '', roomCreated: !!r.data.roomCreated, scheduled: sc2, live: true }; }
-      if (shouldFallback(r)) return localCreateSchedMsg(p);
+      if (r.ok && r.data && r.data.scheduled && typeof r.data.scheduled === 'object') { var sc2 = r.data.scheduled; return { ok: true, roomId: r.data.roomId || '', roomCreated: !!r.data.roomCreated, scheduled: sc2, live: true }; }
+      if (shouldFallback(r) || r.ok) { var lr2 = localCreateSchedMsg(p); lr2.notDeployedFallback = true; return lr2; }
       return r;
     });
   }
   function listScheduleMsgs() {
     if (!isLive()) return Promise.resolve(localListSchedMsgs(''));
     return httpJson('GET', ch3Base() + '/schedule').then(function (r) {
-      if (r.ok) { var items = r.data.items || []; return { ok: true, items: items, count: items.length, live: true }; }
-      if (shouldFallback(r)) return localListSchedMsgs('');
+      if (r.ok && r.data && Array.isArray(r.data.items)) { var items = r.data.items; return { ok: true, items: items, count: items.length, live: true }; }
+      if (shouldFallback(r) || r.ok) { var lr = localListSchedMsgs(''); lr.notDeployedFallback = true; return lr; }
       return r;
     });
   }
   function listRoomScheduleMsgs(roomId) {
     if (!isLive()) return Promise.resolve(localListSchedMsgs(roomId));
     return httpJson('GET', ch3Base() + '/rooms/' + enc(roomId) + '/schedule').then(function (r) {
-      if (r.ok) { var items = r.data.items || []; return { ok: true, roomId: roomId, items: items, count: items.length, live: true }; }
-      if (shouldFallback(r)) return localListSchedMsgs(roomId);
+      if (r.ok && r.data && Array.isArray(r.data.items)) { var items = r.data.items; return { ok: true, roomId: roomId, items: items, count: items.length, live: true }; }
+      if (shouldFallback(r) || r.ok) { var lr = localListSchedMsgs(roomId); lr.notDeployedFallback = true; return lr; }
       return r;
     });
   }
   function cancelScheduleMsg(id) {
     if (!isLive()) return Promise.resolve(localCancelSchedMsg(id));
     return httpJson('DELETE', ch3Base() + '/schedule/' + enc(id)).then(function (r) {
-      if (r.ok) return { ok: true, id: id, cancelled: r.data.cancelled !== false, live: true };
-      if (shouldFallback(r)) return localCancelSchedMsg(id);
+      if (r.ok && r.data && ('cancelled' in r.data || 'id' in r.data)) return { ok: true, id: id, cancelled: r.data.cancelled !== false, live: true };
+      if (shouldFallback(r) || r.ok) { var lr = localCancelSchedMsg(id); lr.notDeployedFallback = true; return lr; }
       return r;
     });
   }
@@ -321,7 +329,8 @@
         var arr = r.data.shops || r.data.items;
         if (arr.length) return { ok: true, shops: arr.map(function (x) { return pubShop(x); }), live: true };
       }
-      return { ok: true, shops: localShopsList(q), fallback: true, notDeployed: isMissingRoute(r) };
+      var nd = isMissingRoute(r) || !!(r && r.ok);
+      return { ok: true, shops: localShopsList(q), fallback: true, notDeployed: nd, notDeployedFallback: nd };
     });
   }
   function localGetSchedule(shopId, from, to) {
@@ -352,8 +361,8 @@
     if (!isLive()) return Promise.resolve(localGetSchedule(shopId, from, to));
     var url = WORKER_ROOT + '/owner/shops/' + enc(shopId) + '/schedule?from=' + enc(from || '') + '&to=' + enc(to || '');
     return httpJson('GET', url).then(function (r) {
-      if (r.ok) return { ok: true, shopId: r.data.shopId || shopId, name: r.data.name || '', category: r.data.category || '', city: r.data.city || '', tz: r.data.tz || '', couponText: r.data.couponText || '', status: r.data.status || 'active', from: r.data.from || from, to: r.data.to || to, days: r.data.days || [], updatedAt: r.data.updatedAt || nowMs(), live: true };
-      if (shouldFallback(r)) return localGetSchedule(shopId, from, to);
+      if (r.ok && r.data && Array.isArray(r.data.days)) return { ok: true, shopId: r.data.shopId || shopId, name: r.data.name || '', category: r.data.category || '', city: r.data.city || '', tz: r.data.tz || '', couponText: r.data.couponText || '', status: r.data.status || 'active', from: r.data.from || from, to: r.data.to || to, days: r.data.days, updatedAt: r.data.updatedAt || nowMs(), live: true };
+      if (shouldFallback(r) || r.ok) { var lr = localGetSchedule(shopId, from, to); lr.notDeployedFallback = true; return lr; }
       return r;
     });
   }
@@ -427,8 +436,8 @@
   function putSchedule(shopId, body) {
     if (!isLive()) return Promise.resolve(localPutSchedule(shopId, body));
     return httpJson('PUT', WORKER_ROOT + '/owner/shops/' + enc(shopId) + '/schedule', body).then(function (r) {
-      if (r.ok) return { ok: true, shopId: r.data.shopId || shopId, savedDays: r.data.savedDays || 0, days: r.data.days || [], live: true };
-      if (shouldFallback(r)) return localPutSchedule(shopId, body);
+      if (r.ok && r.data && (typeof r.data.savedDays === 'number' || Array.isArray(r.data.days))) return { ok: true, shopId: r.data.shopId || shopId, savedDays: r.data.savedDays || 0, days: r.data.days || [], live: true };
+      if (shouldFallback(r) || r.ok) { var lr = localPutSchedule(shopId, body); lr.notDeployedFallback = true; return lr; }
       return r;
     });
   }
@@ -487,8 +496,8 @@
   function createBooking(p) {
     if (!isLive()) return Promise.resolve(localBookingCreate(p));
     return httpJson('POST', WORKER_ROOT + '/bookings', p).then(function (r) {
-      if (r.ok) return { ok: true, booking: r.data.booking || {}, push: r.data.push || '', live: true };
-      if (shouldFallback(r)) return localBookingCreate(p);
+      if (r.ok && r.data && r.data.booking && typeof r.data.booking === 'object' && r.data.booking.bookingId) return { ok: true, booking: r.data.booking, push: r.data.push || '', live: true };
+      if (shouldFallback(r) || r.ok) { var lr = localBookingCreate(p); lr.notDeployedFallback = true; return lr; }
       return r;
     });
   }
@@ -497,8 +506,8 @@
     if (!isLive()) return Promise.resolve(localMine(q));
     var url = WORKER_ROOT + '/bookings/mine?status=' + enc(q.status || '') + '&limit=' + enc(q.limit || 20);
     return httpJson('GET', url).then(function (r) {
-      if (r.ok) { var items = r.data.items || []; return { ok: true, items: items, count: items.length, live: true }; }
-      if (shouldFallback(r)) return localMine(q);
+      if (r.ok && r.data && Array.isArray(r.data.items)) { var items = r.data.items; return { ok: true, items: items, count: items.length, live: true }; }
+      if (shouldFallback(r) || r.ok) { var lr = localMine(q); lr.notDeployedFallback = true; return lr; }
       return r;
     });
   }
@@ -527,8 +536,8 @@
     if (!isLive()) return Promise.resolve(localOwnerBookings(shopId, q));
     var url = WORKER_ROOT + '/owner/shops/' + enc(shopId) + '/bookings?date=' + enc(q.date || '') + '&status=' + enc(q.status || '') + '&limit=' + enc(q.limit || 50);
     return httpJson('GET', url).then(function (r) {
-      if (r.ok) { var items = r.data.items || []; return { ok: true, shopId: shopId, items: items, count: items.length, live: true }; }
-      if (shouldFallback(r)) return localOwnerBookings(shopId, q);
+      if (r.ok && r.data && Array.isArray(r.data.items)) { var items = r.data.items; return { ok: true, shopId: shopId, items: items, count: items.length, live: true }; }
+      if (shouldFallback(r) || r.ok) { var lr = localOwnerBookings(shopId, q); lr.notDeployedFallback = true; return lr; }
       return r;
     });
   }
@@ -561,8 +570,8 @@
     if (extra.message) body.message = String(extra.message).slice(0, 200);
     if (!isLive()) return Promise.resolve(localAction(id, body));
     return httpJson('POST', WORKER_ROOT + '/bookings/' + enc(id) + '/action', body).then(function (r) {
-      if (r.ok) return { ok: true, booking: r.data.booking || {}, push: r.data.push || '', live: true };
-      if (shouldFallback(r)) return localAction(id, body);
+      if (r.ok && r.data && r.data.booking && typeof r.data.booking === 'object' && r.data.booking.bookingId) return { ok: true, booking: r.data.booking, push: r.data.push || '', live: true };
+      if (shouldFallback(r) || r.ok) { var lr = localAction(id, body); lr.notDeployedFallback = true; return lr; }
       return r;
     });
   }
@@ -664,19 +673,19 @@
   function ownerClaim(code) {
     if (!isLive()) return Promise.resolve(localOwnerClaim(code));
     return httpJson('POST', WORKER_ROOT + '/owner/claim', { code: String(code || '') }).then(function (r) {
-      if (r.ok) return { ok: true, owner: true, shop: r.data.shop || null, live: true };
-      if (shouldFallback(r)) { var lr = localOwnerClaim(code); lr.notDeployedFallback = true; return lr; }
+      if (r.ok && r.data && r.data.shop && typeof r.data.shop === 'object') return { ok: true, owner: true, shop: r.data.shop, live: true };
+      if (shouldFallback(r) || r.ok) { var lr = localOwnerClaim(code); lr.notDeployedFallback = true; return lr; }
       return r;
     });
   }
   function ownerMe() {
     if (!isLive()) return Promise.resolve(localOwnerMe());
     return httpJson('GET', WORKER_ROOT + '/owner/me').then(function (r) {
-      if (r.ok) {
-        var shops = r.data.shops || [];
+      if (r.ok && r.data && typeof r.data.owner === 'boolean' && Array.isArray(r.data.shops)) {
+        var shops = r.data.shops;
         return { ok: true, owner: !!r.data.owner && shops.length > 0, shops: shops.map(function (x) { return pubShop(x); }), live: true };
       }
-      if (shouldFallback(r)) { var lr = localOwnerMe(); lr.notDeployedFallback = true; return lr; }
+      if (shouldFallback(r) || r.ok) { var lr = localOwnerMe(); lr.notDeployedFallback = true; return lr; }
       return r;
     });
   }
