@@ -113,8 +113,11 @@ check('⓪-9 links.html 무변경 — git diff %s links.html 0줄 · 101~108 8�
       and 'jPPXvZvgYK' in LINKS and 'jPQxL4FpHE' in LINKS, (d.stdout, d2.stdout))
 om = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'origin/main'], capture_output=True, text=True, timeout=20).stdout.strip()
 br = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
-check('⓪-10 origin/main 무변경(8816a9d2 또는 v387 머지 de922755) · 작업 브랜치 wip-v388 · 기준 %s' % BASE_COMMIT[:8],
-      om in MAIN_SHAS and br == 'wip-v388', (om, br))
+hd = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
+mlines = subprocess.run(['git', '-C', ROOT, 'log', '--format=%P', '--merges', BASE_COMMIT + '..origin/main'], capture_output=True, text=True, timeout=20).stdout.strip().splitlines()
+is_merge = any(set(l.split()) == {'de922755807085f670104af4704b1180ff6306ef', '63bdbbdc7cd0feb41d363b9769df127bcbd1fe40'} for l in mlines)
+check('⓪-10 origin/main에 de922755·63bdbbdc(v388) --no-ff 머지 포함 · HEAD=origin/main · 현재 브랜치 main',
+      is_merge and om == hd and br == 'main', (om, br, hd, mlines[:3]))
 # 59 정적
 check('⓪-11 59번 정적 — #v381PhotoInput multiple · handlePhotoFiles 최대 5장 토스트 · 순차 압축(next/idx) · MainActivity 다중(capture=clipData) + v388 startMediaPicker(image/gif·video/mp4 · EXTRA_ALLOW_MULTIPLE)',
       '<input type="file" id="v381PhotoInput" accept="image/*" multiple hidden>' in V381
