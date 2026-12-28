@@ -5090,6 +5090,20 @@ class MainActivity : Activity() {
             return true
         }
 
+        /* ---- v383 🛍️ 클룩 원터치 — 앱 안에서 자동 번역 없이 원문 그대로 (AID 150406)
+             · 기존 인앱 브라우저(showAppBrowser)의 자동 번역 ON 기본값은 그대로 두고,
+               클룩처럼 기계번역이 가격·예약 UI를 망가뜨리는 페이지에만 번역 OFF 로 연다 (v383-booking-klook) */
+        @JavascriptInterface
+        fun openInAppBrowserLangNoTr(url: String?, title: String?, targetLang: String?): Boolean {
+            val u = (url ?: "").trim()
+            val lu = u.take(8).lowercase(Locale.ROOT)
+            if (!lu.startsWith("http://") && !lu.startsWith("https://")) return false
+            val t = (title ?: "").trim()
+            val tl = (targetLang ?: "").trim()
+            ui.post { showAppBrowser(u, t, tl, false, true) }
+            return true
+        }
+
         /* ---- v311 🛍️ AI 쇼핑 링크 전용 인앱 브라우저 — ← 'AI 쇼핑으로' 버튼과 복귀 알림
              · 링크 화면에서 ← 한 번(또는 ✕)으로 닫으면 메인 페이지에 jb311AfterLinkReturn() 을 알려
                이전 AI 쇼핑 결과 카드 화면을 그대로 되살린다 */
@@ -9821,7 +9835,10 @@ class MainActivity : Activity() {
 
     private fun showAppBrowser(url: String, title: String, targetLang: String) { showAppBrowser(url, title, targetLang, false) }
 
-    private fun showAppBrowser(url: String, title: String, targetLang: String, shop: Boolean) {
+    private fun showAppBrowser(url: String, title: String, targetLang: String, shop: Boolean) { showAppBrowser(url, title, targetLang, shop, false) }
+
+    /* v383: noTranslate = true 면 이 페이지에서는 자동 번역을 켜지 않는다 (클룩 원터치 전용 · 일반 웹 기본값은 그대로 ON) */
+    private fun showAppBrowser(url: String, title: String, targetLang: String, shop: Boolean, noTranslate: Boolean) {
         try {
             closeAppBrowser()
             /* v365 (#16): targetSdk 36 예측형 뒤로 가기에서 KEYCODE_BACK 이 오지 않아 창이 통째로 닫히던 문제 -
@@ -9842,8 +9859,10 @@ class MainActivity : Activity() {
             }
             val wv = WebView(this)
             appBrowserWebView = wv
-            /* v365 (#15): 인앱 브라우저 웹 화면 전체(예약·제휴 도메인 포함) 기본 자동 번역 ON — v359 예약 도메인 예외 제거 */
-            var trOn = true
+            /* v365 (#15): 인앱 브라우저 웹 화면 전체(예약·제휴 도메인 포함) 기본 자동 번역 ON — v359 예약 도메인 예외 제거
+               v383: noTranslate(클룩 원터치)일 때만 OFF 로 시작 · 사용자가 🌐 버튼으로 직접 켜면 그때부터 번역 */
+            val trLockedOff = noTranslate
+            var trOn = !noTranslate
             var trTouched = false
             val trTl = v233TrLang(targetLang)
             val addrEdit = EditText(this).apply {
@@ -10046,7 +10065,7 @@ class MainActivity : Activity() {
                     try { if (!addrEdit.hasFocus()) addrEdit.setText(u ?: "") } catch (e: Exception) { }
                     /* v365 (#15): 사용자가 직접 토글하지 않았으면 어느 도메인이든 자동 번역 기본 ON 유지 */
                     try {
-                        if (!trTouched && !trOn) { trOn = true; v233PaintTr() }
+                        if (!trTouched && !trOn && !trLockedOff) { trOn = true; v233PaintTr() }
                     } catch (e: Exception) { }
                 }
 
@@ -10059,7 +10078,7 @@ class MainActivity : Activity() {
                     super.onPageFinished(view, u)
                     try { if (!addrEdit.hasFocus()) addrEdit.setText(u ?: "") } catch (e: Exception) { }
                     val su = (u ?: "").lowercase(Locale.ROOT)
-                    if (su.startsWith("http")) {
+                    if (su.startsWith("http") && !(trLockedOff && !trTouched)) {
                         try { wv.evaluateJavascript(v233TrScript(trOn, trTl), null) } catch (e: Exception) { }
                     }
                 }

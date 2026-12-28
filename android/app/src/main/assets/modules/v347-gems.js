@@ -644,3 +644,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v383-loader — index.html 스크립트 줄을 늘리지 않고 v383 모듈을 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v383-auto-booking-router.js : AI 대화 자동예약 라우터 (JBAutoBookingRouter — 공식 제휴사 TOP3·컨펌·POST /bookings · 클룩 원터치 · 무료 홍보 QR)
+   · v383-fixes.js               : 도크 1번 사진 번역 시트(카메라·앨범 → v178 사진 번역) · 도크 편집 열기
+   · v383-ai-chat.js             : AI 대화 화면(June bee 꿀벌 버튼 · 예시 칩 3개 · 음성/텍스트 · 클룩 [앱 안에서 바로 열기]) + 예약·투어 화면 마이크 힌트 + 여행지 첫 입력 1회성 팁 */
+(function v383Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v383-auto-booking-router.js', 'v383-fixes.js', 'v383-ai-chat.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v383-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

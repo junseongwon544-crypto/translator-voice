@@ -243,13 +243,18 @@
     return true;
   }
   function dockAiChat() {
-    /* v379 정책: 개인 키 있으면 허용 · 무료 즉시 차단 · PRO/프리미엄 첫 3일 체험 · 그 뒤 고정 팝업 */
+    /* v383: 도크 꿀벌 = 「AI 대화」(예약·투어 음성 대화) 전용 창 — AI 튜터(#v265CallBtn · v379 가드)와 분리.
+       AI 대화 모듈이 없을 때만 예전 AI 튜터 흐름으로 조용히 되돌아간다. */
+    haptic('tap');
+    try {
+      if (window.jb383AiChat && typeof window.jb383AiChat.open === 'function') return window.jb383AiChat.open();
+    } catch (e383) { }
+    /* 폴백(v379 정책): 개인 키 있으면 허용 · 무료 즉시 차단 · PRO/프리미엄 첫 3일 체험 · 그 뒤 고정 팝업 */
     try {
       if (window.jb379Tutor && typeof window.jb379Tutor.guard === 'function') {
         if (!window.jb379Tutor.guard()) { haptic('tap'); return false; }
       }
     } catch (e0) { }
-    haptic('tap');
     try { if (window.jb265 && typeof window.jb265.callOpen === 'function') return window.jb265.callOpen(); } catch (e1) { }
     try { var c = el('v265CallBtn'); if (c && c.click) { c.click(); return true; } } catch (e2) { }
     return false;
@@ -381,12 +386,17 @@
   function onDocClick(ev) {
     try {
       var tg = ev && ev.target; if (!tg || !tg.closest) return;
+      /* v383: 도크를 꾹 누르면 편집 창이 열리고, 손을 뗄 때 생기는 click 은 v311 이 무시한다 */
+      try { if (Date.now() < (Number(window.__v311DockSuppressUntil) || 0)) return; } catch (eSup) { }
       var b = tg.closest('[data-v269-run]');
       if (b && b.closest && b.closest('#v269QuickRow')) {
         var run = String(b.getAttribute('data-v269-run') || '');
-        if (run === 'translate' || run === 'aiChat' || run === 'lens') {
+        if (run === 'photoTr' || run === 'translate' || run === 'aiChat' || run === 'lens') {
           try { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (e0) { }
-          if (run === 'translate') dockTranslate();
+          if (run === 'photoTr' || run === 'translate') {
+            try { if (window.jb383Fixes && typeof window.jb383Fixes.openPhoto === 'function') { if (window.jb383Fixes.openPhoto()) return; } } catch (ePh) { }
+            dockTranslate();
+          }
           else if (run === 'aiChat') dockAiChat();
           else dockLens();
           return;
@@ -414,7 +424,7 @@
       /* 이미 이번 도크(sig)에 아이콘·＋ 슬롯을 다 맞췄으면 350ms 마다 같은 일을 반복하지 않는다 */
       var sig = String(row.getAttribute('data-v311-sig') || '');
       var bee = row.querySelector('[data-v269-run="aiChat"] .v269qico[data-v380-ico="bee"]');
-      var tr = row.querySelector('[data-v269-run="translate"] .v269qico[data-v380-ico="1"]');
+      var tr = row.querySelector('[data-v269-run="photoTr"] .v269qico[data-v380-ico="cam"]');
       var plus = row.querySelector('#v380DockPlus[data-v380-ico="plus"]');
       if (sig && bee && tr && plus && row.getAttribute('data-v380-decorated') === sig) return;
       dockDecorate();
