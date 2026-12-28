@@ -1190,14 +1190,22 @@
     /* ---- local_booking ---- */
     var shops = normalizeShopList(ctx.shops);
     var sectionLabel = conditions.section || conditions.klookKeyword || '예약';
-    if (!shops.length) {
-      var fb = buildKlookAction({ conditions: conditions, text: parsed.text });
+    /* v389 추가(원준성 님 확정): 자동 예약 → 클룩(AID 150406) 검색 제휴 링크 폴백
+       1순위 직접 제휴 가게가 0건이거나 미입점 지역이면 도시+키워드가 담긴 클룩 검색 제휴 링크 카드를 즉시 노출한다. */
+    var KLOOK_FALLBACK_GUIDE = '아직 이 지역에 직접 제휴 가게가 없어요. 대신 클룩에서 바로 찾아보실 수 있어요.';
+    var KLOOK_FALLBACK_SPEECH = '아직 이 지역에 직접 제휴 가게가 없어요. 대신 클룩에서 바로 찾아보실 수 있게 열어 드릴게요.';
+    function noShopsResult(fb) {
+      if (fb) { fb.fallbackGuide = KLOOK_FALLBACK_GUIDE; fb.fallbackSpeech = KLOOK_FALLBACK_SPEECH; fb.title = '클룩에서 바로 찾아보기'; }
       return {
         ok: true, intent: 'local_booking', stage: 'no_shops', conditions: conditions,
-        reply: '지금은 등록된 공식 제휴 업체가 없어요. 클룩에서 ' + fb.keyword + '을(를) 찾아볼까요?',
-        fallbackKlook: fb, actions: [fb], candidates: [],
+        reply: KLOOK_FALLBACK_SPEECH,
+        fallbackKlook: fb, actions: [fb], candidates: [], count: 0,
         context: { stage: 'no_shops', conditions: conditions, pending: null }
       };
+    }
+    if (!shops.length) {
+      var fb = buildKlookAction({ conditions: conditions, text: parsed.text });
+      return noShopsResult(fb);
     }
 
     var rank = rankShops({
@@ -1208,6 +1216,26 @@
     });
 
     if (!rank.recommendation) {
+      /* v389 추가: 조건(도시·지역·키워드/종목)에 맞는 직접 제휴 가게가 0건 → 클룩 검색 제휴 링크 폴백 카드
+         (단, 조건에 맞는 가게는 있지만 빈 시간이 없는 경우는 기존 no_availability 유지) */
+      var condMatched = 0;
+      if (rank.count) condMatched = rank.count;
+      else if (shops.length) {
+        for (var ci = 0; ci < shops.length; ci++) {
+          var cs = shops[ci]; if (!cs || !isPartnerShop(cs) || (cs.status && cs.status !== 'active')) continue;
+          var cSec = resolveShopSection(cs, conditions.sectionKey || null);
+          if (!shopSupportsSection(cs, conditions.sectionKey || null, cSec)) continue;
+          if (conditions.regionKey && !(regionMatchLevel(cs, conditions.regionKey, false) || regionMatchLevel(cs, conditions.regionKey, true))) continue;
+          condMatched++;
+        }
+      }
+      if (!condMatched) {
+        var fbRegion = conditions.region || conditions.regionKey || '';
+        var fbCond = { region: conditions.region || null, section: conditions.section || null, date: conditions.date || null, time: conditions.time || null, partySize: conditions.partySize || null };
+        var fb2 = buildKlookAction({ conditions: fbCond, text: parsed.text });
+        if (!fb2.region && fbRegion) fb2.region = fbRegion;
+        return noShopsResult(fb2);
+      }
       return {
         ok: true, intent: 'local_booking', stage: 'no_availability', conditions: conditions,
         reply: '요청하신 조건에 예약 가능한 빈 시간이 없어요. 날짜나 시간대를 바꿔서 다시 말씀해 주세요.',

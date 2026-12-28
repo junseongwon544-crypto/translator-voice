@@ -741,11 +741,15 @@
     try{ if(window.JB_APP_TOKEN) h['X-JB-App-Token'] = window.JB_APP_TOKEN; }catch(e0){}
     return h;
   }
-  function airPush(){
+  function airPush(kind){
+    /* v389 추가확정4: QR 탭 밀어 보내기는 kind:'qr' · 명함 탭 밀어 보내기는 kind:'card' (수신 화면 팝업 구분용) */
+    var kd = (kind === 'card') ? 'card' : 'qr';
     try{
       if(apiBase()){
         try{
-          fetch(apiBase() + '/airdrop/push', { method:'POST', headers: airHeaders(), body: JSON.stringify({ card: (function(){ try{ var p = (window.jb358Card && typeof window.jb358Card.airPayload === 'function') ? window.jb358Card.airPayload() : null; if(p) return p; }catch(eP){} return { nickname: (ch3state() && ch3state().profile && ch3state().profile.nickname) || '', country: (ch3state() && ch3state().profile && ch3state().profile.country) || '' }; })(), ttlSec: 60 }) }).catch(function(){});
+          var payload = (function(){ try{ var p = (window.jb358Card && typeof window.jb358Card.airPayload === 'function') ? window.jb358Card.airPayload() : null; if(p) return p; }catch(eP){} return { nickname: (ch3state() && ch3state().profile && ch3state().profile.nickname) || '', country: (ch3state() && ch3state().profile && ch3state().profile.country) || '' }; })();
+          try{ if(payload && typeof payload === 'object') payload.kind = kd; }catch(eK){}
+          fetch(apiBase() + '/airdrop/push', { method:'POST', headers: airHeaders(), body: JSON.stringify({ kind: kd, card: payload, ttlSec: 60 }) }).catch(function(){});
         }catch(eF){}
       }
     }catch(e){}
@@ -897,7 +901,7 @@
         '<p class="v347airHint" id="v347AirHint"></p>';
       main.appendChild(card);
       var pushB = byId('v347AirPushBtn'), pullB = byId('v347AirPullBtn');
-      pushB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} airPush(); });
+      pushB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e0){} airPush('qr'); });
       pullB.addEventListener('click', function(ev){ try{ ev.preventDefault(); ev.stopPropagation(); }catch(e1){} airPull(); });
       var headB = byId('v347AirHead');
       if(headB){
@@ -932,7 +936,7 @@
           return;
         }
         if(Math.abs(dy) < 44 || Math.abs(dx) > Math.abs(dy)) return;
-        if(dy < 0) airPush(); else airPull();
+        if(dy < 0) airPush('qr'); else airPull();
       });
       card.addEventListener('pointercancel', function(){ g = null; try{ card.classList.remove('dragup', 'dragdown'); }catch(e4){} });
       paintAirCard();

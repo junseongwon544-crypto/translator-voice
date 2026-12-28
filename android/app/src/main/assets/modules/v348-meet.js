@@ -94,6 +94,26 @@
     genderMale: { ko: '👨 남성만', en: '👨 Men only', ja: '👨 男性のみ', zh: '👨 仅男性', th: '👨 เฉพาะผู้ชาย', vi: '👨 Chỉ nam', es: '👨 Solo hombres' },
     genderFOnly: { ko: '여성 전용 방이에요', en: 'Women-only room', ja: '女性専用の部屋です', zh: '仅限女性的房间', th: 'ห้องสำหรับผู้หญิงเท่านั้น', vi: 'Phòng chỉ dành cho nữ', es: 'Sala solo para mujeres' },
     genderMOnly: { ko: '남성 전용 방이에요', en: 'Men-only room', ja: '男性専用の部屋です', zh: '仅限男性的房间', th: 'ห้องสำหรับผู้ชายเท่านั้น', vi: 'Phòng chỉ dành cho nam', es: 'Sala solo para hombres' },
+    /* v389 58-2 후속: 여성 전용 방 0원 검증 MVP — 규칙 동의 체크 + 입장 신청 → 방장 수락/거절 + 허위 기재 신고 안내 */
+    gfRule: { ko: '여성 전용 방입니다. 나는 여성이며, 남성의 위장 입장·허위 기재는 신고·이용 제한될 수 있다는 규칙에 동의해요.', en: 'Women-only room. I am a woman and I agree that men pretending to be women or false information may be reported and restricted.', ja: '女性専用ルームです。私は女性であり、男性のなりすまし入室・虚偽の記載は通報・利用制限される場合があることに同意します。', zh: '这是女性专用房间。我确认自己是女性，并同意男性假扮进入或虚假填写可被举报并限制使用。', th: 'ห้องสำหรับผู้หญิงเท่านั้น ฉันเป็นผู้หญิงและยอมรับว่าการให้ชายแอบอ้างเข้าหรือกรอกข้อมูลเท็จอาจถูก報告และถูกจำกัดการใช้งาน', vi: 'Phòng chỉ dành cho nữ. Tôi là nữ và đồng ý rằng nam giới giả mạo vào phòng hoặc khai thông tin sai có thể bị báo cáo và hạn chế sử dụng.', es: 'Sala solo para mujeres. Soy mujer y acepto que un hombre que se haga pasar por mujer o dé información falsa puede ser reportado y restringido.' },
+    gfRuleNeed: { ko: '여성 전용 방 규칙에 먼저 동의해 주세요', en: 'Please agree to the women-only room rules first', ja: '女性専用ルームのルールに先に同意してください', zh: '请先同意女性专用房间的规则', th: 'โปรดยอมรับกฎห้องสำหรับผู้หญิงก่อน', vi: 'Hãy đồng ý quy tắc phòng chỉ dành cho nữ trước', es: 'Acepta primero las reglas de la sala solo para mujeres' },
+    gfEntryTitle: { ko: '여성 전용 방 입장', en: 'Enter women-only room', ja: '女性専用ルームに参加', zh: '进入女性专用房间', th: 'เข้าห้องสำหรับผู้หญิง', vi: 'Vào phòng chỉ dành cho nữ', es: 'Entrar a sala solo para mujeres' },
+    gfEntryAgree: { ko: '나는 여성이며, 위장·허위 기재는 신고될 수 있음을 확인하고 규칙에 동의해요', en: 'I confirm I am a woman and agree that impersonation or false information may be reported', ja: '私は女性であり、なりすまし・虚偽記載は通報される場合があることを確認してルールに同意します', zh: '我确认自己是女性，并同意假扮或虚假填写可被举报', th: 'ฉันยืนยันว่าเป็นผู้หญิงและยอมรับว่าการแอบอ้างหรือข้อมูลเท็จอาจถูก報告ได้', vi: 'Tôi xác nhận mình là nữ và đồng ý việc giả mạo hoặc khai sai có thể bị báo cáo', es: 'Confirmo que soy mujer y acepto que la suplantación o la información falsa puede ser reportada' },
+    gfOnlyWomen: { ko: '여성 전용 방이에요 · 프로필의 성별이 여성으로 되어 있어야 입장 신청할 수 있어요', en: 'Women-only room · your profile gender must be set to female to request entry', ja: '女性専用ルームです · プロフィールの性別を女性に設定している必要があります', zh: '仅限女性的房间 · 个人资料性别需设为女性才能申请进入', th: 'ห้องสำหรับผู้หญิงเท่านั้น · โปรไฟล์ต้องระบุเพศหญิงจึงจะขอเข้าห้องได้', vi: 'Phòng chỉ dành cho nữ · hồ sơ của bạn phải đặt giới tính nữ mới xin vào được', es: 'Sala solo para mujeres · tu perfil debe tener género femenino para solicitar entrada' },
+    gfReport: { ko: '허위 기재 신고 안내 · 남성이 여성으로 위장해 입장한 것으로 보이면 상대 아바타를 길게 눌러 🚩 신고하면 운영자가 확인해 이용을 제한해요. 신고 내용은 비공개로 처리돼요.', en: 'Report notice · If a man appears to have entered as a woman, long-press the avatar and tap 🚩 Report; operators review it and restrict use. Reports stay private.', ja: '虚偽報告のご案内 · 男性が女性を装って入室したと思われる場合は、アバターを長押しして🚩通報すると運営者が確認して利用制限します。', zh: '虚假填写举报说明 · 若发现有人假扮女性进入，长按对方头像点 🚩 举报，运营人员会核实并限制使用。', th: 'แจ้งเตือนการรายงานข้อมูลเท็จ · หากพบว่าชายแอบอ้างเป็นหญิงเข้ามา ให้กดค้างที่อวาตาร์แล้วแตะ 🚩 รายงาน ผู้ดูแลจะตรวจสอบและจำกัดการใช้งาน', vi: 'Hướng dẫn báo cáo · Nếu thấy nam giới giả làm nữ vào phòng, hãy nhấn giữ ảnh đại diện và bấm 🚩 Báo cáo để quản trị viên kiểm tra và hạn chế.', es: 'Aviso de reporte · Si un hombre parece haber entrado como mujer, mantén pulsado el avatar y toca 🚩 Reportar; los operadores lo revisan y restringen el uso.' },
+    gfReqBtn: { ko: '입장 신청', en: 'Request to enter', ja: '参加申請', zh: '申请进入', th: 'ขอเข้าห้อง', vi: 'Xin vào phòng', es: 'Solicitar entrada' },
+    gfWaitTitle: { ko: '입장 신청 완료', en: 'Entry requested', ja: '参加申請を送信しました', zh: '已提交进入申请', th: 'ส่งคำขอเข้าห้องแล้ว', vi: 'Đã gửi yêu cầu vào phòng', es: 'Solicitud enviada' },
+    gfWaitMsg: { ko: '방장에게 입장 신청을 보냈어요 · 방장이 수락하면 입장할 수 있어요. 수락 확인을 누르면 바로 확인해요.', en: 'Sent your entry request to the host · you can enter once the host accepts. Tap Check to refresh.', ja: '主催者に参加申請を送りました · 承認されると入室できます。「承認を確認」を押すとすぐ確認します。', zh: '已向房主发送进入申请 · 房主接受后即可进入。点「查看是否接受」可立即确认。', th: 'ส่งคำขอเข้าห้องถึงเจ้าของห้องแล้ว · เมื่อเจ้าของห้องยอมรับจะเข้าห้องได้ กดตรวจสอบเพื่ออัปเดต', vi: 'Đã gửi yêu cầu đến chủ phòng · chủ phòng chấp nhận là vào được. Bấm kiểm tra để xem ngay.', es: 'Enviaste la solicitud al anfitrión · podrás entrar cuando la acepte. Toca Comprobar para ver si ya la aceptó.' },
+    gfCancelReq: { ko: '신청 취소', en: 'Cancel request', ja: '申請を取り下げる', zh: '取消申请', th: 'ยกเลิกคำขอ', vi: 'Hủy yêu cầu', es: 'Cancelar solicitud' },
+    gfCheck: { ko: '수락 확인', en: 'Check status', ja: '承認を確認', zh: '查看是否接受', th: 'ตรวจสอบสถานะ', vi: 'Kiểm tra trạng thái', es: 'Comprobar estado' },
+    gfRejected: { ko: '방장이 입장 신청을 거절했어요 · 다시 신청할 수 있어요', en: 'The host declined your entry request · you can request again', ja: '主催者が参加申請を拒否しました · もう一度申請できます', zh: '房主拒绝了进入申请 · 可以再次申请', th: 'เจ้าของห้องปฏิเสธคำขอ · สามารถขอใหม่ได้', vi: 'Chủ phòng đã từ chối · bạn có thể xin lại', es: 'El anfitrión rechazó tu solicitud · puedes solicitar de nuevo' },
+    gfReAgain: { ko: '다시 신청', en: 'Request again', ja: 'もう一度申請', zh: '再次申请', th: 'ขออีกครั้ง', vi: 'Xin lại', es: 'Solicitar de nuevo' },
+    gfHostTitle: { ko: '입장 신청 관리 (방장)', en: 'Entry requests (host)', ja: '参加申請の管理（主催者）', zh: '进入申请管理（房主）', th: 'จัดการคำขอเข้าห้อง (เจ้าของห้อง)', vi: 'Quản lý yêu cầu vào phòng (chủ phòng)', es: 'Solicitudes de entrada (anfitrión)' },
+    gfHostNone: { ko: '아직 입장 신청이 없어요', en: 'No entry requests yet', ja: '参加申請はまだありません', zh: '还没有进入申请', th: 'ยังไม่มีคำขอเข้าห้อง', vi: 'Chưa có yêu cầu vào phòng', es: 'Aún no hay solicitudes' },
+    gfApprove: { ko: '수락', en: 'Accept', ja: '承認', zh: '接受', th: 'ยอมรับ', vi: 'Chấp nhận', es: 'Aceptar' },
+    gfReject: { ko: '거절', en: 'Decline', ja: '拒否', zh: '拒绝', th: 'ปฏิเสธ', vi: 'Từ chối', es: 'Rechazar' },
+    gfReqSent: { ko: '방장에게 입장 신청을 보냈어요', en: 'Entry request sent to the host', ja: '主催者に参加申請を送りました', zh: '已向房主发送进入申请', th: 'ส่งคำขอเข้าห้องถึงเจ้าของห้องแล้ว', vi: 'Đã gửi yêu cầu đến chủ phòng', es: 'Solicitud enviada al anfitrión' },
+    gfHostBar: { ko: '입장 신청 {n}명 · 눌러서 수락/거절', en: '{n} entry request(s) · tap to accept/decline', ja: '参加申請 {n}件 · タップして承認/拒否', zh: '进入申请 {n}人 · 点击接受/拒绝', th: 'คำขอเข้าห้อง {n} รายการ · แตะเพื่อยอมรับ/ปฏิเสธ', vi: '{n} yêu cầu vào phòng · chạm để chấp nhận/từ chối', es: '{n} solicitud(es) · toca para aceptar/rechazar' },
     createTitle: { ko: '새 방 만들기', en: 'Create a room', ja: '部屋を作る', zh: '新建房间', th: 'สร้างห้อง', vi: 'Tạo phòng', es: 'Crear sala' },
     fTitle: { ko: '방 제목 (예: 오늘 저녁 카오산 같이 걸어요)', en: 'Room title (e.g. Khaosan walk tonight)', ja: '部屋のタイトル（例：今夜カオサンを歩こう）', zh: '房间标题（例：今晚一起逛考山路）', th: 'ชื่อห้อง (เช่น ค่ำนี้เดินข้าวสารกัน)', vi: 'Tiêu đề phòng (vd: Tối nay dạo Khaosan)', es: 'Título (ej. paseo por Khaosan)' },
     fPlace: { ko: '📍 모임 장소 (예: 카오산 로드 맥도날드 앞)', en: '📍 Meeting place (e.g. Khaosan Rd McDonald\'s)', ja: '📍 集合場所（例：カオサン通りマクドナルド前）', zh: '📍 集合地点（例：考山路麦当劳前）', th: '📍 สถานที่นัด (เช่น หน้าฟาสต์ฟู้ดถนนข้าวสาร)', vi: '📍 Điểm hẹn (vd: trước McDonald\'s Khaosan)', es: '📍 Lugar de encuentro (ej. Khaosan Rd)' },
@@ -601,6 +621,8 @@
         '<button type="button" class="v348shChip" data-v348="cGf" data-gf="all" aria-pressed="false">' + esc(t('genderAll')) + '</button>' +
         '<button type="button" class="v348shChip" data-v348="cGf" data-gf="female" aria-pressed="false">' + esc(t('genderFemale')) + '</button>' +
         '</div></div>';
+      /* v389 58-2 후속: 여성만 선택 시 규칙 동의 체크 표시 */
+      h2 += '<div id="v348GfRuleWrap" class="v348shField" style="display:none"><label style="display:flex;gap:7px;align-items:flex-start;font-size:11.5px;font-weight:800;line-height:1.45"><input type="checkbox" id="v348Cgfr" style="flex:none;margin-top:2px"' + (d.gfr ? ' checked' : '') + '><span>' + esc(t('gfRule')) + '</span></label></div>';
       h2 += '<div class="v348shNote">' + esc(t('dailyHint')) + ' · ' + esc(t(ck === 'flash' ? 'ttlFlash' : 'ttlMeet')) + '</div>';
       h2 += '<div class="v348shDis">' + esc(t('disclaimer')) + '</div>';
       h2 += '<label class="v348shAck"><input type="checkbox" id="v348Cack"' + (d.ack ? ' checked' : '') + '><span>' + esc(t('ackText')) + '</span></label>';
@@ -636,6 +658,48 @@
         '<button type="button" class="v348shBtn pri" id="v348Aok" data-v348="ackOk" disabled>' + esc(t('enterBtn')) + '</button></div>';
       return h4;
     }
+    /* v389 58-2 후속: 여성 전용 방 — 규칙 동의 + 입장 신청 */
+    if (kind === 'femEntry') {
+      var fe = S.sheetD || {}; var meF = meetProf(); var isF = (String(meF.g || '') === 'female');
+      var h5 = shHead(t('gfEntryTitle'), 'lock');
+      h5 += '<div style="font-size:14px;font-weight:900;margin:0 0 8px;word-break:break-word">' + esc(fe.title || '') + '</div>';
+      h5 += '<div class="v348shDis">' + esc(t('gfRule')) + '</div>';
+      h5 += '<div class="v348shDis" style="margin-top:6px">' + esc(t('gfReport')) + '</div>';
+      if (!isF) h5 += '<div class="v348shErr" id="v348FeErr">' + esc(t('gfOnlyWomen')) + '</div>';
+      else h5 += '<label class="v348shAck"><input type="checkbox" id="v348FeAck"><span>' + esc(t('gfEntryAgree')) + '</span></label><div class="v348shErr" id="v348FeErr"></div>';
+      h5 += '<div class="v348shBtns"><button type="button" class="v348shBtn" data-v348="sheetClose">' + esc(t('cancel')) + '</button>' +
+        (isF ? '<button type="button" class="v348shBtn pri" id="v348FeOk" data-v348="femReq">' + esc(t('gfReqBtn')) + '</button>' : '') + '</div>';
+      return h5;
+    }
+    if (kind === 'femWait') {
+      var fw = S.sheetD || {};
+      var h6 = shHead(t('gfWaitTitle'), 'lock');
+      h6 += '<div style="font-size:14px;font-weight:900;margin:0 0 8px;word-break:break-word">' + esc(fw.title || '') + '</div>';
+      if (fw.rejected) {
+        h6 += '<div class="v348shDis" style="color:#B91C1C">' + esc(t('gfRejected')) + '</div>';
+        h6 += '<div class="v348shBtns"><button type="button" class="v348shBtn" data-v348="sheetClose">' + esc(t('close')) + '</button>' +
+          '<button type="button" class="v348shBtn pri" data-v348="femReapply">' + esc(t('gfReAgain')) + '</button></div>';
+      } else {
+        h6 += '<div class="v348shDis">' + esc(t('gfWaitMsg')) + '</div>';
+        h6 += '<div class="v348shDis" style="margin-top:6px">' + esc(t('gfReport')) + '</div>';
+        h6 += '<div class="v348shBtns"><button type="button" class="v348shBtn" data-v348="femCancelReq">' + esc(t('gfCancelReq')) + '</button>' +
+          '<button type="button" class="v348shBtn pri" data-v348="femCheck">' + esc(t('gfCheck')) + '</button></div>';
+      }
+      return h6;
+    }
+    if (kind === 'femHost') {
+      var h7 = shHead(t('gfHostTitle'), 'users'); var st7 = femLoad(); var pend7 = st7.pending[String(S.rid || '')] || {};
+      var ks = []; for (var k7 in pend7) if (Object.prototype.hasOwnProperty.call(pend7, k7)) ks.push(k7);
+      if (!ks.length) h7 += '<div class="v348shDis">' + esc(t('gfHostNone')) + '</div>';
+      for (var q7 = 0; q7 < ks.length; q7++) {
+        var u7 = ks[q7]; var p7 = pend7[u7] || {};
+        h7 += '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.2)"><b style="flex:1;font-size:13px;font-weight:900">' + esc(p7.nick || u7) + '</b>' +
+          '<button type="button" class="v348shBtn" data-v348="femReject" data-uid="' + esc(u7) + '">' + esc(t('gfReject')) + '</button>' +
+          '<button type="button" class="v348shBtn pri" style="width:auto;padding:0 12px" data-v348="femApprove" data-uid="' + esc(u7) + '">' + esc(t('gfApprove')) + '</button></div>';
+      }
+      h7 += '<div class="v348shBtns"><button type="button" class="v348shBtn" data-v348="sheetClose">' + esc(t('close')) + '</button></div>';
+      return h7;
+    }
     return '';
   }
   function paintCreateChips() {
@@ -649,6 +713,8 @@
       gfs[i].className = 'v348shChip' + (onGf ? ' on' : '');
       gfs[i].setAttribute('aria-pressed', onGf ? 'true' : 'false');
     }
+    /* v389 58-2 후속: 여성만 선택 시 규칙 동의 체크 표시 */
+    var rw = byId('v348GfRuleWrap'); if (rw) rw.style.display = (gfCur === 'female') ? '' : 'none';
     /* v379: 폼 안 [동행|번개] 토글을 없앴으므로 칠할 칩도 없다 */
   }
   function paintProfAv() { var box = byId('v348Pav'); if (box) box.innerHTML = avHtml(S.profAv); }
@@ -656,7 +722,8 @@
     var g = function (id) { var e = byId(id); return e ? String(e.value || '') : ''; };
     var ck = byId('v348Cack');
     var d = S.sheetD || {};
-    return { title: g('v348Ct'), place: g('v348Cpl'), meetAt: g('v348Cat'), date: g('v348Cdate'), time: g('v348Ctime'), from: g('v348Cfrom'), to: g('v348Cto'), people: g('v348Cpc'), cost: g('v348Ccost'), gf: (d.gf === 'female' ? 'female' : 'all'), kind: d.kind === 'flash' ? 'flash' : 'meet', ack: !!(ck && ck.checked) };
+    var gfrEl = byId('v348Cgfr');
+    return { title: g('v348Ct'), place: g('v348Cpl'), meetAt: g('v348Cat'), date: g('v348Cdate'), time: g('v348Ctime'), from: g('v348Cfrom'), to: g('v348Cto'), people: g('v348Cpc'), cost: g('v348Ccost'), gf: (d.gf === 'female' ? 'female' : 'all'), gfr: !!(gfrEl && gfrEl.checked), kind: d.kind === 'flash' ? 'flash' : 'meet', ack: !!(ck && ck.checked) };
   }
   function openCreateSheet(kind) {
     if (!S.city) { if (kind) S.pendingCreateKind = kind; openSheet('city'); return; }
@@ -699,6 +766,7 @@
       meetAtV = (fromV === toV ? fromV : (fromV + ' ~ ' + toV)).slice(0, 40);
     }
     if (!d.ack) { toast(t('ackText')); return; }
+    if (d.gf === 'female' && !d.gfr) { if (err) err.textContent = t('gfRuleNeed'); toast(t('gfRuleNeed')); return; }
     if (d.gf !== 'all' && me.g !== d.gf) {
       toast(t(d.gf === 'female' ? 'genderFOnly' : 'genderMOnly'));
       S.createDraft = d; S.returnToCreate = true;
@@ -771,6 +839,8 @@
       '<button type="button" class="v348rhbtn danger" id="v348MrClose" data-v348="closeRoom" style="display:none">' + esc(t('closeRoom')) + '</button>' +
       '</div>' +
       '<div class="v348banner">' + esc(t('rule')) + '</div>' +
+      /* v389 58-2 후속: 방장에게 온 여성 전용 방 입장 신청 바 */
+      '<div class="v348banner" id="v348FemBar" hidden></div>' +
       '<div class="v348msgs" id="v348Msgs"></div>' +
       '<div class="v348composer"><textarea id="v348Mi" rows="1" maxlength="300" placeholder="' + esc(t('msgPh')) + '"></textarea>' +
       '<button type="button" class="v348send" id="v348SendBtn" data-v348="send">' + esc(t('send')) + '</button></div>' +
@@ -810,6 +880,7 @@
       trBtn.textContent = '🌐 ' + t('autoTr') + ' ' + (on ? 'ON' : 'OFF');
       trBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+    try { updateFemBar(); } catch (eFb) { }
   }
   function fmtHHMM(ts) { var d = new Date(Number(ts) || Date.now()); var p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()); }
 
@@ -1066,8 +1137,77 @@
     S.rid = ''; S.room = null; S.msgs = []; S.seen = {}; S.pending = {}; S.dead = false; S.conn = 'idle';
     repaintBox();
   }
+  /* ===== v389 58-2 후속: 여성 전용 방 0원 검증 MVP (클라이언트 안전 상태) ===== */
+  var LS_FEM = 'jb389_female_entry_v1';
+  function femLoad() { var o = null; try { o = JSON.parse(localStorage.getItem(LS_FEM) || 'null'); } catch (e) { o = null; } if (!o || typeof o !== 'object') o = {}; if (!o.pending || typeof o.pending !== 'object') o.pending = {}; if (!o.approved || typeof o.approved !== 'object') o.approved = {}; if (!o.rejected || typeof o.rejected !== 'object') o.rejected = {}; return o; }
+  function femSave(o) { try { localStorage.setItem(LS_FEM, JSON.stringify(o)); } catch (e) { } }
+  function femArr(o, kind, rid) { var a = o[kind][rid]; return Array.isArray(a) ? a : []; }
+  function femIsHost(r) { try { var me = meetProf(); var r2 = r || S.room || {}; if (!me || !me.uid) return false; var uid = String(r2.uid || r2.ownerUid || r2.hostUid || ''); if (uid && uid === String(me.uid)) return true; if (r2.ah && me.ah && String(r2.ah) === String(me.ah)) return true; } catch (e) { } return false; }
+  function femFindRoom(id) { for (var i = 0; i < S.rooms.length; i++) if (S.rooms[i] && S.rooms[i].id === id) return S.rooms[i]; return null; }
+  function openFemaleEntry(r) {
+    if (!r || !r.id) return;
+    var me = meetProf(); var st = femLoad(); var rid = String(r.id); var uid = String(me.uid || '');
+    var pend = st.pending[rid] || {};
+    var appr = femArr(st, 'approved', rid), rej = femArr(st, 'rejected', rid);
+    S.sheetD = { id: rid, title: r.title || '', uid: r.uid || r.ownerUid || r.ah || '', host: femIsHost(r) };
+    if (appr.indexOf(uid) >= 0 || femIsHost(r)) { ackAdd(rid); closeSheet(); doOpenRoom(rid); return; }
+    if (pend[uid]) { S.sheetD.pending = true; S.sheetD.rejected = false; openSheet('femWait'); return; }
+    if (rej.indexOf(uid) >= 0) { S.sheetD.pending = false; S.sheetD.rejected = true; openSheet('femWait'); return; }
+    openSheet('femEntry');
+  }
+  function femSubmitReq() {
+    var d = S.sheetD || {}; var id = String(d.id || ''); if (!id) return;
+    var err = byId('v348FeErr'); var me = meetProf();
+    if (String(me.g || '') !== 'female') { if (err) err.textContent = t('gfOnlyWomen'); toast(t('gfOnlyWomen')); return; }
+    var ack = byId('v348FeAck'); if (!ack || !ack.checked) { if (err) err.textContent = t('gfRuleNeed'); toast(t('gfRuleNeed')); return; }
+    if (femIsHost(null) || (d.uid && String(d.uid) === String(me.uid))) { ackAdd(id); closeSheet(); doOpenRoom(id); return; }
+    var st = femLoad(); if (!st.pending[id]) st.pending[id] = {};
+    st.pending[id][String(me.uid)] = { nick: me.nick || '', at: Date.now() };
+    var rj = femArr(st, 'rejected', id); var ix = rj.indexOf(String(me.uid)); if (ix >= 0) rj.splice(ix, 1); st.rejected[id] = rj;
+    femSave(st);
+    d.pending = true; d.rejected = false; toast(t('gfReqSent'));
+    openSheet('femWait');
+  }
+  function femCancelReq() {
+    var d = S.sheetD || {}; var id = String(d.id || ''); var me = meetProf(); if (!id) return;
+    var st = femLoad(); if (st.pending[id] && st.pending[id][String(me.uid)]) { delete st.pending[id][String(me.uid)]; femSave(st); }
+    closeSheet(); toast(t('gfCancelReq'));
+  }
+  function femCheck() {
+    var d = S.sheetD || {}; var id = String(d.id || ''); var me = meetProf(); if (!id) return;
+    var st = femLoad(); var appr = femArr(st, 'approved', id); var rj = femArr(st, 'rejected', id);
+    if (appr.indexOf(String(me.uid)) >= 0 || femIsHost(null)) { ackAdd(id); closeSheet(); doOpenRoom(id); return; }
+    if (st.pending[id] && st.pending[id][String(me.uid)]) { if (rj.indexOf(String(me.uid)) >= 0) { d.pending = false; d.rejected = true; openSheet('femWait'); } else toast(t('gfWaitMsg')); return; }
+    if (rj.indexOf(String(me.uid)) >= 0) { d.pending = false; d.rejected = true; openSheet('femWait'); return; }
+    toast(t('gfWaitMsg'));
+  }
+  function femReapply() { var d = S.sheetD || {}; d.pending = false; d.rejected = false; openSheet('femEntry'); }
+  function femHostList() { var d = S.sheetD || {}; openSheet('femHost'); }
+  function femHostDecide(uid, ok) {
+    var rid = String(S.rid || ''); if (!rid || !uid) return;
+    var st = femLoad(); if (!st.pending[rid]) st.pending[rid] = {};
+    var p = st.pending[rid][uid]; delete st.pending[rid][uid];
+    var ap = femArr(st, 'approved', rid), rj = femArr(st, 'rejected', rid);
+    if (ok) { if (ap.indexOf(uid) < 0) ap.push(uid); var rj2 = []; for (var i = 0; i < rj.length; i++) if (rj[i] !== uid) rj2.push(rj[i]); rj = rj2; }
+    else { if (rj.indexOf(uid) < 0) rj.push(uid); var ap2 = []; for (var j = 0; j < ap.length; j++) if (ap[j] !== uid) ap2.push(ap[j]); ap = ap2; }
+    st.approved[rid] = ap; st.rejected[rid] = rj; femSave(st);
+    toast(ok ? ((p && p.nick) ? p.nick + ' · ' + t('gfApprove') : t('gfApprove')) : t('gfReject'));
+    updateFemBar(); if (S.sheet === 'femHost') openSheet('femHost');
+  }
+  function updateFemBar() {
+    try {
+      var bar = byId('v348FemBar'); if (!bar) return;
+      var r = S.room || {}; if (!S.rid || r.genderFilter !== 'female' || !femIsHost(r)) { bar.hidden = true; return; }
+      var st = femLoad(); var pend = st.pending[S.rid] || {}; var n = 0; for (var k in pend) if (Object.prototype.hasOwnProperty.call(pend, k)) n++;
+      if (!n) { bar.hidden = true; return; }
+      bar.hidden = false;
+      bar.innerHTML = '<button type="button" data-v348="femHostList" style="border:0;background:transparent;color:inherit;font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer">👩 ' + esc(t('gfHostBar', { n: n })) + '</button>';
+    } catch (e) { }
+  }
   function requestOpenRoom(id, title) {
     if (!id) return;
+    var rf = femFindRoom(id);
+    if (rf && rf.genderFilter === 'female') { openFemaleEntry(rf); return; }
     if (!ackHas(id)) { S.sheetD = { id: id, title: title || '' }; openSheet('ack'); return; }
     doOpenRoom(id);
   }
@@ -1183,6 +1323,14 @@
     if (act === 'profClear') { ev.preventDefault(); S.profAv = ''; paintProfAv(); return; }
     if (act === 'profSave') { ev.preventDefault(); saveProfileFromSheet(); return; }
     if (act === 'ackOk') { ev.preventDefault(); var id = S.sheetD && S.sheetD.id; if (id) { ackAdd(id); closeSheet(); doOpenRoom(id); } return; }
+    /* v389 58-2 후속: 여성 전용 방 입장 신청 · 수락 확인 · 방장 수락/거절 */
+    if (act === 'femReq') { ev.preventDefault(); femSubmitReq(); return; }
+    if (act === 'femCheck') { ev.preventDefault(); femCheck(); return; }
+    if (act === 'femCancelReq') { ev.preventDefault(); femCancelReq(); return; }
+    if (act === 'femReapply') { ev.preventDefault(); femReapply(); return; }
+    if (act === 'femHostList') { ev.preventDefault(); femHostList(); return; }
+    if (act === 'femApprove') { ev.preventDefault(); femHostDecide(node.getAttribute('data-uid') || '', true); return; }
+    if (act === 'femReject') { ev.preventDefault(); femHostDecide(node.getAttribute('data-uid') || '', false); return; }
     if (act === 'openRoom') { ev.preventDefault(); var rid = node.getAttribute('data-rid'); var r = null; for (var i = 0; i < S.rooms.length; i++) if (S.rooms[i].id === rid) r = S.rooms[i]; requestOpenRoom(rid, r && r.title); return; }
     if (act === 'meetDel') { ev.preventDefault(); ev.stopPropagation(); deleteRoomOp(node.getAttribute('data-rid')); return; }
     if (act === 'back') { ev.preventDefault(); closeOverlay(); return; }
@@ -1348,6 +1496,8 @@
         setCity: function (c) { setCity(c, true); loadRooms(true); }, getCity: function () { return S.city; },
         state: function () { return S; }, prof: meetProf, saveProf: saveProf,
         t: t, T: T, CITY: CITY, cityName: cityName, slugOf: slugOf, sameCity: sameCity, worker: worker,
+        /* v389 58-2 후속: 여성 전용 방 입장 신청 상태/방장 바 */
+        fem: { updateBar: updateFemBar, load: femLoad, isHost: femIsHost },
         onWs: function (d) { onWs(d); }, sendFromInput: sendFromInput,
         openSheet: openSheet, openCreateSheet: openCreateSheet, openCreateForKind: openCreateForKind, closeSheet: closeSheet, hookJb306: hookJb306, parseMeetParam: parseMeetParam, handleBack: handleBack
       };

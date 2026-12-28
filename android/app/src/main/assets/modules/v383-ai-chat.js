@@ -57,7 +57,12 @@
     errSlotFull: { ko: '그 시간은 마감됐어요 · 다른 시간을 말씀해 주세요', en: 'That time is full · please say another time', ja: 'その時間は満席です · 別の時間を話してください', zh: '该时段已满 · 请说别的时间', th: 'เวลานั้นเต็มแล้ว · โปรดบอกเวลาอื่น', vi: 'Khung giờ đó đã đầy · hãy nói giờ khác', es: 'Esa hora está completa · di otra hora' },
     errDuplicate: { ko: '이미 같은 시간에 요청한 예약이 있어요', en: 'You already requested a booking at this time', ja: '同じ時間にすでにリクエスト済みです', zh: '同一时间已有预约申请', th: 'คุณส่งคำขอจองเวลานี้แล้ว', vi: 'Bạn đã gửi yêu cầu đặt chỗ giờ này rồi', es: 'Ya solicitaste una reserva a esta hora' },
     errClosed: { ko: '지금은 예약할 수 없는 시간이에요 · 다시 골라 주세요', en: 'This slot cannot be booked · choose again', ja: '今は予約できない時間です · 選び直してください', zh: '该时段现在无法预约 · 请重新选择', th: 'ช่วงเวลานี้จองไม่ได้ตอนนี้ · โปรดเลือกใหม่', vi: 'Khung giờ này không thể đặt lúc này · hãy chọn lại', es: 'Esta hora no se puede reservar · elige de nuevo' },
-    errGeneric: { ko: '예약을 보내지 못했어요 · 잠시 후 다시 시도해 주세요', en: 'Could not send the booking · please try again shortly', ja: '予約を送れませんでした · しばらくして再試行してください', zh: '无法发送预约 · 请稍后再试', th: 'ส่งการจองไม่ได้ · โปรดลองอีกครั้งในภายหลัง', vi: 'Không gửi được yêu cầu đặt chỗ · hãy thử lại sau', es: 'No se pudo enviar la reserva · inténtalo de nuevo pronto' }
+    errGeneric: { ko: '예약을 보내지 못했어요 · 잠시 후 다시 시도해 주세요', en: 'Could not send the booking · please try again shortly', ja: '予約を送れませんでした · しばらくして再試行してください', zh: '无法发送预约 · 请稍后再试', th: 'ส่งการจองไม่ได้ · โปรดลองอีกครั้งในภายหลัง', vi: 'Không gửi được yêu cầu đặt chỗ · hãy thử lại sau', es: 'No se pudo enviar la reserva · inténtalo de nuevo pronto' },
+    /* v389 추가(원준성 님 확정): AI 대화 0원 내장 음성 답변(TTS) 토글 — 기본 ON */
+    ttsOn: { ko: '음성 ON', en: 'Voice ON', ja: '音声 ON', zh: '语音 开', th: 'เสียง เปิด', vi: 'Giọng nói BẬT', es: 'Voz ACTIVADA' },
+    ttsOff: { ko: '음성 OFF', en: 'Voice OFF', ja: '音声 OFF', zh: '语音 关', th: 'เสียง ปิด', vi: 'Giọng nói TẮT', es: 'Voz DESACTIVADA' },
+    ttsAria: { ko: 'AI 답변 음성 읽기 켜기·끄기', en: 'Turn AI answer voice on or off', ja: 'AIの回答の音声読み上げを切り替え', zh: '开关 AI 回答语音朗读', th: 'เปิด-ปิดการอ่านออกเสียงคำตอบของ AI', vi: 'Bật tắt đọc to câu trả lời của AI', es: 'Activar o desactivar la voz de las respuestas de la IA' },
+    ttsStop: { ko: '음성 답변을 중지했어요', en: 'Voice answer stopped', ja: '音声回答を止めました', zh: '已停止语音回答', th: 'หยุดเสียงตอบแล้ว', vi: 'Đã dừng trả lời bằng giọng nói', es: 'Respuesta de voz detenida' }
   };
   function normLang(v) {
     var l = String(v || '').toLowerCase().split(/[-_]/)[0];
@@ -191,9 +196,67 @@
     open: false, busy: false, status: 'idle',
     said: '', reply: '', cards: '',
     ctx: null, result: null, klook: null, booking: null, roomId: '',
-    voice: false, chips: []
+    voice: false, chips: [], tts: true, speaking: false, lastTts: ''
   };
   var rec = null, listening = false;
+  /* =====================================================================
+     v389 추가(원준성 님 확정): AI 대화 0원 내장 음성 답변(TTS)
+       · 추가 API 0원 — AndroidBridge.speak/tts 브리지가 있으면 우선, 없으면 window.speechSynthesis
+       · 짧은 핵심 문장으로 읽어 준다 · 상단 음성 ON/OFF 토글(기본 ON · localStorage 저장)
+       · 꿀벌(마이크) 버튼을 누르거나 창을 닫으면 재생 중인 음성을 즉시 중지
+     ===================================================================== */
+  var LS_TTS = 'jb389_ai_tts_v1';
+  try { S.tts = (localStorage.getItem(LS_TTS) !== '0'); } catch (eTts0) { }
+  function ttsOn() { return S.tts !== false; }
+  function paintTts() {
+    var b = el('v383AiTts'); if (!b) return;
+    var on = ttsOn();
+    b.textContent = on ? t('ttsOn') : t('ttsOff');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', t('ttsAria')); b.title = t('ttsAria');
+    try { if (on) b.classList.remove('off'); else b.classList.add('off'); } catch (e0) { }
+  }
+  function stopTts() {
+    try { if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (e0) { }
+    try { if (window.speechSynthesis && window.speechSynthesis.pending) window.speechSynthesis.cancel(); } catch (e0b) { }
+    try { var B = window.AndroidBridge; if (B && typeof B.stopSpeak === 'function') B.stopSpeak(); else if (B && typeof B.ttsStop === 'function') B.ttsStop(); } catch (e1) { }
+    try { var N = window.AndroidNative; if (N && typeof N.stopSpeak === 'function') N.stopSpeak(); } catch (e2) { }
+    S.speaking = false;
+  }
+  function shortSpeech(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    if (s.length > 140) {
+      var m = s.match(/^[^.!?。？！]{1,140}[.!?。？！]?/);
+      s = m ? m[0] : s.slice(0, 140);
+    }
+    return s.trim();
+  }
+  function speakOut(text) {
+    try {
+      if (!ttsOn()) return false;
+      var say = shortSpeech(text); if (!say) return false;
+      stopTts();
+      S.lastTts = say;
+      try { window.__jb389Tts = { text: say, at: Date.now() }; } catch (eW0) { }
+      var B = window.AndroidBridge;
+      if (B && typeof B.speak === 'function') { var r = B.speak(say, langTag()); if (r !== '' && r !== undefined && r !== null) { S.speaking = true; return true; } }
+      if (B && typeof B.tts === 'function') { var r2 = B.tts(say, langTag()); if (r2 !== '' && r2 !== undefined && r2 !== null) { S.speaking = true; return true; } }
+      if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined') {
+        var u = new SpeechSynthesisUtterance(say); u.lang = langTag(); u.rate = 1.02; u.pitch = 1.0;
+        window.speechSynthesis.speak(u); S.speaking = true; return true;
+      }
+    } catch (e) { }
+    return false;
+  }
+  function toggleTts() {
+    S.tts = !ttsOn();
+    try { localStorage.setItem(LS_TTS, S.tts ? '1' : '0'); } catch (e0) { }
+    paintTts();
+    if (!S.tts) { stopTts(); toast(t('ttsOff')); }
+    else { toast(t('ttsOn')); if (S.reply) speakOut(S.reply); }
+    return S.tts;
+  }
 
   /* ------------------------------------------------------------------ *
    *  CSS
@@ -301,6 +364,10 @@
         '.v383AiInputRow .v383BeeImg{width:42px;height:42px;filter:none;animation:none}' +
         '.v383AiInputRow .v383BeeRing{inset:2px}' +
         '.v383AiInputRow #v383BeeStage[data-state="listening"] .v383BeeImg{animation:v383Float 1.2s ease-in-out infinite}' +
+        '.v383AiTts{flex:none;min-height:30px;padding:0 9px;border-radius:999px;border:1.5px solid #B8860B;background:#FFF3C4;color:#4A3506;font-family:inherit;font-size:10.5px;font-weight:900;cursor:pointer;margin-right:4px;-webkit-tap-highlight-color:transparent}' +
+        '.v383AiTts.off{background:transparent;color:#6B7280;border-color:rgba(128,128,128,.45)}' +
+        'html[data-theme="dark"] .v383AiTts{background:#3B3413;color:#FDE68A;border-color:#B8860B}' +
+        'html[data-theme="dark"] .v383AiTts.off{background:transparent;color:#8C95A6}' +
         '.v383Chat.v385Convo .v383AiFlow{order:0}' +
         '.v383Chat.v385Convo #v383AiScroll{overflow-y:auto}';
       (document.head || document.documentElement).appendChild(st);
@@ -319,6 +386,7 @@
     o.innerHTML =
       '<div class="v383Chat" data-v383-stop="1">' +
       '<div class="v383ChatHead"><div class="v383ChatTitle"><b id="v383AiTitle">' + esc(t('title')) + '</b><span class="v383PremBadge" id="v383PremBadge">' + esc(t('prem')) + '</span></div>' +
+      '<button type="button" id="v383AiTts" class="v383AiTts" data-v383-act="tts-toggle" aria-pressed="true" aria-label="' + esc(t('ttsAria')) + '" title="' + esc(t('ttsAria')) + '">' + esc(t('ttsOn')) + '</button>' +
       '<button type="button" id="v383AiClose" class="v383AiX" aria-label="' + esc(t('close')) + '" title="' + esc(t('close')) + '">✕</button></div>' +
       '<p class="v383AiGuide" id="v383AiGuide">' + esc(t('guide')) + '</p>' +
       '<div class="v383ChatBody" id="v383AiScroll">' +
@@ -507,7 +575,11 @@
     var h = '';
     if (!res) { S.reply = t('noResult'); }
     else if (res.stage === 'klook_one_touch') { S.klook = res.action || null; h = klookCardHtml(S.klook); }
-    else if (res.stage === 'no_shops') { S.klook = res.fallbackKlook || null; h = klookCardHtml(S.klook); }
+    else if (res.stage === 'no_shops') {
+      /* v389: 직접 제휴 가게 0건 → 클룩 검색 제휴 링크 폴백 카드 + 낭독용 안내 문장 */
+      S.klook = res.fallbackKlook || null; h = klookCardHtml(S.klook);
+      if (!S.reply) S.reply = (S.klook && S.klook.fallbackSpeech) || '아직 이 지역에 직접 제휴 가게가 없어요. 대신 클룩에서 바로 찾아보실 수 있게 열어 드릴게요.';
+    }
     else if (res.stage === 'need_datetime') { h = needDatetimeHtml(res); }
     else if (res.stage === 'confirm') { h = confirmHtml(res); }
     else if (res.stage === 'free_board_qr') { h = freeBoardHtml(res); }
@@ -515,6 +587,8 @@
     else { h = ''; }
     S.cards = h;
     paintFlow(); scrollTop0();
+    /* v389: AI 답변을 짧은 핵심 문장으로 낭독(음성 ON 일 때만) */
+    if (S.reply) { try { speakOut(S.reply); } catch (eTts1) { } }
   }
   function showErrorCard(msg) {
     S.reply = String(msg || t('errGeneric'));
@@ -585,6 +659,7 @@
           S.reply = t('bookDone');
           S.cards = successHtml(res);
           paintFlow(); scrollTop0();
+          try { speakOut(S.reply); } catch (eTts2) { }
           return;
         }
         showErrorCard(bookingErrText(res));
@@ -632,6 +707,7 @@
     if (S.status === 'listening') setStatus('idle');
   }
   function startVoice() {
+    try { stopTts(); } catch (eTts5) { }   /* v389: 꿀벌(마이크) 버튼을 누르면 음성 답변 즉시 중지 — 에코·끼어들기 방지 */
     if (listening) { stopVoice(); return true; }
     var SRec = SR();
     if (!SRec) { toast(t('noVoice')); return false; }
@@ -683,6 +759,7 @@
       var o = ensureModal();
       var tl = el('v383AiTitle'); if (tl) tl.textContent = t('title');
       var pb = el('v383PremBadge'); if (pb) pb.textContent = t('prem');
+      paintTts();
       var cl = el('v383AiClose'); if (cl) { cl.setAttribute('aria-label', t('close')); cl.title = t('close'); }
       var inp = el('v383AiInput'); if (inp) { inp.placeholder = t('inputPh'); inp.setAttribute('aria-label', t('inputPh')); }
       var sb = el('v383AiSend'); if (sb) sb.textContent = t('send');
@@ -699,6 +776,7 @@
     var o = el('v383AiModal'); if (o) o.hidden = true;
     S.open = false;
     if (listening) stopVoice();
+    try { stopTts(); } catch (eTts3) { }   /* v389: 창을 닫으면 재생 중인 음성 답변 즉시 중지 */
     return true;
   }
   function onModalClick(ev) {
@@ -707,7 +785,8 @@
       var o = el('v383AiModal');
       if (tg === o) { close(); return; }
       if (tg.closest('#v383AiClose')) { ev.preventDefault(); close(); return; }
-      if (tg.closest('#v383BeeBtn')) { ev.preventDefault(); ev.stopPropagation(); startVoice(); return; }
+      if (tg.closest('#v383AiTts')) { ev.preventDefault(); ev.stopPropagation(); toggleTts(); return; }
+      if (tg.closest('#v383BeeBtn')) { ev.preventDefault(); ev.stopPropagation(); try { stopTts(); } catch (eTts4) { } startVoice(); return; }
       var chip = tg.closest('[data-v383-chip]');
       if (chip) { ev.preventDefault(); ev.stopPropagation(); submitText(chip.getAttribute('data-v383-chip') || ''); return; }
       if (tg.closest('#v383AiSend')) { ev.preventDefault(); var inp = el('v383AiInput'); submitText(inp ? inp.value : ''); return; }
@@ -868,6 +947,8 @@
       open: open, close: close, submitText: submitText, sendBooking: sendBooking,
       openKlook: openKlook, openBookingTab: openBookingTab, openRoom: openRoom,
       startVoice: startVoice, stopVoice: stopVoice,
+      /* v389 추가: 0원 내장 음성 답변(TTS) — 토글·중지·낭독 */
+      tts: { on: ttsOn, toggle: toggleTts, stop: stopTts, speak: function (txt) { return speakOut(txt); }, last: function () { return S.lastTts; } },
       destinationTip: showDestinationTip, micHintText: micHintText,
       relocalize: function () { try { paintChips(); paintMicHint(); setStatus(S.status); var gd = el('v383AiGuide'); if (gd) gd.textContent = t('guide'); var ti = el('v383AiTitle'); if (ti) ti.textContent = t('title'); } catch (e) { } },
       generalChips: generalChips,
@@ -876,7 +957,7 @@
         return {
           open: S.open, busy: S.busy, status: S.status, said: S.said, reply: S.reply,
           result: S.result, klook: S.klook, booking: S.booking, roomId: S.roomId, chips: S.chips.slice(),
-          context: S.ctx
+          context: S.ctx, tts: S.tts, speaking: S.speaking, lastTts: S.lastTts
         };
       }
     };

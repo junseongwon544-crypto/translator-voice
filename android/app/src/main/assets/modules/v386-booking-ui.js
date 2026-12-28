@@ -84,9 +84,11 @@
       var mp = C && C.minPrice ? C.minPrice(s) : null;
       var th = C && C.thumb ? C.thumb(s) : '';
       if (th && String(th).length > 6000) th = '';   /* dataURL 이 크면 저장하지 않음 */
+      /* v389 후속: 최근 본 가게 저장 시 cover 도 함께 보존(용량 안전한 URL/데이터만) */
+      var cov = String(s.cover || ''); if (cov && cov.length > 6000) cov = '';
       var item = {
         shopId: String(s.shopId), name: String(s.name || ''), city: String(s.region || s.city || ''),
-        thumb: th || '', rating: Number(s.ratingAvg || s.rating || 0) || 0,
+        thumb: th || '', cover: cov, rating: Number(s.ratingAvg || s.rating || 0) || 0,
         reviews: Number(s.ratingCount || s.reviewCount || 0) || 0,
         price: mp ? Number(mp.amount) || 0 : 0, currency: mp ? String(mp.currency || '') : '', at: Date.now()
       };
@@ -277,8 +279,15 @@
       h += '<div class="v386Recent" id="v386Recent"><div class="v386RecentHead"><b>최근 본 가게</b></div><div class="v386RecentRow">';
       for (var r = 0; r < rec.length; r++) {
         var it = rec[r] || {};
+        /* v389 후속: 최근 본 가게 썸네일 — S.shops 에서 shopId 로 최신 cover/thumb 을 먼저 찾아 표시, 없으면 저장된 thumb/cover, 마지막에만 첫 글자 */
+        var rThumb = '';
+        try {
+          var shList = S.shops || [];
+          for (var si = 0; si < shList.length; si++) { if (shList[si] && String(shList[si].shopId) === String(it.shopId)) { if (C && C.thumb) rThumb = C.thumb(shList[si]) || ''; break; } }
+        } catch (eRS) { rThumb = ''; }
+        if (!rThumb) rThumb = it.thumb || it.cover || '';
         h += '<button type="button" class="v386RecentCard" data-v381-bk="pickShop" data-shop="' + escF(it.shopId) + '">' +
-          '<span class="v386RecentThumb">' + (it.thumb ? '<img src="' + escF(it.thumb) + '" alt="" loading="lazy">' : '<em>' + escF(String(it.name || '가').charAt(0)) + '</em>') + '</span>' +
+          '<span class="v386RecentThumb">' + (rThumb ? '<img src="' + escF(rThumb) + '" alt="" loading="lazy">' : '<em>' + escF(String(it.name || '가').charAt(0)) + '</em>') + '</span>' +
           '<span class="v386RecentName">' + escF(it.name || '') + '</span>' +
           (it.rating > 0 ? '<small>★ ' + (Math.round(Number(it.rating) * 10) / 10) + '</small>' : '') +
           '</button>';
