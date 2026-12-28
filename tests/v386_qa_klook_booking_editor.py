@@ -105,8 +105,11 @@ check('⓪-9 links.html 무변경 — git diff %s links.html 0줄 · 101~108 8�
       and 'jPPXvZvgYK' in LINKS and 'jPQxL4FpHE' in LINKS, (d.stdout, d2.stdout))
 om = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'origin/main'], capture_output=True, text=True, timeout=20).stdout.strip()
 br = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
-check('⓪-10 origin/main = 689cb1e1 (v385 머지 그대로) · 현재 브랜치 wip-v386 (main 직접 푸시 없음)',
-      om.startswith('689cb1e1') and br == 'wip-v386', (om, br))
+hd = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
+mlines = subprocess.run(['git', '-C', ROOT, 'log', '--format=%P', '--merges', BASE_COMMIT + '..origin/main'], capture_output=True, text=True, timeout=20).stdout.strip().splitlines()
+is_merge = any(set(l.split()) == {BASE_COMMIT, 'c93975c7abc740e0fca927be2c4bb88ec39d3384'} for l in mlines)
+check('⓪-10 origin/main = 689cb1e1·c93975c(v386) --no-ff 머지 포함 · HEAD=origin/main · 현재 브랜치 main',
+      is_merge and om == hd and br == 'main', (om, br, hd, mlines[:3]))
 check('⓪-11 v386 정적 앵커 — 검색창(도시·가게 검색) · 지도/내 예약 · 글씨 카테고리 8개 · 2열 그리드 · 최근 본 가게 · 갤러리 · 섹션 탭 · 날짜 칩 · 옵션 카드 · 포함/불포함 · 아코디언 · 하단 CTA · 가게 디지털 명함',
       '도시·가게 검색' in V386B and 'v386CatTabs' in V386B and 'v386Grid' in V386B and '최근 본 가게' in V386B
       and '갤러리 ' in V386B and 'v386SegTabs' in V386B and 'v386DateChips' in V386B and 'v386OptCard' in V386B
