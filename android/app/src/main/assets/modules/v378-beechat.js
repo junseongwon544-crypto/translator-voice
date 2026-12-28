@@ -134,10 +134,17 @@
   function onStart(ev) {
     try {
       S = null; DBG.start++;
+      /* v384: 전화 다이얼로그가 맨 아래 정중앙 바텀시트로 바뀌어 좌우 탭 스와이프·아래로 닫기를 자체 처리한다 */
+      if (isDialOpen() && window.__v384DialSheet) { DBG.lastFail = 'v384dial'; return; }
       if (!ev || !ev.touches || ev.touches.length !== 1) { DBG.lastFail = 'touches'; return; }
       /* 입력칸·시트·대화방·캔버스 위 터치는 스와이프를 아예 시작하지 않는다 (뒤쪽 제스처 모듈에도 넘기지 않음)
          같은 터치의 touchend 도 막아야 한다 — 안 그러면 stale 좌표로 v374 다이얼 닫기 같은 뒤쪽 핸들러가 오작동한다 */
-      if (blockedTarget(ev.target)) { DBG.lastFail = 'blockedStart'; BLOCK = true; try { ev.stopImmediatePropagation(); } catch (eB) { } return; }
+      if (blockedTarget(ev.target)) {
+        /* v384 ②(27번): 방 목록 롱프레스(입장·삭제·나가기 메뉴)가 동작하도록 방 행 터치는 막지 않고 v366 롱프레스(v366-beechat-clean.js)에 넘긴다 */
+        var rp = ev.target && ev.target.closest ? ev.target.closest('.ch3-room[data-rid]') : null;
+        if (rp && !ev.target.closest('.ch3-sheet,.ch3-sheet-wrap,.ch3-msgs,.ch3-composer,#v366Sheet,button')) { DBG.lastFail = 'roomPass'; return; }
+        DBG.lastFail = 'blockedStart'; BLOCK = true; try { ev.stopImmediatePropagation(); } catch (eB) { } return;
+      }
       BLOCK = false;
       var d = el('v374Dialer');
       var dialOpen = isDialOpen();

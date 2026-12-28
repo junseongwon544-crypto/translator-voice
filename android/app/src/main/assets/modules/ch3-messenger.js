@@ -1299,12 +1299,12 @@
     var un = roomUnreadSplit();
     var arOn = state.tab === 'autoreserve';
     var arBtn = '<button type="button" class="ch3-tab ch3-tabAuto' + (arOn ? ' on' : '') + '" data-act="tab" data-tab="autoreserve" role="tab" aria-selected="' + (arOn ? 'true' : 'false') + '" aria-label="' + esc(t('tabAutoReserve')) + '"><i>' + svgIcon('calendar') + '</i><span class="ch3-tablab">' + esc(t('tabAutoReserve')) + '</span><span class="ch3-tabprem" aria-hidden="true">PRO</span></button>';
+    /* v384 ①: 하단 「요청」 탭 제거 — 받은 친구 요청은 상단 친구 추가 버튼 숫자 배지로 안내 (modules/v384-beechat.js) */
     return '<nav class="ch3-tabs" id="ch3Tabs5" role="tablist">' +
       tabBtn('friends', svgIcon('users'), t('tabFriends'), 0, false) +
       tabBtn('chats', svgIcon('chat'), t('tabChats'), un.dm, false) +
       tabBtn('groups', svgIcon('groups'), t('tabGroups'), un.grp, false) +
       arBtn +
-      tabBtn('requests', svgIcon('inbox'), t('tabRequests'), reqN, true) +
       '</nav>';
   }
 
@@ -3203,6 +3203,9 @@
     createGroup: createGroupRoom,
     /* v379 P0: 친구 삭제 서버 동기화 — DELETE /ch3/friends/:uid */
     deleteFriendOnServer: deleteFriendOnServer,
+    /* v384 ①: 받은 친구 요청 화면(modules/v384-beechat.js)에서 수락·거절 */
+    acceptFriend: acceptFriendAction,
+    declineFriend: declineFriendAction,
     /* v379 ⑨⑩: 읽음 폴링·현재 방 알림 차단 검증용 */
     v379: { roomReadSig: roomReadSig, viewingRoomNow: viewingRoomNow, notifyIncoming: notifyIncoming },
     addStrings: function (o) { try { for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) T[k] = o[k]; } catch (e) { } return true; },

@@ -578,7 +578,8 @@
     if(!k || !id) return;
     LP.fired = true; LP.at = Date.now();
     try{ if(navigator.vibrate) navigator.vibrate(14); }catch(e){}
-    if(k === 'friend') openFriendMenu(id); else if(k === 'room') openRoomMenu(id);
+    if(k === 'friend') openFriendMenu(id);
+    else if(k === 'room') { if(window.jb384Rooms && typeof window.jb384Rooms.openRoomMenu === 'function') window.jb384Rooms.openRoomMenu(id); else openRoomMenu(id); }
   }
   function lpStart(x, y, node){
     lpClear(); LP.fired = false;
