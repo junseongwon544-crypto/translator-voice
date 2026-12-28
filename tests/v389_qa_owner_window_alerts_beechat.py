@@ -108,8 +108,11 @@ check('⓪-9 links.html 무변경 — git diff %s links.html 0줄 · 101~108 8�
       and 'jPPXvZvgYK' in LINKS and 'jPQxL4FpHE' in LINKS, (d.stdout, d2.stdout))
 om = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'origin/main'], capture_output=True, text=True, timeout=20).stdout.strip()
 br = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
-check('⓪-10 origin/main 무변경(de922755 또는 후속 머지) · 작업 브랜치 wip-v389 · 기준 %s' % BASE_COMMIT[:8],
-      (om in MAIN_SHAS or om != BASE_COMMIT) and br == 'wip-v389', (om, br))
+hd = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
+mlines = subprocess.run(['git', '-C', ROOT, 'log', '--format=%P', '--merges', BASE_COMMIT + '..origin/main'], capture_output=True, text=True, timeout=20).stdout.strip().splitlines()
+is_merge = any(set(l.split()) == {'60392fc32963c5a4cb1aa72c08beab80beec9e13', '03094a69486333744e0315f6522a0ff7eb48d967'} for l in mlines)
+check('⓪-10 origin/main에 60392fc3(v388)·03094a69(v389) --no-ff 머지 포함 · HEAD=origin/main · 현재 브랜치 main',
+      is_merge and om == hd and br == 'main', (om, br, hd, mlines[:3]))
 check('⓪-11 정적 — v389 윈도우(타이틀 바·—/□/×·드래그 onTbarDown·뷰포트 클램프) · 3단 뷰(v389Sum·v389SlotChip·orderRank) · 달력(v389Cal·v389CalDot) · 확인 모달(v389Confirm·«취소»/«승낙하기»/«거절하기») · 알림(chime·vibrateAlert·v389OwnerBanner·확인)',
       'v389Tbar' in V389W and 'onTbarDown' in V389W and 'v389MinBtn' in V389W and 'v389MaxBtn' in V389W and 'v389CloseBtn' in V389W
       and 'Math.min(maxL' in V389W and 'v389Sum' in V389W and 'v389SlotChip' in V389W and 'st-free' in V389W and 'st-full' in V389W and 'st-closed' in V389W and 'st-empty' in V389W
