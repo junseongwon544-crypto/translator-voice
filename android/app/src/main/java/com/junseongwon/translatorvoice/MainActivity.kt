@@ -1527,6 +1527,13 @@ class MainActivity : Activity() {
                         finishFileChooser(null)
                         return false
                     }
+                    // v388 64번 🎞 「짧은 영상 · GIF 올리기」 — accept="image/gif,video/mp4" 는 문서 선택기로 GIF·MP4 만 (다중 선택)
+                    if (accepts.contains("video", ignoreCase = true)) {
+                        jbTrace("영상·GIF 선택기 열기")
+                        if (startMediaPicker()) return true
+                        finishFileChooser(null)
+                        return false
+                    }
                     if (params?.isCaptureEnabled != true) {
                         val v306multi = params?.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
                         jbTrace("앨범(문서 선택기) 열기 multiple=" + v306multi)
@@ -2789,6 +2796,27 @@ class MainActivity : Activity() {
             true
         } catch (e: Exception) {
             Log.w(TAG, "음악 선택기 열기 실패: ${e.message}")
+            finishFileChooser(null)
+            false
+        }
+    }
+
+    /**
+     * v388 64번 🎞 GIF(움짤) · 짧은 MP4 선택기 — 문서 선택기로 image/gif · video/mp4 만 보여 주고
+     * 고른 결과는 onActivityResult(REQ_PICK_FILE) 에서 clipData 를 펼쳐 페이지로 넘긴다.
+     */
+    private fun startMediaPicker(): Boolean {
+        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/gif", "video/mp4"))
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+        return try {
+            startActivityForResult(Intent.createChooser(pick, "영상·GIF 선택"), REQ_PICK_FILE)
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "v388 영상·GIF 선택기 열기 실패: ${e.message}")
             finishFileChooser(null)
             false
         }

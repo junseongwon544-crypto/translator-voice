@@ -36,6 +36,7 @@
   function v374Handles(tg) {
     try {
       if (!tg || !tg.closest) return false;
+      if (tg.closest('[data-no-swipe]')) return true;
       if (tg.closest('#v374SmWrap')) return true;
       var l = tg.closest('.v363-tabs,[role="tablist"],.v374SwipeTabs');
       if (!l) return false;
@@ -69,6 +70,9 @@
       var l = lists[i];
       if (!l || l.hidden) continue;
       if (l.id === 'ch3Tabs5' || l.id === 'v366GroupTabs' || l.id === 'v374SmTabs') continue;
+      /* v388 61번: [일반 모드 | 오너 모드] 탭바(.v385SectorBar)와 data-no-swipe 표시가 붙은 탭바는 좌우 스와이프로 넘기지 않는다 */
+      if (l.getAttribute && l.getAttribute('data-no-swipe') != null) continue;
+      if (l.id === 'v385SectorBar' || (l.classList && l.classList.contains('v385SectorBar'))) continue;
       if (l.closest && (l.closest('#ch3App') || l.closest('#v374Dialer') || l.closest('#v374SmWrap'))) continue;
       if (!visible(l)) continue;
       var r = l.getBoundingClientRect();
@@ -119,6 +123,7 @@
   function blockedTarget(tg) {
     try {
       if (!tg || !tg.closest) return true;
+      if (tg.closest('[data-no-swipe]')) return true;
       if (tg.closest('input,textarea,select,[contenteditable="true"]')) return true;
       if (tg.closest('.v376FreeBlk,.v376QrBox,[data-v375-blk],.v375Blk,canvas')) return true;
     } catch (e) { }

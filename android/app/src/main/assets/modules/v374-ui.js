@@ -230,6 +230,12 @@
     var list = null;
     try { list = tg && tg.closest ? tg.closest('.v363-tabs,[role="tablist"],.v374SwipeTabs') : null; } catch (e0) { }
     if (!list) return false;
+    /* v388 61번: [일반 모드 | 오너 모드] 탭바(.v385SectorBar)와 data-no-swipe 탭바는 스와이프로 바꾸지 않는다 */
+    try {
+      if (list.getAttribute && list.getAttribute('data-no-swipe') != null) return false;
+      if (list.id === 'v385SectorBar' || (list.classList && list.classList.contains('v385SectorBar'))) return false;
+      if (tg && tg.closest && tg.closest('[data-no-swipe]')) return false;
+    } catch (eNS) { }
     var tabs = qsa('button[role="tab"],.v363-tab,[data-v374-tab]', list).filter(function (b) { try { return getComputedStyle(b).display !== 'none'; } catch (e1) { return true; } });
     if (tabs.length < 2) return false;
     var cur = 0;

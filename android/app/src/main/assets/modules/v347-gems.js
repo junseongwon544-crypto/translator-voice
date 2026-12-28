@@ -740,3 +740,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v388-loader — index.html 스크립트 줄을 늘리지 않고 v388 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v388-booking-extra.js : 60번 상세 사진 자동 넘김(쇼츠·클룩식 · Ken Burns · 진행 바·점 · 터치 일시정지)
+                             · 65번 예약 홈 메이슨리 2열 제휴·광고 카드 1/N 자동·수동 넘김 · [보러가기]
+                             · 64번 인스타그램 릴스 [릴스 영상 보기] 버튼 */
+(function v388Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v388-booking-extra.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v388-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

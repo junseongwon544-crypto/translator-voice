@@ -314,6 +314,11 @@
     if (!out.promoBenefitText && lc.promoBenefitText) out.promoBenefitText = lc.promoBenefitText;
     if ((!Array.isArray(out.introBlocks) || !out.introBlocks.length) && Array.isArray(lc.introBlocks) && lc.introBlocks.length) out.introBlocks = lc.introBlocks;
     if (!out.couponText && (out.promoBenefitText || lc.promoBenefitText)) out.couponText = out.promoBenefitText || lc.promoBenefitText;
+    /* v388 60·64번: 대표 사진(cover) · 짧은 영상(promoVideo) · 홍보 영상 링크(promoVideoLink/Kind) — 서버가 비워 보내도 로컬 캐시로 이어서 보여 준다 */
+    if (!out.cover && lc.cover) out.cover = lc.cover;
+    if (!out.promoVideo && lc.promoVideo) out.promoVideo = lc.promoVideo;
+    if (!out.promoVideoLink && lc.promoVideoLink) out.promoVideoLink = lc.promoVideoLink;
+    if (!out.promoVideoKind && lc.promoVideoKind) out.promoVideoKind = lc.promoVideoKind;
     out._localFallback = !!(lc && lc.at);
     return out;
   }
@@ -353,8 +358,9 @@
   function thumbOf(shop) {
     try {
       var ph = (shop && Array.isArray(shop.photos)) ? shop.photos : [];
-      if (ph.length && safeUrl(ph[0])) return safeUrl(ph[0]);
+      /* v388 60번: 대표 사진(cover)을 카드 썸네일로 먼저 쓰고, 없으면 첫 사진 */
       if (shop && shop.cover && safeUrl(shop.cover)) return safeUrl(shop.cover);
+      if (ph.length && safeUrl(ph[0])) return safeUrl(ph[0]);
       if (shop && shop.thumb && safeUrl(shop.thumb)) return safeUrl(shop.thumb);
     } catch (e) { }
     return '';
