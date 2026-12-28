@@ -106,8 +106,11 @@ check('⓪-9 links.html 무변경 — git diff %s links.html 0줄 · 101~108 8�
       and 'jPPXvZvgYK' in LINKS and 'jPQxL4FpHE' in LINKS, (d.stdout, d2.stdout))
 om = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'origin/main'], capture_output=True, text=True, timeout=20).stdout.strip()
 br = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
-check('⓪-10 origin/main SHA 무변경 = 8816a9d2 (v386 머지 기준) · 작업 브랜치 wip-v387',
-      om == '8816a9d273f3e31dc88e9f7811593aa7c8b7c9dd' and br == 'wip-v387', (om, br))
+hd = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
+mlines = subprocess.run(['git', '-C', ROOT, 'log', '--format=%P', '--merges', BASE_COMMIT + '..origin/main'], capture_output=True, text=True, timeout=20).stdout.strip().splitlines()
+is_merge = any(set(l.split()) == {BASE_COMMIT, '1e5dd4462098f0ec0e3e5c8ed9dd1de656317149'} for l in mlines)
+check('⓪-10 origin/main = 8816a9d2·1e5dd446(v387) --no-ff 머지 포함 · HEAD=origin/main · 현재 브랜치 main',
+      is_merge and om == hd and br == 'main', (om, br, hd, mlines[:3]))
 # 55번 정적
 check('⓪-11 55번 정적 — seedMock 빈 상태(profiles:{} friendships:{} rooms:[]) · seedDemoMock 은 QA 전용 · v387.seedDemo 노출 · SAMPLE_DIR 비움 · 설정에서 데모 안내/초기화 제거',
       re.search(r"function seedMock\(\) \{\s*return \{\s*v: 1,", CH3) is not None and 'profiles: {}, friendships: {}, incoming: {}, outgoing: {}, declined: {}, blocked: [], rooms: []' in CH3
