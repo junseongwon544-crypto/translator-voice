@@ -108,10 +108,12 @@ except Exception as e:
 try:
     om = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'origin/main'], capture_output=True, text=True, timeout=20).stdout.strip()
     br = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
-    mb2 = subprocess.run(['git', '-C', ROOT, 'merge-base', 'HEAD', 'origin/main'], capture_output=True, text=True, timeout=20).stdout.strip()
-    check('⓪-11 wip-v385 는 origin/main(v384 13cff26) 에서 분기 · origin/main 무변경', br == 'wip-v385' and om == BASE_COMMIT and mb2 == BASE_COMMIT, (br, om, mb2))
+    hd = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
+    mlines = subprocess.run(['git', '-C', ROOT, 'log', '--format=%P', '--merges', BASE_COMMIT + '..origin/main'], capture_output=True, text=True, timeout=20).stdout.strip().splitlines()
+    is_merge = any(set(l.split()) == {BASE_COMMIT, 'e36b03b727047f51eeb86ed7643e6142d82035a2'} for l in mlines)
+    check('⓪-11 origin/main = 13cff26·e36b03b(v385) --no-ff 머지 포함 · HEAD=origin/main · 현재 브랜치 main', is_merge and om == hd and br == 'main', (om, br, hd, mlines[:3]))
 except Exception as e:
-    check('⓪-11 git branch', False, str(e))
+    check('⓪-11 git origin/main', False, str(e))
 _v385_ai_css = V383.split('v385 41번')[1].split("';")[0] if 'v385 41번' in V383 else ''
 check('⓪-12 제외 항목 유지 — 41번 배경색 변경 없음(v385 41번 CSS 에 background 규칙 0) · 29번 기내 퀴즈 없음 · 오너 PIN 발급 차단 없음',
       ('v385 41번' in V383) and ('background' not in _v385_ai_css) and ('퀴즈' not in B385 + K385 + F385) and ('quiz' not in F385.lower())
