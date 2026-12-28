@@ -626,3 +626,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v382-loader — index.html 스크립트 줄을 늘리지 않고 v382 모듈을 불러온다 (async=false) ====
+   · v382-byok.js : 개인 API 키(BYOK) 전체 AI 라우팅 — AI 튜터 · AI 렌즈 · 다시 번역 · AI 일기 · AI 코스
+                    개인 키 우선 직접 호출(워커 0) · 무료 3단계 잠금(1~3일차 튜터만 · 4~6일차 렌즈만 공용 ·
+                    7일차부터 전체) · 자동 안내 팝업(하루 1번/2번) · 개인 키 오류 안내 · 설정 문구 보강 */
+(function v382Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v382-byok.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v382-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

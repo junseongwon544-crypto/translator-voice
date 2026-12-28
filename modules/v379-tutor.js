@@ -32,13 +32,18 @@
     needTitle: { ko: '개인 API 설정이 필요해요', en: 'A personal API key is needed', ja: '個人APIの設定が必要です', zh: '需要设置个人 API', th: 'ต้องตั้งค่า API ส่วนตัว', vi: 'Cần cài đặt API cá nhân', es: 'Se necesita configurar tu API personal' },
     needDesc: { ko: 'AI 튜터를 쓰려면 개인 Gemini API 키를 연결해 주세요.', en: 'Connect your personal Gemini API key to use the AI tutor.', ja: 'AIチューターを使うには個人のGemini APIキーを接続してください。', zh: '要使用 AI 导师，请连接个人 Gemini API 密钥。', th: 'เชื่อมต่อคีย์ Gemini API ส่วนตัวเพื่อใช้ AI ติวเตอร์', vi: 'Kết nối khóa Gemini API cá nhân để dùng AI gia sư.', es: 'Conecta tu clave de Gemini API personal para usar el tutor de IA.' },
     close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
-    openApi: { ko: 'API 연결 바로가기', en: 'Open API settings', ja: 'API接続へ', zh: '前往 API 连接', th: 'ไปที่ตั้งค่า API', vi: 'Đến kết nối API', es: 'Ir a conectar API' }
+    openApi: { ko: '무료 키 연결하기', en: 'Connect a free key', ja: '無料キーをつなぐ', zh: '连接免费密钥', th: 'เชื่อมคีย์ฟรี', vi: 'Kết nối khóa miễn phí', es: 'Conectar clave gratis' }
   };
   function t(k) { var row = T[k] || {}; return String(row[lang()] || row.en || row.ko || k); }
   function byId(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function tier() { try { return String(window.jbGetTier ? window.jbGetTier() : 'free'); } catch (e) { return 'free'; } }
   function hasKey() {
-    try { return !!(String(localStorage.getItem('ai_key_gemini') || localStorage.getItem('gemini_key_v1') || '').trim()); } catch (e) { return false; }
+    try {
+      if (String(localStorage.getItem('ai_key_gemini') || localStorage.getItem('gemini_key_v1') || '').trim()) return true;
+      /* v382: Cloudflare 개인 키(토큰 + Account ID)도 개인 API 키로 본다 */
+      if (String(localStorage.getItem('ai_key_cloudflare') || '').trim() && String(localStorage.getItem('ai_cf_account_v1') || '').trim()) return true;
+      return false;
+    } catch (e) { return false; }
   }
   function firstAt() {
     try { var v = Number(localStorage.getItem(LS_FIRST) || '0'); return isFinite(v) && v > 0 ? v : 0; } catch (e) { return 0; }

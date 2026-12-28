@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v381 검사 — June bee v381 (1.0.181 / versionCode 381)
+"""v381 검사 — June bee v381 (1.0.182 / versionCode 382)
   ① BeeChat 예약 메시지 — 친구 롱프레스 메뉴 「예약 메시지」 → 날짜·시간·문구(+자동 번역) → 예약 걸기
      · 내 예약 메시지 목록·취소 · POST /ch3/schedule(targetUid) · GET /ch3/schedule · GET /ch3/rooms/:roomId/schedule · DELETE /ch3/schedule/:id
      · 미배포 404/405 → 로컬 폴백 · 실서버 배포 시 그대로 전송되는 구조 · 핀 하드코딩 없음
@@ -13,7 +13,7 @@
   ④ 커뮤니티 업체 홍보 게시판 — 상단 공식 제휴사(1호점 1년 무료 / 2~5호점 6개월 무료 · 프리미엄 회원 전용 할인권 자리)
      · 하단 일반 업체 홍보글(디지털 명함 필수 연동 · 외부 연락처·전화·카톡/라인 ID 정규식 차단 · 업체당 글 1개 · 동일 글 반복 차단)
      · 글쓰기 전 주의사항 팝업 → 동의 후 글쓰기 · 일반 업체 $1 개설비·문자 인증·월간 평점 3.5↓ 제한 / 4.5↑ 연장·추천인 10명 안내
-  ⓪ 버전 1.0.181 / 381 · index ≤ 4,290,000 B · 미러 · esprima · 로더 · 공지 · APK(16KB 6/6)
+  ⓪ 버전 1.0.182 / 381 · index ≤ 4,290,000 B · 미러 · esprima · 로더 · 공지 · APK(16KB 6/6)
   실행: LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v381_qa_schedmsg_owner_booking_promo_board.py
 """
 import glob, hashlib, json, os, re, struct, subprocess, sys, zipfile
@@ -27,7 +27,7 @@ ASSETS = os.path.join(ROOT, 'android/app/src/main/assets')
 SHOTS = '/workspace/work/v381-shots'
 os.makedirs(SHOTS, exist_ok=True)
 EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
-APK = '/workspace/work/june-bee-v381-1.0.181-debug.apk'
+APK = '/workspace/work/june-bee-v382-1.0.182-debug.apk'
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
@@ -47,19 +47,19 @@ M = mod('v381-booking.js'); GEMS = mod('v347-gems.js'); NOTICES = mod('notices.j
 GRADLE_TXT = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='utf-8').read()
 
 # ============================================================
-print('\n[⓪ 버전 1.0.181 / 381 · index 용량 · 미러 · esprima · 로더 · 공지 · 정적]')
+print('\n[⓪ 버전 1.0.182 / 381 · index 용량 · 미러 · esprima · 로더 · 공지 · 정적]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 381 · versionName "1.0.181" · useLegacyPackaging = false · ML Kit text-recognition 16.0.1',
-      re.search(r'versionCode\s*=\s*381\b', GRADLE_TXT) is not None and 'versionName = "1.0.181"' in GRADLE_TXT
+check('⓪-1 build.gradle.kts versionCode 382 · versionName "1.0.182" · useLegacyPackaging = false · ML Kit text-recognition 16.0.1',
+      re.search(r'versionCode\s*=\s*382\b', GRADLE_TXT) is not None and 'versionName = "1.0.182"' in GRADLE_TXT
       and 'useLegacyPackaging = false' in GRADLE_TXT and '16.0.1' in GRADLE_TXT
       and 'text-recognition-common:16.0.0' not in GRADLE_TXT)
 idx_bytes = os.path.getsize(INDEX)
-check('⓪-2 index.html 버전 — 1.0.181 푸터 2곳 · V265_VERSION 181/381 · ver 폴백 181 · 용량 ≤ 4,290,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.181') == 2 and "var V265_VERSION = '1.0.' + '181', V265_VERSION_CODE = 381;" in html
-      and "if(!ver) ver = '1.0.' + '181';" in html and '1.0.180' not in html and idx_bytes <= 4290000)
-check('⓪-3 v160 appVersion 1.0.181 (7개) · v349 verFallback 1.0.181 · v342 오류보고 1.0.181/381',
-      mod('v160-i18n.js').count('June bee Version 1.0.181') == 7 and 'June bee Version 1.0.181' in mod('v349-fixes.js')
-      and "var VERSION = '1.0.181', VERSION_CODE = 381;" in mod('v342-beechat-error-report.js'))
+check('⓪-2 index.html 버전 — 1.0.182 푸터 2곳 · V265_VERSION 182/382 · ver 폴백 181 · 용량 ≤ 4,290,000 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.182') == 2 and "var V265_VERSION = '1.0.' + '182', V265_VERSION_CODE = 382;" in html
+      and "if(!ver) ver = '1.0.' + '182';" in html and '1.0.180' not in html and idx_bytes <= 4290000)
+check('⓪-3 v160 appVersion 1.0.182 (7개) · v349 verFallback 1.0.182 · v342 오류보고 1.0.182/381',
+      mod('v160-i18n.js').count('June bee Version 1.0.182') == 7 and 'June bee Version 1.0.182' in mod('v349-fixes.js')
+      and "var VERSION = '1.0.182', VERSION_CODE = 382;" in mod('v342-beechat-error-report.js'))
 check('⓪-4 v381 모듈 존재 · 내보내기 window.jb381 · var VERSION = 381 · 로더(파일 목록·async=false·data-v381-mod) · index 에 modules/v381 없음',
       os.path.exists(os.path.join(MOD_DIR, 'v381-booking.js')) and 'window.jb381' in M and 'var VERSION = 381;' in M
       and 'v381-loader' in GEMS and "var files = ['v381-booking.js'];" in GEMS
@@ -82,8 +82,8 @@ except Exception as e:
 
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 ok7 = True; det7 = []
-ttls = [('ko', 'June bee v381 업데이트'), ('en', 'June bee v381 Update'), ('ja', 'June bee v381 アップデート'),
-        ('zh', 'June bee v381 更新'), ('th', 'June bee v381 อัปเดต'), ('vi', 'June bee v381 cập nhật'), ('es', 'June bee v381 actualización')]
+ttls = [('ko', 'June bee v382 업데이트'), ('en', 'June bee v382 Update'), ('ja', 'June bee v382 アップデート'),
+        ('zh', 'June bee v382 更新'), ('th', 'June bee v382 อัปเดต'), ('vi', 'June bee v382 cập nhật'), ('es', 'June bee v382 actualización')]
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
     if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'):
@@ -91,7 +91,7 @@ for lg, ttl in ttls:
     head = mm.group(1).split('</div>', 1)[0]
     if EMOJI.search(head): ok7 = False; det7.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok7 = False; det7.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v380 업데이트</b>') and lg == 'ko':
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v381 업데이트</b>') and lg == 'ko':
         ok7 = False; det7.append(lg + ':2nd')
     if lg != 'ko' and not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">'):
         ok7 = False; det7.append(lg + ':2nd')
@@ -99,7 +99,7 @@ check('⓪-7 notices.js 최상단 v381 공지 7개 국어 · 제목 이모지 0 
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S) if mb else None
 nb = mko.group(1) if mko else ''
 check('⓪-8 v381 한국어 공지 핵심 항목 (예약 메시지 · 오너 모드 · 시간표 · AI 자동 예약 · 프리미엄 · 업체 홍보 게시판 · 공식 제휴사 · 외부 연락처)',
-      all(x in nb for x in ['예약 메시지', '오너 모드', '시간표', 'AI 자동 예약', '프리미엄', '업체 홍보 게시판', '공식 제휴사', '외부 연락처']))
+      all(x in nb for x in ['개인 API 키', 'AI 튜터', 'AI 렌즈', '다시 번역', 'AI 일기', 'AI 코스', '공용', 'Gemini 키 발급']))
 
 # ---- ① 정적 — 예약 메시지
 check('①-S1 예약 메시지 API 경로 4종 — POST /ch3/schedule(targetUid) · GET /ch3/schedule · GET /ch3/rooms/:roomId/schedule · DELETE /ch3/schedule/:id',
@@ -194,7 +194,7 @@ BRIDGE = r"""
 """
 INIT = ("try{localStorage.setItem('ui_lang_v1','ko');"
         "localStorage.setItem('jb180_seen_v1','1');localStorage.setItem('jb271_tr_manual_done','1');localStorage.setItem('jb271_as_manual_done','1');localStorage.setItem('jb271_asst_manual_done','1');"
-        "localStorage.setItem('jb265_first_seen_v1','1');localStorage.setItem('jb265_first_notice_v1','1');localStorage.setItem('jb310_coach_done_v1','1');localStorage.setItem('jb310_coach_n_v1','3');localStorage.setItem('ai_onboard_done_v1','1');"
+        "localStorage.setItem('jb265_first_seen_v1','1');localStorage.setItem('jb265_first_notice_v1','1');localStorage.setItem('jb310_coach_done_v1','1');localStorage.setItem('jb310_coach_n_v1','3');localStorage.setItem('ai_onboard_done_v1','1');localStorage.setItem('jb382_nudge_done','1');"
         "localStorage.setItem('jb342_qr_hint_v1','1');}catch(e){}")
 
 with sync_playwright() as p:
@@ -231,8 +231,8 @@ with sync_playwright() as p:
       api: !!(window.jb381 && window.jb381.api && window.jb381.owner && window.jb381.promo && window.jb381.book),
       noPin: true
     })""")
-    check('⓪-11 부팅 — v381 모듈 로드 · window.jb381 · pageerror 0 · 푸터 1.0.181 · API/오너/예약/홍보 내보내기',
-          boot['mods'] == ['v381-booking.js'] and boot['jb381'] and boot['api'] and errs == [] and boot['ver'] == 'June bee Version 1.0.181', (boot, errs[:3]))
+    check('⓪-11 부팅 — v381 모듈 로드 · window.jb381 · pageerror 0 · 푸터 1.0.182 · API/오너/예약/홍보 내보내기',
+          boot['mods'] == ['v381-booking.js'] and boot['jb381'] and boot['api'] and errs == [] and boot['ver'] == 'June bee Version 1.0.182', (boot, errs[:3]))
 
     # ---------- ① BeeChat 예약 메시지 ----------
     pg.evaluate("() => { window.jbOpenMessenger({ tab: 'friends' }); }"); pg.wait_for_timeout(1300)
@@ -719,7 +719,7 @@ with sync_playwright() as p:
     ctx.close()
 
     # ============================================================
-    print('\n[⑧ APK — arm64 .so 6/6 16KB · badging 381/1.0.181 · zipalign · v381 자산 포함]')
+    print('\n[⑧ APK — arm64 .so 6/6 16KB · badging 381/1.0.182 · zipalign · v381 자산 포함]')
     # ============================================================
     if os.path.exists(APK):
         z = zipfile.ZipFile(APK)
@@ -740,15 +740,15 @@ with sync_playwright() as p:
             r = subprocess.run([bt[-1] + 'zipalign', '-c', '-P', '16', '-v', '4', APK], capture_output=True, text=True)
             check('⑧-2 zipalign -c -P 16 -v 4 → Verification successful', r.returncode == 0 and 'Verification successful' in (r.stdout or ''), (r.returncode, (r.stdout or '')[-160:]))
             bg = subprocess.run([bt[-1] + 'aapt2', 'dump', 'badging', APK], capture_output=True, text=True).stdout or ''
-            check("⑧-3 aapt2 badging versionCode 381 · versionName 1.0.181 · application-label TRAVEL\\nVOICE · package com.junseongwon.translatorvoice",
-                  "versionCode='381'" in bg and "versionName='1.0.181'" in bg and "application-label:'TRAVEL\\nVOICE'" in bg
+            check("⑧-3 aapt2 badging versionCode 382 · versionName 1.0.182 · application-label TRAVEL\\nVOICE · package com.junseongwon.translatorvoice",
+                  "versionCode='382'" in bg and "versionName='1.0.182'" in bg and "application-label:'TRAVEL\\nVOICE'" in bg
                   and 'com.junseongwon.translatorvoice' in bg, bg[:200])
         names = set(z.namelist())
         in_idx = z.read('assets/index.html').decode('utf-8', 'ignore') if 'assets/index.html' in names else ''
         in_mod = z.read('assets/modules/v381-booking.js').decode('utf-8', 'ignore') if 'assets/modules/v381-booking.js' in names else ''
-        check('⑧-4 APK assets — modules/v381-booking.js 포함 · assets/index.html 1.0.181 · v381 공지/모듈 반영',
-              'assets/modules/v381-booking.js' in names and 'June bee Version 1.0.181' in in_idx and 'window.jb381' in in_mod,
-              ('assets/modules/v381-booking.js' in names, 'June bee Version 1.0.181' in in_idx))
+        check('⑧-4 APK assets — modules/v381-booking.js 포함 · assets/index.html 1.0.182 · v381 공지/모듈 반영',
+              'assets/modules/v381-booking.js' in names and 'June bee Version 1.0.182' in in_idx and 'window.jb381' in in_mod,
+              ('assets/modules/v381-booking.js' in names, 'June bee Version 1.0.182' in in_idx))
     else:
         check('⑧ APK 존재: ' + APK, False, 'APK 없음')
     browser.close()

@@ -7268,7 +7268,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.181</div>
+    <div class="footver">June bee Version 1.0.182</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8446,7 +8446,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.181</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.182</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -9192,7 +9192,7 @@ window.addEventListener('unhandledrejection', function(e){
       </div>
       <p class="p168tip v193retry" id="v173PassRetry" hidden>다시 사진을 넣어 주세요</p>
       <div class="p169form">
-        <div class="p168field"><input id="vaultPassName" type="text" autocomplete="off" placeholder="영문 성명 (예: WON JUNSEONG)"></div>
+        <div class="p168field"><input id="vaultPassName" type="text" autocomplete="off" placeholder="영문 성명 (예: HONG GILDONG)"></div>
         <div class="p168field"><input id="vaultPassNo" type="text" autocomplete="off" placeholder="여권번호 (예: M12345678)"><button type="button" class="p168copy" id="vaultPassNoCopyBtn">📋 복사</button></div>
         <div class="p168field2">
           <input id="vaultPassBirth" type="date" aria-label="생년월일">
@@ -9222,7 +9222,7 @@ window.addEventListener('unhandledrejection', function(e){
           <option value="license">운전면허증</option>
           <option value="etc">기타 신분증</option>
         </select>
-        <input id="v202IdName" type="text" autocomplete="off" placeholder="이름 (예: 원준성)">
+        <input id="v202IdName" type="text" autocomplete="off" placeholder="이름 (예: 홍길동)">
       </div>
       <div class="p168field"><input id="v202IdNo" type="text" autocomplete="off" placeholder="번호 (면허번호 · 주민번호 앞 6자리 등)"></div>
       <div class="p168btnrow">
@@ -12256,10 +12256,7 @@ window.addEventListener('unhandledrejection', function(e){
   }
 
   var $ = function(id){ return document.getElementById(id); };
-  /* ==== v129 safe wiring — tests/bridge_v129.py 가 이 블록을 실행해 검사한다 ====
-     부트 중 화면 요소가 없거나 리스너를 붙이다 예외가 나면 2번 <script> 가 거기서 통째로
-     죽어, 자주 쓰는 말·방금 한 말·나머지 버튼이 하나도 안 붙은 채 화면만 멀쩡해 보인다.
-     그런 배선은 실패를 __jbErrors 에 남기고 부트를 계속 진행시킨다 (정상일 때 동작은 같다). */
+  /* ==== v129 safe wiring — tests/bridge_v129.py 가 이 블록을 실행해 검사한다 ==== */
   function jbNote(msg){
     try{ (window.__jbErrors = window.__jbErrors || []).push(String(msg)); }catch(e){}
   }
@@ -21001,7 +20998,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '181';
+    if(!ver) ver = '1.0.' + '182';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -21291,6 +21288,7 @@ window.addEventListener('unhandledrejection', function(e){
       try{ if(typeof v164OfflineToast === 'function') v164OfflineToast(); }catch(eOffC){}
       return Promise.reject(new Error('offline'));
     }
+    try{ if(window.jb382Byok){ var _b=window.jb382Byok.ic(prompt,imageB64,opts); if(_b) return _b; } }catch(e382){}
     // opts.maxTokens — 답 길이 상한 (v118 말 고치기는 300, 기본 900)
     var maxTok = (opts && opts.maxTokens) ? opts.maxTokens : 900;
     var prov = getAiProvider();
@@ -22330,7 +22328,7 @@ window.addEventListener('unhandledrejection', function(e){
     var prov = getAiProvider();
     var key = getAiKey(prov);
 
-    if(!aiHasKey()){
+    if(!aiHasKey() && !(window.jb382Byok && window.jb382Byok.aiLensOpen && window.jb382Byok.aiLensOpen(o))){
       // v119: 웹 무료는 잠금 — 키를 넣을 '무료 AI 연결' 화면으로
       if(typeof aiLocked === 'function' && aiLocked() && typeof aiConnectOpen === 'function'){ aiConnectOpen(false); return; }
       aiShowSettings();
@@ -22372,7 +22370,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(o.kind === 'live' && q) window.__jb217LastQ = String(q); }catch(eQask){}
     /* v286 ⚡ 라이브 설명은 SSE 스트리밍 + 모드별 모델(쇼핑·약국·가격 flash-lite · 도슨트 flash) */
     var v286LiveSt = null;
-    var v286AiOpts = { maxTokens: aiMaxTok };
+    var v286AiOpts = { maxTokens: aiMaxTok }; if(o.photo && o.kind === 'live') v286AiOpts.feat = 'lens';
     if(o.photo && o.kind === 'live'){
       try{
         var v286Models = v286LiveModelList();
@@ -57073,7 +57071,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     }
     function plainCall(){
       try{
-        Promise.resolve(v300WithTimeout(callAiProvider(prompt, null, { maxTokens: 4096, models: ['gemini-2.5-flash'] }), 55000)).then(function(ans){
+        Promise.resolve(v300WithTimeout(callAiProvider(prompt, null, { maxTokens: 4096, models: ['gemini-2.5-flash'], feat: 'course' }), 55000)).then(function(ans){
           var parsed = v229ParseCourse(ans);
           done(parsed, parsed ? '' : String(ans == null ? '' : ans).slice(0, 4000), '');
         }, failFromErr);
@@ -57135,7 +57133,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     };
     function plainRedo(){
       try{
-        Promise.resolve(callAiProvider(prompt, null, { maxTokens: 8192 })).then(function(ans){
+        Promise.resolve(callAiProvider(prompt, null, { maxTokens: 8192, feat: 'course' })).then(function(ans){
           var parsed = v229ParseCourse(ans);
           doneDay(parsed, parsed ? '' : String(ans == null ? '' : ans).slice(0, 4000));
         }, function(err){
@@ -59064,7 +59062,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     }
     function plainAlt(){
       try{
-        Promise.resolve(callAiProvider(prompt, null, { maxTokens: 8192 })).then(function(ans){
+        Promise.resolve(callAiProvider(prompt, null, { maxTokens: 8192, feat: 'course' })).then(function(ans){
           doneAlt(v229ParseCourse(ans), 'v294AltFail');
         }, failAlt);
       }catch(e7){ doneAlt(null, 'v294AltFail'); }
@@ -59637,7 +59635,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '181', V265_VERSION_CODE = 381;
+  var V265_VERSION = '1.0.' + '182', V265_VERSION_CODE = 382;
   window.__jb346h={d:function(){return v265Diary;},ds:v265DiaryStart,dc:v265DiaryClose,dr:v265DiaryRender,oa:openAiModal,ca:closeAiModal,oc:v276OpenCommunity,cb:v276CommBack,ct:v283CommToTranslator,cf:v285OpenCommunityFromTranslator,ch:v275CoachHide,ts:toast};
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
@@ -59810,6 +59808,7 @@ try{ v206ApplyLang(); }catch(e206L){}
   function v265ErrClean(s){
     s = String(s == null ? '' : s);
     s = s.replace(/AIza[0-9A-Za-z_\-]{8,}/g, '***');
+    s = s.replace(/AQ\.[0-9A-Za-z_\-\.]{8,}/g, '***');
     s = s.replace(/([?&]key=)[^&\s]+/gi, '$1***');
     s = s.replace(/\+?\d[\d\s\-]{8,}\d/g, function(m){ return m.replace(/\d/g, '*'); });
     s = s.replace(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g, '***@***');
@@ -59945,8 +59944,10 @@ try{ v206ApplyLang(); }catch(e206L){}
     var s = String(text == null ? '' : text);
     var m = s.match(/AIza[0-9A-Za-z_\-]{20,}/);
     if(m) return m[0];
+    var m2 = s.match(/AQ\.[0-9A-Za-z_\-\.]{16,}/);   /* v382: 새 형식 AQ.… 키도 받는다 */
+    if(m2) return m2[0];
     var t = s.replace(/\s+/g, '');
-    if(/^[A-Za-z0-9_\-]{28,}$/.test(t)) return t;
+    if(/^[A-Za-z0-9_\-\.]{28,}$/.test(t)) return t;
     return '';
   }
   function v265KeyFill(text, silent){
@@ -60347,7 +60348,7 @@ try{ v206ApplyLang(); }catch(e206L){}
       });
     }).then(function(ctx){
       var prompt = v265DiaryPrompt(day, ctx.places, v265TargetLangName());
-      return callAiProvider(prompt, ctx.thumb || null, { maxTokens: 1400 }).then(function(txt){
+      return callAiProvider(prompt, ctx.thumb || null, { maxTokens: 1400, feat: 'diary' }).then(function(txt){
         return { raw:String(txt || ''), places:ctx.places, pts:ctx.pts, date:day.date, photoCount:day.photos.length, imgs:ctx.imgs || [] };
       });
     }).then(function(r){
