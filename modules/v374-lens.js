@@ -57,6 +57,8 @@
     opts = opts || {};
     var src = String(dataUrl == null ? '' : dataUrl);
     if (!src) return Promise.resolve({ ok: false, error: 'no_image' });
+    /* v382 BYOK — 개인 키 있으면 Gemini 비전 직접(워커 0) · 잠금이면 고정 팝업 · 없으면 기존 워커 */
+    try { if (window.jb382Byok && typeof window.jb382Byok.shopSearch === 'function') { var __by = window.jb382Byok.shopSearch(src, opts); if (__by) return __by; } } catch (e382s) { }
     var url = WORKER + '/shop/image-search';
     var body = { dataUrl: src, locale: lang() };
     try { if (opts.country) body.country = opts.country; } catch (e0) { }
@@ -523,6 +525,8 @@
     if (opts.firstOut) body.firstOut = String(opts.firstOut).slice(0, 500);
     if (opts.situation) body.situation = String(opts.situation);
     if (opts.glossary) body.glossary = String(opts.glossary).slice(0, 500);
+    /* v382 BYOK — 개인 키 있으면 Gemini 직접 · 잠금이면 고정 팝업 · 없으면 기존 워커 */
+    try { if (window.jb382Byok && typeof window.jb382Byok.retranslate === 'function') { var __br = window.jb382Byok.retranslate(body); if (__br) return __br; } } catch (e382r) { }
     return postJson('/translate/retranslate', body, 16000).then(function (r) {
       if (!r.ok) return { ok: false, error: (r.j && r.j.error) || ('http_' + r.status) };
       var j = r.j;
@@ -560,6 +564,7 @@
       row.innerHTML = '<button type="button" id="v374RetryBtn" aria-label="다시 번역">🔄 다시 번역</button>';
       if (out.parentNode) out.parentNode.insertBefore(row, out.nextSibling);
       el('v374RetryBtn').addEventListener('click', function () {
+        try { if (window.jb382Byok && typeof window.jb382Byok.gate === 'function' && !window.jb382Byok.gate('retranslate')) return; } catch (e382g) { }
         if (consentGiven()) doRetranslate();
         else openConsentModal();
       });
@@ -587,6 +592,7 @@
   var retryBusy = false;
   function doRetranslate() {
     if (retryBusy) return;
+    try { if (window.jb382Byok && typeof window.jb382Byok.gate === 'function' && !window.jb382Byok.gate('retranslate')) return; } catch (e382g2) { }
     var inp = el('input'), out = el('out'); if (!inp || !out) return;
     var src = String(inp.value || '').trim(); var first = String(out.textContent || '').trim();
     if (!src) { toast('먼저 번역할 문장을 적어 주세요'); return; }
@@ -594,7 +600,7 @@
     var p = pairOf();
     retranslate(src, { from: p.from, to: p.to, firstOut: first }).then(function (r) {
       retryBusy = false; if (btn) { btn.disabled = false; btn.textContent = '🔄 다시 번역'; }
-      if (!r.ok) { toast('다시 번역하지 못했어요' + (r.error ? ' · ' + r.error : '')); return; }
+      if (!r.ok) { if (r.error === 'byok_locked' || r.error === 'byok_error') return; /* v382: 이미 안내 팝업/토스트를 띄웠다 */ toast('다시 번역하지 못했어요' + (r.error ? ' · ' + r.error : '')); return; }
       if (r.second) {
         out.textContent = r.second; try { out.classList.remove('empty'); } catch (e0) { }
         toast(r.changed ? '더 자연스럽게 다시 번역했어요' : '이미 자연스러운 번역이에요');

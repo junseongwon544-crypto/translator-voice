@@ -15,7 +15,7 @@
   if (window.jb342Report) return;
 
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
-  var VERSION = '1.0.181', VERSION_CODE = 381;   // index.html 의 V265_VERSION / V265_VERSION_CODE 와 맞춰 둔다(릴리스마다 갱신)
+  var VERSION = '1.0.182', VERSION_CODE = 382;   // index.html 의 V265_VERSION / V265_VERSION_CODE 와 맞춰 둔다(릴리스마다 갱신)
 
   function B() { try { return window.AndroidBridge || null; } catch (e) { return null; } }
   function toastSafe(msg) {
@@ -25,6 +25,7 @@
   function mask(s) {
     s = String(s == null ? '' : s);
     s = s.replace(/AIza[0-9A-Za-z_\-]{8,}/g, '***');
+    s = s.replace(/AQ\.[0-9A-Za-z_\-\.]{8,}/g, '***');
     s = s.replace(/([?&]key=)[^&\s]+/gi, '$1***');
     s = s.replace(/(Bearer\s+)[A-Za-z0-9._\-]{8,}/gi, '$1***');
     s = s.replace(/sess_[0-9a-fA-F]{8,}/g, 'sess_***');

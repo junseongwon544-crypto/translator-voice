@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v379 검사 — June bee v379 (1.0.181 / versionCode 381)
+"""v379 검사 — June bee v379 (1.0.182 / versionCode 382)
   ① P0 BeeChat 친구 삭제 서버 동기화 (DELETE /ch3/friends/:uid · 목 모드 · 404/405 정직 안내)
   ② BeeChat 포그라운드 상단 드롭다운 배너 (같은 방 보는 중엔 배너·토스트 없음 · 4초 · 위로 스와이프 · 탭 이동)
   ③ 동행·번개 새 방 만들기 — 번개 48시간 · 동행 출발일~종료일 범위(제한 없음 · 종료일+24h 자동 삭제) ·
@@ -15,7 +15,7 @@
   ⑩ 현재 열려 있는 채팅방에서는 알림음·진동·배너를 울리지 않는다 (notifyIncoming · banner)
   ⑪ 공항 흡연실 별칭/표기 변형 검색(나트랑·수완나폼·깜란·푸켓…) + 위치 제보 버튼/모달 + AI 문맥
   ⑫ 공항·혼잡도 퀵시트 중복 카드 제거 + 「3열 카드 그리드」 개발자 문구 제거
-  ⓪ 버전 1.0.181 / 379 · index ≤ 4,290,000 B · 미러 · esprima · 로더 · 공지 · APK(16KB 6/6)
+  ⓪ 버전 1.0.182 / 379 · index ≤ 4,290,000 B · 미러 · esprima · 로더 · 공지 · APK(16KB 6/6)
   실행: LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v379_qa_beechat_delete_banner_meet_handsfree_membership.py
 """
 import hashlib, json, os, re, struct, subprocess, sys, time, zipfile
@@ -29,7 +29,7 @@ ASSETS = os.path.join(ROOT, 'android/app/src/main/assets')
 SHOTS = '/workspace/work/v379-shots'
 os.makedirs(SHOTS, exist_ok=True)
 EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
-APK = '/workspace/work/june-bee-v381-1.0.181-debug.apk'
+APK = '/workspace/work/june-bee-v382-1.0.182-debug.apk'
 KOT_DIR = os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translatorvoice')
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
@@ -87,19 +87,19 @@ def row_langs(src, key):
     return out
 
 # ============================================================
-print('\n[⓪ 버전 1.0.181 / 379 · index 용량 · 미러 · esprima · 로더 · 공지 · APK]')
+print('\n[⓪ 버전 1.0.182 / 379 · index 용량 · 미러 · esprima · 로더 · 공지 · APK]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 381 · versionName "1.0.181" · useLegacyPackaging = false · ML Kit text-recognition 16.0.1',
-      re.search(r'versionCode\s*=\s*381\b', GRADLE_TXT) is not None and 'versionName = "1.0.181"' in GRADLE_TXT
+check('⓪-1 build.gradle.kts versionCode 382 · versionName "1.0.182" · useLegacyPackaging = false · ML Kit text-recognition 16.0.1',
+      re.search(r'versionCode\s*=\s*382\b', GRADLE_TXT) is not None and 'versionName = "1.0.182"' in GRADLE_TXT
       and 'useLegacyPackaging = false' in GRADLE_TXT and '16.0.1' in GRADLE_TXT
       and 'text-recognition-common:16.0.0' not in GRADLE_TXT)
 idx_bytes = os.path.getsize(INDEX)
-check('⓪-2 index.html 버전 — 1.0.181 푸터 2곳 · V265_VERSION 179/379 · ver 폴백 179 · 용량 ≤ 4,290,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.181') == 2 and "var V265_VERSION = '1.0.' + '181', V265_VERSION_CODE = 381;" in html
-      and "if(!ver) ver = '1.0.' + '181';" in html and '1.0.178' not in html and idx_bytes <= 4290000)
-check('⓪-3 v160 appVersion 1.0.181 (7개) · v349 verFallback 1.0.181 · v342 오류보고 1.0.181/379',
-      mod('v160-i18n.js').count('June bee Version 1.0.181') == 7 and 'June bee Version 1.0.181' in mod('v349-fixes.js')
-      and "var VERSION = '1.0.181', VERSION_CODE = 381;" in mod('v342-beechat-error-report.js'))
+check('⓪-2 index.html 버전 — 1.0.182 푸터 2곳 · V265_VERSION 179/379 · ver 폴백 179 · 용량 ≤ 4,290,000 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.182') == 2 and "var V265_VERSION = '1.0.' + '182', V265_VERSION_CODE = 382;" in html
+      and "if(!ver) ver = '1.0.' + '182';" in html and '1.0.178' not in html and idx_bytes <= 4290000)
+check('⓪-3 v160 appVersion 1.0.182 (7개) · v349 verFallback 1.0.182 · v342 오류보고 1.0.182/379',
+      mod('v160-i18n.js').count('June bee Version 1.0.182') == 7 and 'June bee Version 1.0.182' in mod('v349-fixes.js')
+      and "var VERSION = '1.0.182', VERSION_CODE = 382;" in mod('v342-beechat-error-report.js'))
 check('⓪-4 v379 모듈 4종 존재 · 내보내기 (jb379Quota·jb379Mode·jb379Banner·jb379Tutor) · version 379 · 로더 순서·async=false·data-v379-mod',
       all(os.path.exists(os.path.join(MOD_DIR, f)) for f in ['v379-quota.js', 'v379-mode-ui.js', 'v379-beechat-banner.js', 'v379-tutor.js'])
       and 'window.jb379Quota' in QUOTA and 'window.jb379Mode' in MODEUI and 'window.jb379Banner' in BANNER and 'window.jb379Tutor' in TUTOR
@@ -124,8 +124,8 @@ except Exception as e:
 
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 ok7 = True; det7 = []
-ttls = [('ko', 'June bee v381 업데이트'), ('en', 'June bee v381 Update'), ('ja', 'June bee v381 アップデート'),
-        ('zh', 'June bee v381 更新'), ('th', 'June bee v381 อัปเดต'), ('vi', 'June bee v381 cập nhật'), ('es', 'June bee v381 actualización')]
+ttls = [('ko', 'June bee v382 업데이트'), ('en', 'June bee v382 Update'), ('ja', 'June bee v382 アップデート'),
+        ('zh', 'June bee v382 更新'), ('th', 'June bee v382 อัปเดต'), ('vi', 'June bee v382 cập nhật'), ('es', 'June bee v382 actualización')]
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
     if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'):
@@ -133,13 +133,13 @@ for lg, ttl in ttls:
     head = mm.group(1).split('</div>', 1)[0]
     if EMOJI.search(head): ok7 = False; det7.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok7 = False; det7.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v380'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v381'):
         ok7 = False; det7.append(lg + ':2nd')
 check('⓪-7 notices.js 최상단 v379 공지 7개 국어 · 제목 이모지 0 · 비한국어 한글 0 · 바로 아래 v378 카드', ok7, det7)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S) if mb else None
 nb = mko.group(1) if mko else ''
 check('⓪-8 v380 한국어 공지 핵심 항목 포함 (AI 렌즈 닫기 · 제품 찾기 · 명소 해설 · 면세환급 가격표·영수증 · 도크 5칸 · 슬랭 가드 · 수하물 공항 30곳 · 클룩)',
-      all(x in nb for x in ['예약 메시지', '오너 모드', '시간표', 'AI 자동 예약', '프리미엄', '업체 홍보 게시판', '공식 제휴사', '외부 연락처']) )
+      all(x in nb for x in ['개인 API 키', 'AI 튜터', 'AI 렌즈', '다시 번역', 'AI 일기', 'AI 코스', '공용', 'Gemini 키 발급']) )
 
 # 신규 UI 라벨 이모지 최소화 — 새 v379 모듈 T 라벨(ko)에 이모지 0
 emo_hits = []
@@ -154,8 +154,8 @@ check('⓪-10 v379 모듈 T 7개 국어 키 완결성 (quota·mode-ui·banner·t
 # APK
 if os.path.exists(APK):
     badg = subprocess.run([sorted(os.listdir('/workspace/tools/android-sdk/build-tools'))[-1] and '/workspace/tools/android-sdk/build-tools/' + sorted(os.listdir('/workspace/tools/android-sdk/build-tools'))[-1] + '/aapt2', 'dump', 'badging', APK], capture_output=True, text=True).stdout
-    check('⓪-11 APK badging — versionCode 381 · versionName 1.0.181 · application-label TRAVEL\\nVOICE',
-          "versionCode='381'" in badg and "versionName='1.0.181'" in badg and "application-label:'TRAVEL\\nVOICE'" in badg, badg[:200])
+    check('⓪-11 APK badging — versionCode 382 · versionName 1.0.182 · application-label TRAVEL\\nVOICE',
+          "versionCode='382'" in badg and "versionName='1.0.182'" in badg and "application-label:'TRAVEL\\nVOICE'" in badg, badg[:200])
     z = zipfile.ZipFile(APK)
     sos = [n for n in z.namelist() if n.endswith('.so') and 'arm64-v8a' in n]
     aligns = []
@@ -389,7 +389,7 @@ check('⑦-2 접근 규칙 — 키 있으면 허용 · 무료+키 없음 즉시 
       and "if (tr === 'pro' || tr === 'premium') {" in TUTOR and 'return (n - a) < TRIAL_MS;' in TUTOR
       and 'function ensureFirst()' in TUTOR and 'localStorage.setItem(LS_FIRST, String(a));' in TUTOR)
 check('⑦-3 고정 팝업 — 문구「개인 API 설정이 필요해요」· [닫기]·[API 연결 바로가기](aiConnectOpen(false)) · 자동 닫힘 없음 · 사전 경고 배너 없음 · 7개 국어',
-      'needTitle: { ko: \'개인 API 설정이 필요해요\'' in TUTOR and 'openApi: { ko: \'API 연결 바로가기\'' in TUTOR and 'close: { ko: \'닫기\'' in TUTOR
+      'needTitle: { ko: \'개인 API 설정이 필요해요\'' in TUTOR and 'openApi: { ko: \'무료 키 연결하기\'' in TUTOR and 'close: { ko: \'닫기\'' in TUTOR
       and "window.aiConnectOpen(false)" in TUTOR and 'function showModal()' in TUTOR and 'setTimeout(hide' not in TUTOR
       and len(row_langs(TUTOR, 'needTitle')) == 7 and len(row_langs(TUTOR, 'openApi')) == 7
       and "closeModal();" in TUTOR and "m.querySelector('.v379ttClose').addEventListener" in TUTOR)
@@ -492,7 +492,7 @@ BRIDGE = r"""
 INIT = ("try{localStorage.setItem('ui_lang_v1','ko');"
         "localStorage.setItem('jb371_screen_main_v1','assistant');localStorage.setItem('jb371_screen_left_v1','community');"
         "localStorage.setItem('jb180_seen_v1','1');localStorage.setItem('jb271_tr_manual_done','1');localStorage.setItem('jb271_as_manual_done','1');localStorage.setItem('jb271_asst_manual_done','1');"
-        "localStorage.setItem('jb265_first_seen_v1','1');localStorage.setItem('jb265_first_notice_v1','1');localStorage.setItem('jb310_coach_done_v1','1');localStorage.setItem('jb310_coach_n_v1','3');localStorage.setItem('ai_onboard_done_v1','1');"
+        "localStorage.setItem('jb265_first_seen_v1','1');localStorage.setItem('jb265_first_notice_v1','1');localStorage.setItem('jb310_coach_done_v1','1');localStorage.setItem('jb310_coach_n_v1','3');localStorage.setItem('ai_onboard_done_v1','1');localStorage.setItem('jb382_nudge_done','1');"
         "localStorage.setItem('jb342_qr_hint_v1','1');localStorage.setItem('jb_ch3_mock_v1','1');localStorage.setItem('ai_key_gemini','x');}catch(e){}")
 
 API = 'https://june-bee-ai.junseongwon544.workers.dev/ch3'
@@ -544,9 +544,9 @@ with sync_playwright() as p:
       dialogOn: document.getElementById('dialogBtn').classList.contains('on'), earOn: !!(window.jb221 && window.jb221.earActive && window.jb221.earActive()),
       paused: window.v318.isPaused(), tutorDisp: getComputedStyle(document.getElementById('v265CallCell')).display
     })""")
-    check('⑬-1 부팅 — v379 모듈 4개 순서 로드 · pageerror 0 · 푸터 1.0.181 · AI 튜터 아이콘 표시',
+    check('⑬-1 부팅 — v379 모듈 4개 순서 로드 · pageerror 0 · 푸터 1.0.182 · AI 튜터 아이콘 표시',
           boot['mods'] == ['v379-quota.js', 'v379-mode-ui.js', 'v379-beechat-banner.js', 'v379-tutor.js'] and errs == []
-          and boot['ver'].endswith('1.0.181') and boot['tutorDisp'] not in ('none', ''), (boot, errs[:3]))
+          and boot['ver'].endswith('1.0.182') and boot['tutorDisp'] not in ('none', ''), (boot, errs[:3]))
     check('⑬-2 상단 바 — [핸즈프리]가 [이어폰]보다 큼 · PRO 배지 1개(두 버튼 묶음 안) · #v337ModeBtn 숨김 · [?] 버튼',
           boot['bar'] and boot['hf'] and boot['eb'] and boot['pro'] == 1 and boot['proInPair'] and boot['v337'] == 'none'
           and boot['helpTxt'].strip() == '?' and boot['hfW'] > boot['ebW'] * 1.2, boot)
@@ -600,7 +600,7 @@ with sync_playwright() as p:
     pg.evaluate("() => document.getElementById('v265CallBtn').click()"); pg.wait_for_timeout(300)
     tm = J(pg, """() => JSON.stringify({ open: window.jb379Tutor.modalOpen(), txt: (document.querySelector('#v379TutorModal .v379ttCard')||{}).textContent || '', callModal: !!(document.getElementById('v265CallModal') && !document.getElementById('v265CallModal').hidden), close: (document.querySelector('#v379TutorModal .v379ttClose')||{}).textContent||'', api: (document.querySelector('#v379TutorModal .v379ttApi')||{}).textContent||'' })""")
     check('⑬-10 차단 탭 — 실행되지 않고(callModal false) 고정 팝업 「개인 API 설정이 필요해요」 · [닫기] · [API 연결 바로가기]',
-          tm['open'] and '개인 API 설정이 필요해요' in tm['txt'] and tm['callModal'] is False and tm['close'] == '닫기' and tm['api'] == 'API 연결 바로가기', tm)
+          tm['open'] and '개인 API 설정이 필요해요' in tm['txt'] and tm['callModal'] is False and tm['close'] == '닫기' and tm['api'] == '무료 키 연결하기', tm)
     pg.wait_for_timeout(4200)
     check('⑬-11 고정 팝업 자동 닫힘 없음 (4.2초 뒤에도 열려 있음)', J(pg, "() => window.jb379Tutor.modalOpen()") is True)
     pg.evaluate("() => document.querySelector('#v379TutorModal .v379ttClose').click()"); pg.wait_for_timeout(150)
@@ -747,7 +747,7 @@ with sync_playwright() as p:
     pre = ("localStorage.setItem('ui_lang_v1','ko');localStorage.setItem('jb371_screen_main_v1','assistant');localStorage.setItem('jb371_screen_left_v1','community');"
            "localStorage.setItem('jb348_guide_v1','1');localStorage.setItem('jb180_seen_v1','1');"
            "localStorage.setItem('jb271_tr_manual_done','1');localStorage.setItem('jb271_as_manual_done','1');localStorage.setItem('jb271_asst_manual_done','1');"
-           "localStorage.setItem('jb265_first_seen_v1','1');localStorage.setItem('jb265_first_notice_v1','1');localStorage.setItem('jb310_coach_done_v1','1');localStorage.setItem('jb310_coach_n_v1','3');localStorage.setItem('ai_onboard_done_v1','1');"
+           "localStorage.setItem('jb265_first_seen_v1','1');localStorage.setItem('jb265_first_notice_v1','1');localStorage.setItem('jb310_coach_done_v1','1');localStorage.setItem('jb310_coach_n_v1','3');localStorage.setItem('ai_onboard_done_v1','1');localStorage.setItem('jb382_nudge_done','1');"
            "localStorage.setItem('jb342_qr_hint_v1','1');localStorage.setItem('ai_key_gemini','x');"
            "window.JB_CH3_API_BASE='%s';window.JB_CH3_SESSION='sess_%s';localStorage.setItem('jb_ch3_session','sess_%s');localStorage.setItem('jb_ch3_session_at',String(Date.now()));window.JB_APP_TOKEN='apptok_v379';" % (API, 'a' * 64, 'a' * 64))
     ctx.add_init_script(BRIDGE); ctx.add_init_script("try{ %s }catch(e){}" % pre)

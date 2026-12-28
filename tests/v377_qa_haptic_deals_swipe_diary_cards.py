@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v377 검사 — June bee v377 (1.0.181 / versionCode 381)
+"""v377 검사 — June bee v377 (1.0.182 / versionCode 382)
   ① 📳 탭 진동(햅틱) 보강 — BeeChat 하단 탭 · 비서 홈 격자 타일 · 비서 헤더(날씨·Pro·설정) · 전체 도구/전체 메뉴
       + 네이티브 tap 직접 진동 VibrationEffect.createOneShot(13ms, 진폭 190) 우선 · 실패 시 KEYBOARD_TAP 폴백
   ② 🎁 커뮤니티 「제휴 특가」 프리미엄 잠금 해제 — 무료 포함 모든 회원 열람 가능
@@ -24,7 +24,7 @@ ASSETS = os.path.join(ROOT, 'android/app/src/main/assets')
 SHOTS = '/workspace/work/v377-shots'
 os.makedirs(SHOTS, exist_ok=True)
 EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
-APK = '/workspace/work/june-bee-v381-1.0.181-debug.apk'
+APK = '/workspace/work/june-bee-v382-1.0.182-debug.apk'
 KOT_DIR = os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translatorvoice')
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
@@ -47,16 +47,16 @@ V318 = mod('v318-stereo-tier.js'); V376TH = mod('v376-themes.js'); V377H = mod('
 V374UI = mod('v374-ui.js'); V375FIX = mod('v375-fixes.js'); V363ADD = mod('v363-beechat-add.js'); CH3 = mod('ch3-messenger.js'); V366EXIT = mod('v366-exit.js')
 
 # ============================================================
-print('\n[⓪ 버전 1.0.181 / 377 · index 용량 · 미러 · esprima · 로더 · 공지 · APK]')
+print('\n[⓪ 버전 1.0.182 / 377 · index 용량 · 미러 · esprima · 로더 · 공지 · APK]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 381 · versionName "1.0.181" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*381\b', GRADLE_TXT) is not None and 'versionName = "1.0.181"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
-check('⓪-2 index.html 버전 — 1.0.181 푸터 2곳 · V265_VERSION 177/377 · 1.0.176 잔존 0 · 4,290,000 B 이하 (%d B)' % os.path.getsize(INDEX),
-      html.count('June bee Version 1.0.181') == 2 and "var V265_VERSION = '1.0.' + '181', V265_VERSION_CODE = 381;" in html
+check('⓪-1 build.gradle.kts versionCode 382 · versionName "1.0.182" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*382\b', GRADLE_TXT) is not None and 'versionName = "1.0.182"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-2 index.html 버전 — 1.0.182 푸터 2곳 · V265_VERSION 177/377 · 1.0.176 잔존 0 · 4,290,000 B 이하 (%d B)' % os.path.getsize(INDEX),
+      html.count('June bee Version 1.0.182') == 2 and "var V265_VERSION = '1.0.' + '182', V265_VERSION_CODE = 382;" in html
       and '1.0.176' not in html and os.path.getsize(INDEX) <= 4290000)
-check('⓪-3 v160 appVersion 1.0.181 (7개) · v349 verFallback · v342 오류보고 1.0.181/377',
-      mod('v160-i18n.js').count('June bee Version 1.0.181') == 7 and 'June bee Version 1.0.181' in mod('v349-fixes.js')
-      and "var VERSION = '1.0.181', VERSION_CODE = 381;" in mod('v342-beechat-error-report.js'))
+check('⓪-3 v160 appVersion 1.0.182 (7개) · v349 verFallback · v342 오류보고 1.0.182/377',
+      mod('v160-i18n.js').count('June bee Version 1.0.182') == 7 and 'June bee Version 1.0.182' in mod('v349-fixes.js')
+      and "var VERSION = '1.0.182', VERSION_CODE = 382;" in mod('v342-beechat-error-report.js'))
 check('⓪-4 v377Loader — v347-gems 가 3개 모듈(haptic→swipe→cards) async=false · data-v377-mod · index 직접 태그 0',
       "var files = ['v377-haptic.js', 'v377-swipe.js', 'v377-cards.js'];" in GEMS and 'v377Loader' in GEMS
       and "sc.setAttribute('data-v377-mod', files[i]);" in GEMS and 'sc.async = false;' in GEMS
@@ -82,7 +82,7 @@ check('⓪-7 v377 모듈 3종 존재 · 내보내기 (jb377Haptic·jb377Swipe·j
       all(x in s for s, x in [(V377H, 'window.jb377Haptic'), (V377S, 'window.jb377Swipe'), (V377C, 'window.jb377Cards')])
       and all(os.path.exists(os.path.join(MOD_DIR, f)) for f in ['v377-haptic.js', 'v377-swipe.js', 'v377-cards.js']))
 ok7 = True; det7 = []
-for lg, ttl in [('ko', 'June bee v381 업데이트'), ('en', 'June bee v381 Update'), ('ja', 'June bee v381 アップデート'), ('zh', 'June bee v381 更新'), ('th', 'June bee v381 อัปเดต'), ('vi', 'June bee v381 cập nhật'), ('es', 'June bee v381 actualización')]:
+for lg, ttl in [('ko', 'June bee v382 업데이트'), ('en', 'June bee v382 Update'), ('ja', 'June bee v382 アップデート'), ('zh', 'June bee v382 更新'), ('th', 'June bee v382 อัปเดต'), ('vi', 'June bee v382 cập nhật'), ('es', 'June bee v382 actualización')]:
     i = NOTICES.find(lg + ":'<div class=\"ncard\"><b class=\"nttl\">" + ttl)
     if i < 0: ok7 = False; det7.append(lg); continue
     seg = NOTICES[i:i + 6000]; end = seg.find('</span></div>'); seg = seg[:end]
@@ -91,7 +91,7 @@ check('⓪-8 notices.js 최상단 v377 공지 7개 국어 · 비한국어 한글
 check('⓪-9 notices.js v377 아래 v376·v375·v374·v373 이력 보존',
       NOTICES.find('June bee v379') < NOTICES.find('June bee v377') < NOTICES.find('June bee v376') < NOTICES.find('June bee v375') < NOTICES.find('June bee v374') < NOTICES.find('June bee v373'))
 
-print('\n[⓪-B APK (v377) — arm64 .so 6/6 16KB · badging 377/1.0.181 · v377 모듈 포함]')
+print('\n[⓪-B APK (v377) — arm64 .so 6/6 16KB · badging 377/1.0.182 · v377 모듈 포함]')
 if os.path.exists(APK):
     z = zipfile.ZipFile(APK)
     fh = open(APK, 'rb')
@@ -117,13 +117,13 @@ if os.path.exists(APK):
         r = subprocess.run([sorted(zls)[-1], '-c', '-P', '16', '-v', '4', APK], capture_output=True, text=True)
         check('APK-3 zipalign -c -P 16 -v 4 → Verification successful', r.returncode == 0 and 'Verification successful' in (r.stdout or ''), (r.returncode, (r.stdout or '')[-200:]))
         bg = subprocess.run([sorted(aapts)[-1], 'dump', 'badging', APK], capture_output=True, text=True).stdout or ''
-        check('APK-4 aapt2 badging versionCode 381 · versionName 1.0.181 · package com.junseongwon.translatorvoice',
-              "versionCode='381'" in bg and "versionName='1.0.181'" in bg and 'com.junseongwon.translatorvoice' in bg, bg[:200])
+        check('APK-4 aapt2 badging versionCode 382 · versionName 1.0.182 · package com.junseongwon.translatorvoice',
+              "versionCode='382'" in bg and "versionName='1.0.182'" in bg and 'com.junseongwon.translatorvoice' in bg, bg[:200])
     names = set(z.namelist())
     in_apk_idx = z.read('assets/index.html').decode('utf-8', 'ignore') if 'assets/index.html' in names else ''
-    check('APK-5 APK assets — modules/v377-haptic.js·v377-swipe.js·v377-cards.js 포함 · assets/index.html 1.0.181',
+    check('APK-5 APK assets — modules/v377-haptic.js·v377-swipe.js·v377-cards.js 포함 · assets/index.html 1.0.182',
           'assets/modules/v377-haptic.js' in names and 'assets/modules/v377-swipe.js' in names and 'assets/modules/v377-cards.js' in names
-          and 'June bee Version 1.0.181' in in_apk_idx)
+          and 'June bee Version 1.0.182' in in_apk_idx)
 else:
     check('APK 존재: ' + APK, False, 'APK 없음')
 
@@ -235,7 +235,7 @@ BRIDGE = r"""
 """
 INIT = ("try{localStorage.setItem('ui_lang_v1','ko');localStorage.setItem('jb371_screen_main_v1','assistant');localStorage.setItem('jb371_screen_left_v1','community');"
         "localStorage.setItem('jb180_seen_v1','1');localStorage.setItem('jb271_tr_manual_done','1');localStorage.setItem('jb271_as_manual_done','1');localStorage.setItem('jb271_asst_manual_done','1');"
-        "localStorage.setItem('jb265_first_seen_v1','1');localStorage.setItem('jb265_first_notice_v1','1');localStorage.setItem('jb310_coach_done_v1','1');localStorage.setItem('jb310_coach_n_v1','3');localStorage.setItem('ai_onboard_done_v1','1');"
+        "localStorage.setItem('jb265_first_seen_v1','1');localStorage.setItem('jb265_first_notice_v1','1');localStorage.setItem('jb310_coach_done_v1','1');localStorage.setItem('jb310_coach_n_v1','3');localStorage.setItem('ai_onboard_done_v1','1');localStorage.setItem('jb382_nudge_done','1');"
         "localStorage.setItem('jb342_qr_hint_v1','1');localStorage.setItem('jb323_mock_ch3','1');localStorage.setItem('jb_ch3_mock_v1','1');localStorage.setItem('ai_key_gemini','x');}catch(e){}")
 
 def J(pg, s): return pg.evaluate(s)

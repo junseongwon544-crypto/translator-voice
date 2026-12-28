@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v378 검사 — June bee v379 (1.0.181 / versionCode 381)
+"""v378 검사 — June bee v379 (1.0.182 / versionCode 382)
   ① BeeChat 하단 탭 안 읽은 숫자 분리 — 채팅(1:1) / 단체방 합계
   ② BeeChat 비순환 일직선 스와이프 — 전화 다이얼 ↔ 친구(홈) ↔ 채팅 ↔ 단체방(커뮤니티·동행/번개방) ↔ 자동 예약 ↔ 요청 · 양 끝 정지
      · 자동 예약 탭 = 「업데이트 예정」 안내 뷰 · 친구 오른쪽→왼쪽 스와이프로 BeeChat 닫기 제거
@@ -11,7 +11,7 @@
      · AI 일기 자유 편집 블록(텍스트 추가·끌기 / 롱프레스 스타일 툴바 / 사진 회전·크기·이동 / LS 저장·재열람 유지)
      · 동영상 첨부(썸네일+재생) · 항공권 마스킹테이프 스티커 · 무료 9:16 쇼츠(사진 파일로 저장 / 영상 파일로 저장)
      · 신규 UI 문구 이모지 없이 깔끔하게
-  ⑦ APK — arm64 .so 6/6 16KB · badging 378/1.0.181 · zipalign · v378 모듈 포함
+  ⑦ APK — arm64 .so 6/6 16KB · badging 378/1.0.182 · zipalign · v378 모듈 포함
   실행: LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v378_qa_diary_studio_recs_badges_swipe_back.py
 """
 import base64, datetime, glob, hashlib, json, os, re, struct, subprocess, sys, zipfile
@@ -25,7 +25,7 @@ ASSETS = os.path.join(ROOT, 'android/app/src/main/assets')
 SHOTS = '/workspace/work/v378-shots'
 os.makedirs(SHOTS, exist_ok=True)
 EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
-APK = '/workspace/work/june-bee-v381-1.0.181-debug.apk'
+APK = '/workspace/work/june-bee-v382-1.0.182-debug.apk'
 KOT_DIR = os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translatorvoice')
 LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
@@ -70,17 +70,17 @@ def i18n_rows_complete(src, start_marker):
     return (len(rows) > 0 and bad == []), ('rows=%d bad=%s' % (len(rows), bad[:8]))
 
 # ============================================================
-print('\n[⓪ 버전 1.0.181 / 378 · index 용량 · 미러 · esprima · 로더 · 공지 · 정적]')
+print('\n[⓪ 버전 1.0.182 / 378 · index 용량 · 미러 · esprima · 로더 · 공지 · 정적]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 381 · versionName "1.0.181" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*381\b', GRADLE_TXT) is not None and 'versionName = "1.0.181"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
+check('⓪-1 build.gradle.kts versionCode 382 · versionName "1.0.182" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*382\b', GRADLE_TXT) is not None and 'versionName = "1.0.182"' in GRADLE_TXT and 'useLegacyPackaging = false' in GRADLE_TXT)
 idx_bytes = os.path.getsize(INDEX)
-check('⓪-2 index.html 버전 — 1.0.181 푸터 2곳 · V265_VERSION 178/378 · ver 폴백 178 · 용량 ≤ 4,290,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.181') == 2 and "var V265_VERSION = '1.0.' + '181', V265_VERSION_CODE = 381;" in html
-      and "if(!ver) ver = '1.0.' + '181';" in html and '1.0.177' not in html and idx_bytes <= 4290000)
-check('⓪-3 v160 appVersion 1.0.181 (7개) · v349 verFallback 1.0.181 · v342 오류보고 1.0.181/378',
-      mod('v160-i18n.js').count('June bee Version 1.0.181') == 7 and 'June bee Version 1.0.181' in mod('v349-fixes.js')
-      and "var VERSION = '1.0.181', VERSION_CODE = 381;" in mod('v342-beechat-error-report.js'))
+check('⓪-2 index.html 버전 — 1.0.182 푸터 2곳 · V265_VERSION 178/378 · ver 폴백 178 · 용량 ≤ 4,290,000 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.182') == 2 and "var V265_VERSION = '1.0.' + '182', V265_VERSION_CODE = 382;" in html
+      and "if(!ver) ver = '1.0.' + '182';" in html and '1.0.177' not in html and idx_bytes <= 4290000)
+check('⓪-3 v160 appVersion 1.0.182 (7개) · v349 verFallback 1.0.182 · v342 오류보고 1.0.182/378',
+      mod('v160-i18n.js').count('June bee Version 1.0.182') == 7 and 'June bee Version 1.0.182' in mod('v349-fixes.js')
+      and "var VERSION = '1.0.182', VERSION_CODE = 382;" in mod('v342-beechat-error-report.js'))
 check('⓪-4 v378 모듈 4종 존재 · 내보내기 (jb378Beechat·jb378Community·jb378DiaryStudio·jbBackStack) · version 378',
       all(os.path.exists(os.path.join(MOD_DIR, f)) for f in ['v378-beechat.js', 'v378-community.js', 'v378-diary-studio.js', 'v378-backstack.js'])
       and 'window.jb378Beechat' in V378B and 'window.jb378Community' in V378C and 'window.jb378DiaryStudio' in V378D
@@ -111,8 +111,8 @@ mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\n", NOTICES, re.S)
 mko = re.search(r"ko:'(.*?)',\s*en:'", mb.group(1), re.S) if mb else None
 nb = mko.group(1) if mko else ''
 ok7 = True; det7 = []
-ttls = [('ko', 'June bee v381 업데이트'), ('en', 'June bee v381 Update'), ('ja', 'June bee v381 アップデート'),
-        ('zh', 'June bee v381 更新'), ('th', 'June bee v381 อัปเดต'), ('vi', 'June bee v381 cập nhật'), ('es', 'June bee v381 actualización')]
+ttls = [('ko', 'June bee v382 업데이트'), ('en', 'June bee v382 Update'), ('ja', 'June bee v382 アップデート'),
+        ('zh', 'June bee v382 更新'), ('th', 'June bee v382 อัปเดต'), ('vi', 'June bee v382 cập nhật'), ('es', 'June bee v382 actualización')]
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
     if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'):
@@ -120,10 +120,10 @@ for lg, ttl in ttls:
     head = mm.group(1).split('</div>', 1)[0]
     if EMOJI.search(head): ok7 = False; det7.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok7 = False; det7.append(lg + ':hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v380'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v381'):
         ok7 = False; det7.append(lg + ':2nd')
 check('⓪-8 notices.js 최상단 v378 공지 7개 국어 · v378 카드 이모지 0 · 비한국어 한글 0 · 바로 아래 v377 카드',
-      ok7 and '예약 메시지' in nb and '오너 모드' in nb and '시간표' in nb and '업체 홍보 게시판' in nb, det7)
+      ok7 and '개인 API 키' in nb and 'AI 튜터' in nb and '다시 번역' in nb and 'AI 일기' in nb and 'AI 코스' in nb, det7)
 # 7개 국어 키 완결성
 okb, db = i18n_rows_complete(V378B, 'var STR = {'); okc, dc = i18n_rows_complete(V378C, 'var T = {'); okd, dd = i18n_rows_complete(V378D, 'var T = {')
 check('⓪-9 7개 언어 i18n 키 — v378-beechat STR · v378-community T · v378-diary-studio T (ko/en/ja/zh/th/vi/es 모두)',
@@ -134,7 +134,7 @@ for src, mk, nm in [(V378B, 'var STR = {', 'beechat STR'), (V378C, 'var T = {', 
     i = src.find(mk); j = src.find('\n  };', i); blk = src[i:j]
     for m in re.finditer(r"ko:\s*'([^']*)'", blk):
         if EMOJI.search(m.group(1)): emo_hits.append((nm, m.group(1)[:40]))
-for m in re.finditer(r"<div class=\"ncard\"><b class=\"nttl\">June bee v381 업데이트</b><span class=\"ntx\">([^<]*)</span>", NOTICES):
+for m in re.finditer(r"<div class=\"ncard\"><b class=\"nttl\">June bee v382 업데이트</b><span class=\"ntx\">([^<]*)</span>", NOTICES):
     if EMOJI.search(m.group(1)): emo_hits.append(('notice ko', m.group(1)[:40]))
 check('⓪-10 신규 UI 라벨 이모지 최소화 — v378-beechat/community/diary ko 라벨 · v378 공지에 이모지 0 (기능 아이콘 ✕·▶·선택적 이모지 픽커만 허용)',
       emo_hits == [], emo_hits[:5])
@@ -245,7 +245,7 @@ BRIDGE = r"""
 """
 INIT = ("try{localStorage.setItem('ui_lang_v1','ko');localStorage.setItem('jb371_screen_main_v1','assistant');localStorage.setItem('jb371_screen_left_v1','community');"
         "localStorage.setItem('jb180_seen_v1','1');localStorage.setItem('jb271_tr_manual_done','1');localStorage.setItem('jb271_as_manual_done','1');localStorage.setItem('jb271_asst_manual_done','1');"
-        "localStorage.setItem('jb265_first_seen_v1','1');localStorage.setItem('jb265_first_notice_v1','1');localStorage.setItem('jb310_coach_done_v1','1');localStorage.setItem('jb310_coach_n_v1','3');localStorage.setItem('ai_onboard_done_v1','1');"
+        "localStorage.setItem('jb265_first_seen_v1','1');localStorage.setItem('jb265_first_notice_v1','1');localStorage.setItem('jb310_coach_done_v1','1');localStorage.setItem('jb310_coach_n_v1','3');localStorage.setItem('ai_onboard_done_v1','1');localStorage.setItem('jb382_nudge_done','1');"
         "localStorage.setItem('jb342_qr_hint_v1','1');localStorage.setItem('jb323_mock_ch3','1');localStorage.setItem('jb_ch3_mock_v1','1');localStorage.setItem('ai_key_gemini','x');}catch(e){}")
 URL = 'file://' + INDEX
 
@@ -295,12 +295,12 @@ with sync_playwright() as p:
     print('\n[① BeeChat 하단 탭 안 읽은 숫자 분리 · ② 비순환 일직선 스와이프 (라이브)]')
     # ================================================================
     ctx, pg, errs = new_ctx()
-    check('⓪-11 부팅 — v378 모듈 4종 로드(순서) · pageerror 0 · 푸터 1.0.181 · jbBackStack/jb378Beechat/jb378Community/jb378DiaryStudio 존재',
+    check('⓪-11 부팅 — v378 모듈 4종 로드(순서) · pageerror 0 · 푸터 1.0.182 · jbBackStack/jb378Beechat/jb378Community/jb378DiaryStudio 존재',
           JS(pg, """() => JSON.stringify({ mods: Array.from(document.querySelectorAll('script[data-v378-mod]')).map(s => s.getAttribute('data-v378-mod')),
               bs: !!window.jbBackStack, bc: !!window.jb378Beechat, cm: !!window.jb378Community, ds: !!window.jb378DiaryStudio,
               ver: (document.querySelector('.footver')||{}).textContent || '' })""") == {
               'mods': ['v378-beechat.js', 'v378-community.js', 'v378-diary-studio.js', 'v378-backstack.js'], 'bs': True, 'bc': True, 'cm': True, 'ds': True,
-              'ver': 'June bee Version 1.0.181'} and errs == [], errs[:3])
+              'ver': 'June bee Version 1.0.182'} and errs == [], errs[:3])
 
     JS(pg, "() => { window.jbOpenMessenger({ tab: 'friends' }); }"); pg.wait_for_timeout(900)
     b0 = badges(pg)
@@ -746,6 +746,8 @@ with sync_playwright() as p:
         playBadge: document.querySelectorAll('#v378EditLayer .v378BlkPhoto .v378Play').length })""")
     check('⑥-23 일기 미디어 선택에서 동영상 첨부(#v265DiaryInput accept video) → 같은 날짜 일기에 대표 프레임 썸네일(▶ 배지) 블록 추가',
           'video' in d7['types'] and d7['videoBlock'] is not None and d7['videoBlock']['poster'].startswith('data:image/jpeg') and d7['videoBlock']['src'].startswith('data:video/webm') and d7['playBadge'] == 1, d7)
+    # v382: 테스트의 가짜 키(ai_key_gemini='x') + 네트워크 abort 로 일기 AI 호출이 실패하면 개인 키 오류 안내 팝업이 뜬다 → 닫고 진행
+    JS(pg, "() => { var e = document.getElementById('v382ErrModal'); if (e && !e.hidden) { var b = e.querySelector('.v382Close'); if (b) b.click(); } }"); pg.wait_for_timeout(150)
     vb = pg.evaluate("() => { const n = document.querySelector('#v378EditLayer .v378BlkPhoto .v378Play'); if (!n) return null; const r = n.parentNode.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
     if vb:
         pg.mouse.click(vb[0], vb[1]); pg.wait_for_timeout(450)
@@ -825,7 +827,7 @@ with sync_playwright() as p:
     ctx.close()
 
     # ================================================================
-    print('\n[⑦ APK — arm64 .so 6/6 16KB · badging 378/1.0.181 · zipalign · v378 모듈 포함]')
+    print('\n[⑦ APK — arm64 .so 6/6 16KB · badging 378/1.0.182 · zipalign · v378 모듈 포함]')
     # ================================================================
     if os.path.exists(APK):
         z = zipfile.ZipFile(APK)
@@ -852,13 +854,13 @@ with sync_playwright() as p:
             r = subprocess.run([sorted(zls)[-1], '-c', '-P', '16', '-v', '4', APK], capture_output=True, text=True)
             check('⑦-3 zipalign -c -P 16 -v 4 → Verification successful', r.returncode == 0 and 'Verification successful' in (r.stdout or ''), (r.returncode, (r.stdout or '')[-200:]))
             bg = subprocess.run([sorted(aapts)[-1], 'dump', 'badging', APK], capture_output=True, text=True).stdout or ''
-            check('⑦-4 aapt2 badging versionCode 381 · versionName 1.0.181 · package com.junseongwon.translatorvoice',
-                  "versionCode='381'" in bg and "versionName='1.0.181'" in bg and 'com.junseongwon.translatorvoice' in bg, bg[:200])
+            check('⑦-4 aapt2 badging versionCode 382 · versionName 1.0.182 · package com.junseongwon.translatorvoice',
+                  "versionCode='382'" in bg and "versionName='1.0.182'" in bg and 'com.junseongwon.translatorvoice' in bg, bg[:200])
         names = set(z.namelist())
         in_apk_idx = z.read('assets/index.html').decode('utf-8', 'ignore') if 'assets/index.html' in names else ''
-        check('⑦-5 APK assets — modules/v378-beechat·community·diary-studio·backstack.js 포함 · assets/index.html 1.0.181',
+        check('⑦-5 APK assets — modules/v378-beechat·community·diary-studio·backstack.js 포함 · assets/index.html 1.0.182',
               all(('assets/modules/' + f) in names for f in ['v378-beechat.js', 'v378-community.js', 'v378-diary-studio.js', 'v378-backstack.js'])
-              and 'June bee Version 1.0.181' in in_apk_idx)
+              and 'June bee Version 1.0.182' in in_apk_idx)
     else:
         check('⑦ APK 존재: ' + APK, False, 'APK 없음')
     browser.close()
