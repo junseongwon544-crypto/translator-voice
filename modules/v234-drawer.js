@@ -67,7 +67,7 @@
       v234BgmPick:{ko:'{n}곡을 불러왔어요', en:'Loaded {n} track(s)', ja:'{n}曲を読み込みました', zh:'已载入{n}首', th:'โหลดแล้ว {n} เพลง', vi:'Đã tải {n} bài', es:'Cargadas {n} pistas'},
       v234BgmFail:{ko:'음악을 재생하지 못했어요 · MP3·M4A 파일을 골라 주세요', en:'Could not play the music · pick an MP3 or M4A file', ja:'音楽を再生できません · MP3・M4Aファイルを選んでください', zh:'无法播放音乐 · 请选择 MP3/M4A 文件', th:'เล่นเพลงไม่ได้ · เลือกไฟล์ MP3 หรือ M4A', vi:'Không phát được nhạc · hãy chọn tệp MP3 hoặc M4A', es:'No se pudo reproducir · elige un archivo MP3 o M4A'},
       v234BgmPickTitle:{ko:'폰에 저장된 음악 파일을 골라 주세요', en:'Pick music files stored on your phone', ja:'スマホに保存された音楽ファイルを選んでください', zh:'请选择手机里保存的音乐文件', th:'เลือกไฟล์เพลงที่บันทึกในโทรศัพท์', vi:'Chọn tệp nhạc lưu trên điện thoại', es:'Elige archivos de música guardados en el teléfono'},
-      v281HubName:{ko:'스캠 · 바가지 판독기', en:'Scam · rip-off checker', ja:'詐欺・ぼったくり判定', zh:'诈骗·宰客检测', th:'ตรวจมิจฉาชีพ · ราคาโดนโก่ง', vi:'Kiểm tra lừa đảo · giá hớ', es:'Verificador de estafas · abusos'}
+      v281HubName:{ko:'스캠 · 안심 가격 체크', en:'Scam · fair price check', ja:'詐欺・安心価格チェック', zh:'诈骗·安心价格检查', th:'ตรวจมิจฉาชีพ · ตรวจสอบราคายุติธรรม', vi:'Kiểm tra lừa đảo · kiểm tra giá hợp lý', es:'Verificador de estafas · verificación de precio justo'}
     };
     for(var k in add){ if(Object.prototype.hasOwnProperty.call(add, k) && !I[k]) I[k] = add[k]; }
   })();
