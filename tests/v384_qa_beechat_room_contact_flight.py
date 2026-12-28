@@ -125,7 +125,10 @@ except Exception as e:
 try:
     om = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'origin/main'], capture_output=True, text=True, timeout=20).stdout.strip()
     br = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
-    check('⓪-11 origin/main = 3b382c504ab28445cefadb1a06d1db1c04c989ea (v383, 머지 안 함) · 현재 브랜치 wip-v384', om.startswith('3b382c504ab28445cefadb1a06d1db1c04c989ea') and br == 'wip-v384', (om, br))
+    hd = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
+    mlines = subprocess.run(['git', '-C', ROOT, 'log', '--format=%P', '--merges', '3b382c504ab28445cefadb1a06d1db1c04c989ea..origin/main'], capture_output=True, text=True, timeout=20).stdout.strip().splitlines()
+    is_merge = any(set(l.split()) == {'3b382c504ab28445cefadb1a06d1db1c04c989ea', '2fdbd9cf0e94c8cca33520c3cd2d738203f75767'} for l in mlines)
+    check('⓪-11 origin/main = 3b382c5·2fdbd9c(v384) --no-ff 머지 포함 · HEAD=origin/main · 현재 브랜치 main', is_merge and om == hd and br == 'main', (om, br, hd, mlines[:3]))
 except Exception as e:
     check('⓪-11 git origin/main', False, str(e))
 check('⓪-12 29번(기내 퀴즈·미니게임) 제외 — v384 모듈에 퀴즈/미니게임 없음 · 「방 폭파」 버튼 없음 · 노란 여행자 커뮤니티 버튼 유지(v378/v366 미변경)',
