@@ -104,7 +104,9 @@
       bg: pal[0], fg: sty === 'minimal' && pal[0] === '#FFFFFF' ? '#111827' : '#FFFFFF', accent: accent,
       pattern: pattern, icon: icon, layout: layout, name: String(sty),
       palette: String(sty), style: (fontStyle === 'classic' ? 'classic' : (fontStyle === 'bold' ? 'bold' : 'modern')),
-      border: (border === 'border' ? 'bold' : border), textColor: (sty === 'minimal' ? pal[2] : '#FFFFFF'), gradient: true
+      border: (border === 'border' ? 'bold' : border), textColor: (sty === 'minimal' ? pal[2] : '#FFFFFF'), gradient: true,
+      /* v387 58-6: 미니 QR 는 토글 없이 항상 ON */
+      qr: 1, q: [85, 76]
     });
     /* 그라데이션 보정: bg 위에 두 번째 색(pal[1])을 살리기 위해 gradient true + palette 키 유지 */
     return { theme: theme, style: sty, name: name, tagline: tag, city: city, phone: String((input && input.phone) || '').trim(), icon: icon, pattern: pattern, qrPos: (layout === 'left' ? 'right' : 'bottom') };
@@ -281,6 +283,16 @@
       var genOpen = (!saved) || !!GEN.shown;
       var host = el('v363CardHost'), prevWrap = el('v373MinePrevWrap'), themeBar = el('v373ThemeBar');
       var paneCard = el('v363PaneCard');
+      /* v387 58-6: 명함 지갑 서브탭에서는 내 명함(미리보기 카드·생성기·테마 바)을 다시 켜지 않는다 — 지갑에는 타인 명함만 */
+      var subNow = 'mine'; try { subNow = (C() && C().sub) ? C().sub() : 'mine'; } catch (eSub) { subNow = 'mine'; }
+      if (subNow === 'wallet') {
+        box.hidden = true;
+        if (host) host.hidden = true;
+        if (prevWrap) prevWrap.hidden = true;
+        if (themeBar) themeBar.hidden = true;
+        try { if (paneCard) paneCard.classList.remove('v374GenMode'); } catch (eW0) { }
+        return true;
+      }
       try { if (paneCard) paneCard.classList.toggle('v374GenMode', !!genOpen); } catch (eC0) { }
       if (genOpen) {
         /* 신규(미저장) 또는 새 명함 만들기: 완성된 카드 미리보기는 숨기고 입력+생성 버튼만 */

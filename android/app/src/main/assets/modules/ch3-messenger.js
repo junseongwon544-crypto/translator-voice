@@ -401,7 +401,9 @@
     return { userId: p.userId, nickname: p.nickname, country: p.country || '', avatar: { type: 'character', character: ch, bg: BG_OF[ch] } };
   }
 
-  function seedMock() {
+  /* v387 55번: 예시(더미) 데이터 제거 — 기본 목 상태는 완전히 빈 페이지.
+     · seedMock() = 빈 상태(내 프로필만) · 아래 seedDemoMock() 은 자동 QA 검사가 명시적으로 부를 때만 쓰는 예시 데이터 */
+  function seedDemoMock() {
     var now = Date.now();
     var me = {
       userId: 'me', nickname: '준', country: 'KR', city: 'Daegu', lang: 'ko', discoverable: true,
@@ -488,6 +490,17 @@
       incoming: { u_carlos: { at: now - 3600000 * 5 } },
       outgoing: {}, declined: {}, blocked: [],
       rooms: rooms
+    };
+  }
+  function seedMock() {
+    return {
+      v: 1,
+      me: {
+        userId: 'me', nickname: '준', country: 'KR', city: 'Daegu', lang: 'ko', discoverable: true,
+        avatar: { type: 'character', character: 'coffee', bg: 'latte', bgHex: '#F6DCC8' },
+        phone: '+821066329978', phoneMasked: '010-****-9978'
+      },
+      profiles: {}, friendships: {}, incoming: {}, outgoing: {}, declined: {}, blocked: [], rooms: []
     };
   }
 
@@ -1373,6 +1386,16 @@
   function recDismissMap(){ return v366Map(LS_V366_RECDIS); }
   function friendAlias(uid){ var m = v366Map(LS_V366_ALIAS); return String(m[uid] || ''); }
   function friendFav(uid){ var m = v366Map(LS_V366_FAV); return !!m[uid]; }
+  /* v387 58-4: 친구 행/카드 시트의 ☆★ 토글 — jb366_fav_v1 에 저장하고 친구 목록을 다시 그린다 */
+  function toggleFavFriend(uid){
+    uid = String(uid || ''); if(!uid) return false;
+    var m = v366Map(LS_V366_FAV); var on = !m[uid];
+    if(on) m[uid] = Date.now(); else delete m[uid];
+    v366MapSet(LS_V366_FAV, m);
+    toast(t(on ? 'favAddedToast' : 'favRemovedToast'));
+    render();
+    return on;
+  }
   function friendDisplayName(fr){ var a = friendAlias(fr && fr.userId); return a || String((fr && fr.nickname) || ''); }
   function profileStatus(){ return String(v366Get(LS_V366_STATUS, '') || ''); }
 
@@ -1522,14 +1545,12 @@
       html += '<div class="ch3-empty" id="v368NoFriendReq">' + esc(t('noFriendRequests')) + '</div>';
     }
 
-    /* v366 (#26) ② 추천 친구 — 각 카드 우상단 ✕ 삭제 버튼 */
+    /* v366 (#26) ② 추천 친구 — 각 카드 우상단 ✕ 삭제 버튼 · v387: 0명이면 섹션 자체를 숨긴다 */
     var recDis = recDismissMap();
     var recs = [];
     for (var r0 = 0; r0 < state.recommended.length; r0++) { var rr0 = state.recommended[r0]; if (rr0 && !recDis[rr0.userId]) recs.push(rr0); }
-    html += '<div class="ch3-section"><span>' + esc(t('recommended')) + '</span></div>';
-    if (!recs.length) {
-      html += '<div class="ch3-empty">' + esc(t('noRecommended')) + '</div>';
-    } else {
+    if (recs.length) {
+      html += '<div class="ch3-section"><span>' + esc(t('recommended')) + '</span></div>';
       html += '<div class="ch3-rec-row">';
       for (var j = 0; j < recs.length; j++) {
         var rc = recs[j];
@@ -1545,22 +1566,31 @@
       html += '</div>';
     }
 
-    /* v366 (#26·#27) ③ 친구 목록 — 즐겨찾기 먼저 · 이름 변경(별명) 반영 */
+    /* v387 58-4: ③ 즐겨찾기 친구 — 추천 친구 아래 · 일반 친구 목록 위. 0명이면 숨김 · 행/시트 ☆★ 토글로 추가·해제 */
+    function favRowHtml(fr, isFav) {
+      return '<div class="ch3-row v387FRow' + (isFav ? ' v366fav' : '') + '" role="button" tabindex="0" data-act="openProfileCard" data-uid="' + esc(fr.userId) + '">' + avatarHtml(fr.avatar, fr.nickname, '') +
+        '<span class="ch3-rowmid"><b>' + esc(friendDisplayName(fr)) + '</b><small>' + esc(countryLabel(fr.country)) + '</small></span>' +
+        '<span class="ch3-chev">›</span>' +
+        '<button type="button" class="v387StarBtn' + (isFav ? ' on' : '') + '" data-act="toggleFavFriend" data-uid="' + esc(fr.userId) + '" data-fav="' + (isFav ? '1' : '0') + '" aria-pressed="' + (isFav ? 'true' : 'false') + '" aria-label="' + esc(t(isFav ? 'favRemove' : 'favAdd')) + '">' + (isFav ? '★' : '☆') + '</button></div>';
+    }
     var favs = [], rest = [];
     for (var f0 = 0; f0 < state.friends.length; f0++) { if (friendFav(state.friends[f0].userId)) favs.push(state.friends[f0]); else rest.push(state.friends[f0]); }
-    var ordered = favs.concat(rest);
-    html += '<div class="ch3-section"><span>' + esc(t('friendsList')) + '</span><small>' + state.friends.length + '</small></div>';
-    if (!ordered.length) {
-      html += '<div class="ch3-empty">' + esc(t('noFriends')) + '</div>';
-    } else {
-      html += '<div class="ch3-list">';
-      for (var k = 0; k < ordered.length; k++) {
-        var fr = ordered[k];
-        var isFav = friendFav(fr.userId);
-        html += '<button type="button" class="ch3-row' + (isFav ? ' v366fav' : '') + '" data-act="openProfileCard" data-uid="' + esc(fr.userId) + '">' + avatarHtml(fr.avatar, fr.nickname, '') +
-          '<span class="ch3-rowmid"><b>' + (isFav ? '<span class="v366star" aria-hidden="true">★</span> ' : '') + esc(friendDisplayName(fr)) + '</b><small>' + esc(countryLabel(fr.country)) + '</small></span><span class="ch3-chev">›</span></button>';
-      }
+    if (favs.length) {
+      html += '<div class="ch3-section v387FavSec" id="v387FavSec"><span>' + esc(t('favSection')) + '</span><small>' + favs.length + '</small></div>';
+      html += '<div class="ch3-list v385FlatList v387FavList" id="v387FavList">';
+      for (var kf = 0; kf < favs.length; kf++) html += favRowHtml(favs[kf], true);
       html += '</div>';
+    }
+    /* ④ 친구 목록 — 즐겨찾기를 뺀 나머지 · 이름 변경(별명) 반영 · 모두 비었으면 깔끔한 빈 안내 */
+    if (rest.length || !favs.length) {
+      html += '<div class="ch3-section v387FriendsSec" id="v387FriendsSec"><span>' + esc(t('friendsList')) + '</span><small>' + rest.length + '</small></div>';
+      if (!rest.length) {
+        html += '<div class="v387EmptyBox" id="v387FriendsEmpty"><b>' + esc(t('friendsEmptyTitle')) + '</b><span>' + esc(t('friendsEmptySub')) + '</span></div>';
+      } else {
+        html += '<div class="ch3-list v385FlatList v387FriendList" id="v387FriendList">';
+        for (var k = 0; k < rest.length; k++) html += favRowHtml(rest[k], false);
+        html += '</div>';
+      }
     }
     return html;
   }
@@ -1836,7 +1866,7 @@
     if (type === 'settings') {
       var d = state.profile && state.profile.discoverable !== false;
       var h = '<div class="ch3-sheet-title">' + svgIcon('tune') + ' ' + esc(t('settingsTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>';
-      if (isMock()) h += '<div class="ch3-reportnote">' + esc(t('demoNote')) + '</div>';
+      /* v387 55번: 데모(목) 안내 줄·데모 초기화 버튼 제거 — 예시 데이터 없는 빈 상태로 동작 */
       h += '<div class="ch3-setrow"><div style="flex:1"><b>' + esc(t('recommendVisible')) + '</b><small>' + esc(d ? t('recommendOnDesc') : t('recommendOff')) + '</small></div>' +
         '<button type="button" class="ch3-switch' + (d ? ' on' : '') + '" data-act="toggleDiscoverable" role="switch" aria-checked="' + (d ? 'true' : 'false') + '" aria-label="' + esc(t('recommendVisible')) + '"><i></i></button></div>';
       h += '<div class="ch3-setrow" style="flex-direction:column;align-items:stretch;gap:8px"><div><b>' + esc(t('notifyMode')) + '</b><small>' + esc(t('notifyModeDesc')) + '</small></div>' +
@@ -1856,7 +1886,6 @@
         '<button type="button" class="v366setidbtn" id="v366SetIdBtn" data-act="settingsEditId">' + esc(myH0 ? t('myIdChange') : t('myIdMake')) + '</button></div>';
       h += '<button type="button" class="ch3-sheetbtn" id="v366SetTicketRow" data-act="openMyTickets">' + svgIcon('ticket') + ' ' + esc(t('settingsTicket')) + '<small>' + esc(t('ticketMin', { n: ticketRemainMin() })) + '</small></button>';
       h += '<button type="button" class="ch3-sheetbtn" data-act="pinShortcut">' + labelIco('pinShortcut', 'pin') + '</button>';
-      if (isMock()) h += '<button type="button" class="ch3-sheetbtn ghost" data-act="resetMock">' + esc(t('resetDemo')) + '</button>';
       h += '<button type="button" class="ch3-sheetbtn ghost" data-act="sheetClose">' + esc(t('close')) + '</button>';
       return sheetWrap(h);
     }
@@ -1868,9 +1897,9 @@
       return sheetWrap('<div class="ch3-sheet-title">' + svgIcon('edit') + ' ' + esc(t('editProfile')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>' +
         '<div class="ch3-field v370avfield"><label>' + esc(t('profilePhoto')) + '</label>' +
         '<div class="v370avrow"><span class="v370avprev" id="v370AvPrev">' + avatarHtml(avCur, p.nickname, 'ch3-av-lg') + '</span>' +
-        '<button type="button" class="ch3-btn v370avbtn" id="v370AvPick" data-act="pickAvatar">' + esc(t('choosePhoto')) + '</button>' +
+        '<label class="ch3-btn v370avbtn" id="v370AvPick" data-act="pickAvatar" for="v370AvFile" role="button" tabindex="0">' + esc(t('choosePhoto')) + '</label>' +
         (state.avatarDraft ? '<button type="button" class="ch3-btn v370avclr" id="v370AvClear" data-act="clearAvatar" aria-label="' + esc(t('cancel')) + '">✕</button>' : '') +
-        '</div><input type="file" id="v370AvFile" accept="image/*" hidden><div class="v370avnote" id="v370AvNote"></div></div>' +
+        '</div><input type="file" id="v370AvFile" accept="image/*" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0"><div class="v370avnote" id="v370AvNote"></div></div>' +
         '<div class="ch3-field"><label>' + esc(t('nickname')) + '</label><input id="ch3NickInput" maxlength="24" value="' + esc(p.nickname || '') + '"></div>' +
         '<div class="ch3-field"><label for="ch3CountryInput">' + esc(t('country')) + '</label><div class="v370ctyrow"><span class="v370ctyflag" id="v370CtyFlag" aria-hidden="true">' + esc(flagOf(cty0)) + '</span><input id="ch3CountryInput" maxlength="2" autocomplete="off" autocapitalize="characters" value="' + esc(cty0) + '" placeholder="KR"></div><div class="v370ctynote">' + esc(t('defaultCountryNote')) + '</div></div>' +
         '<div class="ch3-field"><label>' + esc(t('city')) + '</label><input id="ch3CityInput" maxlength="40" value="' + esc(p.city || '') + '"></div>' +
@@ -1888,7 +1917,9 @@
       var h2 = '<div class="ch3-sheet-title">' + esc(t('profileCardTitle')) + '<button type="button" class="ch3-sheet-x" data-act="sheetClose" aria-label="' + esc(t('close')) + '">' + svgIcon('x') + '</button></div>' +
         '<div class="ch3-profilecard">' + avatarHtml(pr.avatar, pr.nickname, 'ch3-av-lg') + '<b>' + esc(pr.nickname) + '</b><span>' + esc(countryLabel(pr.country) || '🌏') + '</span></div>';
       if (isFriend) {
-        h2 += '<button type="button" class="ch3-sheetbtn" data-act="cardChat" data-uid="' + esc(uid) + '">' + svgIcon('chat') + ' ' + esc(t('chat1to1')) + '</button>' +
+        var favNow = friendFav(uid);
+        h2 += '<button type="button" class="ch3-sheetbtn v387FavBtn' + (favNow ? ' on' : '') + '" data-act="toggleFavFriend" data-uid="' + esc(uid) + '" aria-pressed="' + (favNow ? 'true' : 'false') + '">' + (favNow ? '★ ' + esc(t('favRemove')) : '☆ ' + esc(t('favAdd'))) + '</button>' +
+          '<button type="button" class="ch3-sheetbtn" data-act="cardChat" data-uid="' + esc(uid) + '">' + svgIcon('chat') + ' ' + esc(t('chat1to1')) + '</button>' +
           /* v364 📍 친구 위치 보기 / 내 위치 보내기 (modules/v364-location.js) */
           '<button type="button" class="ch3-sheetbtn" data-act="v364LocView" data-uid="' + esc(uid) + '">' + esc(t('locView')) + '</button>' +
           '<button type="button" class="ch3-sheetbtn" data-act="v364LocSend" data-uid="' + esc(uid) + '">' + esc(t('locSend')) + '</button>' +
@@ -2702,6 +2733,7 @@
     if (act === 'sheetClose') { ev.preventDefault(); sheetClose(); return; }
     if (act === 'openMyProfile') { ev.preventDefault(); state.avatarDraft = null; state.sheet = { type: 'profileEdit' }; render(); return; }
     if (act === 'openProfileCard') { openProfileCard(node.getAttribute('data-uid')); return; }
+    if (act === 'toggleFavFriend') { ev.preventDefault(); ev.stopPropagation(); toggleFavFriend(node.getAttribute('data-uid')); return; }
     if (act === 'openRoom') { ev.preventDefault(); openRoom(node.getAttribute('data-rid')); return; }
     if (act === 'roomBack') { ev.preventDefault(); goRoomBack(); return; }
     if (act === 'toggleMute') { ev.preventDefault(); ev.stopPropagation(); toggleMuteAction(node.getAttribute('data-rid')); return; }
@@ -2755,7 +2787,8 @@
     if (act === 'previewNotify') { previewNotification(); return; }
     if (act === 'profileSave') { saveProfile(); return; }
     /* v370: 프로필 편집 — 사진 고르기 / 고른 사진 빼기 */
-    if (act === 'pickAvatar') { ev.preventDefault(); pickAvatarFile(); return; }
+    /* v387 58-8: #v370AvPick 은 <label for="v370AvFile"> — preventDefault 하지 않고 네이티브 label 탭으로 연다(안드로이드 WebView 에서 hidden input.click() 차단 문제) */
+    if (act === 'pickAvatar') { try { var avInp0 = $('v370AvFile'); if (avInp0) avInp0.value = ''; } catch (eAv0) {} return; }
     if (act === 'clearAvatar') { ev.preventDefault(); state.avatarDraft = null; render(); return; }
     if (act === 'resetMock') { mockReset(); state.sheet = null; state.requested = {}; loadAll().then(function () { render(); toast(t('demoReset')); }); return; }
     if (act === 'openAttach') { state.sheet = { type: 'attach' }; render(); return; }
@@ -2892,9 +2925,10 @@
       } else toast(errMsg(res));
     } catch (e) { toast(errMsg(e)); }
   }
-  /* v370: 프로필 사진 고르기 — 입력창(#v370AvFile)을 연다 */
+  /* v370: 프로필 사진 고르기 — 입력창(#v370AvFile)을 연다 (v387: hidden 대신 화면 밖 투명 input + label[for]) */
   function pickAvatarFile() {
     var inp = $('v370AvFile');
+    if (inp) { try { inp.value = ''; } catch (eRst) {} }
     if (inp && inp.click) { try { inp.click(); } catch (ePa) {} }
   }
   /* v370: 고른 사진을 256px 정사각 JPEG 로 줄여 data URL 로 (프로필 사진은 작게 올린다) */
@@ -3221,6 +3255,16 @@
     close: window.jbCloseMessenger,
     pinShortcut: onPinShortcut,
     resetMock: function () { try { mockReset(); state.requested = {}; return true; } catch (e) { return false; } },
+    /* v387: 자동 QA 검사용 — 예시(더미) 데이터를 명시적으로 주입한다. 기본 화면은 절대 자동 시드하지 않는다 */
+    v387: {
+      seedDemo: function () {
+        try {
+          mockStore = seedDemoMock(); state.requested = {}; mockPersist();
+          return Promise.resolve(loadAll()).then(function () { try { render(); } catch (e0) { } return true; }, function () { return false; });
+        } catch (e) { return Promise.resolve(false); }
+      },
+      clearDemo: function () { try { mockStore = seedMock(); state.requested = {}; mockPersist(); return Promise.resolve(loadAll()).then(function () { try { render(); } catch (e0) { } return true; }); } catch (e) { return Promise.resolve(false); } }
+    },
     getState: function () { return state; },
     isMock: isMock,
     getNotifyMode: function () { return state.notifyMode; },

@@ -247,15 +247,8 @@
   function handleMapGet(){ var o = jparse(lsGet(LS_HMAP)); return (o && typeof o === 'object') ? o : {}; }
   function handleMapSet(uid, h){ if(!uid || !h) return; try{ var o = handleMapGet(); o[uid] = String(h); lsSet(LS_HMAP, JSON.stringify(o)); }catch(e){} }
 
-  /* ---------- 검색 폴백용 샘플(동명이인 구분 예시 · 평소 화면에는 안 보임) ---------- */
-  var SAMPLE_DIR = [
-    { userId:'u_demo_travelkr', nickname:'여행꾼', country:'KR', handle:'travel_kr', avatar:{ type:'character', character:'camera' } },
-    { userId:'u_demo_traveljp', nickname:'여행꾼', country:'JP', handle:'tabi_jp', avatar:{ type:'character', character:'surfing' } },
-    { userId:'u_demo_honey', nickname:'꿀벌', country:'TH', handle:'honey_th', avatar:{ type:'character', character:'coffee' } },
-    { userId:'u_demo_mint', nickname:'민트초코', country:'VN', handle:'mint_vn', avatar:{ type:'character', character:'music' } },
-    { userId:'u_demo_seoul', nickname:'서울여행자', country:'KR', handle:'seoul_trip', avatar:{ type:'character', character:'baseball' } },
-    { userId:'u_demo_tokyo', nickname:'여행자', country:'JP', handle:'tokyo_walk', avatar:{ type:'character', character:'cycling' } }
-  ];
+  /* v387 55번: 예시(샘플) 디렉터리를 검색 폴백에서 제거 — 실제 데이터(친구·요청·캐시)만 검색된다 */
+  var SAMPLE_DIR = [];
   function knownProfiles(){
     var st = ch3state(); var out = []; var seen = {};
     function add(p){

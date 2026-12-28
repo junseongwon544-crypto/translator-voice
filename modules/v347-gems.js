@@ -723,3 +723,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v387-loader — index.html 스크립트 줄을 늘리지 않고 v387 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v387-fixes.js : 55·58번 후속 — 친구 검색 QR/명함 버튼 · 받은/보낸 친구 요청 복구 · 명함 지갑 [친구 추가]
+                      · 설정 스위치/알림 방식/성별 칩 ON·OFF 색상(다크 포함) 보정 */
+(function v387Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v387-fixes.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v387-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
