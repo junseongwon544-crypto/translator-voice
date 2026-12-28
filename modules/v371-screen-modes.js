@@ -220,6 +220,8 @@
   /* BeeChat 내부: 대화방(room) · 바텀시트(+ 무엇을 보낼까요? 등) · 내부 모달이 열려 있으면 플로팅 버튼 숨김 */
   function beechatOverlayBlocked(){
     try{
+      /* v386: 예약 상세·예약·내 예약·대화방·오너 에디터에서는 플로팅 FAB 숨김 */
+      try{ if(typeof window.__v386BlockFlanks === 'function' && window.__v386BlockFlanks()) return true; }catch(eVF){}
       var st = null;
       try{ st = (window.JB_CH3_MESSENGER && window.JB_CH3_MESSENGER.getState) ? window.JB_CH3_MESSENGER.getState() : null; }catch(e0){}
       if(st){

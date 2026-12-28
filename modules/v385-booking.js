@@ -241,6 +241,13 @@
       if (b.type === 'photo') {
         var url = safeUrl(b.url); if (!url) continue;
         out.push({ type: 'photo', url: url, size: pick(b.size, PHOTO_SIZES, 'md') });
+      } else if (b.type === 'quote') {
+        /* v386: 인용구 블록 — 기존 text/photo 형식은 그대로, quote/divider 만 추가 */
+        var qt = String(b.text == null ? '' : b.text);
+        if (!qt.trim()) continue;
+        out.push({ type: 'quote', text: qt, font: pick(b.font, FONTS, 'serif'), size: pick(b.size, SIZES, 'lg') });
+      } else if (b.type === 'divider') {
+        out.push({ type: 'divider' });
       } else {
         var tx = String(b.text == null ? '' : b.text);
         if (!tx.trim()) continue;
@@ -255,7 +262,7 @@
   }
   function blockTextJoin(blocks, maxLen) {
     var a = normalizeBlocks(blocks), out = [];
-    for (var i = 0; i < a.length; i++) if (a[i].type === 'text') out.push(a[i].text);
+    for (var i = 0; i < a.length; i++) { if (a[i].type === 'text') out.push(a[i].text); else if (a[i].type === 'quote') out.push(a[i].text); }
     var s = out.join('\n').trim();
     var max = Number(maxLen) || 2000;
     return s.length > max ? s.slice(0, max) : s;
@@ -266,7 +273,11 @@
     for (var i = 0; i < a.length; i++) {
       var b = a[i];
       if (b.type === 'photo') {
-        h += '<div class="v385Blk v385BlkPhoto v385Photo-' + b.size + '" data-btype="photo"><img src="' + esc(b.url) + '" alt="" loading="lazy"></div>';
+        h += '<div class="v385Blk v385BlkPhoto v385Photo-' + b.size + '" data-btype="photo"><img src="' + esc(b.url) + '" alt="" loading="lazy" onerror="try{this.parentNode.style.display=\'none\'}catch(e){}"></div>';
+      } else if (b.type === 'quote') {
+        h += '<blockquote class="v386BlkQuote v385Font-' + b.font + ' v385Size-' + b.size + '" data-btype="quote">' + esc(b.text).replace(/\n/g, '<br>') + '</blockquote>';
+      } else if (b.type === 'divider') {
+        h += '<div class="v386BlkHr" data-btype="divider"><span></span></div>';
       } else {
         h += '<div class="v385BlkOut v385Font-' + b.font + ' v385Size-' + b.size + '" data-btype="text">' + esc(b.text).replace(/\n/g, '<br>') + '</div>';
       }

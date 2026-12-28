@@ -41,6 +41,7 @@
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
     addTitle:{ko:'친구 추가', en:'Add friend', ja:'友だち追加', zh:'添加好友', th:'เพิ่มเพื่อน', vi:'Thêm bạn', es:'Añadir amigo'},
+    qrTitle:{ko:'내 QR · 명함', en:'My QR · Card', ja:'マイQR・名刺', zh:'我的QR · 名片', th:'QR ของฉัน · นามบัตร', vi:'QR · Danh thiếp của tôi', es:'Mi QR · Tarjeta'},
     addAria:{ko:'친구 추가', en:'Add friend', ja:'友だち追加', zh:'添加好友', th:'เพิ่มเพื่อน', vi:'Thêm bạn', es:'Añadir amigo'},
     tabQr:{ko:'QR', en:'QR', ja:'QR', zh:'QR', th:'QR', vi:'QR', es:'QR'},
     tabCard:{ko:'명함', en:'Card', ja:'名刺', zh:'名片', th:'นามบัตร', vi:'Danh thiếp', es:'Tarjeta'},
@@ -611,7 +612,8 @@
       el('v363AddClose').setAttribute('aria-label', t('closeAria'));
       el('v363AddClose').title = t('closeAria');
       /* v372: ▦ QR 모달 탭 = [QR] | [명함] 2개 · 👤+ 친구 검색은 탭 없이 id 화면 직행 */
-      el('v363AddTitle').textContent = (ST.tab === 'id') ? t('tabId') : t('addTitle');
+      /* v386: QR 버튼으로 들어오면 헤더 「내 QR · 명함」 · 친구 추가 버튼으로 들어오면 「친구 추가」 */
+      el('v363AddTitle').textContent = (ST.tab === 'id') ? t('addTitle') : t('qrTitle');
       el('v363TabQr').textContent = t('tabQr');
       el('v363TabCard').textContent = t('tabCard');
       el('v363TabId').textContent = t('tabId');
