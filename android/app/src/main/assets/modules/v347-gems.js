@@ -686,3 +686,23 @@
     }
   }catch(e){}
 })();
+
+/* ==== v385-loader — index.html 스크립트 줄을 늘리지 않고 v385 모듈을 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v385-beechat.js : 42번 BeeChat 친구 추가 버튼 복구 · 상단 4아이콘 순서(QR → 친구 추가 → 바로가기 → 설정)
+                        43번 카톡식 플랫 친구 탭 · 상단 왼쪽 내 프로필 · 받은 요청 칸 제거 · 추천 친구 접힘 · 친구 5명마다 슬림 배너
+                        44번 BeeChat 다크 모드 토큰 보강 + 설정 다크 모드 토글 · 번역기로 돌아가기 버튼
+   · v385-booking.js : 31번 안심 가격 체크 도우미 · 35~40번 예약 · 오너 모드 도우미(위치 자동 추출 · 블로그 블록 · 할인권 배너 · 저장 진동)
+   · v385-flight.js  : 28번 후속 — 도착 40분 전 진동 전용 오프라인 알람(기본 ON · 끄기 토글) */
+(function v385Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v385-beechat.js', 'v385-booking.js', 'v385-flight.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v385-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

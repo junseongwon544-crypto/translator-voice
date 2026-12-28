@@ -1050,6 +1050,40 @@
 
   function openRoomListRefresh() { render(); }
 
+  /* v385 44번: BeeChat 다크 모드 토큰 전수 보강 — CRISP_CSS 뒤에 붙어 html[data-theme="dark"] 에서만 덮어쓴다 */
+  var V385_DARK_CSS = "\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-header{background:var(--v-surface,#16191F);border-bottom-color:var(--v-line,#292E39)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-roomhead{background:var(--v-surface,#16191F);border-bottom-color:var(--v-line,#292E39)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-brandname{color:var(--v-text,#F2F4F8)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-brandsub{color:var(--v-sub,#BAC2CF)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-row,html[data-theme=\"dark\"] #ch3App .ch3-reccard,html[data-theme=\"dark\"] #ch3App .ch3-mycard{background:var(--v-surface,#16191F);border-color:var(--v-line,#292E39)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-rowmid small,html[data-theme=\"dark\"] #ch3App .ch3-reccard .ch3-sub{color:var(--v-sub,#BAC2CF)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-section{color:var(--v-sub,#BAC2CF)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-section small,html[data-theme=\"dark\"] #ch3App .ch3-empty{color:var(--v-mute,#8C95A6)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-sheet{background:var(--v-sheet,#16191F);color:var(--v-text,#F2F4F8)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-sheetbtn,html[data-theme=\"dark\"] #ch3App .ch3-callopt{background:var(--v-surface,#16191F);border-color:var(--v-line,#292E39);color:var(--v-text,#F2F4F8)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-sheetbtn small,html[data-theme=\"dark\"] #ch3App .ch3-callopt small{color:var(--v-sub,#BAC2CF)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-setrow{background:var(--v-surface,#16191F);border-color:var(--v-line,#292E39)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-setrow small{color:var(--v-sub,#BAC2CF)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-switch{background:var(--v-chip,#242933);border-color:var(--v-line2,#3B4354)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-switch i{background:#F2F4F8}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-field input,html[data-theme=\"dark\"] #ch3App .ch3-sheet textarea{background:var(--v-surface2,#1C2028);border-color:var(--v-line,#292E39);color:var(--v-text,#F2F4F8)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-segbtn,html[data-theme=\"dark\"] #ch3App .ch3-reason{background:var(--v-surface,#16191F);border-color:var(--v-line,#292E39);color:var(--v-sub,#BAC2CF)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-chip{background:var(--v-chip,#242933);border-color:var(--v-line,#292E39);color:var(--v-sub,#BAC2CF)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-toast{background:#F2F4F8;color:#16191F}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-launcher{background:#16191F;color:#F2F4F8;border-color:#3B4354}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-tabs{background:var(--v-surface,#16191F);border-top-color:var(--v-line,#292E39)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-tab{color:var(--v-sub,#BAC2CF)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-tab.on{color:var(--v-text,#F2F4F8);background:var(--v-on-bg,#3B3413)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-composer{background:var(--v-surface,#16191F);border-top-color:var(--v-line,#292E39)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-composer textarea{background:var(--v-surface2,#1C2028);color:var(--v-text,#F2F4F8)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-msgs{background:var(--v-bg,#0C0E12)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-bubble{background:var(--v-bubble,#212632);color:var(--v-text,#F2F4F8);border-color:var(--v-bubble-line,#333A4A)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-msg.mine .ch3-bubble{background:var(--v-mine,#FFD43B);color:var(--v-mine-ink,#171200)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-banner{background:var(--v-on-bg,#3B3413);color:var(--v-text,#F2F4F8);border-bottom-color:var(--v-line,#292E39)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-roomtitle small{color:var(--v-sub,#BAC2CF)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-daysep{color:var(--v-mute,#8C95A6)}\n" +
+    "html[data-theme=\"dark\"] #ch3App .ch3-badge.gray{background:#3B4354;color:#F2F4F8}\n";
   /* ------------------------------------------------------------------ *
    *  스타일 주입
    * ------------------------------------------------------------------ */
@@ -1215,7 +1249,7 @@
     (document.head || document.documentElement).appendChild(st);
     /* v345 🎨 카톡급 선명화 레이어 — ch3Style 뒤에 붙어 #ch3App 스코프로 덮어쓴다 */
     if (!$('ch3CrispStyle')) {
-      var stC = el('style', 'ch3CrispStyle'); stC.textContent = CRISP_CSS;
+      var stC = el('style', 'ch3CrispStyle'); stC.textContent = CRISP_CSS + V385_DARK_CSS;
       (document.head || document.documentElement).appendChild(stC);
     }
   }

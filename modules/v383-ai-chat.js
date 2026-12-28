@@ -287,7 +287,17 @@
         '.v383DestTip{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:100080;max-width:436px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 13px;border-radius:15px;background:#0F172A;color:#F8FAFC;box-shadow:0 14px 36px rgba(0,0,0,.4);font-family:-apple-system,system-ui,"Roboto","Noto Sans KR",sans-serif}' +
         '.v383DestTip[hidden]{display:none !important}' +
         '.v383DestTipTxt{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:900;line-height:1.4;word-break:keep-all;color:#FDE68A}' +
-        '.v383DestTipBtn{flex:0 0 auto;min-height:34px;padding:0 11px;border-radius:999px;border:0;background:#FFC62E;color:#2B1D00;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer}';
+        '.v383DestTipBtn{flex:0 0 auto;min-height:34px;padding:0 11px;border-radius:999px;border:0;background:#FFC62E;color:#2B1D00;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer}' +
+        /* v385 41번 — 대화·결과가 뜨면 내용은 맨 위로, 꿀벌(마이크) 버튼은 입력창 옆 아래(엄지 자리)로 작게 */
+        '.v383Chat.v385Convo .v383ChatBody{padding-top:4px;justify-content:flex-start}' +
+        '.v383AiInputRow #v383BeeStage{flex:0 0 auto;flex-direction:row;padding:0;margin:0;gap:0}' +
+        '.v383AiInputRow #v383BeeStage .v383AiStatus{display:none!important}' +
+        '.v383AiInputRow #v383BeeBtn{width:46px;height:46px}' +
+        '.v383AiInputRow .v383BeeImg{width:42px;height:42px;filter:none;animation:none}' +
+        '.v383AiInputRow .v383BeeRing{inset:2px}' +
+        '.v383AiInputRow #v383BeeStage[data-state="listening"] .v383BeeImg{animation:v383Float 1.2s ease-in-out infinite}' +
+        '.v383Chat.v385Convo .v383AiFlow{order:0}' +
+        '.v383Chat.v385Convo #v383AiScroll{overflow-y:auto}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) { }
   }
@@ -339,16 +349,32 @@
   }
   function setStatus(state) {
     S.status = state || 'idle';
+    try { applyLayout(); } catch (eL0) { }
     var stg = el('v383BeeStage'), tx = el('v383AiStatus');
     if (stg) stg.setAttribute('data-state', S.status);
     if (tx) tx.textContent = t(S.status === 'listening' ? 'listening' : (S.status === 'searching' ? 'searching' : 'idle'));
     var bb = el('v383BeeBtn'); if (bb) bb.setAttribute('aria-label', tx ? tx.textContent : t('idle'));
+  }
+  /* v385 41번: 대화·결과 카드가 뜨면 내용을 맨 위로 올리고 꿀벌 버튼을 작게 입력창 옆으로 내린다 (빈 화면은 큰 꿀벌 중앙) */
+  function applyLayout() {
+    try {
+      var chat = qs('.v383Chat'), stage = el('v383BeeStage'), row = qs('.v383AiInputRow'), body = el('v383AiScroll');
+      var convo = !!(S.said || S.reply || S.cards);
+      if (chat) { if (convo) chat.classList.add('v385Convo'); else chat.classList.remove('v385Convo'); }
+      if (!stage) return;
+      if (convo) {
+        if (row && stage.parentNode !== row) row.insertBefore(stage, row.firstChild);
+      } else {
+        if (body && stage.parentNode !== body) body.insertBefore(stage, body.firstChild);
+      }
+    } catch (e) { }
   }
   function paintFlow() {
     var u = el('v383AiUser'), rp = el('v383AiReply'), cs = el('v383AiCards');
     if (u) { u.textContent = S.said || ''; u.hidden = !S.said; }
     if (rp) { rp.textContent = S.reply || ''; rp.hidden = !S.reply; }
     if (cs) cs.innerHTML = S.cards || '';
+    applyLayout();
   }
   function scrollTop0() { try { var sc = el('v383AiScroll'); if (sc) sc.scrollTop = 0; } catch (e) { } }
 
@@ -698,6 +724,11 @@
     try {
       if (document.hidden) return;
       var root = el('v381BookRoot');
+      /* v385 36번: PIN 인증된 사장님이면 말로 해보세요 바 대신 2섹터 탭이 그 자리에 들어간다 */
+      if (root && typeof window.__v385SectorActive === 'function' && window.__v385SectorActive()) {
+        var oldMh = el('v383MicHint'); if (oldMh && oldMh.parentNode) oldMh.parentNode.removeChild(oldMh);
+        return;
+      }
       if (root && !el('v383MicHint')) {
         var d = document.createElement('div'); d.id = 'v383MicHint'; d.className = 'v383MicHint';
         d.innerHTML = hintHtml('v383MicHint');
@@ -828,6 +859,7 @@
       startVoice: startVoice, stopVoice: stopVoice,
       destinationTip: showDestinationTip, micHintText: micHintText,
       relocalize: function () { try { paintChips(); paintMicHint(); setStatus(S.status); } catch (e) { } },
+      applyLayout: applyLayout,
       state: function () {
         return {
           open: S.open, busy: S.busy, status: S.status, said: S.said, reply: S.reply,

@@ -188,7 +188,17 @@
         '#v384DialBackdrop[hidden]{display:none !important}' +
         '#v384DialHandle{position:absolute;left:50%;top:7px;transform:translateX(-50%);width:42px;height:5px;border-radius:999px;background:rgba(120,120,120,.45);z-index:3;pointer-events:none}' +
         '#v374Dialer .v375DlWrap{padding-top:6px}' +
-        '#v374Dialer .v375DlBanner{font-weight:900}';
+        '#v374Dialer .v375DlBanner{font-weight:900}' +
+        /* v385 44번 다크 테마 토큰 보강 */
+        'html[data-theme="dark"] .v384ReqAv{background:#3A3220;color:#FDE68A}' +
+        'html[data-theme="dark"] .v384ReqMid small,html[data-theme="dark"] .v384ReqEmpty{color:#9AA4B5}' +
+        'html[data-theme="dark"] .v384ReqBtns button{border-color:#3B4354;color:#F2F4F8}' +
+        'html[data-theme="dark"] .v384ReqBtns button.v384ReqYes{border-color:#C9A300;color:#171200}' +
+        'html[data-theme="dark"] #ch3App #ch3AddFriendBtn .v384AddBadge{border-color:#16191F}' +
+        'html[data-theme="dark"] #v384DialBackdrop{background:rgba(0,0,0,.62)}' +
+        'html[data-theme="dark"] #v374Dialer{background:#16191F!important;color:#F2F4F8!important;border-color:#292E39!important}' +
+        'html[data-theme="dark"] #ch3App .v384StatusAutoRow small{color:#BAC2CF}' +
+        'html[data-theme="dark"] .v384MenuRow.pri small{color:#5A430B}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) { }
   }

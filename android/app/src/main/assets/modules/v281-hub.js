@@ -323,7 +323,7 @@
     stepTotal:{ko:'📋 총주문', en:'📋 All orders', ja:'📋 注文合計', zh:'📋 总订单', th:'📋 ยอดสั่งทั้งหมด', vi:'📋 Tổng đơn', es:'📋 Pedido total'},
     stepReceipt:{ko:'🧾 영수증', en:'🧾 Receipt', ja:'🧾 レシート', zh:'🧾 小票', th:'🧾 ใบเสร็จ', vi:'🧾 Hóa đơn', es:'🧾 Recibo'},
     stepSpend:{ko:'🧾 지출 합산', en:'🧾 Spending', ja:'🧾 支出合計', zh:'🧾 支出合计', th:'🧾 สรุปรายจ่าย', vi:'🧾 Tổng chi', es:'🧾 Gastos'},
-    stepRipoff:{ko:'💸 바가지 판독기', en:'💸 Rip-off checker', ja:'💸 ぼったくり判定', zh:'💸 宰客检测', th:'💸 ตรวจราคาโดนโก่ง', vi:'💸 Kiểm tra giá hớ', es:'💸 Detector de abusos'},
+    stepRipoff:{ko:'💸 안심 가격 체크', en:'💸 Fair price check', ja:'💸 安心価格チェック', zh:'💸 安心价格检查', th:'💸 ตรวจสอบราคายุติธรรม', vi:'💸 Kiểm tra giá hợp lý', es:'💸 Verificación de precio justo'},
     curWarn:{ko:'⚠️ 통화 확인', en:'⚠️ Check currency', ja:'⚠️ 通貨確認', zh:'⚠️ 核对货币', th:'⚠️ ตรวจสกุลเงิน', vi:'⚠️ Kiểm tra tiền tệ', es:'⚠️ Revisar moneda'},
     toKrw:{ko:'KRW로 바꾸기', en:'Change to KRW', ja:'KRWに変更', zh:'改为KRW', th:'เปลี่ยนเป็น KRW', vi:'Đổi sang KRW', es:'Cambiar a KRW'},
     curEdit:{ko:'통화·금액 수정', en:'Edit currency & amount', ja:'通貨・金額を修正', zh:'修改货币·金额', th:'แก้สกุลเงิน·จำนวนเงิน', vi:'Sửa tiền tệ·số tiền', es:'Editar moneda e importe'},

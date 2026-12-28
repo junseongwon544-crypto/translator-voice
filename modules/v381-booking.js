@@ -94,6 +94,12 @@
   function ch3M() { try { return window.JB_CH3_MESSENGER || null; } catch (e) { return null; } }
   function ch3State() { try { var m = ch3M(); return (m && m.getState) ? m.getState() : null; } catch (e) { return null; } }
   function ch3Profile() { try { var s = ch3State(); return (s && s.profile) ? s.profile : null; } catch (e) { return null; } }
+  function B385() { try { return window.jb385Booking || null; } catch (e) { return null; } }
+  function b385Haptic(ms) {
+    try { var b = B385(); if (b && typeof b.haptic === 'function') return b.haptic(ms || 25); } catch (e0) { }
+    try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') return navigator.vibrate(Number(ms) || 25); } catch (e1) { }
+    return false;
+  }
 
   /* ------------------------------------------------------------------ *
    *  HTTP (실서버) — API_BASE = june-bee-ai 워커
@@ -641,12 +647,19 @@
   };
   function freshForm(shop) {
     var s = shop || {};
+    var lc = {}; try { var bb = B385(); if (bb && s.shopId) lc = bb.readLocalShop(s.shopId) || {}; } catch (e0) { }
+    var blocks = Array.isArray(s.introBlocks) ? s.introBlocks : (Array.isArray(lc.introBlocks) ? lc.introBlocks : []);
+    if (!blocks.length && s.description) blocks = [{ type: 'text', text: s.description, font: 'gothic', size: 'md' }];
+    try { var bb2 = B385(); if (bb2) blocks = bb2.normalizeBlocks(blocks); } catch (e1) { }
+    var promo = s.promoBenefitText || s.couponText || lc.promoBenefitText || '';
     return {
       shopId: s.shopId || '', name: s.name || '', region: s.region || s.city || '', address: s.address || '', localAddress: s.localAddress || '',
       landmark: s.landmark || '', lat: (s.lat === 0 || s.lat) ? Number(s.lat) : null, lng: (s.lng === 0 || s.lng) ? Number(s.lng) : null,
-      mapUrl: s.mapUrl || '', description: s.description || '', photos: Array.isArray(s.photos) ? s.photos.slice() : [],
+      mapUrl: s.mapUrl || '', hours: s.hours || lc.hours || '',
+      description: s.description || '', introBlocks: blocks, promoBenefitText: promo,
+      photos: Array.isArray(s.photos) ? s.photos.slice() : [],
       avgReplyMinutes: Number(s.avgReplyMinutes) || 0, cancelPolicy: s.cancelPolicy || '', noShowNotice: s.noShowNotice || '',
-      couponText: s.couponText || '', category: s.category || 'massage', status: s.status || 'active',
+      couponText: promo, category: s.category || 'massage', status: s.status || 'active',
       sections: JSON.parse(JSON.stringify(Array.isArray(s.sections) ? s.sections : []))
     };
   }
@@ -655,13 +668,115 @@
     O.note = msg || ''; O.noteKind = kind || 'ok';
     var n = el('v381OwnerNote'); if (n) { n.className = 'v381Note' + (O.noteKind === 'err' ? ' err' : ''); n.textContent = O.note; n.hidden = !O.note; }
   }
+  /* =====================================================================
+     v385 36번 — 오너 모드 상단 2섹터(일반 모드 | 오너 모드) · 좌우 스와이프 전환
+       · 일반 유저(PIN 인증 전): "말로 해보세요..." 바 그대로, 오너 모드 섹터 미노출
+       · PIN 인증된 사장님: "말로 해보세요..." 바 숨김 → 그 자리에 2섹터 탭 + 터치/좌우 스와이프
+     ===================================================================== */
+  var OWNER_SECTOR = { authed: false, checkedAt: 0, checking: false, cbs: [] };
+  function ownerAuthed() { return !!OWNER_SECTOR.authed; }
+  function checkOwnerAuthed(cb) {
+    if (typeof cb === 'function') OWNER_SECTOR.cbs.push(cb);
+    if (!isLive()) { flushSectorCbs(false); return; }
+    if (OWNER_SECTOR.authed && nowMs() - OWNER_SECTOR.checkedAt < 30000) { flushSectorCbs(true); return; }
+    if (OWNER_SECTOR.checking) return;
+    OWNER_SECTOR.checking = true;
+    ownerMe().then(function (r) {
+      OWNER_SECTOR.checking = false; OWNER_SECTOR.checkedAt = nowMs();
+      if (r && r.ok && r.owner && Array.isArray(r.shops) && r.shops.length) {
+        OWNER_SECTOR.authed = true; O.shops = r.shops; if (!O.shop) O.shop = r.shops[0];
+        if (r.owner && (r.owner.uid || r.owner.userId)) OWNER_SECTOR.uid = r.owner.uid || r.owner.userId;
+      } else OWNER_SECTOR.authed = false;
+      flushSectorCbs(OWNER_SECTOR.authed);
+    }, function () { OWNER_SECTOR.checking = false; OWNER_SECTOR.checkedAt = nowMs(); flushSectorCbs(OWNER_SECTOR.authed); });
+  }
+  function flushSectorCbs(ok) {
+    var a = OWNER_SECTOR.cbs; OWNER_SECTOR.cbs = [];
+    for (var i = 0; i < a.length; i++) { try { a[i](ok); } catch (e) { } }
+  }
+  function sectorBarHtml(active) {
+    return '<div class="v385SectorBar" id="v385SectorBar" role="tablist" aria-label="모드 전환">' +
+      '<button type="button" class="v385SectorBtn' + (active === 'owner' ? '' : ' on') + '" id="v385SectorUser" data-v385-sector="user" role="tab" aria-selected="' + (active === 'owner' ? 'false' : 'true') + '">일반 모드</button>' +
+      '<button type="button" class="v385SectorBtn' + (active === 'owner' ? ' on' : '') + '" id="v385SectorOwner" data-v385-sector="owner" role="tab" aria-selected="' + (active === 'owner' ? 'true' : 'false') + '">오너 모드</button>' +
+      '</div>';
+  }
+  function closeOwnerToUser() {
+    closeOverlay('v381OwnerModal');
+    if (O.step === 'preview') O.step = 'home';
+    try { if (ch3M() && typeof ch3M().render === 'function') ch3M().render(); } catch (e0) { }
+    try { b385Haptic(15); } catch (e1) { }
+    return true;
+  }
+  window.__v385SectorActive = function () {
+    try {
+      var st = ch3State();
+      if (!st || !st.open || st.sheet) return false;
+      if (OWNER_SECTOR.authed && st.view === 'tabs' && st.tab === 'autoreserve') return true;
+      var om = el('v381OwnerModal');
+      if (OWNER_SECTOR.authed && om && !om.hidden) return true;
+      return false;
+    } catch (e) { return false; }
+  };
+  var SEC_T = null;
+  function onSecTouchStart(ev) {
+    try {
+      if (typeof window.__v385SectorActive !== 'function' || !window.__v385SectorActive()) { SEC_T = null; return; }
+      if (!ev || !ev.touches || ev.touches.length !== 1) { SEC_T = null; return; }
+      var tg = ev.target; if (!tg || !tg.closest) { SEC_T = null; return; }
+      if (tg.closest('input,textarea,select,[contenteditable="true"],.v385Cats')) { SEC_T = null; return; }
+      var inOwner = !!tg.closest('#v381OwnerModal .v381Sheet');
+      var inUser = !!tg.closest('#v381BookRoot');
+      if (!inOwner && !inUser) { SEC_T = null; return; }
+      var t = ev.touches[0];
+      SEC_T = { x: Number(t.clientX) || 0, y: Number(t.clientY) || 0, at: nowMs(), inOwner: inOwner };
+    } catch (e) { SEC_T = null; }
+  }
+  function onSecTouchEnd(ev) {
+    try {
+      if (!SEC_T) return;
+      var s0 = SEC_T; SEC_T = null;
+      var t = ev && ev.changedTouches && ev.changedTouches[0]; if (!t) return;
+      var dx = (Number(t.clientX) || 0) - s0.x, dy = (Number(t.clientY) || 0) - s0.y;
+      if (nowMs() - s0.at > 900) return;
+      if (Math.abs(dx) < 60 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+      if (s0.inOwner && dx > 0) { try { ev.stopPropagation(); ev.stopImmediatePropagation(); } catch (eP0) { } closeOwnerToUser(); }
+      else if (!s0.inOwner && dx < 0) { try { ev.stopPropagation(); ev.stopImmediatePropagation(); } catch (eP1) { } openOwner(); b385Haptic(15); }
+    } catch (e) { }
+  }
+  function wireSectorSwipe() {
+    try {
+      if (window.__v385SectorSwipeWire) return; window.__v385SectorSwipeWire = true;
+      try { window.addEventListener('touchstart', onSecTouchStart, { passive: true, capture: true }); } catch (e0) { window.addEventListener('touchstart', onSecTouchStart, true); }
+      try { window.addEventListener('touchend', onSecTouchEnd, { passive: true, capture: true }); } catch (e1) { window.addEventListener('touchend', onSecTouchEnd, true); }
+    } catch (e) { }
+  }
+  /* 35번: 예약 탭 안 우하단 — 노란 여행자 커뮤니티 버튼 바로 위에 큰 자동 예약(PREMIUM) 버튼 */
+  function onAutoFabClick(ev) {
+    try { if (ev && ev.preventDefault) ev.preventDefault(); if (ev && ev.stopPropagation) ev.stopPropagation(); } catch (e0) { }
+    try { if (window.jb383AiChat && typeof window.jb383AiChat.open === 'function') { window.jb383AiChat.open(); return; } } catch (e1) { }
+    toast('자동 예약은 AI 대화에서 말로 요청해 보세요');
+  }
+  function ensureAutoFab(main) {
+    try {
+      main = main || el('ch3Main'); if (!main) return null;
+      var f = el('v385AutoFab');
+      if (f) { if (f.parentNode !== main) main.appendChild(f); return f; }
+      f = document.createElement('button');
+      f.type = 'button'; f.id = 'v385AutoFab'; f.className = 'v385AutoFab';
+      f.setAttribute('aria-label', '자동 예약 PREMIUM');
+      f.innerHTML = '<span class="v385FabPrem">PREMIUM</span><b>자동 예약</b>';
+      f.addEventListener('click', onAutoFabClick);
+      main.appendChild(f);
+      return f;
+    } catch (e) { return null; }
+  }
   function openOwner() {
     O.err = ''; O.note = ''; O.noteKind = 'ok'; O.counterId = ''; O.rejectId = ''; O.busy = false;
     if (!isLive()) { O.step = 'pin'; renderOwnerPin(); return; }
     O.step = 'pin';
     overlay('v381OwnerModal', headHtml('오너 모드', 'closeOwner') + '<div class="v381Empty">불러오는 중…</div>');
     ownerMe().then(function (r) {
-      if (r && r.ok && r.owner && r.shops && r.shops.length) { O.shops = r.shops; O.shop = r.shops[0]; startOwnerHome(); }
+      if (r && r.ok && r.owner && r.shops && r.shops.length) { O.shops = r.shops; O.shop = r.shops[0]; OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); startOwnerHome(); }
       else renderOwnerPin();
     }, function () { renderOwnerPin(); });
   }
@@ -701,6 +816,7 @@
       if (r && r.ok) {
         O.pinCode = ''; O.pinShopId = '';
         O.shop = r.shop; O.shops = [r.shop];
+        OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs();
         startOwnerHome();
       } else {
         var m = '오너 모드로 전환하지 못했어요';
@@ -714,6 +830,7 @@
     }, function () { O.busy = false; O.err = '오너 모드로 전환하지 못했어요'; renderOwnerPin(); });
   }
   function startOwnerHome() {
+    OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs();
     O.step = 'home'; O.tab = 'basic'; O.form = freshForm(O.shop || {});
     O.secIdx = 0; O.counterId = ''; O.rejectId = ''; O.note = ''; O.noteKind = 'ok'; O.err = '';
     O.schedSectionId = (O.form.sections[0] && O.form.sections[0].id) || '';
@@ -737,7 +854,7 @@
     if (O.step === 'preview') return renderOwnerPreview();
     var f = O.form || {};
     var newN = countNewBookings();
-    var h = headHtml('오너 모드 · ' + (f.name || '내 가게'), 'closeOwner');
+    var h = (OWNER_SECTOR.authed ? sectorBarHtml('owner') : '') + headHtml('오너 모드 · ' + (f.name || '내 가게'), 'closeOwner');
     h += '<div class="v381OwnerBar"><button type="button" class="v381BtnSm" id="v381OwnerPreviewBtn" data-v381-act="ownerPreview">유저 화면으로 미리 보기</button></div>';
     h += '<div class="v381OwnerCard"><div class="v381ShopTop"><b>' + esc(f.name || '내 가게') + '</b><span class="v381Tier">' + (f.status === 'active' ? '영업 중' : esc(f.status || '')) + '</span></div>'
       + '<small>' + esc(CATLAB[f.category] || '마사지 · 스파 · 네일') + (f.region ? ' · ' + esc(f.region) : '') + ' · 섹션 ' + (f.sections ? f.sections.length : 0) + '개 · 사진 ' + (f.photos ? f.photos.length : 0) + '장</small></div>';
@@ -759,6 +876,55 @@
     return h;
   }
   /* ---- 오너: 기본 정보 탭 ---- */
+  function blkFontSelect(i, cur) {
+    var opts = [['gothic', '고딕'], ['serif', '명조'], ['round', '둥근체']];
+    var h = '<select class="v385BlkSel" data-v385-bblk="font" data-i="' + i + '" aria-label="글씨체">';
+    for (var k = 0; k < opts.length; k++) h += '<option value="' + opts[k][0] + '"' + ((cur || 'gothic') === opts[k][0] ? ' selected' : '') + '>' + opts[k][1] + '</option>';
+    return h + '</select>';
+  }
+  function blkSizeSelect(i, cur) {
+    var opts = [['sm', '작게'], ['md', '보통'], ['lg', '크게']];
+    var h = '<select class="v385BlkSel" data-v385-bblk="size" data-i="' + i + '" aria-label="글씨 크기">';
+    for (var k = 0; k < opts.length; k++) h += '<option value="' + opts[k][0] + '"' + ((cur || 'md') === opts[k][0] ? ' selected' : '') + '>' + opts[k][1] + '</option>';
+    return h + '</select>';
+  }
+  function ownerBlkHtml(blocks) {
+    blocks = Array.isArray(blocks) ? blocks : [];
+    var h = '';
+    if (!blocks.length) h += '<div class="v381Empty" id="v381BlkEmpty">아직 소개글이 없어요 — [＋ 글 블록]·[＋ 사진 블록]으로 채워 보세요</div>';
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i] || {};
+      var isPhoto = b.type === 'photo';
+      var sz = b.size || (isPhoto ? 'md' : 'md');
+      h += '<div class="v385BlkEdit" data-bi="' + i + '" data-btype="' + (isPhoto ? 'photo' : 'text') + '">' +
+        '<div class="v385BlkBar"><b>' + (isPhoto ? '사진' : '글') + '</b>';
+      if (!isPhoto) {
+        h += blkFontSelect(i, b.font) + blkSizeSelect(i, b.size);
+      } else {
+        h += '<span class="v385BlkSzWrap">' +
+          '<button type="button" class="v385BlkSz' + (sz === 'sm' ? ' on' : '') + '" data-v381-act="blkPhotoSize" data-i="' + i + '" data-s="sm">작게</button>' +
+          '<button type="button" class="v385BlkSz' + (sz === 'md' ? ' on' : '') + '" data-v381-act="blkPhotoSize" data-i="' + i + '" data-s="md">보통</button>' +
+          '<button type="button" class="v385BlkSz' + (sz === 'lg' ? ' on' : '') + '" data-v381-act="blkPhotoSize" data-i="' + i + '" data-s="lg">크게(꽉 참)</button>' +
+          '</span>';
+      }
+      h += '<span class="v385BlkMv">' +
+        '<button type="button" class="v381BtnXs" data-v381-act="blkUp" data-i="' + i + '" aria-label="위로"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button type="button" class="v381BtnXs" data-v381-act="blkDown" data-i="' + i + '" aria-label="아래로"' + (i === blocks.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        '<button type="button" class="v381BtnXs" data-v381-act="blkDel" data-i="' + i + '" aria-label="삭제">✕</button>' +
+        '</span></div>';
+      if (!isPhoto) {
+        h += '<textarea class="v385BlkText" data-i="' + i + '" rows="3" maxlength="2000" placeholder="가게 이야기를 적어 보세요">' + esc(b.text || '') + '</textarea>';
+      } else if (b.url) {
+        h += '<img class="v385BlkImg v385Photo-' + sz + '" src="' + esc(b.url) + '" alt="소개 사진 ' + (i + 1) + '">' +
+          '<label class="v385BlkRep">사진 바꾸기<input type="file" accept="image/*" data-v385-blkphoto="' + i + '" hidden></label>';
+      } else {
+        h += '<div class="v385BlkEmptyPh">사진을 넣어 주세요</div>' +
+          '<label class="v385BlkRep">＋ 사진 선택<input type="file" accept="image/*" data-v385-blkphoto="' + i + '" hidden></label>';
+      }
+      h += '</div>';
+    }
+    return h;
+  }
   function renderOwnerBasicHtml() {
     var f = O.form || {};
     var h = '<div class="v381SecTtl"><b>사진</b><span>최대 5장 · 앱에 맞게 자동 축소</span></div>';
@@ -770,20 +936,64 @@
     if (photos.length < 5) h += '<label class="v381PhotoAdd" id="v381PhotoAddLabel">+ 사진 추가<input type="file" id="v381PhotoInput" accept="image/*" hidden></label>';
     h += '</div>';
     h += '<label class="v381Fld"><span>가게 이름 (필수)</span><input id="v381OBName" maxlength="60" value="' + esc(f.name || '') + '" placeholder="예: 가게 이름"></label>';
-    h += '<label class="v381Fld"><span>소개 글</span><textarea id="v381OBDesc" rows="4" maxlength="2000" placeholder="가게 소개 · 운영 안내 · 시술실 안내">' + esc(f.description || '') + '</textarea></label>';
-    h += '<div class="v381SecTtl"><b>위치</b><span>무료 구글 지도 링크 · 좌표로 거리 계산</span></div>';
+    /* v385 37번: 블로그형 소개글 블록 에디터 — 글 → 사진 → 글 자유 추가 · 순서 · 삭제 · 글씨체/크기/사진 크기 */
+    h += '<div class="v381SecTtl"><b>가게 소개글</b><span>블로그처럼 글 → 사진 → 글 블록을 자유롭게</span></div>';
+    h += '<div class="v385BlkEditor" id="v381BlkEditor">' + ownerBlkHtml(f.introBlocks || []) + '</div>';
+    h += '<div class="v381Row2"><button type="button" class="v381BtnSm" id="v381BlkAddText" data-v381-act="blkAddText">＋ 글 블록</button><button type="button" class="v381BtnSm" id="v381BlkAddPhoto" data-v381-act="blkAddPhoto">＋ 사진 블록</button></div>';
+    h += '<label class="v381Fld"><span>영업시간</span><input id="v381OBHours" maxlength="120" value="' + esc(f.hours || '') + '" placeholder="예: 매일 10:00–22:00 (라스트 오더 21:30)"></label>';
+    h += '<div class="v381SecTtl"><b>위치</b><span>구글 지도 링크 · 주소에서 좌표를 자동으로 찾아요</span></div>';
     h += '<div class="v381Row2"><label class="v381Fld"><span>지역 (도시)</span><input id="v381OBRegion" maxlength="60" value="' + esc(f.region || '') + '" placeholder="예: Bangkok"></label><label class="v381Fld"><span>랜드마크 한 줄</span><input id="v381OBLandmark" maxlength="120" value="' + esc(f.landmark || '') + '" placeholder="예: 아속역 3번 출구 도보 5분"></label></div>';
     h += '<label class="v381Fld"><span>주소</span><input id="v381OBAddress" maxlength="200" value="' + esc(f.address || '') + '" placeholder="현지 주소"></label>';
     h += '<label class="v381Fld"><span>현지어 주소 (택시에 보여 줄 주소)</span><input id="v381OBLocalAddress" maxlength="200" value="' + esc(f.localAddress || '') + '" placeholder="현지 언어로 된 주소"></label>';
-    h += '<div class="v381Row2"><label class="v381Fld"><span>위도 (lat)</span><input id="v381OBLat" type="number" step="0.000001" value="' + (f.lat == null ? '' : esc(String(f.lat))) + '" placeholder="13.7373"></label><label class="v381Fld"><span>경도 (lng)</span><input id="v381OBLng" type="number" step="0.000001" value="' + (f.lng == null ? '' : esc(String(f.lng))) + '" placeholder="100.5600"></label></div>';
-    h += '<label class="v381Fld"><span>구글 지도 링크 (비우면 좌표로 자동 생성)</span><input id="v381OBMapUrl" maxlength="500" value="' + esc(f.mapUrl || '') + '" placeholder="https://www.google.com/maps?q=..."></label>';
+    /* v385 39번: 위도·경도 숫자 입력 칸 숨김 — 구글 지도 공유 링크/주소에서 자동 추출, 저장된 좌표는 숨은 칸에 유지 */
+    h += '<label class="v381Fld"><span>구글 지도 공유 링크 (붙여넣으면 위치 자동 저장)</span><input id="v381OBMapUrl" maxlength="500" value="' + esc(f.mapUrl || '') + '" placeholder="https://maps.google.com/... @13.7373,100.5600"></label>';
+    h += '<input type="hidden" id="v381OBLat" value="' + (f.lat == null ? '' : esc(String(f.lat))) + '"><input type="hidden" id="v381OBLng" value="' + (f.lng == null ? '' : esc(String(f.lng))) + '">';
+    h += '<div class="v385LocNote" id="v385LocNote">' + ((f.lat != null && f.lng != null) ? ('저장된 위치 좌표 · ' + Number(f.lat).toFixed(6) + ', ' + Number(f.lng).toFixed(6)) : '아직 위치 좌표가 없어요 — 구글 지도 공유 링크를 붙여넣어 주세요') + '</div>';
     h += '<div class="v381SecTtl"><b>안내</b><span>유저 예약 화면에 그대로 보여요</span></div>';
     h += '<div class="v381Row2"><label class="v381Fld"><span>평균 답장 시간 (분)</span><input id="v381OBAvgReply" type="number" min="0" max="1440" value="' + esc(String(f.avgReplyMinutes || 0)) + '"></label><label class="v381Fld"><span>카테고리</span><select id="v381OBCategory">' + catOptions(f.category) + '</select></label></div>';
     h += '<label class="v381Fld"><span>취소 안내</span><input id="v381OBCancelPolicy" maxlength="200" value="' + esc(f.cancelPolicy || '') + '" placeholder="예: 방문 2시간 전 무료 취소"></label>';
     h += '<label class="v381Fld"><span>노쇼 안내</span><input id="v381OBNoshow" maxlength="200" value="' + esc(f.noShowNotice || '') + '" placeholder="예: 15분 이상 지각 시 자동 취소"></label>';
-    h += '<label class="v381Fld"><span>프리미엄 회원 전용 할인권 (선택)</span><input id="v381OBCoupon" maxlength="120" value="' + esc(f.couponText || '') + '" placeholder="예: 프리미엄 회원 10% 할인"></label>';
+    /* v385 38번: 프리미엄 회원 전용 할인권 — 혜택 문구만 입력하면 유저 상세에 PREMIUM 배너 틀로 노출 */
+    h += '<label class="v381Fld"><span>PREMIUM 전용 할인권 혜택 문구 (선택)</span><input id="v381OBPromoBenefit" maxlength="120" value="' + esc(f.promoBenefitText || f.couponText || '') + '" placeholder="예: 프리미엄 회원 10% 할인 · 첫 방문 쿠폰"></label>';
     h += '<button type="button" class="v381BtnPri" id="v381OBBasicSave" data-v381-act="ownerBasicSave">가게 정보 저장</button>';
     return h;
+  }
+  function ownerBlkAdd(type) {
+    syncOwnerDom();
+    if (!O.form) return;
+    var arr = Array.isArray(O.form.introBlocks) ? O.form.introBlocks.slice() : [];
+    if (arr.length >= 20) { ownerSetNote('블록은 최대 20개까지 넣을 수 있어요', 'err'); return; }
+    if (type === 'photo') arr.push({ type: 'photo', url: '', size: 'md' });
+    else arr.push({ type: 'text', text: '', font: 'gothic', size: 'md' });
+    O.form.introBlocks = arr;
+    renderOwner();
+  }
+  function ownerBlkMove(i, d) {
+    syncOwnerDom();
+    var arr = Array.isArray(O.form.introBlocks) ? O.form.introBlocks.slice() : [];
+    var j = i + d;
+    if (i < 0 || i >= arr.length || j < 0 || j >= arr.length) return;
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    O.form.introBlocks = arr;
+    renderOwner();
+    b385Haptic(15);
+  }
+  function ownerBlkDel(i) {
+    syncOwnerDom();
+    var arr = Array.isArray(O.form.introBlocks) ? O.form.introBlocks.slice() : [];
+    if (i < 0 || i >= arr.length) return;
+    arr.splice(i, 1);
+    O.form.introBlocks = arr;
+    renderOwner();
+  }
+  function ownerBlkSize(i, sz) {
+    syncOwnerDom();
+    var arr = Array.isArray(O.form.introBlocks) ? O.form.introBlocks.slice() : [];
+    if (i < 0 || i >= arr.length) return;
+    if (['sm', 'md', 'lg'].indexOf(sz) < 0) sz = 'md';
+    arr[i].size = sz;
+    O.form.introBlocks = arr;
+    renderOwner();
   }
   function val(id) { var e = el(id); return e ? String(e.value || '') : null; }
   function syncOwnerDom() {
@@ -803,7 +1013,24 @@
       var cat = val('v381OBCategory'); if (cat !== null) f.category = cat;
       var cp = val('v381OBCancelPolicy'); if (cp !== null) f.cancelPolicy = cp;
       var ns = val('v381OBNoshow'); if (ns !== null) f.noShowNotice = ns;
-      var cu = val('v381OBCoupon'); if (cu !== null) f.couponText = cu;
+      var cu = val('v381OBPromoBenefit'); if (cu !== null) { f.promoBenefitText = cu; f.couponText = cu; }
+      var hrs = val('v381OBHours'); if (hrs !== null) f.hours = hrs;
+      /* v385 37번: 블록 에디터 DOM → introBlocks */
+      var ed = el('v381BlkEditor');
+      if (ed) {
+        var cards = qsa('.v385BlkEdit', ed); var raw = (f.introBlocks || []); var nb = [];
+        for (var bi = 0; bi < cards.length; bi++) {
+          var cd = cards[bi]; var idx = Number(cd.getAttribute('data-bi')); var cur = raw[idx] || {};
+          if (cd.getAttribute('data-btype') === 'photo') {
+            nb.push({ type: 'photo', url: cur.url || '', size: cur.size || 'md' });
+          } else {
+            var ta = qs('.v385BlkText', cd); var fs = qs('[data-v385-bblk="font"]', cd); var ss = qs('[data-v385-bblk="size"]', cd);
+            nb.push({ type: 'text', text: ta ? String(ta.value || '') : (cur.text || ''), font: fs ? String(fs.value || 'gothic') : (cur.font || 'gothic'), size: ss ? String(ss.value || 'md') : (cur.size || 'md') });
+          }
+        }
+        f.introBlocks = nb;
+        var bb = B385(); if (bb) f.description = bb.blockTextJoin(nb, 2000);
+      }
     } else if (O.tab === 'sections') {
       var sec = (f.sections || [])[O.secIdx];
       if (sec) {
@@ -824,7 +1051,21 @@
       readOwnerSlots();
     }
   }
-  function ownerBody() { return { shopId: O.form.shopId, name: O.form.name, region: O.form.region, city: O.form.region, address: O.form.address, localAddress: O.form.localAddress, landmark: O.form.landmark, lat: (O.form.lat === null || O.form.lat === '' || !isFinite(Number(O.form.lat))) ? null : Number(O.form.lat), lng: (O.form.lng === null || O.form.lng === '' || !isFinite(Number(O.form.lng))) ? null : Number(O.form.lng), mapUrl: O.form.mapUrl || '', description: O.form.description || '', avgReplyMinutes: Number(O.form.avgReplyMinutes) || 0, cancelPolicy: O.form.cancelPolicy || '', noShowNotice: O.form.noShowNotice || '', couponText: O.form.couponText || '', category: O.form.category || 'massage', photos: (O.form.photos || []).slice(0, 5), sections: O.form.sections || [] }; }
+  function ownerBody() {
+    var f = O.form || {}; var b = B385();
+    var blocks = b ? b.normalizeBlocks(f.introBlocks) : (f.introBlocks || []);
+    var desc = b ? b.blockTextJoin(blocks, 2000) : String(f.description || '');
+    var promo = String(f.promoBenefitText || f.couponText || '');
+    return {
+      shopId: f.shopId, name: f.name, region: f.region, city: f.region, address: f.address, localAddress: f.localAddress, landmark: f.landmark,
+      lat: (f.lat === null || f.lat === '' || !isFinite(Number(f.lat))) ? null : Number(f.lat),
+      lng: (f.lng === null || f.lng === '' || !isFinite(Number(f.lng))) ? null : Number(f.lng),
+      mapUrl: f.mapUrl || '', hours: String(f.hours || ''), description: desc || String(f.description || ''),
+      introBlocks: blocks, promoBenefitText: promo, avgReplyMinutes: Number(f.avgReplyMinutes) || 0,
+      cancelPolicy: f.cancelPolicy || '', noShowNotice: f.noShowNotice || '', couponText: promo,
+      category: f.category || 'massage', photos: (f.photos || []).slice(0, 5), sections: f.sections || []
+    };
+  }
   function applySavedShop(shop) {
     O.shop = shop; O.shops = [shop]; O.form = freshForm(shop);
     var okSec = false; for (var i = 0; i < O.form.sections.length; i++) if (O.form.sections[i].id === O.schedSectionId) okSec = true;
@@ -834,11 +1075,25 @@
   function ownerSaveAll(msg, cb) {
     if (O.busy) return;
     O.busy = true;
+    /* v385 37·38·35: 워커 v78 이전에도 새 필드가 남도록 로컬 캐시에 먼저 보관 */
+    try {
+      var bl = B385();
+      if (bl && O.form && O.form.shopId) bl.writeLocalShop(O.form.shopId, { hours: String(O.form.hours || ''), introBlocks: bl.normalizeBlocks(O.form.introBlocks), promoBenefitText: String(O.form.promoBenefitText || ''), at: Date.now() });
+    } catch (eL0) { }
     ownerShopPut(ownerBody()).then(function (r) {
       O.busy = false;
       if (r && r.ok) {
-        applySavedShop(r.shop);
-        ownerSetNote(msg || '저장했어요'); toast(msg || '저장했어요');
+        var shopR = (r.shop && typeof r.shop === 'object') ? r.shop : {};
+        if (O.form) {
+          if (!Array.isArray(shopR.introBlocks) || !shopR.introBlocks.length) shopR.introBlocks = (O.form.introBlocks || []).slice();
+          if (!shopR.hours) shopR.hours = O.form.hours || '';
+          if (!shopR.promoBenefitText) shopR.promoBenefitText = O.form.promoBenefitText || '';
+          if (!shopR.couponText && shopR.promoBenefitText) shopR.couponText = shopR.promoBenefitText;
+        }
+        applySavedShop(shopR);
+        var noteOk = '저장되었습니다.' + (O.locWarn ? ' · ' + O.locWarn : '');
+        O.noteKind = 'ok';
+        ownerSetNote(noteOk, 'ok'); toast('저장되었습니다.'); b385Haptic(25);
         renderOwner();
         if (typeof cb === 'function') cb();
       } else {
@@ -852,12 +1107,51 @@
       }
     }, function () { O.busy = false; ownerSetNote('저장하지 못했어요', 'err'); });
   }
+  function syncLocHidden() {
+    try {
+      var a = el('v381OBLat'); if (a) a.value = (O.form && O.form.lat != null) ? String(O.form.lat) : '';
+      var b = el('v381OBLng'); if (b) b.value = (O.form && O.form.lng != null) ? String(O.form.lng) : '';
+      var n = el('v385LocNote');
+      if (n && O.form) {
+        if (O.form.lat != null && O.form.lng != null) n.textContent = '저장된 위치 좌표 · ' + Number(O.form.lat).toFixed(6) + ', ' + Number(O.form.lng).toFixed(6);
+        else n.textContent = '아직 위치 좌표가 없어요 — 구글 지도 공유 링크를 붙여넣어 주세요';
+      }
+    } catch (e) { }
+  }
   function ownerBasicSave() {
     syncOwnerDom();
-    if (!String(O.form.name || '').trim()) { ownerSetNote('가게 이름을 입력해 주세요', 'err'); return; }
-    if (O.form.lat !== null && O.form.lat !== undefined && !isFinite(Number(O.form.lat))) { ownerSetNote('위도는 숫자로 넣어 주세요', 'err'); return; }
-    if (O.form.lng !== null && O.form.lng !== undefined && !isFinite(Number(O.form.lng))) { ownerSetNote('경도는 숫자로 넣어 주세요', 'err'); return; }
-    ownerSaveAll('가게 정보를 저장했어요');
+    var f = O.form;
+    if (!String(f.name || '').trim()) { ownerSetNote('가게 이름을 입력해 주세요', 'err'); return; }
+    var bb = B385();
+    O.locWarn = '';
+    var linkText = String(f.mapUrl || '');
+    var addrText = String(f.address || '').trim();
+    /* 39번: 링크·좌표 문자열에서 먼저 자동 추출 → 실패하면 (온라인일 때) 주소로 찾아보고, 저장된 좌표는 유지 */
+    var c = bb ? bb.parseCoordsFromText(linkText) : null;
+    if (c) {
+      f.lat = c.lat; f.lng = c.lng; syncLocHidden();
+      var ln0 = el('v385LocNote'); if (ln0) ln0.textContent = '위치 좌표를 찾았어요 · ' + c.lat.toFixed(6) + ', ' + c.lng.toFixed(6);
+      ownerSaveAll('저장되었습니다.');
+      return;
+    }
+    if (bb && addrText) {
+      var had = (f.lat != null && f.lng != null);
+      ownerSetNote('주소에서 위치를 찾아보는 중…', 'ok');
+      bb.extractLocation(linkText, addrText, function (got) {
+        if (got) {
+          O.form.lat = got.lat; O.form.lng = got.lng; syncLocHidden(); O.locWarn = '';
+        } else {
+          O.locWarn = had ? '주소에서 좌표를 찾지 못해 저장된 좌표를 유지했어요' : '주소에서 좌표를 찾지 못했어요 — 구글 지도 공유 링크를 붙여넣어 주세요';
+        }
+        ownerSaveAll('저장되었습니다.');
+      });
+      return;
+    }
+    if (linkText && !c) {
+      var had2 = (f.lat != null && f.lng != null);
+      O.locWarn = had2 ? '지도 링크에서 좌표를 찾지 못해 저장된 좌표를 유지했어요' : '지도 링크에서 좌표를 찾지 못했어요 — 구글 지도 공유 링크를 붙여넣어 주세요';
+    }
+    ownerSaveAll('저장되었습니다.');
   }
   /* ---- 오너: 사진 축소 업로드 (최대 5장 · dataURL) ---- */
   function makeScaledPhoto(file, cb) {
@@ -1104,7 +1398,7 @@
     putSchedule(O.form.shopId, O.schedSectionId, O.date, slots).then(function (r) {
       O.busy = false;
       if (r && r.ok) {
-        ownerSetNote('시간표를 저장했어요 · ' + O.date + ' ' + secName(O.schedSectionId) + ' ' + slots.length + '개'); toast('시간표를 저장했어요');
+        ownerSetNote('저장되었습니다.', 'ok'); toast('저장되었습니다.'); b385Haptic(25);
         ownerLoadCal();
         renderOwner();
       } else {
@@ -1319,8 +1613,10 @@
     if (S.preview) {
       var sh = S.shop || {};
       h += '<div class="v381BookHead"><div><b>' + esc(sh.name || '가게') + '</b><small>유저 화면 미리 보기</small></div><button type="button" class="v381BtnSm" id="v381BkMineBtn" data-v381-bk="mine">내 예약' + (mineN ? ' ' + mineN : '') + '</button></div>';
+    } else if (S.view === 'shops') {
+      /* v385 35번: 예약 타이틀 · 도시 검색 · 지도 · 카테고리 칩 = 총 2줄 헤더 (uShopsHtml 안에서 그린다) */
     } else {
-      h += '<div class="v381BookHead"><div><b>예약</b><small>현지 업체의 빈 시간표를 보고 바로 예약해요</small></div><button type="button" class="v381BtnSm" id="v381BkMineBtn" data-v381-bk="mine">내 예약' + (mineN ? ' ' + mineN : '') + '</button></div>';
+      h += '<div class="v381BookHead"><div><b>' + esc(S.shop ? S.shop.name : '예약') + '</b><small>' + (S.shop ? (S.shop.region || S.shop.city || '') : '예약') + '</small></div><button type="button" class="v381BtnSm" id="v381BkMineBtn" data-v381-bk="mine">내 예약' + (mineN ? ' ' + mineN : '') + '</button></div>';
     }
     if (S.msg) h += '<div class="v381Note' + (S.msgKind === 'err' ? ' err' : '') + '" id="v381BkMsg">' + esc(S.msg) + '</div>';
     if (S.err) h += '<div class="v381Note err" id="v381BkErr">' + esc(S.err) + '</div>';
@@ -1342,8 +1638,10 @@
     try {
       var main = el('ch3Main'); if (!main) return false;
       var st = ch3State(); if (!st || !st.open || st.view !== 'tabs' || st.tab !== 'autoreserve' || st.sheet) return false;
-      main.innerHTML = '<div id="v381BookRoot" class="v381BookRoot">' + uHtml(R) + '</div>';
+      var secH = OWNER_SECTOR.authed ? sectorBarHtml('user') : '';
+      main.innerHTML = secH + '<div id="v381BookRoot" class="v381BookRoot' + (OWNER_SECTOR.authed ? ' v385HasSector' : '') + '">' + uHtml(R) + '</div>';
       main.setAttribute('data-v381-book', '1');
+      ensureAutoFab(main);
       return true;
     } catch (e0) { return false; }
   }
@@ -1385,27 +1683,43 @@
     }, function () { S.schedLoading = false; S.days = {}; S.err = '시간표를 불러오지 못했어요'; uPaint(S); });
   }
   function uShopsHtml(S) {
-    var h = '<div class="v381SearchRow"><input type="text" id="v381BkCity" class="v381Input" placeholder="도시 검색 (예: Bangkok, 파타야)" value="' + esc(S.city) + '"><button type="button" class="v381BtnSm" id="v381BkSearch" data-v381-bk="search">검색</button></div>';
-    h += '<div class="v381Cats">';
+    var mineN = countOpenMine(S);
+    /* v385 35번: 상단 총 2줄 — 1줄 [예약] [도시 검색] [지도] [내 예약] · 2줄 [전체·카테고리 칩 가로 스크롤] */
+    var h = '<div class="v385BkTop" id="v385BkTop">' +
+      '<b class="v385BkTitle">예약</b>' +
+      '<input type="text" id="v381BkCity" class="v381Input v385BkCity" placeholder="도시 검색 (예: Bangkok)" value="' + esc(S.city) + '" enterkeyhint="search">' +
+      '<button type="button" class="v381BtnSm v385BkMapBtn' + (S.showMap ? ' on' : '') + '" id="v381BkMapBtn" data-v381-bk="toggleMap" aria-label="' + (S.showMap ? '지도 접기' : '지도 보기') + '">' + (S.showMap ? '지도 접기' : '지도') + '</button>' +
+      '<button type="button" class="v381BtnSm v385BkMineBtn" id="v381BkMineBtn" data-v381-bk="mine">내 예약' + (mineN ? ' ' + mineN : '') + '</button>' +
+      '</div>';
+    h += '<div class="v381Cats v385Cats" id="v385Cats">';
     for (var c = 0; c < CATS.length; c++) h += '<button type="button" class="v381Cat' + (S.cat === CATS[c].k ? ' on' : '') + '" data-v381-bk="cat" data-cat="' + CATS[c].k + '">' + esc(CATS[c].label) + '</button>';
     h += '</div>';
-    h += '<div class="v381Acts2"><button type="button" class="v381BtnSm" id="v381BkMapBtn" data-v381-bk="toggleMap">' + (S.showMap ? '지도 접기' : '지도 보기') + '</button></div>';
     if (S.showMap) h += uMapPanelHtml(S);
     if (S.shops === null) h += '<div class="v381Empty">업체를 불러오는 중…</div>';
     else if (!S.shops.length) {
       h += '<div class="v381EmptyBox" id="v381BkEmpty"><b>아직 등록된 업체가 없어요</b><br>사장님이 오너 모드에서 가게를 등록하면 여기에 바로 보여요'
         + '<br><button type="button" class="v381BtnSm" id="v381BkGoOwner" data-v381-bk="goOwner">오너 모드로 가게 등록하기</button></div>';
     } else {
-      h += '<div class="v381ShopList" id="v381BkShops">';
+      var bb = B385();
+      h += '<div class="v381ShopList v385ShopList" id="v381BkShops">';
       for (var i = 0; i < S.shops.length; i++) {
-        var s = S.shops[i]; var dist = distLabel(s);
-        h += '<div class="v381ShopCard" data-shop="' + esc(s.shopId) + '">'
-          + '<div class="v381ShopTop"><b>' + esc(s.name) + '</b>' + (isOfficialShop(s) ? '<span class="v381Tier">공식 제휴</span>' : '') + '</div>'
-          + '<small>' + esc(CATLAB[s.category] || s.category || '') + (s.region ? ' · ' + esc(s.region) : '') + (dist ? ' · 내 위치에서 ' + esc(dist) : '') + '</small>'
-          + (s.description ? '<p>' + esc(String(s.description).slice(0, 120)) + '</p>' : '')
-          + (s.couponText ? '<div class="v381Coupon">프리미엄 회원 전용 할인권 · ' + esc(s.couponText) + '</div>' : '')
-          + '<button type="button" class="v381BtnPri sm" data-v381-bk="pickShop" data-shop="' + esc(s.shopId) + '">상세 · 시간표 보기</button>'
-          + '</div>';
+        var raw = S.shops[i];
+        var s = bb ? bb.withLocalShop(raw) : raw;
+        if (bb) { try { bb.seedFromShop(raw); } catch (eSeed) { } }
+        var dist = distLabel(s);
+        var meta = bb ? bb.metaLine(s) : '';
+        if (!meta) meta = (CATLAB[s.category] || s.category || '') + (s.region ? ' · ' + esc(s.region) : '') + (dist ? ' · 내 위치에서 ' + esc(dist) : '');
+        var th = bb ? bb.thumbOf(s) : '';
+        /* v385 35번: 카드 전체를 누르면 바로 가게 소개(37번 블로그 블록) 상세로 이동 · 「상세 시간표 보기」 버튼 제거 */
+        h += '<div class="v381ShopCard v385ShopCard" data-v381-bk="pickShop" data-shop="' + esc(s.shopId) + '" role="button" tabindex="0">' +
+          '<div class="v385ShopThumb">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : '<span class="v385ShopThumbPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span>') + '</div>' +
+          '<div class="v385ShopInfo">' +
+            '<div class="v385ShopName"><b>' + esc(s.name) + '</b>' + (isOfficialShop(s) ? '<span class="v381Tier">공식 제휴</span>' : '') + '</div>' +
+            '<small class="v385ShopMeta">' + esc(meta) + '</small>' +
+            (s.hours || (meta && dist) ? '<small class="v385ShopSub">' + esc((CATLAB[s.category] || s.category || '') + (s.region ? ' · ' + s.region : '') + (dist ? ' · 내 위치에서 ' + dist : '')) + '</small>' : '') +
+          '</div>' +
+          '<span class="v385ShopChev" aria-hidden="true">›</span>' +
+          '</div>';
       }
       h += '</div>';
     }
@@ -1423,7 +1737,9 @@
     return h;
   }
   function uDetailHtml(S) {
-    var s = S.shop || {};
+    var raw = S.shop || {};
+    var bb = B385();
+    var s = bb ? bb.withLocalShop(raw) : raw;
     var photos = Array.isArray(s.photos) ? s.photos : [];
     var dist = distLabel(s);
     var h = '<button type="button" class="v381BtnXs" data-v381-bk="backShops">← 업체 목록</button>';
@@ -1432,13 +1748,23 @@
       for (var i = 0; i < photos.length; i++) h += '<img class="v381PhotoBig" src="' + esc(photos[i]) + '" alt="' + esc(s.name || '') + ' 사진 ' + (i + 1) + '">';
       h += '</div>';
     } else h += '<div class="v381PhotoEmpty">사진이 아직 없어요</div>';
-    h += '<div class="v381ShopCard on" style="margin-top:6px"><div class="v381ShopTop"><b>' + esc(s.name || '') + '</b>' + (isOfficialShop(s) ? '<span class="v381Tier">공식 제휴</span>' : '') + '</div>'
+    h += '<div class="v381ShopCard on v385ShopHeadCard"><div class="v381ShopTop"><b>' + esc(s.name || '') + '</b>' + (isOfficialShop(s) ? '<span class="v381Tier">공식 제휴</span>' : '') + '</div>'
       + '<small>' + esc(CATLAB[s.category] || s.category || '') + (s.region ? ' · ' + esc(s.region) : '') + (dist ? ' · 내 위치에서 ' + esc(dist) : '') + '</small>'
-      + (s.couponText ? '<div class="v381Coupon">프리미엄 회원 전용 할인권 · ' + esc(s.couponText) + '</div>' : '')
+      + (s.hours ? '<div class="v381CardLine v385DetailHours" id="v381BkHours">영업시간 · ' + esc(s.hours) + '</div>' : '')
       + (Number(s.avgReplyMinutes) > 0 ? '<div class="v381CardLine">보통 ' + esc(String(s.avgReplyMinutes)) + '분 내 답장</div>' : '')
       + '</div>';
-    if (s.description) h += '<div class="v381Desc" id="v381BkDesc">' + esc(s.description) + '</div>';
+    /* v385 38번: PREMIUM 전용 할인권 배너 틀 */
+    if (bb) {
+      var promoH = bb.promoBannerHtml(s.promoBenefitText || s.couponText || '');
+      if (promoH) h += promoH;
+    }
+    /* v385 37번: 블로그형 소개글 블록 (글 → 사진 → 글 순서 그대로) · 없으면 기존 소개 글 */
+    var blocksH = '';
+    if (bb && Array.isArray(s.introBlocks) && s.introBlocks.length) blocksH = bb.renderBlocks(s.introBlocks);
+    if (blocksH) h += '<div id="v381BkDesc">' + blocksH + '</div>';
+    else if (s.description) h += '<div class="v381Desc" id="v381BkDesc">' + esc(s.description) + '</div>';
     h += '<div class="v381InfoBox" id="v381BkLocation"><b>위치 · 안내</b>'
+      + (s.hours ? '<div class="v381InfoLine">영업시간 · ' + esc(s.hours) + '</div>' : '')
       + (s.address ? '<div class="v381InfoLine">주소 · ' + esc(s.address) + '</div>' : '')
       + (s.localAddress ? '<div class="v381InfoLine">현지어 주소 · ' + esc(s.localAddress) + '</div>' : '')
       + (s.landmark ? '<div class="v381InfoLine">랜드마크 · ' + esc(s.landmark) + '</div>' : '')
@@ -1533,6 +1859,14 @@
           h += '<div class="v381TotalDisc">프리미엄 할인가 (-' + pct + '%) · <b>' + esc(money(disc, itSel.currency)) + '</b> · 약 ₩' + comma(krwApprox(disc, itSel.currency)) + '</div>';
         } else if (s.couponText) h += '<div class="v381TotalSub">프리미엄 회원 전용 할인권 · ' + esc(s.couponText) + '</div>';
       }
+      /* v385 31번: 안심 가격 체크 — 같은 도시·품목 지역 평균가 비교(조용한 안내) */
+      if (!itSel.quoteOnly && Number(itSel.price) > 0) {
+        var bbF = B385();
+        if (bbF) {
+          var chkF = bbF.checkPrice({ city: s.region || s.city || '', item: itSel.name || '', currency: itSel.currency || 'THB', amount: Number(itSel.price) || 0 });
+          h += '<div class="v385FairLine' + (chkF.level === 'high' ? ' high' : '') + '" id="v381BkFair" data-level="' + chkF.level + '">' + esc(bbF.fairText(chkF)) + '</div>';
+        }
+      }
     } else if (items.length) h += '<div class="v381TotalLine">품목을 고르면 최종 금액이 나와요</div>';
     h += '<div class="v381PayNote">현장 결제 · 지금 결제 없음</div></div>';
     if (s.cancelPolicy) h += '<div class="v381BkNote">취소 · ' + esc(s.cancelPolicy) + '</div>';
@@ -1599,10 +1933,14 @@
   function uOpenShop(S, shopId) {
     var s = null;
     if (S.shops) for (var i = 0; i < S.shops.length; i++) if (S.shops[i].shopId === shopId) s = S.shops[i];
-    if (s) { S.shop = s; S.view = 'shop'; S.msg = ''; S.err = ''; S.time = ''; uPaint(S); }
+    var bb0 = B385();
+    if (s) { s = bb0 ? bb0.withLocalShop(s) : s; if (bb0) { try { bb0.seedFromShop(s); } catch (eS0) { } } S.shop = s; S.view = 'shop'; S.msg = ''; S.err = ''; S.time = ''; uPaint(S); }
     shopGet(shopId).then(function (r) {
-      if (r && r.ok && r.shop && S.shop && S.shop.shopId === shopId) { S.shop = r.shop; uPaint(S); }
-      else if (r && r.ok && r.shop && !S.shop) { S.shop = r.shop; S.view = 'shop'; uPaint(S); }
+      var bbs = B385();
+      var got = (r && r.ok && r.shop) ? (bbs ? bbs.withLocalShop(r.shop) : r.shop) : null;
+      if (got && bbs) { try { bbs.seedFromShop(got); } catch (eS1) { } }
+      if (got && S.shop && S.shop.shopId === shopId) { S.shop = got; uPaint(S); }
+      else if (got && !S.shop) { S.shop = got; S.view = 'shop'; uPaint(S); }
       else if (!s) { S.err = apiErrText(r, '업체 정보를 불러오지 못했어요'); uPaint(S); }
     }, function () { });
   }
@@ -1642,7 +1980,7 @@
         var b = r.booking;
         S.msg = '예약 요청을 보냈어요 · ' + (b.date || S.date) + ' ' + (b.time || S.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + b.endTime : '') + ' · 1:1 예약 대화방이 열렸어요';
         S.msgKind = 'ok'; S.err = ''; S.time = ''; S.note = ''; S.view = 'mine';
-        toast('예약 요청을 보냈어요 · 1:1 예약 대화방이 열렸어요');
+        toast('예약 요청을 보냈어요 · 1:1 예약 대화방이 열렸어요'); b385Haptic(25);
         uLoadMine(S);
         if (r.roomId) openRoom(r.roomId);
       } else {
@@ -2231,7 +2569,120 @@
         '.v381PromoInfo b{font-size:12.5px}.v381PromoInfo ul{margin:0;padding-left:16px;font-size:11.5px;font-weight:700;line-height:1.6}' +
         '.v381WarnList{margin:0 0 10px;padding:10px 12px 10px 26px;border-radius:12px;background:#FEF2F2;border:1px solid #FCA5A5;font-size:12px;font-weight:800;line-height:1.55;color:#7F1D1D}' +
         'html[data-theme="dark"] .v381WarnList{background:#3b0a0a;color:#fecaca;border-color:#7f1d1d}' +
-        '#ch3App .ch3-tabAuto .ch3-tabprem{display:none !important}';
+        /* ===== v385 35~40 · 31 · 44 ===== */
+        '.v385BkTop{display:flex;align-items:center;gap:5px;min-width:0}' +
+        '.v385BkTitle{flex:0 0 auto;font-size:16px;font-weight:900;letter-spacing:-.3px}' +
+        '.v385BkCity{flex:1 1 auto!important;min-width:0;min-height:38px!important;height:38px;padding:0 9px!important;font-size:12.5px!important}' +
+        '.v385BkMapBtn,.v385BkMineBtn{flex:0 0 auto;min-height:36px!important;padding:0 9px!important;font-size:11px!important;white-space:nowrap}' +
+        '.v385BkMapBtn.on{border-color:#F59E0B;background:#FFF7D6;color:#7C4A03}' +
+        'html[data-theme=\"dark\"] .v385BkMapBtn.on{background:#4a3506;color:#fde68a}' +
+        '.v385Cats{display:flex;flex-wrap:nowrap!important;overflow-x:auto;gap:5px;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
+        '.v385Cats::-webkit-scrollbar{display:none}' +
+        '.v385Cats .v381Cat{flex:0 0 auto;min-height:32px;padding:0 12px}' +
+        '.v385ShopList{gap:6px!important}' +
+        '.v385ShopCard{flex-direction:row!important;align-items:center;gap:10px;padding:8px 8px!important;cursor:pointer;border-radius:14px}' +
+        '.v385ShopThumb{flex:0 0 auto;width:60px;height:60px;border-radius:11px;overflow:hidden;background:rgba(128,128,128,.12);display:flex;align-items:center;justify-content:center}' +
+        '.v385ShopThumb img{width:100%;height:100%;object-fit:cover;display:block}' +
+        '.v385ShopThumbPh{font-size:20px;font-weight:900;color:#8A7B58}' +
+        '.v385ShopInfo{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}' +
+        '.v385ShopName{display:flex;align-items:center;gap:5px;min-width:0}' +
+        '.v385ShopName b{flex:0 1 auto;min-width:0;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        '.v385ShopMeta{font-size:11.5px;font-weight:800;color:#5B6472;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        'html[data-theme=\"dark\"] .v385ShopMeta{color:#AAB3C2}' +
+        '.v385ShopSub{font-size:10.5px;font-weight:700;color:#7A828F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        'html[data-theme=\"dark\"] .v385ShopSub{color:#8C95A6}' +
+        '.v385ShopChev{flex:0 0 auto;font-size:18px;font-weight:900;color:#9AA1AB}' +
+        '.v385DetailHours{color:#166534!important}' +
+        'html[data-theme=\"dark\"] .v385DetailHours{color:#86efac!important}' +
+        /* 37 blocks */
+        '.v385BlkEditor{display:flex;flex-direction:column;gap:8px;margin:2px 0 8px}' +
+        '.v385BlkEdit{border:1.5px solid rgba(128,128,128,.28);border-radius:13px;padding:8px 9px;display:flex;flex-direction:column;gap:6px;background:rgba(128,128,128,.04)}' +
+        '.v385BlkBar{display:flex;align-items:center;gap:5px;flex-wrap:wrap}' +
+        '.v385BlkBar b{font-size:12px;font-weight:900;margin-right:2px}' +
+        '.v385BlkSel{min-height:30px;border-radius:9px;border:1.5px solid rgba(128,128,128,.35);background:transparent;color:inherit;font-family:inherit;font-size:11px;font-weight:800;padding:0 4px}' +
+        '.v385BlkSzWrap{display:inline-flex;gap:3px}' +
+        '.v385BlkSz{min-height:28px;padding:0 7px;border-radius:8px;border:1.5px solid rgba(128,128,128,.32);background:transparent;color:inherit;font-family:inherit;font-size:10.5px;font-weight:900;cursor:pointer}' +
+        '.v385BlkSz.on{border-color:#F59E0B;background:#FFF7D6;color:#7C4A03}' +
+        'html[data-theme=\"dark\"] .v385BlkSz.on{background:#4a3506;color:#fde68a}' +
+        '.v385BlkMv{display:inline-flex;gap:3px;margin-left:auto}' +
+        '.v385BlkMv .v381BtnXs{min-height:28px;padding:0 6px;font-size:11px}' +
+        '.v385BlkText{width:100%;min-height:70px;padding:8px 9px;border-radius:10px;border:1.5px solid rgba(128,128,128,.32);background:transparent;color:inherit;font-family:inherit;font-size:13px;font-weight:600;line-height:1.5;box-sizing:border-box;resize:vertical}' +
+        '.v385BlkImg{display:block;width:100%;border-radius:10px;object-fit:cover;max-height:180px}' +
+        '.v385BlkImg.v385Photo-sm{max-width:45%;max-height:110px}' +
+        '.v385BlkImg.v385Photo-md{max-width:80%;max-height:180px}' +
+        '.v385BlkImg.v385Photo-lg{max-width:100%;max-height:260px}' +
+        '.v385BlkEmptyPh{height:74px;border-radius:10px;border:1.5px dashed rgba(128,128,128,.4);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#6B7280}' +
+        '.v385BlkRep{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 10px;border-radius:10px;border:1.5px dashed rgba(128,128,128,.45);font-size:11.5px;font-weight:900;color:#5B6472;cursor:pointer}' +
+        'html[data-theme=\"dark\"] .v385BlkRep{color:#BAC2CF}' +
+        '.v385LocNote{font-size:11px;font-weight:800;color:#5B6472;line-height:1.4;margin:-2px 2px 8px}' +
+        'html[data-theme=\"dark\"] .v385LocNote{color:#AAB3C2}' +
+        /* user detail blocks */
+        '.v385BlogBlocks{display:flex;flex-direction:column;gap:10px;margin:6px 0}' +
+        '.v385BlkOut{white-space:normal;word-break:break-word;font-size:13.5px;font-weight:600;line-height:1.65}' +
+        '.v385BlkOut.v385Size-sm{font-size:12px}' +
+        '.v385BlkOut.v385Size-lg{font-size:15.5px;font-weight:700}' +
+        '.v385BlkOut.v385Font-gothic{font-family:-apple-system,BlinkMacSystemFont,\"Roboto\",\"Noto Sans KR\",sans-serif}' +
+        '.v385BlkOut.v385Font-serif{font-family:\"Noto Serif KR\",\"Nanum Myeongjo\",Georgia,\"Times New Roman\",serif}' +
+        '.v385BlkOut.v385Font-round{font-family:\"Nanum Round\",\"Noto Sans KR\",\"Apple SD Gothic Neo\",system-ui,sans-serif;letter-spacing:-.1px}' +
+        '.v385BlogBlocks .v385BlkPhoto img{display:block;width:100%;border-radius:12px;object-fit:cover}' +
+        '.v385BlogBlocks .v385BlkPhoto.v385Photo-sm{max-width:55%}' +
+        '.v385BlogBlocks .v385BlkPhoto.v385Photo-md{max-width:82%}' +
+        '.v385BlogBlocks .v385BlkPhoto.v385Photo-lg{max-width:100%}' +
+        /* 38 promo banner */
+        '.v385PromoBanner{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1.5px solid #E6B422;background:linear-gradient(135deg,#FFF8DD 0%,#FFEC9E 100%);color:#4A3506;box-shadow:0 2px 0 rgba(230,180,34,.35)}' +
+        'html[data-theme=\"dark\"] .v385PromoBanner{background:linear-gradient(135deg,#3B2F0B 0%,#2A2308 100%);color:#FDE68A;border-color:#B8860B}' +
+        '.v385PromoBadge{flex:0 0 auto;padding:2px 8px;border-radius:999px;background:#2B2110;color:#FFD43B;font-size:9.5px;font-weight:900;letter-spacing:.3px}' +
+        '.v385PromoBody{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}' +
+        '.v385PromoBody b{font-size:12.5px;font-weight:900}' +
+        '.v385PromoBody small{font-size:11.5px;font-weight:800;opacity:.9;line-height:1.35;word-break:keep-all}' +
+        /* 31 fair line */
+        '.v385FairLine{font-size:11.5px;font-weight:800;color:#166534;background:rgba(22,163,74,.08);border:1px solid rgba(22,163,74,.28);border-radius:9px;padding:5px 8px;line-height:1.35}' +
+        '.v385FairLine.high{color:#92400E;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.4)}' +
+        'html[data-theme=\"dark\"] .v385FairLine{color:#86efac}' +
+        'html[data-theme=\"dark\"] .v385FairLine.high{color:#fde68a}' +
+        /* 36 sector */
+        '.v385SectorBar{display:flex;gap:4px;padding:4px;border-radius:13px;background:rgba(128,128,128,.14);position:sticky;top:0;z-index:6;margin-bottom:6px;box-sizing:border-box}' +
+        '.v385SectorBtn{flex:1 1 0;min-height:36px;border-radius:10px;border:0;background:transparent;color:#5B6472;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}' +
+        '.v385SectorBtn.on{background:linear-gradient(135deg,#FFD43B,#F59E0B);color:#2B1D00;box-shadow:0 1.5px 0 rgba(43,33,16,.4)}' +
+        'html[data-theme=\"dark\"] .v385SectorBtn{color:#BAC2CF}' +
+        'html[data-theme=\"dark\"] .v385SectorBtn.on{color:#2B1D00}' +
+        '.v385HasSector #v383MicHint{display:none!important}' +
+        /* 35 auto reserve FAB */
+        '#v385AutoFab{position:fixed;right:12px;bottom:calc(132px + env(safe-area-inset-bottom,0px));z-index:99992;height:52px;padding:0 15px 0 30px;border-radius:999px;border:1.5px solid #2B2110;background:linear-gradient(135deg,#FFE08A 0%,#F5B301 100%);color:#2B1D00;font-family:inherit;font-size:13px;font-weight:900;display:inline-flex;align-items:center;gap:4px;box-shadow:0 5px 16px rgba(180,120,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+        '#v385AutoFab .v385FabPrem{position:absolute;top:-7px;left:10px;padding:1px 6px;border-radius:999px;background:#2B2110;color:#FFD43B;font-size:8px;font-weight:900;letter-spacing:.3px;line-height:1.4}' +
+        '#v385AutoFab:active{transform:scale(.97)}' +
+        'html[data-theme=\"dark\"] #v385AutoFab{box-shadow:0 5px 16px rgba(0,0,0,.5)}' +
+        /* bottom tab premium */
+        '#ch3App .ch3-tabAuto{position:relative;color:#8A5A00}' +
+        '#ch3App .ch3-tabAuto .ch3-tabprem{display:inline-block!important;position:absolute;top:3px;right:2px;padding:1px 4px;border-radius:999px;background:linear-gradient(135deg,#FFE08A,#F5B301);color:#3B2A00;border:1px solid #B8860B;font-size:7px;font-weight:900;line-height:1.3;letter-spacing:0;white-space:nowrap}' +
+        'html[data-theme=\"dark\"] #ch3App .ch3-tabAuto{color:#FFD86B}' +
+        'html[data-theme=\"dark\"] #ch3App .ch3-tabAuto .ch3-tabprem{background:#4a3506;color:#fde68a;border-color:#B8860B}' +
+        '#ch3App .ch3-tabAuto.on{background:linear-gradient(180deg,rgba(255,224,138,.6),rgba(245,179,1,.25));color:#5A3E00}' +
+        'html[data-theme=\"dark\"] #ch3App .ch3-tabAuto.on{background:#4a3506;color:#fde68a}' +
+        /* v366 자동예약 아이콘 배지 PREMIUM 금색 */
+        '#v276Grid #v276IcoAutoReserve .v366commPrem{background:linear-gradient(135deg,#FFE08A,#F5B301)!important;color:#2B1D00!important;border:1px solid #2B2110!important;box-shadow:none!important}' +
+        /* 44 booking dark tokens */
+        'html[data-theme=\"dark\"] .v381Status{background:#242933;color:#CBD5E1}' +
+        'html[data-theme=\"dark\"] .v381Status.st-requested{background:#4a3506;color:#fde68a}' +
+        'html[data-theme=\"dark\"] .v381Status.st-approved{background:#052e16;color:#bbf7d0}' +
+        'html[data-theme=\"dark\"] .v381Status.st-counter_proposed{background:#172554;color:#dbeafe}' +
+        'html[data-theme=\"dark\"] .v381Status.st-rejected,html[data-theme=\"dark\"] .v381Status.st-cancelled{background:#3b0a0a;color:#fecaca}' +
+        'html[data-theme=\"dark\"] .v381UserCardBox{background:rgba(96,165,250,.12);border-color:#3B82F6}' +
+        'html[data-theme=\"dark\"] .v381UcAuto{background:#172554;color:#93c5fd}' +
+        'html[data-theme=\"dark\"] .v381UcContact{color:#93c5fd}' +
+        'html[data-theme=\"dark\"] .v381BubbleMeta{color:#9AA4B5}' +
+        'html[data-theme=\"dark\"] .v381SysMsg{color:#CBD5E1}' +
+        'html[data-theme=\"dark\"] .v381SysMsg.rej{color:#fecaca;background:#3b0a0a}' +
+        'html[data-theme=\"dark\"] .v381Empty,html[data-theme=\"dark\"] .v381PhotoEmpty,html[data-theme=\"dark\"] .v381MapPanel>small,html[data-theme=\"dark\"] .v381MapRow span,html[data-theme=\"dark\"] .v381PartyHint,html[data-theme=\"dark\"] .v381CalWd,html[data-theme=\"dark\"] .v381MsgMeta,html[data-theme=\"dark\"] .v381TotalSub{color:#9AA4B5}' +
+        'html[data-theme=\"dark\"] .v381Fld input,html[data-theme=\"dark\"] .v381Fld textarea,html[data-theme=\"dark\"] .v381Input,html[data-theme=\"dark\"] .v381Sheet select{background:#16191F;border-color:#333A4A;color:#F2F4F8}' +
+        'html[data-theme=\"dark\"] .v381ShopCard,html[data-theme=\"dark\"] .v381ItemCard,html[data-theme=\"dark\"] .v381MineItem,html[data-theme=\"dark\"] .v381OwnerBk,html[data-theme=\"dark\"] .v381PromoPost{border-color:#333A4A}' +
+        'html[data-theme=\"dark\"] .v381ItemPickCard,html[data-theme=\"dark\"] .v381SecChip,html[data-theme=\"dark\"] .v381Cat,html[data-theme=\"dark\"] .v381SlotBtn,html[data-theme=\"dark\"] .v381BtnSm,html[data-theme=\"dark\"] .v381BtnXs{border-color:#3B4354}' +
+        'html[data-theme=\"dark\"] .v381CalDay.has{background:#052e16;color:#bbf7d0;border-color:#166534}' +
+        'html[data-theme=\"dark\"] .v381SlotBtn small{color:#AAB3C2}' +
+        'html[data-theme=\"dark\"] .v381OwnerCard{border-color:#B8860B}' +
+        'html[data-theme=\"dark\"] .v381PhotoDel{background:rgba(0,0,0,.7)}' +
+        'html[data-theme=\"dark\"] .v381SecTtl span,html[data-theme=\"dark\"] .v381ShopCard small{color:#AAB2C2}' +
+        'html[data-theme=\"dark\"] .v381ShopCard.on{background:rgba(255,212,59,.08)}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) { }
   }
@@ -2249,6 +2700,9 @@
     try {
       var lab = qs('#ch3Tabs5 .ch3-tabAuto .ch3-tablab'); if (lab && lab.textContent !== '예약') lab.textContent = '예약';
       var btn = qs('#ch3Tabs5 .ch3-tabAuto'); if (btn) { btn.setAttribute('aria-label', '예약'); }
+      /* v385 35번: 자동 예약 탭 · 여행자 커뮤니티 자동 예약 아이콘에 PREMIUM 금색 배지 강조 */
+      var prem = qs('#ch3Tabs5 .ch3-tabAuto .ch3-tabprem'); if (prem && prem.textContent !== 'PREMIUM') prem.textContent = 'PREMIUM';
+      var cp = qs('#v276IcoAutoReserve .v366commPrem'); if (cp && cp.textContent !== 'PREMIUM') cp.textContent = 'PREMIUM';
       var cLab = el('v276LabAuto'); if (cLab && cLab.textContent !== '예약') cLab.textContent = '예약';
     } catch (e0) { }
   }
@@ -2277,6 +2731,13 @@
       var st = ch3State();
       if (st && st.open && st.view === 'tabs' && st.tab === 'autoreserve' && !st.sheet) {
         if (!el('v381BookRoot')) { ensureBookData(); paintBookTab(); } else if (el('v381RoomModal') && !el('v381RoomModal').hidden) paintBookTab();
+        /* v385 36번: PIN 인증된 사장님이면 상단 2섹터 표시 — 인증 여부를 조용히 확인 */
+        checkOwnerAuthed(function (ok) {
+          try {
+            var st2 = ch3State();
+            if (st2 && st2.open && st2.view === 'tabs' && st2.tab === 'autoreserve' && !st2.sheet) paintBookTab();
+          } catch (eSec) { }
+        });
       }
     } catch (e5) { }
     try { ensurePromoGrid(); syncPromoPanel(); } catch (e6) { }
@@ -2352,6 +2813,15 @@
   }
   function onDocClick(ev) {
     var tg = ev && ev.target; if (!tg || !tg.closest) return;
+    /* v385 36번: 상단 2섹터(일반 모드 | 오너 모드) — 터치 전환 */
+    var secBtn = null; try { secBtn = tg.closest('[data-v385-sector]'); } catch (eSec) { }
+    if (secBtn) {
+      try { ev.preventDefault(); ev.stopPropagation(); } catch (eSec0) { }
+      var which = String(secBtn.getAttribute('data-v385-sector') || '');
+      if (which === 'owner') openOwner();
+      else closeOwnerToUser();
+      return;
+    }
     var row = null; try { row = tg.closest('[data-v381-row="reserveMsg"]'); } catch (e0) { }
     if (row) {
       try { ev.preventDefault(); ev.stopPropagation(); } catch (e1) { }
@@ -2376,6 +2846,12 @@
     if (act === 'ownerPreview') { ownerEnterPreview(); return; }
     if (act === 'ownerBack') { ownerBackFromPreview(); return; }
     if (act === 'ownerBasicSave') { ownerBasicSave(); return; }
+    if (act === 'blkAddText') { ownerBlkAdd('text'); return; }
+    if (act === 'blkAddPhoto') { ownerBlkAdd('photo'); return; }
+    if (act === 'blkUp') { ownerBlkMove(Number(node.getAttribute('data-i')), -1); return; }
+    if (act === 'blkDown') { ownerBlkMove(Number(node.getAttribute('data-i')), 1); return; }
+    if (act === 'blkDel') { ownerBlkDel(Number(node.getAttribute('data-i'))); return; }
+    if (act === 'blkPhotoSize') { ownerBlkSize(Number(node.getAttribute('data-i')), String(node.getAttribute('data-s') || 'md')); return; }
     if (act === 'ownerPhotoDel') { ownerPhotoDel(Number(node.getAttribute('data-i'))); return; }
     if (act === 'ownerSecPick') { ownerSecPick(Number(node.getAttribute('data-i'))); return; }
     if (act === 'ownerSecAdd') { ownerSecAdd(); return; }
@@ -2423,6 +2899,33 @@
         return;
       }
       if (id === 'v381MsgDate' || id === 'v381MsgTime') { M.err = ''; showMsgNote(); return; }
+      if (tg.getAttribute && tg.getAttribute('data-v385-blkphoto') != null) {
+        var bpidx = Number(tg.getAttribute('data-v385-blkphoto'));
+        var bfiles = tg.files;
+        syncOwnerDom();
+        if (bfiles && bfiles[0]) {
+          makeScaledPhoto(bfiles[0], function (url) {
+            if (url && url.indexOf('data:image/') === 0 && url.length <= 250000) {
+              var arr = Array.isArray(O.form.introBlocks) ? O.form.introBlocks.slice() : [];
+              if (arr[bpidx]) { arr[bpidx].url = url; O.form.introBlocks = arr; toast('사진을 넣었어요'); renderOwner(); }
+            } else toast('사진을 줄이지 못했어요 — 다른 사진으로 다시 시도해 주세요');
+          });
+        }
+        try { tg.value = ''; } catch (eV1) { }
+        return;
+      }
+      if (id === 'v381OBMapUrl' || id === 'v381OBAddress') {
+        var bbLoc = B385();
+        if (bbLoc && O.form) {
+          var gotC = bbLoc.parseCoordsFromText(String(tg.value || ''));
+          if (gotC) {
+            syncOwnerDom();
+            O.form.lat = gotC.lat; O.form.lng = gotC.lng; syncLocHidden();
+            var lnC = el('v385LocNote'); if (lnC) lnC.textContent = '위치 좌표를 찾았어요 · ' + gotC.lat.toFixed(6) + ', ' + gotC.lng.toFixed(6);
+          }
+        }
+        return;
+      }
       if (id === 'v381OBCategory') { if (O.form) O.form.category = String(tg.value || 'massage'); return; }
       if (id === 'v381OSecEnabled') { var sec = (O.form && O.form.sections) ? O.form.sections[O.secIdx] : null; if (sec) sec.enabled = !!tg.checked; return; }
       if (tg.classList && tg.classList.contains('v381ItemIn')) {
@@ -2459,6 +2962,7 @@
       if (id === 'v381OwnerPin') { ev.preventDefault(); ownerPinGoClick(); return; }
       if (id === 'v381RoomText') { ev.preventDefault(); roomSendClick(); return; }
       if (id === 'v381NewSecName') { ev.preventDefault(); ownerSecAdd(); return; }
+      if (id === 'v381BkCity') { ev.preventDefault(); syncUInputs(R); R.shops = null; R.msg = ''; R.err = ''; uPaint(R); uLoadShops(R); return; }
     } catch (e0) { }
   }
   function onDocDown(ev) { rememberFriendTarget(ev); }
@@ -2493,6 +2997,7 @@
     } catch (e3) { }
     try { hookAfterRender(); } catch (e4) { }
     try { hookFriendMenu(); } catch (e5) { }
+    try { wireSectorSwipe(); } catch (e5b) { }
     try { ensurePromoGrid(); } catch (e6) { }
     try { setTimeout(function () { try { afterRender381(); } catch (e7) { } }, 300); } catch (e8) { }
     try { setTimeout(function () { try { afterRender381(); } catch (e9) { } }, 1200); } catch (e10) { }
@@ -2516,6 +3021,14 @@
     msg: { open: openReserveMsg, state: function () { return M; } },
     book: { state: function () { return R; }, previewState: function () { return P; }, paint: paintBookTab, refresh: ensureBookData, openShop: function (id) { uOpenShop(R, id); } },
     room: { open: openRoom, close: closeRoom, state: function () { return RM; } },
+    sector: {
+      isAuthed: function () { return !!OWNER_SECTOR.authed; },
+      check: checkOwnerAuthed,
+      active: function () { return !!(window.__v385SectorActive && window.__v385SectorActive()); },
+      switchTo: function (mode) { if (mode === 'owner') return openOwner(); return closeOwnerToUser(); },
+      barHtml: sectorBarHtml
+    },
+    autoFab: function () { return el('v385AutoFab'); },
     promo: { open: openPromo, list: promoList, validate: promoValidate, add: promoAdd, hasContactInfo: contactScore, warnOpen: openPromoWarn, formOpen: openPromoForm },
     card: { mine: myUserCard },
     util: { ymd: ymd, todayStr: todayStr, addDaysStr: addDaysStr, validDate: validDate, validTime: validTime, addMinutes: addMinutes, krwApprox: krwApprox, taxiUrlGrab: taxiUrlGrab, taxiUrlBolt: taxiUrlBolt, googleMapUrl: googleMapUrl, distanceKm: distanceKm },

@@ -136,6 +136,8 @@
       S = null; DBG.start++;
       /* v384: 전화 다이얼로그가 맨 아래 정중앙 바텀시트로 바뀌어 좌우 탭 스와이프·아래로 닫기를 자체 처리한다 */
       if (isDialOpen() && window.__v384DialSheet) { DBG.lastFail = 'v384dial'; return; }
+      /* v385 36번: 예약 탭에서 PIN 인증된 사장님의 2섹터(일반|오너) 스와이프가 우선한다 */
+      if (typeof window.__v385SectorActive === 'function' && window.__v385SectorActive()) { DBG.lastFail = 'v385sector'; return; }
       if (!ev || !ev.touches || ev.touches.length !== 1) { DBG.lastFail = 'touches'; return; }
       /* 입력칸·시트·대화방·캔버스 위 터치는 스와이프를 아예 시작하지 않는다 (뒤쪽 제스처 모듈에도 넘기지 않음)
          같은 터치의 touchend 도 막아야 한다 — 안 그러면 stale 좌표로 v374 다이얼 닫기 같은 뒤쪽 핸들러가 오작동한다 */
