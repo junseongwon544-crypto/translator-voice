@@ -129,11 +129,107 @@
     return a;
   }
 
-  function cardHtml(s, C) {
+  /* ------------------------------------------------------------------ *
+   *  v388 65번: 지그재그(메이슨리) 2열 카드 + 제휴·광고 프로모션 카드
+   * ------------------------------------------------------------------ */
+  var V388_ASPECTS = [0.72, 0.56, 0.84, 0.64];
+  var V388_ADVANCE_MS = 3800;
+  function promoSlides(city) {
+    var c = String(city || '').trim();
+    var cq = c || '방콕';
+    function kurl(q) {
+      try { if (window.jb380 && window.jb380.klook && typeof window.jb380.klook.url === 'function') { var u = window.jb380.klook.url(q); if (u) return u; } } catch (e) { }
+      return 'https://www.klook.com/ko/search/result/?query=' + encodeURIComponent(q) + '&aid=150406';
+    }
+    return [
+      { label: '제휴', brand: 'Klook', tone: 'klook', title: cq + ' 투어 · 입장권', desc: '공식 제휴 링크(AID 150406) · 클룩에서 바로 예약해요', cta: '보러가기', url: kurl(cq + ' 투어 티켓'), kind: 'klook' },
+      { label: '제휴', brand: 'Klook', tone: 'klook', title: cq + ' 마사지 · 스파', desc: '여행 전 미리 예약하면 기다림 없이 입장해요', cta: '보러가기', url: kurl(cq + ' 마사지 스파'), kind: 'klook' },
+      { label: '제휴', brand: 'Klook', tone: 'klook', title: cq + ' 디너크루즈 · 야경 투어', desc: '앱 안에서 바로 열리는 클룩 공식 제휴 링크', cta: '보러가기', url: kurl(cq + ' 디너크루즈'), kind: 'klook' },
+      { label: '제휴', brand: 'Klook', tone: 'klook', title: cq + ' 공항 픽업 · eSIM', desc: '공항에서 바로 쓰는 픽업과 유심을 한 번에', cta: '보러가기', url: kurl(cq + ' 공항 픽업 esim'), kind: 'klook' },
+      { label: '광고', brand: 'June bee', tone: 'partner', title: '초기 입점 파트너 모집', desc: '사장님이 직접 가게를 등록하면 예약 홈에 바로 보여요', cta: '보러가기', url: '', kind: 'partner' }
+    ];
+  }
+  function adCardHtml(city, adIdx, col) {
+    var slides = promoSlides(city);
+    var s0 = slides[0];
+    var dots = '';
+    for (var i = 0; i < slides.length; i++) dots += '<button type="button" class="v388AdDot' + (i === 0 ? ' on' : '') + '" data-v388-ad-dot="' + i + '" aria-label="광고 ' + (i + 1) + '번째"></button>';
+    var h = '<div class="v388Ad" data-v388-ad="1" data-ad-idx="' + adIdx + '" data-ad-col="' + col + '" data-v388-city="' + esc(city || '') + '" data-v388-slide="0" data-v388-kind="' + esc(s0.kind) + '" data-v388-url="' + esc(s0.url) + '" data-v388-tone="' + esc(s0.tone) + '">';
+    h += '<div class="v388AdInner">';
+    h += '<div class="v388AdTop"><span class="v388AdLabel" data-v388-ad-label="1">' + esc(s0.label) + '</span><span class="v388AdCount" data-v388-ad-count="1">1/' + slides.length + '</span></div>';
+    h += '<div class="v388AdBody" data-v388-ad-next="1" role="button" tabindex="0">' +
+      '<span class="v388AdBrand" data-v388-ad-brand="1">' + esc(s0.brand) + '</span>' +
+      '<b class="v388AdTitle" data-v388-ad-title="1">' + esc(s0.title) + '</b>' +
+      '<p class="v388AdDesc" data-v388-ad-desc="1">' + esc(s0.desc) + '</p></div>';
+    h += '<div class="v388AdDots" data-v388-ad-dots="1">' + dots + '</div>';
+    h += '<button type="button" class="v388AdCta" data-v388-ad-cta="1">' + esc(s0.cta) + '</button>';
+    h += '</div></div>';
+    return h;
+  }
+  function masonryHtml(list, S, C) {
+    var vw = 390; try { vw = window.innerWidth || 390; } catch (e0) { }
+    var colW = Math.max(120, Math.floor((vw - 24 - 9) / 2));
+    var city = String((S && S.city) || '').trim();
+    if (!city) { for (var ci = 0; ci < list.length; ci++) { var r = String(list[ci].region || list[ci].city || '').trim(); if (r) { city = r; break; } } }
+    var c0 = [], c1 = [], h0 = 0, h1 = 0, promoN = 0;
+    function pushAd() {
+      var col = (promoN % 2 === 0) ? 1 : 0;   /* 첫 광고 오른쪽 → 다음 왼쪽 → 좌우 번갈아 */
+      if (col === 0) { c0.push(adCardHtml(city, promoN, 0)); h0 += Math.round(colW * 1.46) + 10; }
+      else { c1.push(adCardHtml(city, promoN, 1)); h1 += Math.round(colW * 1.46) + 10; }
+      promoN++;
+    }
+    for (var i = 0; i < list.length; i++) {
+      var ar = V388_ASPECTS[i % V388_ASPECTS.length];
+      var est = Math.round(colW * ar) + 92;
+      if (h0 <= h1) { c0.push(cardHtml(list[i], C, i)); h0 += est + 10; }
+      else { c1.push(cardHtml(list[i], C, i)); h1 += est + 10; }
+      if (i === 0) pushAd();
+      else if (i % 5 === 0) pushAd();
+    }
+    return '<div class="v388Masonry" id="v381BkShops" data-v388-masonry="1">' +
+      '<div class="v388Col" data-col="0">' + c0.join('') + '</div>' +
+      '<div class="v388Col" data-col="1">' + c1.join('') + '</div></div>';
+  }
+
+  /* v388 64번: 홍보 영상 링크 — YouTube·Shorts(공식 IFrame Embed) / Instagram Reels(보기 버튼 카드) */
+  function parsePromoLink(url) {
+    var u = String(url || '').trim(); if (!u) return null;
+    var m = u.match(/(?:youtube\.com\/shorts\/|youtube\.com\/watch\?[^#]*v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/live\/)([A-Za-z0-9_-]{6,20})/i);
+    if (m) {
+      var vid = m[1];
+      var isShort = /youtube\.com\/shorts\//i.test(u);
+      return { kind: isShort ? 'shorts' : 'youtube', id: vid, url: u, embed: 'https://www.youtube.com/embed/' + vid + '?rel=0&playsinline=1&mute=1&loop=1&playlist=' + vid };
+    }
+    m = u.match(/instagram\.com\/(?:reel|reels)\/([A-Za-z0-9_-]{5,30})/i);
+    if (m) return { kind: 'reels', id: m[1], url: u, embed: '' };
+    return null;
+  }
+  function normalizePromoLink(url) {
+    var p = parsePromoLink(url);
+    if (!p) return null;
+    if (p.kind === 'youtube') return { kind: 'youtube', url: 'https://www.youtube.com/watch?v=' + p.id };
+    if (p.kind === 'shorts') return { kind: 'shorts', url: 'https://www.youtube.com/shorts/' + p.id };
+    return { kind: 'reels', url: 'https://www.instagram.com/reel/' + p.id + '/' };
+  }
+  function promoLinkHtml(s) {
+    var p = parsePromoLink(s && s.promoVideoLink);
+    if (!p) return '';
+    var h = '<div class="v388PromoVid" id="v388PromoVid" data-v388-promo-kind="' + esc(p.kind) + '">';
+    h += '<div class="v388PromoVidHead"><b>가게 홍보 영상</b><span>' + (p.kind === 'reels' ? '인스타그램 릴스' : '공식 유튜브 플레이어') + '</span></div>';
+    if (p.kind === 'reels') {
+      h += '<a class="v388ReelsBtn" id="v388ReelsBtn" href="' + esc(p.url) + '" data-v388-reels="' + esc(p.url) + '" target="_blank" rel="noopener">릴스 영상 보기</a>';
+    } else {
+      h += '<div class="v388EmbedBox"><iframe id="v388PromoIframe" src="' + esc(p.embed) + '" title="가게 홍보 영상" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="border:0"></iframe></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function cardHtml(s, C, idx) {
     var th = C.thumb(s), mp = C.minPrice(s), rate = Number(s.ratingAvg || s.rating || 0) || 0, rv = Number(s.ratingCount || s.reviewCount || 0) || 0;
     var city = String(s.region || s.city || '');
-    var h = '<div class="v386Card" data-v381-bk="pickShop" data-shop="' + esc(s.shopId) + '" role="button" tabindex="0">';
-    h += '<div class="v386CardImg">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : '<span class="v386CardPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span>');
+    var ar = V388_ASPECTS[(Number(idx) || 0) % V388_ASPECTS.length];
+    var h = '<div class="v386Card v388Card" data-v381-bk="pickShop" data-shop="' + esc(s.shopId) + '" data-v388-ar="' + ar + '" role="button" tabindex="0">';
+    h += '<div class="v386CardImg" style="aspect-ratio:1/' + ar + '">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : '<span class="v386CardPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span>');
     if (city) h += '<span class="v386CityBadge">' + esc(city) + '</span>';
     h += '</div>';
     h += '<div class="v386CardBody">';
@@ -193,6 +289,8 @@
     var sorts = [['rec', '추천'], ['near', '주변'], ['pop', '인기']];
     h += '<div class="v386SortTabs" id="v386SortTabs" role="tablist">';
     for (var s = 0; s < sorts.length; s++) h += '<button type="button" class="v386SortTab' + ((S.sortBy || 'rec') === sorts[s][0] ? ' on' : '') + '" data-v381-bk="sortTab" data-sort="' + sorts[s][0] + '" role="tab" aria-selected="' + ((S.sortBy || 'rec') === sorts[s][0] ? 'true' : 'false') + '">' + sorts[s][1] + '</button>';
+    /* v388 62번: 목록 자동 재조회 + 수동 새로고침 버튼(↻) */
+    h += '<button type="button" class="v388RefreshBtn" id="v388RefreshBtn" data-v381-bk="refreshShops" aria-label="새로고침" title="새로고침">↻</button>';
     h += '</div>';
     if (S.shops === null) h += '<div class="v381Empty">업체를 불러오는 중…</div>';
     else {
@@ -200,11 +298,11 @@
       list = filterByQuery(list, S.city);
       list = sortShops(list, S.sortBy || 'rec', C);
       if (!list.length) {
-        h += '<div class="v381EmptyBox" id="v381BkEmpty"><b>' + (S.shops.length ? '조건에 맞는 가게가 없어요' : '아직 등록된 업체가 없어요') + '</b><br>' + (S.shops.length ? '다른 카테고리나 검색어로 찾아보세요' : '제휴가 확정된 사장님이 오너 모드에서 가게를 등록하면 여기에 바로 보여요') + '</div>';
+        h += '<div class="v381EmptyBox" id="v381BkEmpty"><b>' + (S.shops.length ? '조건에 맞는 가게가 없어요' : '아직 등록된 업체가 없어요') + '</b><br>' + (S.shops.length ? '다른 카테고리나 검색어로 찾아보세요' : '제휴가 확정된 사장님이 오너 모드에서 가게를 등록하면 여기에 바로 보여요') +
+          '<div><button type="button" class="v381BtnSm v388RefreshEmpty" id="v388RefreshEmptyBtn" data-v381-bk="refreshShops">↻ 새로고침</button></div></div>';
       } else {
-        h += '<div class="v386Grid" id="v381BkShops">';
-        for (var i = 0; i < list.length; i++) h += cardHtml(list[i], C);
-        h += '</div>';
+        /* v388 65번: 지그재그(메이슨리) 2열 + 제휴·광고 카드 슬롯 */
+        h += masonryHtml(list, S, C);
       }
     }
     h += '</div>';
@@ -266,6 +364,19 @@
     var s = C.withLocal(S.shop || {});
     var photos = (Array.isArray(s.photos) ? s.photos : []).filter(function (x) { return !!x; });
     if (!photos.length && s.cover) photos = [s.cover];
+    /* v388 60번: 대표 사진(cover)을 갤러리 첫 장으로 고정 */
+    var coverUrl = String(s.cover || '');
+    if (coverUrl) {
+      var ci0 = -1; for (var cix = 0; cix < photos.length; cix++) if (photos[cix] === coverUrl) { ci0 = cix; break; }
+      if (ci0 > 0) { photos.splice(ci0, 1); photos.unshift(coverUrl); }
+    }
+    /* v388 64번: 짧은 MP4(promoVideo)는 대표 사진 다음 슬라이드로 — 로고·프레임 없이 자동 반복 재생 */
+    var promoVid = String(s.promoVideo || '');
+    if (promoVid && promoVid.indexOf('data:video/') !== 0 && !/^https?:\/\//i.test(promoVid)) promoVid = '';
+    var slides = [];
+    for (var pi = 0; pi < photos.length; pi++) slides.push({ k: 'img', src: photos[pi] });
+    if (promoVid) slides.splice(Math.min(1, slides.length), 0, { k: 'vid', src: promoVid });
+    if (!slides.length) slides.push({ k: 'ph' });
     var today = C.today(), tomorrow = C.addDays(today, 1);
     S._today = today; S._tmax = C.addDays(today, 30);
     var secs = (s.sections || []).filter(function (x) { return x && x.enabled !== false; });
@@ -275,18 +386,19 @@
     var mine = !S.preview && C.isMyShop && C.isMyShop(s.shopId);
     var rate = Number(s.ratingAvg || s.rating || 0) || 0, rc = Number(s.ratingCount || s.reviewCount || 0) || 0;
     var fav = C.isFav(s.shopId);
-    var photosN = photos.length || 1;
+    var photosN = slides.length;
     var idx = Math.max(0, Math.min(photosN - 1, Number(S.photoIdx) || 0));
     var mp = C.minPrice(s);
 
     var h = '<div class="v386Detail" id="v386Detail">';
-    /* ---- 풀와이드 사진 슬라이더 ---- */
-    h += '<div class="v386Hero' + (photos.length ? '' : ' v386HeroEmpty') + '" id="v381BkPhotos">';
-    h += '<div class="v386HeroTrack" id="v386HeroTrack">';
-    if (photos.length) {
-      for (var i = 0; i < photos.length; i++) h += '<div class="v386HeroSlide"><img src="' + esc(photos[i]) + '" alt="' + esc(s.name || '') + ' 사진 ' + (i + 1) + '"' + (i === 0 ? ' onerror="this.style.visibility=\'hidden\'"' : '') + '></div>';
-    } else {
-      h += '<div class="v386HeroSlide"><span class="v386HeroPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span></div>';
+    /* ---- 풀와이드 사진 슬라이더 (v388: 쇼츠식 자동 넘김 · Ken Burns 확대 · 진행 바·점) ---- */
+    h += '<div class="v386Hero v388Hero' + (photos.length || promoVid ? '' : ' v386HeroEmpty') + '" id="v381BkPhotos" data-v388-slides="' + photosN + '" data-v388-idx="' + idx + '">';
+    h += '<div class="v386HeroTrack v388HeroTrack" id="v386HeroTrack">';
+    for (var i = 0; i < slides.length; i++) {
+      var sl = slides[i];
+      if (sl.k === 'vid') h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + '" data-v388-kind="video"><video class="v388HeroVid" src="' + esc(sl.src) + '" autoplay loop muted playsinline webkit-playsinline preload="metadata"></video></div>';
+      else if (sl.k === 'img') h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + '" data-v388-kind="img"><img class="v388Ken" src="' + esc(sl.src) + '" alt="' + esc((s.name || '') + ' 사진 ' + (i + 1)) + '"' + (i === 0 ? ' onerror="this.style.visibility=\'hidden\'"' : '') + '></div>';
+      else h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + '"><span class="v386HeroPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span></div>';
     }
     h += '</div>';
     h += '<button type="button" class="v386HeroBtn v386HeroBack" id="v386BackBtn" data-v381-bk="backShops" aria-label="뒤로가기">' + SVG.back + '</button>';
@@ -295,6 +407,12 @@
       '<button type="button" class="v386HeroBtn" id="v386ShareBtn" data-v381-bk="shareShop" aria-label="공유">' + SVG.share + '</button>' +
       '</div>';
     h += '<span class="v386GalBadge" id="v386GalBadge">갤러리 ' + (idx + 1) + '/' + photosN + '</span>';
+    if (photosN > 1) {
+      h += '<div class="v388HeroDots" id="v388HeroDots">';
+      for (var di = 0; di < slides.length; di++) h += '<button type="button" class="v388HeroDot' + (di === idx ? ' on' : '') + '" data-v388-dot="' + di + '" aria-label="사진 ' + (di + 1) + '"></button>';
+      h += '</div>';
+    }
+    h += '<div class="v388HeroProg" id="v388HeroProg"><span class="v388HeroProgFill" id="v388HeroProgFill"></span></div>';
     h += '</div>';
 
     /* ---- 제목 · 평점 · 태그 · 위치 · 한 줄 소개 ---- */
@@ -317,6 +435,9 @@
         (longTxt ? '<button type="button" class="v386MoreBtn" id="v386DescMore" data-v381-bk="toggleDesc">' + (S.descOpen ? '접기' : '펼치기') + '</button>' : '') + '</div>';
     }
     h += '</div>';
+
+    /* ---- v388 64번: 홍보 영상 링크 (유튜브·쇼츠 공식 플레이어 · 릴스 보기 버튼) ---- */
+    h += promoLinkHtml(s);
 
     /* ---- PREMIUM 전용 할인권 배너 ---- */
     var promoH = C.promoBanner ? C.promoBanner(s.promoBenefitText || s.couponText || '') : '';
@@ -705,7 +826,59 @@
         /* 대화방 잘림 수정 */
         '.v385RoomHint{display:block;flex:1 1 100%;width:100%;margin:2px 0 2px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}' +
         /* FAB 숨김 */
-        '#v385AutoFab[hidden]{display:none!important}';
+        '#v385AutoFab[hidden]{display:none!important}' +
+        /* ===== v388 63·65번: 카드 둥근 모서리(16px) · 좌하단 반투명 지역 배지 · 메이슨리 2열 · 새로고침 ===== */
+        '.v388Card{border-radius:16px}' +
+        '.v388Card .v386CardImg{border-radius:16px 16px 0 0;overflow:hidden}' +
+        '.v386CityBadge{left:8px;top:auto;bottom:8px;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 9px;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}' +
+        '.v388Masonry{display:flex;gap:9px;align-items:flex-start;padding-bottom:8px}' +
+        '.v388Col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px}' +
+        '.v388RefreshBtn{margin-left:auto;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(128,128,128,.28);background:transparent;color:inherit;font-family:inherit;font-size:17px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+        '.v388RefreshBtn:active{transform:scale(.94)}' +
+        '.v388RefreshEmpty{margin-top:10px}' +
+        /* 제휴·광고 프로모션 카드 */
+        '.v388Ad{border-radius:16px;overflow:hidden;position:relative;background:linear-gradient(160deg,#111827,#1F2937);color:#fff;border:1px solid rgba(128,128,128,.2);display:flex;min-height:270px}' +
+        'html[data-theme="dark"] .v388Ad{background:linear-gradient(160deg,#1C2028,#111318);border-color:#2C3342}' +
+        '.v388Ad[data-v388-tone="partner"]{background:linear-gradient(160deg,#FFD43B,#F59E0B);color:#2B1D00;border-color:#E6B422}' +
+        '.v388AdInner{flex:1;display:flex;flex-direction:column;gap:8px;padding:12px 11px 11px;min-height:270px;box-sizing:border-box}' +
+        '.v388AdTop{display:flex;align-items:center;gap:6px}' +
+        '.v388AdLabel{padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font-size:9.5px;font-weight:900;letter-spacing:.3px}' +
+        '.v388Ad[data-v388-tone="partner"] .v388AdLabel{background:rgba(43,29,0,.14);color:#2B1D00}' +
+        '.v388AdCount{margin-left:auto;font-size:9.5px;font-weight:800;opacity:.85}' +
+        '.v388AdBody{flex:1;display:flex;flex-direction:column;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+        '.v388AdBrand{font-size:10.5px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;opacity:.85}' +
+        '.v388AdTitle{font-size:16px;font-weight:900;line-height:1.28;word-break:keep-all}' +
+        '.v388AdDesc{margin:0;font-size:11px;font-weight:700;line-height:1.45;opacity:.85;word-break:keep-all}' +
+        '.v388AdDots{display:flex;gap:4px;align-items:center}' +
+        '.v388AdDot{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer}' +
+        '.v388AdDot.on{background:#FFD43B;width:14px;border-radius:999px}' +
+        '.v388Ad[data-v388-tone="partner"] .v388AdDot{background:rgba(43,29,0,.25)}' +
+        '.v388Ad[data-v388-tone="partner"] .v388AdDot.on{background:#2B1D00}' +
+        '.v388AdCta{min-height:40px;border-radius:12px;border:0;background:#fff;color:#111318;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;letter-spacing:.1px}' +
+        '.v388Ad[data-v388-tone="partner"] .v388AdCta{background:#2B1D00;color:#FFD43B}' +
+        /* v388 60번: 상세 슬라이더 자동 넘김 · Ken Burns · 점 · 진행 바 */
+        '.v388HeroTrack{position:relative}' +
+        '.v388Ken{transform-origin:50% 50%;will-change:transform}' +
+        '.v388Slide.on .v388Ken{animation:v388Ken 4.2s linear both}' +
+        '@keyframes v388Ken{0%{transform:scale(1)}100%{transform:scale(1.09)}}' +
+        '.v388HeroVid{width:100%;height:100%;object-fit:cover;display:block;background:#000}' +
+        '.v388HeroDots{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:flex;gap:5px;padding:4px 7px;border-radius:999px;background:rgba(17,19,24,.36);align-items:center}' +
+        '.v388HeroDot{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}' +
+        '.v388HeroDot.on{width:16px;border-radius:999px;background:#FFD43B}' +
+        '.v388HeroProg{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;background:rgba(255,255,255,.18);pointer-events:none}' +
+        '.v388HeroProgFill{display:block;height:100%;width:0;background:#FFD43B;border-radius:0 3px 3px 0}' +
+        '.v388Hero.playing .v388HeroProgFill{animation:v388Prog 3.8s linear forwards}' +
+        '.v388Hero.paused .v388HeroProgFill{animation-play-state:paused}' +
+        '@keyframes v388Prog{0%{width:0}100%{width:100%}}' +
+        /* v388 64번: 홍보 영상 링크 */
+        '.v388PromoVid{margin:10px 14px 0;display:flex;flex-direction:column;gap:6px}' +
+        '.v388PromoVidHead{display:flex;align-items:baseline;gap:8px}' +
+        '.v388PromoVidHead b{font-size:13.5px;font-weight:900}' +
+        '.v388PromoVidHead span{margin-left:auto;font-size:10.5px;font-weight:700;color:#6B7280}' +
+        'html[data-theme="dark"] .v388PromoVidHead span{color:#9AA4B5}' +
+        '.v388EmbedBox{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}' +
+        '.v388EmbedBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}' +
+        '.v388ReelsBtn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;border:1.5px solid #C13584;background:linear-gradient(135deg,#833AB4,#C13584,#FD1D1D);color:#fff;font-size:13px;font-weight:900;text-decoration:none;cursor:pointer}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) { }
   }
@@ -750,11 +923,13 @@
   }
 
   window.jb386Booking = {
-    version: VERSION, LS_RECENT: LS_RECENT, LS_FAV: LS_FAV, CATS: CATS,
+    version: VERSION, LS_RECENT: LS_RECENT, LS_FAV: LS_FAV, CATS: CATS, V388_ADVANCE_MS: V388_ADVANCE_MS,
     injectCss: injectCss, catGroup: catGroup, filterByCat: filterByCat, filterByQuery: filterByQuery,
     recentList: recentList, recentRecord: recentRecord, favMap: favMap, isFav: isFav, toggleFav: toggleFav,
     homeHtml: homeHtml, detailHtml: detailHtml, sortShops: sortShops, optionsOf: optionsOf,
-    shopCardData: shopCardData, shopCardText: shopCardText, shopCardHtml: shopCardHtml
+    shopCardData: shopCardData, shopCardText: shopCardText, shopCardHtml: shopCardHtml,
+    promoSlides: promoSlides, adCardHtml: adCardHtml, masonryHtml: masonryHtml,
+    parsePromoLink: parsePromoLink, normalizePromoLink: normalizePromoLink, promoLinkHtml: promoLinkHtml
   };
 
   try {

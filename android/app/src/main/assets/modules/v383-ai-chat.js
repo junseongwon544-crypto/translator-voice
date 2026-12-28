@@ -746,20 +746,8 @@
   function ensureMicHint() {
     try {
       if (document.hidden) return;
-      var root = el('v381BookRoot');
-      /* v385 36번: PIN 인증된 사장님이면 말로 해보세요 바 대신 2섹터 탭이 그 자리에 들어간다 */
-      if (root && typeof window.__v385SectorActive === 'function' && window.__v385SectorActive()) {
-        var oldMh = el('v383MicHint'); if (oldMh && oldMh.parentNode) oldMh.parentNode.removeChild(oldMh);
-        return;
-      }
-      if (root && !el('v383MicHint')) {
-        var d = document.createElement('div'); d.id = 'v383MicHint'; d.className = 'v383MicHint';
-        d.innerHTML = hintHtml('v383MicHint');
-        root.insertBefore(d, root.firstChild);
-        paintMicHint();
-        var b = el('v383MicHintBtn');
-        if (b) b.addEventListener('click', function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) { } open(); });
-      }
+      /* v388 62번: 예약 탭 상단 「말로 해 보세요」 바(#v383MicHint) 완전 제거 — 오너 폰·일반 유저 폰 모두 하단 「자동 예약」 버튼으로 일원화 */
+      var oldMh = el('v383MicHint'); if (oldMh && oldMh.parentNode) oldMh.parentNode.removeChild(oldMh);
       var kc = el('v380KlookCard');
       if (kc && kc.parentNode && !el('v383TourMicHint')) {
         var d2 = document.createElement('div'); d2.id = 'v383TourMicHint'; d2.className = 'v383MicHint';

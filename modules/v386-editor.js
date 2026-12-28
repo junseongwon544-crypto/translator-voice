@@ -371,8 +371,26 @@
       fr.readAsDataURL(file);
     } catch (e) { cb(''); }
   }
+  function isGifFile(file) {
+    try { return !!file && (file.type === 'image/gif' || /\.gif$/i.test(String(file.name || ''))); } catch (e) { return false; }
+  }
   function handleFile(file) {
     if (!file) return;
+    /* v388 64번: GIF(움짤)는 <canvas> 재인코딩으로 첫 프레임이 되지 않게 원본 그대로 넣는다 (3MB 이하) */
+    if (isGifFile(file)) {
+      try {
+        if (Number(file.size) > 3 * 1024 * 1024) { toast('GIF는 3MB 이하만 올릴 수 있어요'); return; }
+      } catch (eG0) { }
+      var fr = new FileReader();
+      fr.onload = function () {
+        var u = String(fr.result || '');
+        if (u.indexOf('data:image/gif') === 0) { insertPhotoAtCaret(u); setDirty(true); }
+        else toast('GIF를 읽지 못했어요 — 다른 파일로 다시 시도해 주세요');
+      };
+      fr.onerror = function () { toast('GIF를 읽지 못했어요 — 다른 파일로 다시 시도해 주세요'); };
+      try { fr.readAsDataURL(file); } catch (eG1) { toast('GIF를 읽지 못했어요 — 다른 파일로 다시 시도해 주세요'); }
+      return;
+    }
     fileToDataUrl(file, function (url) {
       if (url && url.indexOf('data:image/') === 0 && url.length <= 250000) {
         insertPhotoAtCaret(url);
