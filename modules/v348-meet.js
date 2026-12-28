@@ -596,10 +596,10 @@
       h2 += '<input type="hidden" id="v348Cat" value="' + esc(d.meetAt || '') + '">';
       h2 += '<div class="v348shRow" style="margin-bottom:9px"><div style="flex:1;min-width:0"><input class="v348shInput" id="v348Cpc" type="text" maxlength="20" inputmode="numeric" placeholder="' + esc(t('fPeople')) + '" value="' + esc(d.people || '') + '"></div>' +
         '<div style="flex:1;min-width:0"><input class="v348shInput" id="v348Ccost" type="text" maxlength="30" placeholder="' + esc(t('fCost')) + '" value="' + esc(d.cost || '') + '"></div></div>';
-      h2 += '<div class="v348shField"><label>' + esc(t('genderLabel')) + '</label><div class="v348shRow" id="v348CGf">' +
-        '<button type="button" class="v348shChip" data-v348="cGf" data-gf="all">' + esc(t('genderAll')) + '</button>' +
-        '<button type="button" class="v348shChip" data-v348="cGf" data-gf="female">' + esc(t('genderFemale')) + '</button>' +
-        '<button type="button" class="v348shChip" data-v348="cGf" data-gf="male">' + esc(t('genderMale')) + '</button>' +
+      /* v387 58-2: 성별 옵션은 v312 합의대로 「누구나 / 여성만」 2가지만 — 「남성만」 버튼 제거 */
+      h2 += '<div class="v348shField"><label>' + esc(t('genderLabel')) + '</label><div class="v348shRow" id="v348CGf" role="group" aria-label="' + esc(t('genderLabel')) + '">' +
+        '<button type="button" class="v348shChip" data-v348="cGf" data-gf="all" aria-pressed="false">' + esc(t('genderAll')) + '</button>' +
+        '<button type="button" class="v348shChip" data-v348="cGf" data-gf="female" aria-pressed="false">' + esc(t('genderFemale')) + '</button>' +
         '</div></div>';
       h2 += '<div class="v348shNote">' + esc(t('dailyHint')) + ' · ' + esc(t(ck === 'flash' ? 'ttlFlash' : 'ttlMeet')) + '</div>';
       h2 += '<div class="v348shDis">' + esc(t('disclaimer')) + '</div>';
@@ -640,8 +640,15 @@
   }
   function paintCreateChips() {
     var d = S.sheetD || {};
+    /* v387 58-2: 「남성만」 제거 — 예전 초안에 male 이 남아 있으면 모두(all)로 되돌린다 */
+    if (d.gf === 'male') d.gf = 'all';
+    var gfCur = (d.gf === 'female') ? 'female' : 'all';
     var gfs = document.querySelectorAll('#v348CGf [data-v348="cGf"]');
-    for (var i = 0; i < gfs.length; i++) { gfs[i].className = 'v348shChip' + (gfs[i].getAttribute('data-gf') === (d.gf || 'all') ? ' on' : ''); }
+    for (var i = 0; i < gfs.length; i++) {
+      var onGf = gfs[i].getAttribute('data-gf') === gfCur;
+      gfs[i].className = 'v348shChip' + (onGf ? ' on' : '');
+      gfs[i].setAttribute('aria-pressed', onGf ? 'true' : 'false');
+    }
     /* v379: 폼 안 [동행|번개] 토글을 없앴으므로 칠할 칩도 없다 */
   }
   function paintProfAv() { var box = byId('v348Pav'); if (box) box.innerHTML = avHtml(S.profAv); }
@@ -649,7 +656,7 @@
     var g = function (id) { var e = byId(id); return e ? String(e.value || '') : ''; };
     var ck = byId('v348Cack');
     var d = S.sheetD || {};
-    return { title: g('v348Ct'), place: g('v348Cpl'), meetAt: g('v348Cat'), date: g('v348Cdate'), time: g('v348Ctime'), from: g('v348Cfrom'), to: g('v348Cto'), people: g('v348Cpc'), cost: g('v348Ccost'), gf: d.gf || 'all', kind: d.kind === 'flash' ? 'flash' : 'meet', ack: !!(ck && ck.checked) };
+    return { title: g('v348Ct'), place: g('v348Cpl'), meetAt: g('v348Cat'), date: g('v348Cdate'), time: g('v348Ctime'), from: g('v348Cfrom'), to: g('v348Cto'), people: g('v348Cpc'), cost: g('v348Ccost'), gf: (d.gf === 'female' ? 'female' : 'all'), kind: d.kind === 'flash' ? 'flash' : 'meet', ack: !!(ck && ck.checked) };
   }
   function openCreateSheet(kind) {
     if (!S.city) { if (kind) S.pendingCreateKind = kind; openSheet('city'); return; }
@@ -1170,7 +1177,7 @@
     if (act === 'refresh') { ev.preventDefault(); S.loaded = false; loadRooms(true); return; }
     if (act === 'createOpen') { ev.preventDefault(); openCreateSheet(); return; }
     if (act === 'profOpen') { ev.preventDefault(); S.returnToCreate = false; S.createDraft = null; openSheet('profile'); return; }
-    if (act === 'cGf') { var d = S.sheetD || (S.sheetD = {}); d.gf = node.getAttribute('data-gf') || 'all'; paintCreateChips(); return; }
+    if (act === 'cGf') { var d = S.sheetD || (S.sheetD = {}); var picked = node.getAttribute('data-gf') || 'all'; d.gf = (picked === 'female') ? 'female' : 'all'; paintCreateChips(); return; }
     if (act === 'createSubmit') { ev.preventDefault(); submitCreate(); return; }
     if (act === 'profPick') { ev.preventDefault(); var f = byId('v348Pf'); if (f) f.click(); return; }
     if (act === 'profClear') { ev.preventDefault(); S.profAv = ''; paintProfAv(); return; }

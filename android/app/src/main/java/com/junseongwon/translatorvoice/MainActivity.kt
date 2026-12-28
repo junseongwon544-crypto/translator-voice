@@ -512,6 +512,7 @@ class MainActivity : Activity() {
     private var pendingGeoOrigin: String? = null
     private var locAsked = false
     private var locDenied = false
+    private var locRequestInFlight = false   // v387: 위치 권한 요청이 실제로 진행 중인지 (재설치 직후 prompt 가 영원히 안 끝나는 문제 방지)
 
     // ---- 웹 페이지의 <input type="file"> (📷 카메라 번역 · 🖼️ 사진) ----
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -1474,18 +1475,27 @@ class MainActivity : Activity() {
                     return
                 }
                 if (hasLocation()) {
+                    locDenied = false; locAsked = false; locRequestInFlight = false
                     callback.invoke(origin, true, false)
                     return
                 }
-                if (locDenied) {
+                if (locDenied && !locRequestInFlight) {
                     callback.invoke(origin, false, false)
                     return
                 }
                 pendingGeoRequest?.invoke(pendingGeoOrigin, false, false)
                 pendingGeoRequest = callback
                 pendingGeoOrigin = origin
-                if (locAsked) return          // 이미 물어봤고 답을 기다리는 중
+                /* v387: 이미 물어봤는데 실제 요청이 진행 중이 아니면(중단·유실) 다시 묻는다 — pending 이 영원히 안 끝나는 것 방지 */
+                if (locRequestInFlight) return
+                locAsked = false
                 askLocationIfNeeded()
+                if (!locRequestInFlight) {
+                    /* 권한 요청을 못 걸었으면(예외 등) 기다리지 않고 거절로 응답한다 */
+                    pendingGeoRequest = null
+                    pendingGeoOrigin = null
+                    callback.invoke(origin, false, false)
+                }
             }
 
             override fun onGeolocationPermissionsHidePrompt() {
@@ -9399,8 +9409,9 @@ class MainActivity : Activity() {
 
     /** 위치 권한을 한 번 묻는다 (GPS 로 현지 국가 언어를 맞출 때 쓴다). */
     private fun askLocationIfNeeded() {
-        if (hasLocation() || locAsked) return
+        if (hasLocation() || locRequestInFlight) return
         locAsked = true
+        locRequestInFlight = true
         try {
             requestPermissions(
                 arrayOf(
@@ -9410,6 +9421,7 @@ class MainActivity : Activity() {
                 REQ_LOC
             )
         } catch (e: Exception) {
+            locRequestInFlight = false
             Log.w(TAG, "위치 권한 요청 실패: ${e.message}")
         }
     }
@@ -9475,6 +9487,10 @@ class MainActivity : Activity() {
             }
             REQ_V372_PERM -> {
                 // v372 🔐 필수 권한 시트 — 결과를 페이지에 알려 ✅/⬜ 를 다시 그린다
+                // v387: 위치 권한이 허용됐으면 기다리던 navigator.geolocation 요청도 함께 풀어 준다
+                try {
+                    if (hasLocation()) { locDenied = false; locAsked = false; locRequestInFlight = false; resolvePendingGeo() }
+                } catch (tGeo: Throwable) { }
                 try { webView.evaluateJavascript("(function(){try{window.jb372PermChanged && window.jb372PermChanged();}catch(e){}})()", null) } catch (t: Throwable) { }
             }
             REQ_CONTACTS -> {
@@ -9483,6 +9499,8 @@ class MainActivity : Activity() {
                 try { webView.evaluateJavascript("(function(){try{window.jb375OnContactsPerm && window.jb375OnContactsPerm(" + (if (grantedC) "true" else "false") + ");}catch(e){}})()", null) } catch (t: Throwable) { }
             }
             REQ_LOC -> {
+                locRequestInFlight = false
+                locAsked = false
                 locDenied = !hasLocation()
                 emit("loc", "granted" to hasLocation())
                 resolvePendingGeo()

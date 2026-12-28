@@ -52,7 +52,13 @@
     qrOn: { ko: '미니 QR ON', en: 'Mini QR ON', ja: 'ミニQR ON', zh: '迷你二维码 ON', th: 'QR เล็ก ON', vi: 'QR nhỏ ON', es: 'Mini QR ON' },
     qrOff: { ko: '미니 QR OFF', en: 'Mini QR OFF', ja: 'ミニQR OFF', zh: '迷你二维码 OFF', th: 'QR เล็ก OFF', vi: 'QR nhỏ OFF', es: 'Mini QR OFF' },
     genFirst: { ko: '명함을 먼저 생성해 주세요', en: 'Generate a card first', ja: '先に名刺を生成してください', zh: '请先生成名片', th: 'สร้างนามบัตรก่อน', vi: 'Hãy tạo danh thiếp trước', es: 'Primero genera una tarjeta' },
-    memoSaved: { ko: '기본 명함으로 저장했어요', en: 'Saved as default card', ja: '基本名刺として保存しました', zh: '已保存为默认名片', th: 'บันทึกเป็นนามบัตรค่าเริ่มต้นแล้ว', vi: 'Đã lưu làm danh thiếp mặc định', es: 'Guardada como predeterminada' }
+    memoSaved: { ko: '기본 명함으로 저장했어요', en: 'Saved as default card', ja: '基本名刺として保存しました', zh: '已保存为默认名片', th: 'บันทึกเป็นนามบัตรค่าเริ่มต้นแล้ว', vi: 'Đã lưu làm danh thiếp mặc định', es: 'Guardada como predeterminada' },
+    /* v387 58-6: 내 명함 삭제 · 0장 빈 상태 */
+    myDel: { ko: '삭제', en: 'Delete', ja: '削除', zh: '删除', th: 'ลบ', vi: 'Xóa', es: 'Eliminar' },
+    myDelYes: { ko: '삭제하기', en: 'Delete', ja: '削除する', zh: '删除', th: 'ลบเลย', vi: 'Xóa ngay', es: 'Eliminar' },
+    myDelConfirm: { ko: '「{n}」 명함을 지울까요?', en: 'Delete the card “{n}”?', ja: '「{n}」の名刺を削除しますか？', zh: '要删除「{n}」名片吗？', th: 'ลบนามบัตร “{n}” ใช่ไหม?', vi: 'Xóa danh thiếp “{n}”?', es: '¿Eliminar la tarjeta «{n}»?' },
+    myDelDone: { ko: '명함을 지웠어요', en: 'Card deleted', ja: '名刺を削除しました', zh: '已删除名片', th: 'ลบนามบัตรแล้ว', vi: 'Đã xóa danh thiếp', es: 'Tarjeta eliminada' },
+    myEmpty: { ko: '저장된 내 명함이 없어요 · 새 명함으로 만들어 보세요', en: 'No saved cards yet · make a new card', ja: '保存されたマイ名刺はありません · 新しい名刺を作ってみましょう', zh: '还没有保存的名片 · 试着新建一张', th: 'ยังไม่มีนามบัตรที่บันทึก · สร้างนามบัตรใหม่เลย', vi: 'Chưa có danh thiếp đã lưu · hãy tạo danh thiếp mới', es: 'Aún no tienes tarjetas · crea una nueva' }
   };
   function t(k, vars) {
     var s = L(T[k] || {}) || k;
@@ -65,6 +71,10 @@
   var SYNCING = false;
   var GEN_SAVING = 0;
   function inGenSave() { return !!(GEN_SAVING && (Date.now() - GEN_SAVING) < 3000); }
+  /* v387 58-6: 내 명함을 전부 지워 0장이 된 상태 표시 (레거시 jb358 카드가 프로필 이름으로 되살아나지 않게) */
+  var LS_CLEARED = 'jb376_mycards_cleared_v1';
+  function isCleared() { try { return String(localStorage.getItem(LS_CLEARED) || '') === '1'; } catch (e) { return false; } }
+  function setCleared(on) { lsSet(LS_CLEARED, on ? '1' : '0'); }
 
   /* =====================================================================
      1. 내 명함 저장소 (다중 · 기본 명함) + 레거시(jb358·jb373) 단일 동기화
@@ -112,11 +122,13 @@
       var e = arr[i]; if (!e) continue;
       out.push({ id: e.id, name: e.name, tagline: e.tagline, city: e.city, country: e.country, contacts: e.contacts, theme: e.theme, createdAt: e.createdAt, isDefault: !!e.isDefault });
     }
+    if (out.length) setCleared(false);
     return lsSet(LS_MYCARDS, JSON.stringify(out));
   }
   function loadMy() {
     var arr = lsJson(LS_MYCARDS, null);
     if (!Array.isArray(arr) || !arr.length) {
+      if (isCleared()) return [];
       var c = B() && B().load ? (B().load() || {}) : {};
       if (String(c.name || '').trim()) {
         arr = [entryFromLegacy(c)];
@@ -177,10 +189,18 @@
      2. 상단 단일 카드 (#v363CardHost) — 실제 저장된 기본 명함 하나만
      ===================================================================== */
   function myData() {
-    try { if (C() && typeof C().myCardData === 'function') return C().myCardData(); } catch (e0) { }
-    var c = (B() && B().load) ? (B().load() || {}) : {};
-    var pcs = []; try { if (B() && B().publicContacts) pcs = B().publicContacts(c) || []; } catch (e1) { }
-    return { name: c.name || 'JUNE', tagline: c.tagline || '', country: c.country || 'KR', city: c.city || '', contacts: pcs, theme: C().myTheme() };
+    var d = null;
+    try { if (C() && typeof C().myCardData === 'function') d = C().myCardData(); } catch (e0) { }
+    if (!d) {
+      var c = (B() && B().load) ? (B().load() || {}) : {};
+      var pcs = []; try { if (B() && B().publicContacts) pcs = B().publicContacts(c) || []; } catch (e1) { }
+      d = { name: c.name || 'JUNE', tagline: c.tagline || '', country: c.country || 'KR', city: c.city || '', contacts: pcs, theme: C().myTheme ? C().myTheme() : {} };
+    }
+    /* v387 58-6: 미니 QR 는 항상 ON — 내 명함 데이터에 qr:1/q 를 보장한다 */
+    var th = (C() && C().sanitize) ? C().sanitize(d.theme) : (d.theme || {});
+    th.qr = 1; if (!th.q || th.q.length !== 2) th.q = [85, 76];
+    d.theme = th;
+    return d;
   }
   function paintMineTop(force) {
     try {
@@ -211,14 +231,13 @@
       var bar = el('v373ThemeBar');
       if (!el('v376MineTools')) {
         var tools = document.createElement('div'); tools.id = 'v376MineTools';
-        tools.innerHTML = '<button type="button" id="v376NewCard" class="v376ToolBtn">' + esc(t('toolsNew')) + '</button>' +
-          '<button type="button" class="v376ToolBtn v376QrToggle" data-v376-qrtoggle="1">' + esc(t('qrToggle')) + ' · OFF</button>';
+        /* v387 58-6: 「미니 QR 넣기」 토글 제거(항상 ON) — 새 명함 만들기 버튼만 남긴다 */
+        tools.innerHTML = '<button type="button" id="v376NewCard" class="v376ToolBtn">' + esc(t('toolsNew')) + '</button>';
         if (bar && bar.parentNode === mine) mine.insertBefore(tools, bar.nextSibling); else mine.appendChild(tools);
         tools.addEventListener('click', function (ev) {
           try {
             var tg = ev && ev.target; if (!tg || !tg.closest) return;
             if (tg.closest('#v376NewCard')) { ev.preventDefault(); ev.stopPropagation(); openNewCard(); return; }
-            if (tg.closest('.v376QrToggle')) { ev.preventDefault(); ev.stopPropagation(); toggleQr(); return; }
           } catch (e0) { }
         }, false);
       }
@@ -228,6 +247,8 @@
         if (tools2 && tools2.parentNode === mine) mine.insertBefore(list, tools2.nextSibling); else mine.appendChild(list);
         list.addEventListener('click', function (ev) {
           try {
+            var delB = ev && ev.target && ev.target.closest ? ev.target.closest('[data-v376-mydel]') : null;
+            if (delB) { ev.preventDefault(); ev.stopPropagation(); openMyDelete(delB.getAttribute('data-v376-mydel')); return; }
             var b = ev && ev.target && ev.target.closest ? ev.target.closest('[data-v376-my]') : null; if (!b) return;
             ev.preventDefault(); ev.stopPropagation();
             setDefaultMy(b.getAttribute('data-v376-my'));
@@ -246,21 +267,78 @@
       var sig = JSON.stringify([arr.map(function (e) { return [e.id, e.name, e.isDefault, e.theme && e.theme.palette, e.theme && e.theme.qr]; }), lang(), th && th.palette]);
       if (!force && list.getAttribute('data-v376-sig') === sig) return true;
       list.setAttribute('data-v376-sig', sig);
-      if (!arr.length) { list.innerHTML = ''; list.hidden = true; return true; }
+      if (!arr.length) { list.innerHTML = '<div class="v387MyEmpty" id="v387MyEmpty">' + esc(t('myEmpty')) + '</div>'; list.hidden = false; return true; }
       list.hidden = false;
       var h = '<div class="v376mlHead"><b>' + esc(t('myHead')) + ' <span>' + esc(t('myCount', { n: arr.length })) + '</span></b><small>' + esc(t('setDef')) + ' → ' + esc(t('defBadge')) + '</small></div><div class="v376mlRow">';
       for (var i = 0; i < arr.length; i++) {
         var e = arr[i];
         var tlab = (window.jb376Themes && window.jb376Themes.labelOfTheme) ? window.jb376Themes.labelOfTheme(e.theme) : String((e.theme && e.theme.name) || '');
-        h += '<button type="button" class="v376MyItem' + (e.isDefault ? ' on' : '') + '" data-v376-my="' + esc(e.id) + '" aria-pressed="' + (e.isDefault ? 'true' : 'false') + '">' +
+        /* v387 58-6: 각 내 명함 옆에 삭제 버튼 — 버튼 안에 버튼을 넣지 않도록 div 래퍼로 분리 */
+        h += '<div class="v376MyItem' + (e.isDefault ? ' on' : '') + '" data-v376-item="' + esc(e.id) + '">' +
+          '<button type="button" class="v376MyPick" data-v376-my="' + esc(e.id) + '" aria-pressed="' + (e.isDefault ? 'true' : 'false') + '">' +
           '<span class="v376MiniCard">' + (C() && C().cardHtml ? C().cardHtml(entryCardData(e), { attr: ' data-v376-mymini="' + esc(e.id) + '"' }) : '') + '</span>' +
           '<span class="v376MyMeta"><b>' + esc(e.name) + '</b>' + (tlab ? '<em>' + esc(tlab) + '</em>' : '') +
-          '<i class="' + (e.isDefault ? 'v376DefBadge' : 'v376SetDef') + '">' + esc(e.isDefault ? t('defBadge') : t('setDef')) + '</i></span></button>';
+          '<i class="' + (e.isDefault ? 'v376DefBadge' : 'v376SetDef') + '">' + esc(e.isDefault ? t('defBadge') : t('setDef')) + '</i></span></button>' +
+          '<button type="button" class="v376MyDel" data-v376-mydel="' + esc(e.id) + '" aria-label="' + esc(t('myDel')) + '">' + esc(t('myDel')) + '</button></div>';
       }
       h += '</div>';
       list.innerHTML = h;
       return true;
     } catch (e) { return false; }
+  }
+
+  /* v387 58-6: 내 명함 삭제 — 확인창(취소/삭제) → 삭제 · 기본 명함이면 다음 명함이 기본이 되고, 0장도 허용 */
+  function ensureMyDelModal() {
+    var m = el('v376MyDelModal'); if (m) return m;
+    m = document.createElement('div'); m.id = 'v376MyDelModal'; m.className = 'v373Ov'; m.hidden = true;
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="v373Sheet v387DelSheet"><div class="v373Head"><b class="v387DelTitle" id="v376MyDelTitle"></b><button type="button" class="v373X" id="v376MyDelX" aria-label="' + esc(t('cancel')) + '">✕</button></div>' +
+      '<div class="v373Body"><p class="v387DelText" id="v376MyDelText"></p></div>' +
+      '<div class="v373Foot"><button type="button" id="v376MyDelNo">' + esc(t('cancel')) + '</button><button type="button" class="pri v387DelYes" id="v376MyDelYes">' + esc(t('myDelYes')) + '</button></div></div>';
+    (document.body || document.documentElement).appendChild(m);
+    m.addEventListener('click', function (ev) { try { if (ev && ev.target === m) closeMyDelete(); } catch (e0) { } });
+    el('v376MyDelX').addEventListener('click', function (ev) { try { ev.preventDefault(); } catch (e0) { } closeMyDelete(); });
+    el('v376MyDelNo').addEventListener('click', function (ev) { try { ev.preventDefault(); } catch (e0) { } closeMyDelete(); });
+    el('v376MyDelYes').addEventListener('click', function (ev) { try { ev.preventDefault(); } catch (e0) { } confirmMyDelete(); });
+    return m;
+  }
+  var DEL_ID = '';
+  function openMyDelete(id) {
+    try {
+      var arr = loadMy(); var e = findEntry(arr, id); if (!e) return false;
+      DEL_ID = e.id;
+      var m = ensureMyDelModal();
+      el('v376MyDelTitle').textContent = t('myDel');
+      el('v376MyDelText').textContent = t('myDelConfirm', { n: e.name || '' });
+      el('v376MyDelNo').textContent = t('cancel'); el('v376MyDelYes').textContent = t('myDelYes');
+      m.hidden = false; hap('tap');
+      return true;
+    } catch (er) { return false; }
+  }
+  function closeMyDelete() { var m = el('v376MyDelModal'); if (m) m.hidden = true; DEL_ID = ''; return true; }
+  function confirmMyDelete() {
+    try {
+      var id = DEL_ID; if (!id) return false;
+      var arr = loadMy(); var idx = -1;
+      for (var i = 0; i < arr.length; i++) if (arr[i].id === id) { idx = i; break; }
+      if (idx < 0) { closeMyDelete(); return false; }
+      var wasDef = !!arr[idx].isDefault;
+      arr.splice(idx, 1);
+      if (arr.length) {
+        if (wasDef) for (var j = 0; j < arr.length; j++) arr[j].isDefault = (j === 0);
+        saveMy(arr);
+        syncLegacy(arr[0].isDefault ? arr[0] : defaultEntry(arr));
+      } else {
+        try { localStorage.setItem(LS_MYCARDS, JSON.stringify([])); localStorage.setItem(LS_CLEARED, '1'); } catch (e0) { }
+        /* 레거시 카드도 비운다 — 프로필 이름으로 다시 생기지 않게 */
+        try { var b = B(); if (b && b.save) b.save({ name: '', tagline: '', city: '', country: 'KR', contacts: { kakao: { on: false, id: '' }, insta: { on: false, id: '' }, email: { on: false, id: '' }, phone: { on: false, id: '' } } }); } catch (e1) { }
+      }
+      closeMyDelete();
+      paintMineTop(true); paintMyList(true); paintQrToggles();
+      try { if (window.jb374Cards && window.jb374Cards.tick) window.jb374Cards.tick(); } catch (e2) { }
+      toast(t('myDelDone')); hap('tap');
+      return true;
+    } catch (e) { closeMyDelete(); return false; }
   }
 
   /* =====================================================================
@@ -272,8 +350,8 @@
       if (window.jb376Themes && window.jb376Themes.ensureGenBtn) { try { window.jb376Themes.ensureGenBtn(); } catch (e0) { } }
       if (!el('v376GenQrRow')) {
         var row = document.createElement('div'); row.id = 'v376GenQrRow'; row.className = 'v376GenQrRow';
-        row.innerHTML = '<button type="button" class="v376ToolBtn v376QrToggle" data-v376-qrtoggle="1">' + esc(t('qrToggle')) + ' · OFF</button>' +
-          '<button type="button" id="v376GenCancel" class="v376GenCancel" hidden>' + esc(t('genCancel')) + '</button>';
+        /* v387 58-6: 미니 QR 토글 제거(항상 ON) — 새 명함 닫기 버튼만 */
+        row.innerHTML = '<button type="button" id="v376GenCancel" class="v376GenCancel" hidden>' + esc(t('genCancel')) + '</button>';
         var genBtn = el('v374GenBtn');
         var anchor = el('v376GenDesign');
         if (anchor && anchor.parentNode === box) box.insertBefore(row, anchor.nextSibling);
@@ -282,7 +360,6 @@
         row.addEventListener('click', function (ev) {
           try {
             var tg = ev && ev.target; if (!tg || !tg.closest) return;
-            if (tg.closest('.v376QrToggle')) { ev.preventDefault(); ev.stopPropagation(); toggleQr(); return; }
             if (tg.closest('#v376GenCancel')) { ev.preventDefault(); ev.stopPropagation(); closeNewCard(); return; }
           } catch (e1) { }
         }, false);
@@ -373,50 +450,38 @@
     } catch (e) { return false; }
   }
 
-  /* ---------- ⑤ 미니 QR ON/OFF ---------- */
+  /* ---------- ⑤ 미니 QR — v387 58-6: 토글 없이 항상 ON 고정 ---------- */
   function genVisible() {
     try { var box = el('v374GenBox'); return !!(box && !box.hidden && box.offsetParent); } catch (e) { return false; }
   }
-  function qrOnNow() {
-    if (genVisible()) { var cx = CX(); return !!(cx && cx.qr); }
-    var d = defaultEntry(); return !!(d && d.theme && d.theme.qr);
-  }
+  function qrOnNow() { return true; }
   function paintQrToggles() {
     try {
-      var on = qrOnNow();
       qsa('.v376QrToggle').forEach(function (b) {
-        b.textContent = t('qrToggle') + ' · ' + (on ? 'ON' : 'OFF');
-        b.classList.toggle('on', on);
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.textContent = t('qrToggle') + ' · ON';
+        b.classList.add('on');
+        b.setAttribute('aria-pressed', 'true');
       });
       return true;
     } catch (e) { return false; }
   }
   function toggleQr() {
+    /* v387 58-6: 미니 QR 은 항상 ON — 끄지 않는다 */
     try {
       var c = C(); if (!c) return false;
-      var on = false;
+      var g = G();
       if (genVisible()) {
-        var g = G();
-        if (!g || !g.card) { toast(t('genFirst')); return false; }
         var cx = CX(); if (!cx) return false;
-        cx.qr = cx.qr ? 0 : 1;
-        if (cx.qr && !cx.q) cx.q = [85, 76];
-        try { if (window.jb375Cards && window.jb375Cards.applyExtrasToTheme) window.jb375Cards.applyExtrasToTheme(g.card); } catch (e0) { }
-        try { if (window.jb375Cards && window.jb375Cards.renderPreview) window.jb375Cards.renderPreview(); } catch (e1) { }
-        on = !!cx.qr;
+        cx.qr = 1; if (!cx.q || cx.q.length !== 2) cx.q = [85, 76];
+        if (g && g.card) { try { if (window.jb375Cards && window.jb375Cards.applyExtrasToTheme) window.jb375Cards.applyExtrasToTheme(g.card); } catch (e0) { } try { if (window.jb375Cards && window.jb375Cards.renderPreview) window.jb375Cards.renderPreview(); } catch (e1) { } }
       } else {
         var arr = loadMy(); var d = defaultEntry(arr); if (!d) return false;
-        var th = c.sanitize(d.theme);
-        if (th.qr) { delete th.qr; delete th.q; on = false; }
-        else { th.qr = 1; th.q = [85, 76]; on = true; }
+        var th = c.sanitize(d.theme); th.qr = 1; if (!th.q || th.q.length !== 2) th.q = [85, 76];
         d.theme = c.sanitize(th);
-        saveMy(arr);
-        syncLegacy(d);
-        paintMineTop(true); paintMyList(true);
+        saveMy(arr); syncLegacy(d); paintMineTop(true); paintMyList(true);
       }
       paintQrToggles(); hap('tap');
-      toast(on ? t('qrOn') : t('qrOff'));
+      toast(t('qrOn'));
       return true;
     } catch (e) { return false; }
   }

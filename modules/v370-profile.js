@@ -65,9 +65,13 @@
     var url = ch3Base() + path;
     var init = { method: opts.method || 'GET', headers: headers(opts.auth !== false) };
     if (opts.body !== undefined) init.body = JSON.stringify(opts.body);
-    return fetch(url, init).then(function (r) {
+    /* v387 58-5: 서버 미용답 시 무한 대기 금지 — 9초 타임아웃 */
+    var guard = null;
+    var work = fetch(url, init).then(function (r) {
       return r.text().then(function (tx) { var j = null; try { j = tx ? JSON.parse(tx) : null; } catch (e) { j = null; } return { ok: r.ok, status: r.status, j: j }; });
     }).catch(function () { return { ok: false, status: 0, j: null, net: true }; });
+    var to = new Promise(function (res) { guard = setTimeout(function () { res({ ok: false, status: 0, j: null, net: true, timeout: true }); }, 9000); });
+    return Promise.race([work, to]).then(function (r) { try { clearTimeout(guard); } catch (e0) { } return r; }, function () { try { clearTimeout(guard); } catch (e1) { } return { ok: false, status: 0, j: null, net: true }; });
   }
 
   /* =====================================================================
@@ -210,7 +214,7 @@
       var g = (typeof navigator !== 'undefined') ? navigator.geolocation : null;
       if (!g || typeof g.getCurrentPosition !== 'function') { cb('nogeo', null); return; }
       var done = false;
-      var tm = setTimeout(function () { if (!done) { done = true; cb('timeout', null); } }, 9000);
+      var tm = setTimeout(function () { if (!done) { done = true; cb('timeout', null); } }, 7000);
       g.getCurrentPosition(function (pos) {
         if (done) return; done = true; try { clearTimeout(tm); } catch (e0) { }
         var c = (pos && pos.coords) || {};
@@ -218,8 +222,17 @@
       }, function (err) {
         if (done) return; done = true; try { clearTimeout(tm); } catch (e1) { }
         cb((err && err.code === 1) ? 'denied' : 'fail', null);
-      }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
+      }, { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 });
     } catch (e) { cb('fail', null); }
+  }
+  /* v387 58-5: 안드로이드 위치 권한 상태·요청(AndroidBridge.v372Perm*) — 웹이면 null(알 수 없음) */
+  function locPermState() {
+    try { var B = window.AndroidBridge; if (B && typeof B.v372PermStatus === 'function') { var j = JSON.parse(B.v372PermStatus() || '{}'); if (j && typeof j.loc === 'boolean') return j.loc; } } catch (e0) { }
+    return null;
+  }
+  function requestLocPerm() {
+    try { var B = window.AndroidBridge; if (B && typeof B.v372PermRequest === 'function') return String(B.v372PermRequest('loc') || ''); } catch (e0) { }
+    return '';
   }
   function nearErrorText(status, j) {
     var err = (j && j.error) || '';
@@ -234,6 +247,7 @@
       var j = res && res.j;
       if (res && res.ok && j && j.ok !== false) {
         var arr = Array.isArray(j.items) ? j.items : [];
+        clearNearWatch();
         N.items = arr; N.note = ''; N.on = true; N.busy = false; paintNear();
         if (done) done(true);
         return;
@@ -243,34 +257,62 @@
         /* 10분 내 체크인 없음 → 다시 체크인하고 목록 */
         apiFetch('/nearby/checkin', { method: 'POST', body: { lat: lat, lng: lng } }).then(function (cr) {
           if (cr && cr.ok && cr.j && cr.j.ok !== false) nearFetchList(lat, lng, tries - 1, done);
-          else { N.busy = false; N.note = nearErrorText(cr ? cr.status : 0, cr ? cr.j : null); paintNear(); if (done) done(false); }
+          else { clearNearWatch(); N.busy = false; N.note = nearErrorText(cr ? cr.status : 0, cr ? cr.j : null); paintNear(); if (done) done(false); }
         });
         return;
       }
+      clearNearWatch();
       N.busy = false; N.on = false; N.items = [];
       N.note = nearErrorText(res ? res.status : 0, j) || nt('nearFail');
       paintNear();
       if (done) done(false);
     });
   }
-  /* 사용자가 버튼을 눌렀을 때(동의) — 위치 권한 → 체크인 → 조회 */
+  /* v387 58-5: 전체 워치독(18초) — 어떤 단계에서 멈춰도 「위치를 확인하는 중…」에서 무한 대기하지 않는다 */
+  var NEAR_WATCH = 0;
+  function clearNearWatch() { try { if (NEAR_WATCH) { clearTimeout(NEAR_WATCH); NEAR_WATCH = 0; } } catch (e0) { } }
+  function nearFailOut(msg) { clearNearWatch(); N.busy = false; N.on = false; N.note = msg || nt('nearFail'); paintNear(); nearToast(N.note); }
+  /* 사용자가 버튼을 눌렀을 때(동의) — (권한 필요 시 요청) → 위치 권한 → 체크인 → 조회 */
   function nearbyStart() {
     if (N.busy) return false;
     if (!session()) { N.note = nt('nearNeedLogin'); paintNear(); nearToast(nt('nearNeedLogin')); return false; }
     N.busy = true; N.note = ''; paintNear();
-    nearGeo(function (err, pos) {
-      if (err || !pos) { N.busy = false; N.note = (err === 'denied') ? nt('nearNeedLoc') : nt('nearFail'); paintNear(); nearToast(N.note); return; }
-      N.last = { lat: pos.lat, lng: pos.lng };
-      apiFetch('/nearby/checkin', { method: 'POST', body: { lat: pos.lat, lng: pos.lng } }).then(function (res) {
-        var j = res && res.j;
-        if (res && res.ok && j && j.ok !== false) {
-          N.on = true;
-          nearFetchList(pos.lat, pos.lng, 1, null);
-          return;
-        }
-        N.busy = false; N.on = false; N.note = nearErrorText(res ? res.status : 0, j); paintNear(); nearToast(N.note);
+    clearNearWatch();
+    NEAR_WATCH = setTimeout(function () { try { if (N.busy) { N.busy = false; N.on = false; N.note = nt('nearFail'); paintNear(); nearToast(N.note); } } catch (eW) { } }, 18000);
+    function goGeo() {
+      nearGeo(function (err, pos) {
+        if (err || !pos) { nearFailOut(err === 'denied' ? nt('nearNeedLoc') : nt('nearFail')); return; }
+        N.last = { lat: pos.lat, lng: pos.lng };
+        apiFetch('/nearby/checkin', { method: 'POST', body: { lat: pos.lat, lng: pos.lng } }).then(function (res) {
+          var j = res && res.j;
+          if (res && res.ok && j && j.ok !== false) {
+            N.on = true;
+            nearFetchList(pos.lat, pos.lng, 1, null);
+            return;
+          }
+          nearFailOut(nearErrorText(res ? res.status : 0, j) || nt('nearFail'));
+        });
       });
-    });
+    }
+    /* 앱 삭제·재설치 직후처럼 위치 권한이 아직 없으면 먼저 권한을 묻고 → 허용되면 이어서 찾는다 */
+    var lp = locPermState();
+    if (lp === false) {
+      var rq = requestLocPerm();
+      if (rq === 'granted') { goGeo(); return true; }
+      if (rq === 'requested') {
+        var tries = 0;
+        var pt = setInterval(function () {
+          tries++;
+          var cur = locPermState();
+          if (cur === true) { try { clearInterval(pt); } catch (ePt) { } goGeo(); return; }
+          if (tries >= 40) { try { clearInterval(pt); } catch (ePt3) { } nearFailOut(nt('nearNeedLoc')); }
+        }, 300);
+        return true;
+      }
+      nearFailOut(nt('nearNeedLoc'));
+      return false;
+    }
+    goGeo();
     return true;
   }
   /* 끄기/숨기기 — DELETE /ch3/nearby/checkin */

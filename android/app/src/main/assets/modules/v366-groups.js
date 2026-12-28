@@ -97,11 +97,18 @@
     return '<button type="button" class="v366shRow" data-v366-g="' + esc(act) + '"><b>' + esc(title) + (desc ? '<small>' + esc(desc) + '</small>' : '') + '</b></button>';
   }
   function openMakeSheet(){
+    /* v387 58-3: 탭별 분리 — 1. 커뮤니티 탭은 커뮤니티 공개방 + 일반 친구 단체방만 · 2. 동행·번개방 탭은 동행/번개만 */
+    var tab = curTab();
     var head = '<div class="v366shHead"><b>' + esc(t('makeTitle')) + '</b><button type="button" class="v366shX" data-v366-g="close" aria-label="' + esc(t('cancel')) + '">✕</button></div>';
-    var html = head +
-      makeRow('mkGroup', t('makeGroup'), t('makeGroupDesc')) +
-      makeRow('mkMeet', t('makeMeetKind'), t('makeMeetKindDesc')) +
-      makeRow('mkFlash', t('makeFlashKind'), t('makeFlashKindDesc')) +
+    var rows = '';
+    if (tab === 'meet') {
+      rows = makeRow('mkMeet', t('makeMeetKind'), t('makeMeetKindDesc')) +
+        makeRow('mkFlash', t('makeFlashKind'), t('makeFlashKindDesc'));
+    } else {
+      rows = makeRow('mkComm', t('makeComm'), t('makeCommDesc')) +
+        makeRow('mkGroup', t('makeGroup'), t('makeGroupDesc'));
+    }
+    var html = head + rows +
       '<button type="button" class="v366shRow" data-v366-g="close"><b>' + esc(t('cancel')) + '</b></button>';
     sheetOpen(html);
   }
@@ -212,7 +219,7 @@
       }, 700);
     }catch(e5){}
   }
-  try{ if(typeof window !== 'undefined') window.jb366Groups = { version: VERSION, paint: paintTabs, openMakeSheet: openMakeSheet, openGroupCreate: openGroupCreate, afterRender: afterRenderGroups }; }catch(eW){}
+  try{ if(typeof window !== 'undefined') window.jb366Groups = { version: VERSION, paint: paintTabs, openMakeSheet: openMakeSheet, openGroupCreate: openGroupCreate, afterRender: afterRenderGroups, makeRows: function(){ return curTab() === 'meet' ? ['mkMeet', 'mkFlash'] : ['mkComm', 'mkGroup']; } }; }catch(eW){}
   try{
     if(typeof document === 'undefined'){ /* 단독 검사 */ }
     else if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

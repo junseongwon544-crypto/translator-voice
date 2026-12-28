@@ -145,8 +145,9 @@
       CX.pos = (th && th.pos) ? JSON.parse(JSON.stringify(th.pos)) : {};
       CX.sty = (th && th.sty) ? JSON.parse(JSON.stringify(th.sty)) : {};
       CX.blocks = (th && th.blocks) ? JSON.parse(JSON.stringify(th.blocks)) : [];
-      CX.qr = (th && th.qr) ? 1 : 0;
-      CX.q = (th && th.q && th.q.length === 2) ? th.q.slice() : null;
+      /* v387 58-6: 미니 QR 는 토글 없이 항상 ON 고정 */
+      CX.qr = 1;
+      CX.q = (th && th.q && th.q.length === 2) ? th.q.slice() : [85, 76];
     }
   }
   function applyExtrasToTheme(g) {
@@ -156,7 +157,8 @@
       if (Object.keys(CX.pos).length) th.pos = JSON.parse(JSON.stringify(CX.pos)); else delete th.pos;
       if (Object.keys(CX.sty).length) th.sty = JSON.parse(JSON.stringify(CX.sty)); else delete th.sty;
       if (CX.blocks && CX.blocks.length) th.blocks = JSON.parse(JSON.stringify(CX.blocks)); else delete th.blocks;
-      if (CX.qr) { th.qr = 1; if (CX.q && CX.q.length === 2) th.q = CX.q.slice(); else delete th.q; } else { delete th.qr; delete th.q; }
+      /* v387 58-6: 미니 QR 항상 ON 고정 */
+      th.qr = 1; th.q = (CX.q && CX.q.length === 2) ? CX.q.slice() : [85, 76];
       g.theme = C().sanitize(th);
       return true;
     } catch (e) { return false; }

@@ -24,6 +24,8 @@
   var LANG_TAG = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN', th: 'th-TH', vi: 'vi-VN', es: 'es-ES' };
   var T = {
     title: { ko: 'AI 대화', en: 'AI chat', ja: 'AI会話', zh: 'AI 对话', th: 'คุยกับ AI', vi: 'Trò chuyện AI', es: 'Charla IA' },
+    /* v387 58-1: 자동 예약만 하는 기능처럼 보이지 않도록 안내 문구를 바꿈 — 여행 질문·맛집 추천·자동 예약 모두 가능 */
+    guide: { ko: '여행 질문 · 맛집 추천 · 자동 예약까지 뭐든 물어보세요', en: 'Travel questions · food recommendations · auto booking — ask anything', ja: '旅行の質問・グルメおすすめ・自動予約まで、何でも聞いてください', zh: '旅行提问 · 美食推荐 · 自动预约，什么都可以问', th: 'ถามเรื่องท่องเที่ยว · ร้านอร่อย · จองอัตโนมัติ ได้ทุกเรื่อง', vi: 'Câu hỏi du lịch · gợi ý quán ngon · đặt chỗ tự động — hỏi gì cũng được', es: 'Preguntas de viaje · recomendaciones de comida · reserva automática — pregunta lo que quieras' },
     prem: { ko: '프리미엄', en: 'Premium', ja: 'プレミアム', zh: '高级', th: 'พรีเมียม', vi: 'Cao cấp', es: 'Premium' },
     close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
     idle: { ko: '꿀벌을 눌러서 말씀해 주세요', en: 'Tap the bee and speak', ja: '蜂を押して話してください', zh: '点一下小蜜蜂说话', th: 'แตะผึ้งแล้วพูดได้เลย', vi: 'Chạm vào ong và nói', es: 'Toca la abeja y habla' },
@@ -209,6 +211,8 @@
         '.v383PremBadge{font-size:10px;font-weight:900;color:#7C2D12;background:#FFEDD5;border:1px solid #F59E0B;border-radius:999px;padding:2px 8px;line-height:1.35}' +
         'html[data-theme="dark"] .v383PremBadge{background:#4a2a06;color:#fde68a}' +
         '.v383AiX{width:34px;height:34px;border:0;border-radius:50%;background:rgba(100,116,139,.14);color:var(--sub,#475569);font-size:14px;font-weight:900;cursor:pointer}' +
+        '.v383AiGuide{flex:0 0 auto;margin:0;padding:0 14px 8px;font-size:12px;font-weight:800;line-height:1.4;color:var(--sub,#475569);text-align:center;word-break:keep-all}' +
+        'html[data-theme="dark"] .v383AiGuide{color:#BAC2CF}' +
         '.v383ChatBody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 14px 10px;display:flex;flex-direction:column;gap:8px}' +
         '.v383BeeStage{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 2px}' +
         '.v383BeeBtn{position:relative;width:148px;height:148px;border:0;background:transparent;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}' +
@@ -274,8 +278,9 @@
         '.v383AiInputRow{flex:0 0 auto;display:flex;gap:6px;padding:8px 12px 4px;border-top:1px solid rgba(100,116,139,.16)}' +
         '.v383AiInput{flex:1 1 auto;min-width:0;min-height:42px;border-radius:12px;border:1.5px solid rgba(100,116,139,.35);background:var(--bg,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:13.5px;font-weight:700;padding:0 12px;box-sizing:border-box}' +
         '.v383AiSend{flex:0 0 auto;min-height:42px;padding:0 14px;border-radius:12px;border:0;background:#0F172A;color:#FFC62E;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}' +
-        '.v383AiChips{flex:0 0 auto;display:flex;gap:6px;padding:6px 12px calc(10px + env(safe-area-inset-bottom,0px));overflow-x:auto;background:rgba(100,116,139,.05)}' +
+        '.v383AiChips{flex:0 0 auto;display:flex;gap:6px;padding:6px 0 calc(10px + env(safe-area-inset-bottom,0px));overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-padding-left:12px;background:rgba(100,116,139,.05)}' +
         '.v383Chip{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(245,158,11,.55);background:var(--card,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer}' +
+        '.v383Chip:first-child{margin-left:12px}.v383Chip:last-child{margin-right:12px}' +
         '.v383Chip:active{filter:brightness(.96)}' +
         /* 발견성 — 예약·투어 화면 상단 한 줄 마이크 힌트 */
         '.v383MicHint{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px 8px 12px;border-radius:13px;border:1.5px solid rgba(245,158,11,.5);background:linear-gradient(160deg,rgba(255,224,138,.32) 0%,rgba(250,204,21,.12) 100%)}' +
@@ -315,6 +320,7 @@
       '<div class="v383Chat" data-v383-stop="1">' +
       '<div class="v383ChatHead"><div class="v383ChatTitle"><b id="v383AiTitle">' + esc(t('title')) + '</b><span class="v383PremBadge" id="v383PremBadge">' + esc(t('prem')) + '</span></div>' +
       '<button type="button" id="v383AiClose" class="v383AiX" aria-label="' + esc(t('close')) + '" title="' + esc(t('close')) + '">✕</button></div>' +
+      '<p class="v383AiGuide" id="v383AiGuide">' + esc(t('guide')) + '</p>' +
       '<div class="v383ChatBody" id="v383AiScroll">' +
       '<div class="v383BeeStage" id="v383BeeStage" data-state="idle">' +
       '<button type="button" id="v383BeeBtn" class="v383BeeBtn" aria-label="' + esc(t('idle')) + '" title="' + esc(t('idle')) + '"><span class="v383BeeRing" aria-hidden="true"></span><img class="v383BeeImg" src="ai-chat-bee.png" alt="" draggable="false"></button>' +
@@ -332,11 +338,28 @@
     });
     return o;
   }
+  /* v387 58-1: 일반 질문/대화 예시 칩 — 자동 예약 칩과 번갈아 섞어 배치한다 (7개 국어) */
+  var GENERAL_CHIPS = [
+    { ko: '공항 흡연실 어디?', en: 'Where is the airport smoking room?', ja: '空港の喫煙所はどこ？', zh: '机场吸烟室在哪？', th: 'ห้องสูบบุหรี่ในสนามบินอยู่ไหน?', vi: 'Phòng hút thuốc ở sân bay ở đâu?', es: '¿Dónde está la zona de fumadores del aeropuerto?' },
+    { ko: '오늘 환율 얼마야?', en: "What's today's exchange rate?", ja: '今日の為替レートは？', zh: '今天汇率是多少？', th: 'วันนี้อัตราแลกเปลี่ยนเท่าไหร่?', vi: 'Tỷ giá hôm nay bao nhiêu?', es: '¿Cuál es el tipo de cambio de hoy?' },
+    { ko: '태국 기본 인사말', en: 'Basic Thai greetings', ja: 'タイ語の基本あいさつ', zh: '泰语基本问候语', th: 'คำทักทายพื้นฐานภาษาไทย', vi: 'Lời chào cơ bản tiếng Thái', es: 'Saludos básicos en tailandés' }
+  ];
+  function generalChips() {
+    var lg = lang(); var out = [];
+    for (var i = 0; i < GENERAL_CHIPS.length; i++) { var r = GENERAL_CHIPS[i]; out.push(String(r[lg] || r.ko || '')); }
+    return out;
+  }
   function chipList() {
     var r = R();
-    if (r && typeof r.buildExamplePrompts === 'function') { try { var a = r.buildExamplePrompts(destCity()); if (a && a.length) return a; } catch (e0) { } }
-    if (r && r.EXAMPLE_PROMPTS && r.EXAMPLE_PROMPTS.length) return r.EXAMPLE_PROMPTS.slice();
-    return ['다낭 바나힐 투어 찾아 줘', '제일 가까운 마사지샵', '방콕 eSIM 최저가'];
+    var book = null;
+    if (r && typeof r.buildExamplePrompts === 'function') { try { var a = r.buildExamplePrompts(destCity()); if (a && a.length) book = a; } catch (e0) { } }
+    if (!book && r && r.EXAMPLE_PROMPTS && r.EXAMPLE_PROMPTS.length) book = r.EXAMPLE_PROMPTS.slice();
+    if (!book) book = ['다낭 바나힐 투어 찾아 줘', '제일 가까운 마사지샵', '방콕 eSIM 최저가'];
+    var gen = generalChips();
+    var out = [];
+    var n = Math.max(book.length, gen.length);
+    for (var i = 0; i < n; i++) { if (i < book.length) out.push(book[i]); if (i < gen.length) out.push(gen[i]); }
+    return out;
   }
   function paintChips() {
     var box = el('v383AiChips'); if (!box) return;
@@ -858,7 +881,8 @@
       openKlook: openKlook, openBookingTab: openBookingTab, openRoom: openRoom,
       startVoice: startVoice, stopVoice: stopVoice,
       destinationTip: showDestinationTip, micHintText: micHintText,
-      relocalize: function () { try { paintChips(); paintMicHint(); setStatus(S.status); } catch (e) { } },
+      relocalize: function () { try { paintChips(); paintMicHint(); setStatus(S.status); var gd = el('v383AiGuide'); if (gd) gd.textContent = t('guide'); var ti = el('v383AiTitle'); if (ti) ti.textContent = t('title'); } catch (e) { } },
+      generalChips: generalChips,
       applyLayout: applyLayout,
       state: function () {
         return {
