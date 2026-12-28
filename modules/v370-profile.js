@@ -162,7 +162,13 @@
     nearLoginExpired: { ko: '로그인이 만료됐어요 · 다시 로그인해 주세요', en: 'Session expired · please sign in again', ja: 'ログインの有効期限が切れました · 再度ログインしてください', zh: '登录已过期 · 请重新登录', th: 'เซสชันหมดอายุแล้ว · กรุณาเข้าสู่ระบบอีกครั้ง', vi: 'Phiên đã hết hạn · hãy đăng nhập lại', es: 'La sesión expiró · inicia sesión de nuevo' },
     nearAdd: { ko: '친구 신청', en: 'Add friend', ja: '友だち申請', zh: '加好友', th: 'เพิ่มเพื่อน', vi: 'Kết bạn', es: 'Añadir amigo' },
     nearRequested: { ko: '신청함', en: 'Requested', ja: '申請済み', zh: '已申请', th: 'ส่งคำขอแล้ว', vi: 'Đã gửi', es: 'Solicitado' },
-    nearFriends: { ko: '친구', en: 'Friend', ja: '友だち', zh: '好友', th: 'เพื่อน', vi: 'Bạn bè', es: 'Amigo' }
+    nearFriends: { ko: '친구', en: 'Friend', ja: '友だち', zh: '好友', th: 'เพื่อน', vi: 'Bạn bè', es: 'Amigo' },
+    /* v389 66-14: 주변 친구 찾기 — 단계·에러 안내·재시도 버튼 */
+    nearChecking: { ko: '위치 확인 → 10분 체크인 요청 → 약 1km 안의 친구 검색 중…', en: 'Checking location → checking in (10 min) → searching within ~1 km…', ja: '位置確認 → 10分チェックイン → 約1km以内の友だちを検索中…', zh: '确认位置 → 10分钟签到 → 查找约1公里内的好友…', th: 'ตรวจตำแหน่ง → เช็กอิน 10 นาที → ค้นหาเพื่อนในระยะ ~1 กม.…', vi: 'Kiểm tra vị trí → check-in 10 phút → tìm bạn trong ~1 km…', es: 'Comprobando ubicación → check-in (10 min) → buscando a ~1 km…' },
+    nearRetry: { ko: '↻ 다시 찾기', en: '↻ Try again', ja: '↻ もう一度探す', zh: '↻ 再试一次', th: '↻ ลองอีกครั้ง', vi: '↻ Thử lại', es: '↻ Reintentar' },
+    nearChecked: { ko: '체크인 완료 · 최근 10분 내 체크인한 친구만 보여요 (약 1km · 같은 동네)', en: 'Checked in · only friends who checked in within 10 minutes appear (~1 km, same area)', ja: 'チェックイン完了 · 最近10分以内にチェックインした友だちだけ表示されます（約1km・同じエリア）', zh: '签到完成 · 只显示最近10分钟内签到的好友（约1公里 · 同一区域）', th: 'เช็กอินแล้ว · แสดงเฉพาะเพื่อนที่เช็กอินภายใน 10 นาทีล่าสุด (~1 กม. · ย่านเดียวกัน)', vi: 'Đã check-in · chỉ hiện bạn đã check-in trong 10 phút gần đây (~1 km · cùng khu)', es: 'Check-in hecho · solo aparecen amigos con check-in en los últimos 10 minutos (~1 km · misma zona)' },
+    nearRate: { ko: '요청이 너무 많아요 · 잠시 후 다시 시도해 주세요', en: 'Too many requests · please try again shortly', ja: 'リクエストが多すぎます · しばらくしてから再度お試しください', zh: '请求过多 · 请稍后再试', th: 'คำขอมากเกินไป · โปรดลองใหม่อีกครั้งภายหลัง', vi: 'Quá nhiều yêu cầu · hãy thử lại sau', es: 'Demasiadas solicitudes · inténtalo de nuevo en un momento' },
+    nearBadLoc: { ko: '위치 정보를 읽지 못했어요 · 위치 권한을 확인해 주세요', en: 'Could not read your location · please check location permission', ja: '位置情報を取得できません · 位置情報の権限を確認してください', zh: '无法读取位置信息 · 请检查位置权限', th: 'อ่านตำแหน่งไม่สำเร็จ · โปรดตรวจสอบสิทธิ์ตำแหน่ง', vi: 'Không đọc được vị trí · hãy kiểm tra quyền vị trí', es: 'No se pudo leer la ubicación · revisa el permiso de ubicación' }
   };
   function nt(k) { var row = NT[k]; return row ? String(row[lang()] || row.en || row.ko || k) : k; }
   function nearToast(msg) {
@@ -191,9 +197,13 @@
       if (note) note.textContent = N.note || '';
       if (btn) { btn.disabled = !!N.busy; btn.textContent = N.on ? nt('nearAgain') : nt('nearBtn'); }
       if (off) off.hidden = !N.on;
-      if (N.busy) { box.innerHTML = '<div class="v363-idempty">' + esc(nt('nearBusy')) + '</div>'; return; }
-      if (!N.on) { box.innerHTML = ''; return; }
-      if (!N.items.length) { box.innerHTML = '<div class="v363-idempty">' + esc(nt('nearEmpty')) + '</div><div class="v363-idempty" id="v372Near10">' + esc(nt('near10min')) + '</div>'; return; }
+      if (N.busy) { box.innerHTML = '<div class="v363-idempty">' + esc(nt('nearBusy')) + '</div><div class="v363-idempty" id="v389NearStep">' + esc(nt('nearChecking')) + '</div>'; return; }
+      if (!N.on) {
+        /* v389 66-14: 실패·꺼짐 상태에서도 10분/1km 안내 + 재시도 버튼 */
+        box.innerHTML = N.note ? ('<div class="v363-idempty">' + esc(nt('near10min')) + '</div><button type="button" class="v370nearbtn" id="v389NearRetry" data-v370-nearretry="1">' + esc(nt('nearRetry')) + '</button>') : '';
+        return;
+      }
+      if (!N.items.length) { box.innerHTML = '<div class="v363-idempty">' + esc(nt('nearEmpty')) + '</div><div class="v363-idempty" id="v372Near10">' + esc(nt('near10min')) + '</div><div class="v363-idempty">' + esc(nt('nearChecked')) + '</div><button type="button" class="v370nearbtn" id="v389NearRetry" data-v370-nearretry="1">' + esc(nt('nearRetry')) + '</button>'; return; }
       var h = '';
       for (var i = 0; i < N.items.length; i++) {
         var p = N.items[i] || {};
@@ -237,8 +247,10 @@
   function nearErrorText(status, j) {
     var err = (j && j.error) || '';
     if (status === 401 || err === 'unauthorized' || err === 'session_expired') return nt('nearLoginExpired');
-    if (err === 'checkin_required') return '';
-    if (err === 'rate_limited' || status === 429) return nt('nearFail');
+    if (err === 'checkin_required') return nt('near10min');
+    if (err === 'rate_limited' || status === 429) return nt('nearRate');
+    if (err === 'bad_fields' || err === 'bad_location' || err === 'invalid_lat' || err === 'invalid_lng') return nt('nearBadLoc');
+    if (status === 404 || status === 405) return nt('nearFail');
     return nt('nearFail');
   }
   function nearFetchList(lat, lng, tries, done) {
@@ -286,7 +298,7 @@
         apiFetch('/nearby/checkin', { method: 'POST', body: { lat: pos.lat, lng: pos.lng } }).then(function (res) {
           var j = res && res.j;
           if (res && res.ok && j && j.ok !== false) {
-            N.on = true;
+            N.on = true; N.note = nt('nearChecked');
             nearFetchList(pos.lat, pos.lng, 1, null);
             return;
           }
@@ -375,7 +387,9 @@
       if (list) list.addEventListener('click', function (ev) {
         try {
           var a = ev && ev.target && ev.target.closest ? ev.target.closest('[data-v370-nearadd]') : null;
-          if (a) { ev.preventDefault(); nearbyAdd(a.getAttribute('data-v370-nearadd') || ''); }
+          if (a) { ev.preventDefault(); nearbyAdd(a.getAttribute('data-v370-nearadd') || ''); return; }
+          var rt = ev && ev.target && ev.target.closest ? ev.target.closest('[data-v370-nearretry]') : null;
+          if (rt) { ev.preventDefault(); ev.stopPropagation(); N.note = ''; nearbyStart(); }
         } catch (e2) { }
       }, false);
       paintNear();

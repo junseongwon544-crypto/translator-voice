@@ -758,3 +758,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v389-loader — index.html 스크립트 줄을 늘리지 않고 v389 모듈을 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v389-owner-window.js : 오너 전용 「예약 현황」 윈도우 창(최소화·최대화·닫기·드래그) · 알림 소리/진동/큰 배너
+                              · 오늘의 예약 3단 뷰(요약·시간대 칩·대기 우선 정렬) · 월간 달력 · 2단계 확인 모달
+   · v389-beechat.js     : 친구 탭 ↻ 새로고침 · 명함 지갑 [친구 추가] 즉시 노출 · 내 명함 탭 밀어 보내기 · QR 도착 팝업 */
+(function v389Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v389-owner-window.js', 'v389-beechat.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v389-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

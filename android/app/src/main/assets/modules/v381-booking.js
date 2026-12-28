@@ -45,7 +45,7 @@
       { id: 'itm_n60', name: '속눈썹 연장 60분', durationMin: 60, price: 700, currency: 'THB', quoteOnly: false, description: '' }
     ] }
   ];
-  var LS = { SCHEDMSG: 'jb381_schedmsg_v1', PROMO: 'jb381_promo_v2' };
+  var LS = { SCHEDMSG: 'jb381_schedmsg_v1', PROMO: 'jb381_promo_v2', HIDDEN: 'jb389_hidden_bookings_v1' };
 
   /* ------------------------------------------------------------------ *
    *  기본 유틸
@@ -79,6 +79,10 @@
   function fmtSlotDate(ds) { try { var d = parseYmd(ds); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')'; } catch (e) { return String(ds || ''); } }
   function loadJson(k, def) { try { var raw = localStorage.getItem(k); if (raw == null) return def; var o = JSON.parse(raw); return o == null ? def : o; } catch (e) { return def; } }
   function saveJson(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  /* v389 66-6: 유저 내 예약 — 거절됨/취소됨/완료됨 카드 삭제(로컬 숨김 목록 jb389_hidden_bookings_v1 · 서버 DELETE 지원 시 함께 호출) */
+  function hiddenBookingMap() { var a = loadJson(LS.HIDDEN, []), m = {}; if (Array.isArray(a)) for (var i = 0; i < a.length; i++) m[String(a[i])] = 1; return m; }
+  function hideBookingLocal(id) { id = String(id || ''); if (!id) return false; var a = loadJson(LS.HIDDEN, []); if (!Array.isArray(a)) a = []; if (a.indexOf(id) < 0) a.push(id); if (a.length > 300) a = a.slice(-300); saveJson(LS.HIDDEN, a); return true; }
+  function deleteBookingServer(id) { try { if (isLive() && id) httpJson('DELETE', API_BASE + '/bookings/' + enc(id)).then(function () { }, function () { }); } catch (e) { } }
   function toast(m) {
     try { if (window.JB_CH3_MESSENGER && typeof JB_CH3_MESSENGER.toast === 'function') { JB_CH3_MESSENGER.toast(m); return; } } catch (e0) { }
     try { if (typeof window.v215Toast === 'function') { window.v215Toast(m); return; } } catch (e1) { }
@@ -874,10 +878,12 @@
     var f = O.form || {};
     var newN = countNewBookings();
     var h = (OWNER_SECTOR.authed ? sectorBarHtml('owner') : '') + headHtml('오너 모드 · ' + (f.name || '내 가게'), 'closeOwner');
-    h += '<div class="v381OwnerBar"><button type="button" class="v381BtnSm" id="v381OwnerPreviewBtn" data-v381-act="ownerPreview">유저 화면으로 미리 보기</button></div>';
+    h += '<div class="v381OwnerBar"><button type="button" class="v381BtnSm" id="v381OwnerPreviewBtn" data-v381-act="ownerPreview">유저 화면으로 미리 보기</button>'
+      + '<button type="button" class="v381BtnSm" id="v389OpenWinBtn" data-v389="openwin">예약 현황 창 열기<span class="v389OwnerTabBadge" id="v389OpenWinBadge"></span></button></div>';
     h += '<div class="v381OwnerCard"><div class="v381ShopTop"><b>' + esc(f.name || '내 가게') + '</b><span class="v381Tier">' + (f.status === 'active' ? '영업 중' : esc(f.status || '')) + '</span></div>'
       + '<small>' + esc(CATLAB[f.category] || '마사지 · 스파 · 네일') + (f.region ? ' · ' + esc(f.region) : '') + ' · 섹션 ' + (f.sections ? f.sections.length : 0) + '개 · 사진 ' + (f.photos ? f.photos.length : 0) + '장</small></div>';
-    h += '<div class="v381Tabs">' + tabBtn('basic', '기본 정보') + tabBtn('sections', '섹션 · 품목') + tabBtn('schedule', '시간표') + tabBtn('inbox', '예약' + (newN ? ' · 새 ' + newN : '')) + '</div>';
+    h += '<div class="v381Tabs">' + tabBtn('basic', '기본 정보') + tabBtn('sections', '섹션 · 품목') + tabBtn('schedule', '시간표')
+      + '<button type="button" class="v381Tab' + (O.tab === 'inbox' ? ' on' : '') + '" data-v381-act="ownerTab" data-tab="inbox"><span class="v389OwnerTabTxt">예약 현황</span><span class="v389OwnerTabBadge" id="v389OwnerTabBadge"></span></button></div>';
     h += '<div class="v381Note' + (O.noteKind === 'err' ? ' err' : '') + '" id="v381OwnerNote"' + (O.note ? '' : ' hidden') + '>' + esc(O.note || '') + '</div>';
     var body = O.tab === 'sections' ? renderOwnerSectionsHtml() : (O.tab === 'schedule' ? renderOwnerScheduleHtml() : (O.tab === 'inbox' ? renderOwnerInboxHtml() : renderOwnerBasicHtml()));
     h += '<div id="v381OwnerBody">' + body + '</div>';
@@ -1501,13 +1507,18 @@
     return h;
   }
   function findOwnerBooking(id) { for (var i = 0; i < O.bookings.length; i++) if (O.bookings[i].bookingId === id) return O.bookings[i]; return null; }
-  function ownerBkAct(id, act) {
+  function ownerBkAct(id, act, skipConfirm, rejectMsg) {
     if (!id) return;
+    /* v389 66-5: [승낙]/[거절] 클릭 → 2단계 확인 모달(취소 시 아무 변화 없음) → 확인 버튼을 눌렀을 때만 API 실행 */
+    if (!skipConfirm && (act === 'accept' || act === 'reject') && window.jb389OwnerWin && typeof window.jb389OwnerWin.confirmAction === 'function') {
+      if (act === 'accept') { window.jb389OwnerWin.confirmAction(id, 'accept', function () { ownerBkAct(id, 'accept', true); }); return; }
+      window.jb389OwnerWin.confirmAction(id, 'reject', function (msg) { ownerBkAct(id, 'reject', true, msg || ''); }); return;
+    }
     if (act === 'suggest') { O.counterId = id; O.rejectId = ''; renderOwner(); return; }
-    if (act === 'reject') { O.rejectId = id; O.counterId = ''; renderOwner(); return; }
+    if (act === 'reject' && !skipConfirm) { O.rejectId = id; O.counterId = ''; renderOwner(); return; }
     if (act === 'chat') { var cb = findOwnerBooking(id); if (cb && cb.roomId) openRoom(cb.roomId); else toast('예약 대화 방을 찾을 수 없어요'); return; }
     if (O.counterBusy) return; O.counterBusy = true;
-    bookingAction(id, act, {}).then(function (r) {
+    bookingAction(id, act, (act === 'reject' && rejectMsg) ? { message: String(rejectMsg).slice(0, 200) } : {}).then(function (r) {
       O.counterBusy = false;
       if (r && r.ok) {
         var lab = act === 'accept' ? '예약을 승낙했어요 · 확정 카드를 보냈어요' : (act === 'cancel' ? '예약을 취소했어요' : (act === 'complete' ? '방문 완료로 표시했어요' : '처리했어요'));
@@ -1579,7 +1590,13 @@
     syncOwnerDom();
     O.tab = (tab === 'sections' || tab === 'schedule' || tab === 'inbox') ? tab : 'basic';
     O.counterId = ''; O.rejectId = ''; O.note = ''; O.noteKind = 'ok';
-    if (O.tab === 'inbox') { renderOwner(); loadOwnerBookings(); return; }
+    if (O.tab === 'inbox') {
+      /* v389 66-4·5: 오너 「예약 현황」 탭 → 별도 전용 화면(예약 현황 윈도우 최대화)으로 분리 표시 */
+      if (window.jb389OwnerWin && typeof window.jb389OwnerWin.openFull === 'function') {
+        try { O.tab = 'basic'; closeOverlay('v381OwnerModal'); window.jb389OwnerWin.openFull(); return; } catch (eOW) { }
+      }
+      renderOwner(); loadOwnerBookings(); return;
+    }
     if (O.tab === 'schedule') {
       if (!O.calDays) { renderOwner(); ownerLoadCal(); return; }
     }
@@ -1605,7 +1622,7 @@
     return {
       view: 'shops', preview: false, city: '', cat: 'all', shops: null, loading: false, showMap: false,
       shop: null, sectionId: '', date: '', days: null, calMonth: '', schedLoading: false, time: '', party: 2, itemId: '', note: '',
-      mine: null, msg: '', msgKind: 'ok', err: '', busy: false,
+      mine: null, msg: '', msgKind: 'ok', err: '', busy: false, delAsk: '',
       /* v386: 클룩 스타일 홈·상세 */
       sortBy: 'rec', photoIdx: 0, detailTab: 'options', calOpen: false, descOpen: false, acc: {}
     };
@@ -1896,10 +1913,13 @@
   function uMineHtml(S) {
     var h = '<div class="v381MineHead"><button type="button" class="v381BtnXs" data-v381-bk="backShops">← 업체 목록</button><b>내 예약</b><button type="button" class="v381BtnXs" data-v381-bk="refreshMine" style="margin-left:auto">새로고침</button></div>';
     if (S.mine === null) return h + '<div class="v381Empty">예약을 불러오는 중…</div>';
-    if (!S.mine.length) return h + '<div class="v381Empty">아직 예약이 없어요</div>';
+    /* v389 66-6: 삭제한(숨긴) 예약은 내 예약 목록에서 뺀다 */
+    var hidM = hiddenBookingMap();
+    var mineShow = []; for (var mi = 0; mi < S.mine.length; mi++) { if (S.mine[mi] && !hidM[String(S.mine[mi].bookingId)]) mineShow.push(S.mine[mi]); }
+    if (!mineShow.length) return h + '<div class="v381Empty">아직 예약이 없어요</div>';
     h += '<div class="v381MineList" id="v381BkMineList">';
-    for (var i = 0; i < S.mine.length; i++) {
-      var b = S.mine[i];
+    for (var i = 0; i < mineShow.length; i++) {
+      var b = mineShow[i];
       h += '<div class="v381MineItem" data-bk="' + esc(b.bookingId) + '">'
         + '<div class="v381BkTop"><b>' + esc(b.shopName || '') + '</b><span class="v381Status st-' + esc(b.status) + '">' + esc(STATUS_LAB[b.status] || b.status) + '</span></div>'
         + '<div class="v381BkNote">' + (b.bookingNo ? esc(b.bookingNo) + ' · ' : '') + esc(b.date) + ' ' + esc(b.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + ' · ' + esc(String(b.partySize)) + '명</div>'
@@ -1913,7 +1933,11 @@
       h += '<div class="v381RowBtns">'
         + (b.roomId ? '<button type="button" class="v381BtnSm msg" data-v381-bk="openRoom" data-room="' + esc(b.roomId) + '">' + (b.status === 'approved' ? '확정 카드 · 1:1 대화' : '1:1 예약 대화') + '</button>' : '')
         + (['requested', 'counter_proposed', 'approved'].indexOf(b.status) >= 0 ? '<button type="button" class="v381BtnSm rej" data-v381-bk="uCancel" data-id="' + esc(b.bookingId) + '">예약 취소</button>' : '')
-        + '</div></div>';
+        /* v389 66-6: 거절됨/취소됨/완료됨 카드 삭제 버튼 */
+        + (['rejected', 'cancelled', 'completed'].indexOf(b.status) >= 0 ? '<button type="button" class="v381BtnSm v389MineDel" data-v381-bk="uDelAsk" data-id="' + esc(b.bookingId) + '">삭제</button>' : '')
+        + '</div>'
+        + (S.delAsk === b.bookingId ? '<div class="v389DelBox" id="v389DelBox"><span class="v389DelTxt">이 예약을 목록에서 삭제할까요?</span><div class="v381RowBtns"><button type="button" class="v381BtnSm rej" data-v381-bk="uDelYes" data-id="' + esc(b.bookingId) + '">삭제</button><button type="button" class="v381BtnSm" data-v381-bk="uDelNo">취소</button></div></div>' : '')
+        + '</div>';
     }
     h += '</div>';
     return h;
@@ -2248,6 +2272,16 @@
     if (act === 'mine') { syncUInputs(S); S.view = 'mine'; S.msg = ''; S.err = ''; S.msgKind = 'ok'; uPaint(S); uLoadMine(S); return; }
     if (act === 'refreshMine') { uLoadMine(S); return; }
     if (act === 'uCancel') { uCancelBooking(S, String(node.getAttribute('data-id') || '')); return; }
+    /* v389 66-6: 내 예약 — 종료된 예약 삭제(확인 후 숨김 목록 저장 + 서버 DELETE 시도) */
+    if (act === 'uDelAsk') { syncUInputs(S); S.delAsk = String(node.getAttribute('data-id') || ''); uPaint(S); return; }
+    if (act === 'uDelNo') { S.delAsk = ''; uPaint(S); return; }
+    if (act === 'uDelYes') {
+      var did = String(node.getAttribute('data-id') || '');
+      hideBookingLocal(did); deleteBookingServer(did);
+      S.delAsk = ''; S.msg = '예약을 목록에서 삭제했어요'; S.msgKind = 'ok';
+      if (S.mine) { var left = []; for (var di = 0; di < S.mine.length; di++) if (String(S.mine[di].bookingId) !== did) left.push(S.mine[di]); S.mine = left; }
+      toast('예약을 목록에서 삭제했어요'); uPaint(S); return;
+    }
     if (act === 'openRoom') { var rid = String(node.getAttribute('data-room') || ''); if (rid) openRoom(rid); return; }
   }
 
@@ -2741,6 +2775,13 @@
         '.v381RowBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}.v381RowBtns .v381BtnSm{min-height:32px;font-size:11.5px}' +
         '.v381MineHead{display:flex;align-items:center;gap:8px;font-size:13.5px}' +
         '.v381MineItem{border:1.5px solid rgba(128,128,128,.28);border-radius:13px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}' +
+        /* v389 66-6: 내 예약 종료 카드 삭제 버튼·확인 상자 (하단 예약 탭 PREMIUM 숨김도 함께) */
+        '.v389MineDel{border-color:#DC2626 !important;color:#991B1B !important}' +
+        '.v389DelBox{margin-top:6px;padding:8px 9px;border-radius:11px;border:1.5px dashed #DC2626;display:flex;flex-direction:column;gap:6px}' +
+        '.v389DelTxt{font-size:12px;font-weight:900;color:#991B1B}' +
+        'html[data-theme="dark"] .v389MineDel{color:#FCA5A5 !important}' +
+        'html[data-theme="dark"] .v389DelTxt{color:#FCA5A5}' +
+        '#ch3Tabs5 .ch3-tabAuto .ch3-tabprem{display:none !important}' +
         /* 예약 대화 방 */
         '.v381RoomSummary{border:1.5px solid rgba(128,128,128,.3);border-radius:13px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;margin-bottom:8px}' +
         '.v381RoomMsgs{border:1.5px solid rgba(128,128,128,.2);border-radius:14px;padding:8px;max-height:44dvh;overflow-y:auto;display:flex;flex-direction:column;gap:7px;background:rgba(128,128,128,.05);margin-bottom:8px}' +
@@ -2934,8 +2975,8 @@
     try {
       var lab = qs('#ch3Tabs5 .ch3-tabAuto .ch3-tablab'); if (lab && lab.textContent !== '예약') lab.textContent = '예약';
       var btn = qs('#ch3Tabs5 .ch3-tabAuto'); if (btn) { btn.setAttribute('aria-label', '예약'); }
-      /* v385 35번: 자동 예약 탭 · 여행자 커뮤니티 자동 예약 아이콘에 PREMIUM 금색 배지 강조 */
-      var prem = qs('#ch3Tabs5 .ch3-tabAuto .ch3-tabprem'); if (prem && prem.textContent !== 'PREMIUM') prem.textContent = 'PREMIUM';
+      /* v389 66-3: 하단 예약 탭 아이콘의 PREMIUM 라벨 제거 (자동 예약 FAB·커뮤니티 아이콘만 프리미엄 표시 유지) */
+      var prem = qs('#ch3Tabs5 .ch3-tabAuto .ch3-tabprem'); if (prem && prem.parentNode) prem.parentNode.removeChild(prem);
       var cp = qs('#v276IcoAutoReserve .v366commPrem'); if (cp && cp.textContent !== 'PREMIUM') cp.textContent = 'PREMIUM';
       var cLab = el('v276LabAuto'); if (cLab && cLab.textContent !== '예약') cLab.textContent = '예약';
     } catch (e0) { }

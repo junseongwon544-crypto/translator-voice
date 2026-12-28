@@ -61,6 +61,7 @@
     pinAlready: { ko: '이미 홈 화면에 바로가기가 있어요', en: 'A shortcut is already on your home screen', ja: 'ホーム画面にすでにショートカットがあります', zh: '主屏幕上已经有快捷方式了', th: 'มีทางลัดอยู่บนหน้าจอหลักแล้ว', vi: 'Đã có lối tắt trên màn hình chính', es: 'Ya hay un acceso directo en tu pantalla de inicio' },
     pinUnavailable: { ko: '앱 설치 후 홈 화면에 BeeChat 바로가기를 추가할 수 있어요', en: 'After installing the app, you can add a BeeChat shortcut to your home screen', ja: 'アプリをインストールすると、ホーム画面に BeeChat ショートカットを追加できます', zh: '安装应用后，即可将 BeeChat 快捷方式添加到主屏幕', th: 'หลังติดตั้งแอป คุณสามารถเพิ่มทางลัด BeeChat ไปที่หน้าจอหลักได้', vi: 'Sau khi cài ứng dụng, bạn có thể thêm lối tắt BeeChat vào màn hình chính', es: 'Después de instalar la app, puedes añadir un acceso directo de BeeChat a la pantalla de inicio' },
     tabFriends: { ko: '친구', en: 'Friends', ja: '友だち', zh: '好友', th: 'เพื่อน', vi: 'Bạn bè', es: 'Amigos' },
+    toastFriendListUpdated: { ko: '친구 목록이 업데이트됐어요', en: 'Friend list updated', ja: '友だちリストを更新しました', zh: '好友列表已更新', th: 'อัปเดตรายชื่อเพื่อนแล้ว', vi: 'Đã cập nhật danh sách bạn bè', es: 'Lista de amigos actualizada' },
     tabChats: { ko: '채팅', en: 'Chats', ja: 'チャット', zh: '聊天', th: 'แชท', vi: 'Trò chuyện', es: 'Chats' },
     tabRequests: { ko: '요청', en: 'Requests', ja: 'リクエスト', zh: '请求', th: 'คำขอ', vi: 'Yêu cầu', es: 'Solicitudes' },
     tabGroups: { ko: '단체방', en: 'Groups', ja: 'グループ', zh: '群聊', th: 'กลุ่ม', vi: 'Nhóm', es: 'Grupos' },
@@ -1595,9 +1596,37 @@
     return html;
   }
 
+  /* v389 66-13: 단체방 기본 3인 아이콘 대신 방장(owner/host/creator) 프로필 사진 아바타 — 사진도 없을 때만 기본 아이콘 폴백 */
+  function groupAvatarHtml(r) {
+    try {
+      if (!r) return '<span class="ch3-av ch3-av-group">' + svgIcon('groups') + '</span>';
+      var kindBase = 'ch3-av ch3-av-group';
+      /* ① 방 커스텀 이미지 */
+      var cust = r.groupAvatar || r.roomAvatar || r.avatarImage || r.image || '';
+      if (cust && typeof cust === 'string') return '<span class="' + kindBase + ' ch3-av-photo"><img src="' + esc(cust) + '" alt=""></span>';
+      if (r.avatar && typeof r.avatar === 'object') { if (r.avatar.type === 'photo' && r.avatar.fileId) return avatarHtml(r.avatar, r.name, 'ch3-av-group'); }
+      else if (r.avatar && typeof r.avatar === 'string' && /^(https?:|data:|\/|modules\/)/.test(r.avatar)) return '<span class="' + kindBase + ' ch3-av-photo"><img src="' + esc(r.avatar) + '" alt=""></span>';
+      /* ② 방장(owner/host/creator) 프로필 */
+      var cands = [r.ownerProfile, r.hostProfile, r.creatorProfile, r.ownerObj, (r.owner && typeof r.owner === 'object' ? r.owner : null), r.host, r.creator];
+      var host = null;
+      for (var i = 0; i < cands.length; i++) { var c = cands[i]; if (c && typeof c === 'object' && (c.avatar || c.photo || c.avatarUrl)) { host = c; break; } }
+      if (host && !host.avatar && host.photo) host = { avatar: host.photo, photo: host.photo };
+      var huid = String(r.ownerUid || r.hostUid || r.creatorUid || (typeof r.owner === 'string' ? r.owner : (r.owner && r.owner.userId) || '') || r.ownerId || r.createdBy || r.hostUid || '');
+      if (!host && huid) { try { host = findProfile(huid); } catch (eF0) { host = null; } }
+      if (!host && huid && huid === 'me' && state.profile) host = state.profile;
+      if (host) {
+        if (host.avatar && typeof host.avatar === 'object' && host.avatar.type === 'photo' && host.avatar.fileId) return avatarHtml(host.avatar, r.name || '', 'ch3-av-group');
+        if (host.avatar && typeof host.avatar === 'object' && host.avatar.type === 'character') return avatarHtml(host.avatar, r.name || '', 'ch3-av-group');
+        var ps = (typeof host.avatar === 'string' && host.avatar) ? host.avatar : ((typeof host.avatarUrl === 'string' && host.avatarUrl) ? host.avatarUrl : ((typeof host.photo === 'string' && host.photo) ? host.photo : ''));
+        if (ps) return '<span class="' + kindBase + ' ch3-av-photo"><img src="' + esc(ps) + '" alt=""></span>';
+      }
+    } catch (eG) { }
+    return '<span class="ch3-av ch3-av-group">' + svgIcon('groups') + '</span>';
+  }
+
   /* v345 🤝 단체방 방 카드 — 채팅 탭(1:1)과 단체방 탭이 같은 카드 모양을 쓴다 (아이콘은 단색 SVG) */
   function roomRowHtml(r) {
-    var av = r.type === 'group' ? '<span class="ch3-av ch3-av-group">' + svgIcon('groups') + '</span>' : avatarHtml(r.avatar || (r.peer && r.peer.avatar), r.name, '');
+    var av = r.type === 'group' ? groupAvatarHtml(r) : avatarHtml(r.avatar || (r.peer && r.peer.avatar), r.name, '');
     var preview = r.lastMessage ? r.lastMessage.preview : '';
     if (r.state === 'request' && r.outgoingRequest) preview = '[' + t('outgoingRequest') + '] ' + preview;
     var time = fmtTime(r.lastAt);
@@ -2201,7 +2230,8 @@
   function stopListPoll() {
     if (listPollTimer) { try { clearInterval(listPollTimer); } catch (e) {} listPollTimer = 0; }
     if (reqPollTimer) { try { clearInterval(reqPollTimer); } catch (e) {} reqPollTimer = 0; }
-    listPollBusy = false; reqPollBusy = false;
+    if (friendsPollTimer) { try { clearInterval(friendsPollTimer); } catch (eF) {} friendsPollTimer = 0; }
+    listPollBusy = false; reqPollBusy = false; friendsPollBusy = false;
   }
   function syncPolls() {
     stopRoomPoll(); stopListPoll();
@@ -2212,6 +2242,8 @@
     }
     if (state.view === 'tabs') {
       listPollTimer = setInterval(function () { pollListOnce(); }, POLL_LIST_MS);
+      /* v389 66-15: BeeChat 이 열려 있는 동안 15초마다 가벼운 친구 목록 폴링(바뀔 때만 재렌더) */
+      friendsPollTimer = setInterval(function () { pollFriendsOnce(); }, FRIENDS_POLL_MS);
       if (state.tab === 'friends') reqPollTimer = setInterval(function () { pollReqOnce(); }, POLL_REQ_MS);
       return true;
     }
@@ -2457,6 +2489,8 @@
     stopRoomPoll(); stopListPoll();
     state.tab = tab; state.view = 'tabs'; state.roomId = null; state.room = null; state.messages = [];
     await refreshRooms();
+    /* v389 66-15: 친구 탭 진입/복귀 시 서버 친구 목록 강제 동기화 */
+    if (tab === 'friends') { try { await syncFriendsNow({ force: true }); } catch (eFS) { } }
     try { v369SeenUnread = unreadSnapshot(); } catch (eU2) {}
     render();
     try { syncPolls(); } catch (ePoll3) {}
@@ -2859,16 +2893,57 @@
   async function acceptFriendAction(uid) {
     try {
       var res = await api().acceptFriend(uid);
-      if (res && res.ok) { toast(t('toastFriendAccepted')); await loadAll(); render(); }
+      if (res && res.ok) {
+        toast(t('toastFriendAccepted'));
+        await loadAll();
+        /* v389 66-15: 수락 직후 서버 친구 목록을 즉시 강제 동기화 + 재렌더(양쪽 폰 반영) */
+        try { await syncFriendsNow({ force: true, quiet: true }); } catch (eF) { }
+        render();
+      }
       else toast(errMsg(res));
     } catch (e) { toast(errMsg(e)); }
   }
   async function declineFriendAction(uid) {
     try {
       var res = await api().declineFriend(uid);
-      if (res && res.ok) { toast(t('toastFriendDeclined')); await loadAll(); render(); }
+      if (res && res.ok) { toast(t('toastFriendDeclined')); await loadAll(); try { await syncFriendsNow({ force: true, quiet: true }); } catch (eF) { } render(); }
       else toast(errMsg(res));
     } catch (e) { toast(errMsg(e)); }
+  }
+  /* v389 66-15: 친구 목록 즉시 동기화 — [수락]/[거절]/[친구 요청] 직후 · 친구 탭 진입/복귀 · visibilitychange · 15초 가벼운 폴링(바뀔 때만 재렌더) */
+  var FRIENDS_POLL_MS = 15000, friendsPollTimer = 0, friendsPollBusy = false, friendsSyncBusy = false;
+  function friendsSigNow(list) {
+    try { return JSON.stringify((list || []).map(function (f) { return [String((f && f.userId) || ''), String((f && f.nickname) || ''), String((f && f.country) || '')]; })); } catch (e) { return ''; }
+  }
+  async function syncFriendsNow(opts) {
+    if (isMock()) return false;
+    if (friendsSyncBusy) return false;
+    friendsSyncBusy = true;
+    try {
+      var a = api();
+      var before = friendsSigNow(state.friends);
+      var res = await Promise.all([a.getFriends(), a.getFriendRequests()]);
+      var f = (res[0] && res[0].items) || [];
+      var r = (res[1] && res[1].items) || [];
+      var changed = (friendsSigNow(f) !== before);
+      state.friends = f; state.requests = r;
+      for (var i = 0; i < f.length; i++) if (f[i] && f[i].userId) state.profileCache[f[i].userId] = f[i];
+      for (var j = 0; j < r.length; j++) { var pr = (r[j] && r[j].profile) ? r[j].profile : r[j]; if (pr && pr.userId) state.profileCache[pr.userId] = (r[j] && r[j].profile) ? r[j].profile : r[j]; }
+      try { saveCache(); } catch (eC) { }
+      if (changed || (opts && opts.force)) {
+        try { render(); } catch (eR) { }
+        if (changed && opts && opts.quiet) { try { toast(t('toastFriendListUpdated')); } catch (eT) { } }
+      }
+      return changed;
+    } catch (e) { return false; }
+    finally { friendsSyncBusy = false; }
+  }
+  async function pollFriendsOnce() {
+    if (friendsPollBusy || !canPollNow() || state.view !== 'tabs') return false;
+    friendsPollBusy = true;
+    try { return await syncFriendsNow({ quiet: true }); }
+    catch (e) { return false; }
+    finally { friendsPollBusy = false; }
   }
   function loadNotifyMode() {
     var v = '';
@@ -3216,7 +3291,7 @@
     try {
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) { stopRoomPoll(); stopListPoll(); }
-        else if (state.open) { syncPolls(); }
+        else if (state.open) { syncPolls(); try { syncFriendsNow({ force: true, quiet: true }); } catch (eFV) { } }
       });
     } catch (eVis) {}
     if (deepLinkWantsMessenger()) openApp(deepLinkOpts());
@@ -3284,6 +3359,8 @@
     /* v384 ①: 받은 친구 요청 화면(modules/v384-beechat.js)에서 수락·거절 */
     acceptFriend: acceptFriendAction,
     declineFriend: declineFriendAction,
+    /* v389 66-15: 친구 목록 강제 동기화·폴링 */
+    v389: { syncFriendsNow: syncFriendsNow, pollFriendsOnce: pollFriendsOnce, FRIENDS_POLL_MS: FRIENDS_POLL_MS },
     /* v379 ⑨⑩: 읽음 폴링·현재 방 알림 차단 검증용 */
     v379: { roomReadSig: roomReadSig, viewingRoomNow: viewingRoomNow, notifyIncoming: notifyIncoming },
     addStrings: function (o) { try { for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) T[k] = o[k]; } catch (e) { } return true; },

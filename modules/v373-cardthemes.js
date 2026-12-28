@@ -1297,7 +1297,14 @@
       var st = stt.getAttribute('data-v347-air-state');
       if(st === 'got' && !SLIDE.shown){
         var c = slideCardFromPull(window.__v373LastPull);
-        if(c && (Date.now() - (SLIDE.shownAt || 0) > 1500)) showSlideDown(c);
+        if(c && (Date.now() - (SLIDE.shownAt || 0) > 1500)){
+          /* v389 추가확정4: QR 탭 밀어 보내기(kind:'qr') 수신 → 명함 슬라이드 대신 「친구 QR 도착 · [친구 추가]」 팝업(친구 추가 최우선) */
+          var topA = window.__v373LastPull || {}; var kdA = String((c && c.kind) || topA.kind || '');
+          if(kdA === 'qr' && window.jb389QrArrive && typeof window.jb389QrArrive.show === 'function'){
+            if(window.jb389QrArrive.show(c, topA)){ SLIDE.shown = true; SLIDE.shownAt = Date.now(); return; }
+          }
+          showSlideDown(c);
+        }
       }
     }catch(e){}
   }
