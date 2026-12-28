@@ -1316,13 +1316,19 @@
     }catch(e){ return false; }
   }
   function cardToText(d){
+    d = d || {};
     var th = sanitize((d && d.theme) || myTheme());
     var lines = [];
     var nm = [d.name, d.company, d.title].filter(Boolean).join(' · ');
     lines.push('🪪 ' + (nm || t('tabMine')) + ' [' + th.icon + ' ' + th.name + ']');
     if(d.tagline) lines.push(d.tagline);
-    if(d.phone) lines.push('☎ ' + d.phone);
-    if(d.email) lines.push('✉ ' + d.email);
+    /* v386: myCardData 의 contacts(공개 연락처)에서 전화·이메일을 뽑아 명함 글에 빠짐없이 담는다 */
+    var cs = Array.isArray(d.contacts) ? d.contacts : [];
+    function pickC(kind){ for(var i = 0; i < cs.length; i++){ var c = cs[i] || {}; if(String(c.type || c.kind || '').toLowerCase() === kind) return String(c.value || ''); } return ''; }
+    var phone = d.phone || pickC('phone');
+    var email = d.email || pickC('email');
+    if(phone) lines.push('☎ ' + phone);
+    if(email) lines.push('✉ ' + email);
     if(d.address) lines.push('📍 ' + d.address);
     if(d.kakao) lines.push('Kakao ' + d.kakao);
     if(d.line) lines.push('LINE ' + d.line);
@@ -1333,9 +1339,15 @@
   }
   function sendMyCardToRoom(){
     var d = myCardData(); d.company = d.company || ''; d.tagline = d.tagline || '';
+    var txt = cardToText(d);
     try{ if(window.JB_CH3_MESSENGER && JB_CH3_MESSENGER.closeSheet) JB_CH3_MESSENGER.closeSheet(); }catch(e){}
-    var ok = roomSendText(cardToText(d));
-    if(ok) toast(t('chatSent'));
+    var ok = roomSendText(txt);
+    if(!ok){
+      /* v386: 시트가 닫히며 다시 그려진 직후에도 실패하지 않게 한 프레임 뒤 한 번 더 시도 */
+      setTimeout(function(){ try{ if(roomSendText(txt)) toast(t('chatSent')); }catch(e0){} }, 60);
+      return false;
+    }
+    toast(t('chatSent'));
     return ok;
   }
   function openWalletPickForRoom(){

@@ -706,3 +706,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v386-loader — index.html 스크립트 줄을 늘리지 않고 v386 모듈을 순서대로 불러온다 (async=false 로 순서 보장) ====
+   · v386-booking-ui.js : 예약 홈(클룩 스타일 · 글씨 카테고리 탭 · 최근 본 가게 · 2열 카드) · 가게 상세(풀와이드 슬라이더 · 섹션 탭 · 옵션 카드 · 하단 고정 CTA · 가게 디지털 명함)
+   · v386-editor.js     : 오너 모드 가게 소개글 — 네이버 스마트에디터 스타일 전체 화면 편집기(#v386EditorModal) */
+(function v386Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v386-booking-ui.js', 'v386-editor.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v386-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
