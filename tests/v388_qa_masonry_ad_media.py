@@ -26,7 +26,8 @@ LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 BASE_COMMIT = '1e5dd4462098f0ec0e3e5c8ed9dd1de656317149'   # origin/wip-v387
-MAIN_SHA = '8816a9d273f3e31dc88e9f7811593aa7c8b7c9dd'     # origin/main (v386 머지 기준 · 무변경)
+MAIN_SHAS = ['8816a9d273f3e31dc88e9f7811593aa7c8b7c9dd',   # v386 머지 기준
+             'de922755807085f670104af4704b1180ff6306ef']   # v387 머지(1e5dd44) + v387 QA 갱신 기준
 
 PASS = 0; FAIL = 0; FAILED = []
 def check(name, cond, detail=''):
@@ -112,8 +113,8 @@ check('⓪-9 links.html 무변경 — git diff %s links.html 0줄 · 101~108 8�
       and 'jPPXvZvgYK' in LINKS and 'jPQxL4FpHE' in LINKS, (d.stdout, d2.stdout))
 om = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'origin/main'], capture_output=True, text=True, timeout=20).stdout.strip()
 br = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()
-check('⓪-10 origin/main SHA 무변경 = 8816a9d2 (v386 머지 기준) · 작업 브랜치 wip-v388 · 기준 %s' % BASE_COMMIT[:8],
-      om == MAIN_SHA and br == 'wip-v388', (om, br))
+check('⓪-10 origin/main 무변경(8816a9d2 또는 v387 머지 de922755) · 작업 브랜치 wip-v388 · 기준 %s' % BASE_COMMIT[:8],
+      om in MAIN_SHAS and br == 'wip-v388', (om, br))
 # 59 정적
 check('⓪-11 59번 정적 — #v381PhotoInput multiple · handlePhotoFiles 최대 5장 토스트 · 순차 압축(next/idx) · MainActivity 다중(capture=clipData) + v388 startMediaPicker(image/gif·video/mp4 · EXTRA_ALLOW_MULTIPLE)',
       '<input type="file" id="v381PhotoInput" accept="image/*" multiple hidden>' in V381
