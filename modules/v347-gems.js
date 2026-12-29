@@ -793,3 +793,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v393-loader — index.html 스크립트 줄을 늘리지 않고 v393 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v393-booking.js : 74번 묶음 — 지점 탭 바 · 하단 2버튼 · 안내 3버튼/택시 시트 · 영업 상태 2종/이날 휴무
+                         · 시간표 시간 잘림 수정 · 손님 명함 팝업 · 예약 대화방 BeeChat 스타일 */
+(function v393Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v393-booking.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v393-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

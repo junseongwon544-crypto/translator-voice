@@ -101,17 +101,55 @@
         }, function () { clearTimeout(tm); fin(null); });
     } catch (e1) { clearTimeout(tm); fin(null); }
   }
-  /* 링크/주소에서 우선 텍스트로 좌표를 뽑고, 없으면 주소만 있을 때 온라인 검색을 시도한다 */
+  /* v393 74번-3: maps.app.goo.gl 같은 단축 링크 — 브라우저 fetch 리다이렉트 가능 범위에서 최종 URL 의 좌표를 읽는다. CORS 등으로 막히면 null */
+  function isShortMapLink(text) {
+    return /(maps\.app\.goo\.gl|goo\.gl\/maps|goo\.gl\/[A-Za-z0-9_-]+\/maps|g\.co\/kgs)/i.test(String(text || ''));
+  }
+  function expandShortMapLink(url, cb) {
+    var s = String(url || '').trim();
+    var done = false;
+    function fin(v) { if (done) return; done = true; try { cb(v || null); } catch (e0) { } }
+    if (!s || !isShortMapLink(s) || typeof fetch !== 'function') { fin(null); return null; }
+    var tm = setTimeout(function () { fin(null); }, 2500);
+    try {
+      fetch(s, { method: 'GET', redirect: 'follow' }).then(function (res) {
+        var finalUrl = (res && res.url) ? String(res.url) : '';
+        if (finalUrl) {
+          var c1 = parseCoordsFromText(finalUrl);
+          if (c1) { clearTimeout(tm); fin(c1); return; }
+          /* 최종 URL 에 좌표가 없으면 HTML 본문에서라도 @lat,lng / !3d!4d 를 찾아 본다 */
+          if (res && typeof res.text === 'function') {
+            return res.text().then(function (tx) {
+              clearTimeout(tm);
+              var c2 = parseCoordsFromText(String(tx || '').slice(0, 200000));
+              fin(c2);
+            }, function () { clearTimeout(tm); fin(null); });
+          }
+        }
+        clearTimeout(tm); fin(null);
+      }, function () { clearTimeout(tm); fin(null); });
+    } catch (e1) { clearTimeout(tm); fin(null); }
+    return null;
+  }
+  /* 링크/주소에서 우선 텍스트로 좌표를 뽑고, 단축 링크는 fetch 확장을 시도한 뒤, 없으면 주소만 있을 때 온라인 검색을 시도한다 */
   function extractLocation(text, address, cb) {
     var c = parseCoordsFromText(text);
     if (c) { try { cb(c, true); } catch (e0) { } return c; }
-    if (address) {
-      geocodeAddress(address, function (g) {
-        try { cb(g ? { lat: g.lat, lng: g.lng, source: 'geocode' } : null, false); } catch (e1) { }
+    var tryAddr = function () {
+      if (address) {
+        geocodeAddress(address, function (g) {
+          try { cb(g ? { lat: g.lat, lng: g.lng, source: 'geocode' } : null, false); } catch (e1) { }
+        });
+      } else { try { cb(null, true); } catch (e2) { } }
+    };
+    if (isShortMapLink(text)) {
+      expandShortMapLink(text, function (sc) {
+        if (sc) { try { cb({ lat: sc.lat, lng: sc.lng, source: 'shortlink' }, true); } catch (e3) { } }
+        else tryAddr();
       });
       return null;
     }
-    try { cb(null, true); } catch (e2) { }
+    tryAddr();
     return null;
   }
 
@@ -404,6 +442,9 @@
     if (!out.promoVideo && lc.promoVideo) out.promoVideo = lc.promoVideo;
     if (!out.promoVideoLink && lc.promoVideoLink) out.promoVideoLink = lc.promoVideoLink;
     if (!out.promoVideoKind && lc.promoVideoKind) out.promoVideoKind = lc.promoVideoKind;
+    if (!out.bizStatus && lc.bizStatus) out.bizStatus = lc.bizStatus;
+    if (!out.categoryLabel && lc.categoryLabel) out.categoryLabel = lc.categoryLabel;
+    if ((!Array.isArray(out.closedDates) || !out.closedDates.length) && Array.isArray(lc.closedDates) && lc.closedDates.length) out.closedDates = lc.closedDates;
     out._localFallback = !!(lc && lc.at);
     return out;
   }
@@ -456,6 +497,7 @@
     FONTS: FONTS, SIZES: SIZES, PHOTO_SIZES: PHOTO_SIZES,
     haptic: haptic, savedFeedback: savedFeedback,
     parseCoordsFromText: parseCoordsFromText, looksLikeMapLink: looksLikeMapLink,
+    isShortMapLink: isShortMapLink, expandShortMapLink: expandShortMapLink,
     extractLocation: extractLocation, geocodeAddress: geocodeAddress, validCoord: validCoord,
     recordPrice: recordPrice, seedFromShop: seedFromShop, statsAll: statsAll, statKey: statKey,
     medianOf: medianOf, valuesFor: valuesFor, checkPrice: checkPrice, fairText: fairText,

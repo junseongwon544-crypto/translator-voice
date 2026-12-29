@@ -22,10 +22,20 @@
   var API_BASE = 'https://june-bee-ai.junseongwon544.workers.dev';
   var CONTACT_MSG = '외부 연락처를 적으면 제휴 자격이 박탈될 수 있어요. 앱 안 디지털 명함으로 연락해 주세요.';
   var CATS = [
-    { k: 'all', label: '전체' }, { k: 'massage', label: '마사지 · 스파 · 네일' }, { k: 'tattoo', label: '타투' },
+    { k: 'all', label: '전체' }, { k: 'massage', label: '마사지 · 스파 · 네일' }, { k: 'hotel', label: '호텔 · 숙박' }, { k: 'tattoo', label: '타투' },
     { k: 'food', label: '로컬 맛집' }, { k: 'tour', label: '투어 · 체험' }, { k: 'etc', label: '기타' }
   ];
-  var CATLAB = { massage: '마사지 · 스파 · 네일', tattoo: '타투', food: '로컬 맛집', restaurant: '로컬 맛집', cafe: '카페', tour: '투어 · 체험', beauty: '뷰티', shop: '기타', etc: '기타' };
+  var CATLAB = { massage: '마사지 · 스파 · 네일', hotel: '호텔 · 숙박', tattoo: '타투', food: '로컬 맛집', restaurant: '로컬 맛집', cafe: '카페', tour: '투어 · 체험', beauty: '뷰티', shop: '기타', etc: '기타' };
+  /* v393: 업종 표시 라벨 — 기타(etc)에 사용자가 적은 업종명(categoryLabel)이 있으면 그걸 먼저 보여 준다 */
+  function catLabelOf(s) {
+    if (s == null) return '';
+    if (typeof s === 'string') return CATLAB[s] || s;
+    var lab = String(s.categoryLabel || '').trim();
+    var c = String(s.category || '');
+    if (c === 'etc' && lab) return lab;
+    return CATLAB[c] || lab || c || '';
+  }
+  function cleanCategoryLabel(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 30); }
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   var STATUS_LAB = { requested: '요청됨', approved: '승인됨', counter_proposed: '다른 시간 제안', rejected: '거절됨', cancelled: '취소됨', completed: '완료' };
   var CUR_LIST = ['THB', 'USD', 'KRW', 'VND', 'JPY', 'PHP', 'IDR', 'MYR', 'SGD', 'TWD'];
@@ -198,6 +208,16 @@
     if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
     return httpJson('DELETE', API_BASE + '/owner/shop' + (shopId ? ('?shopId=' + enc(shopId)) : ''), shopId ? { shopId: shopId } : {}).then(unwrapData);
   }
+  /* v393 74번(다중 지점): 새 가게 추가 — POST /owner/shop (워커 v79 가정 · 미지원이면 호출부에서 안내 메시지) */
+  function ownerShopCreate(payload) {
+    if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
+    return httpJson('POST', API_BASE + '/owner/shop', payload || {}).then(function (r) {
+      var u = unwrapData(r);
+      if (u && u.ok && u.shop && typeof u.shop === 'object') return u;
+      if (u && u.ok && u.id && !u.shop) { u.shop = { shopId: u.id, name: (payload && payload.name) || '' }; return u; }
+      return u;
+    });
+  }
   /* v392 68번: 무료 홍보 게시판 (/promo-posts) — 워커 v78 실서버 계약 */
   function promoPostsList(mine) {
     if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
@@ -285,7 +305,7 @@
   function roomMessages(roomId) {
     if (!isLive()) return Promise.resolve({ ok: false, status: 401, error: 'unauthorized' });
     return httpJson('GET', API_BASE + '/booking-rooms/' + enc(roomId) + '/messages').then(function (r) {
-      if (r.ok && r.data && Array.isArray(r.data.messages)) return { ok: true, roomId: roomId, role: r.data.role || '', messages: r.data.messages, booking: r.data.booking || null, shopName: r.data.shopName || '', status: r.data.status || '', closed: !!r.data.closed, readOnly: !!r.data.readOnly, seq: r.data.seq || 0, live: true };
+      if (r.ok && r.data && Array.isArray(r.data.messages)) return { ok: true, roomId: roomId, role: r.data.role || '', messages: r.data.messages, booking: r.data.booking || null, shopName: r.data.shopName || '', shopId: r.data.shopId || '', status: r.data.status || '', closed: !!r.data.closed, readOnly: !!r.data.readOnly, seq: r.data.seq || 0, data: r.data, live: true };
       return r;
     });
   }
@@ -411,26 +431,54 @@
     try { location.href = s; return true; } catch (e3) { }
     return false;
   }
+  /* v393 74번-3: 좌표 검증 · 지도 링크 좌표 추출 · 핀 우선(구글 지도 검색) 링크 */
+  function validLatLng(lat, lng) {
+    lat = Number(lat); lng = Number(lng);
+    if (!isFinite(lat) || !isFinite(lng)) return false;
+    if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return false;
+    if (lat === 0 && lng === 0) return false;
+    return true;
+  }
+  function mapCoordsOf(shop) {
+    if (!shop) return null;
+    var lat = (shop.lat === 0 || shop.lat) ? Number(shop.lat) : NaN, lng = (shop.lng === 0 || shop.lng) ? Number(shop.lng) : NaN;
+    if (validLatLng(lat, lng)) return { lat: lat, lng: lng };
+    try { var bb = B385(); var c = (bb && bb.parseCoordsFromText) ? bb.parseCoordsFromText(shop.mapUrl || '') : null; if (c && validLatLng(c.lat, c.lng)) return { lat: Number(c.lat), lng: Number(c.lng) }; } catch (e0) { }
+    return null;
+  }
+  function mapQueryOf(shop) {
+    var c = mapCoordsOf(shop);
+    if (c) return c.lat + ',' + c.lng;
+    var addr = String((shop && (shop.localAddress || shop.address)) || '').trim();
+    if (addr) return addr;
+    var nm = String((shop && shop.name) || '').trim(), ct = String((shop && (shop.city || shop.region)) || '').trim();
+    return (nm + (ct ? ' ' + ct : '')).trim();
+  }
   function googleMapUrl(shop) {
     if (!shop) return '';
-    if (shop.mapUrl) return String(shop.mapUrl);
-    if (shop.lat != null && shop.lng != null && isFinite(Number(shop.lat)) && isFinite(Number(shop.lng))) {
-      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(Number(shop.lat) + ',' + Number(shop.lng));
-    }
-    var q = (String(shop.name || '') + ' ' + String(shop.localAddress || shop.address || '')).trim();
-    return q ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q)) : '';
+    var q = mapQueryOf(shop);
+    if (!q) return '';
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  }
+  function googleMapDirUrl(shop) {
+    var c = mapCoordsOf(shop);
+    if (!c) return '';
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(c.lat + ',' + c.lng);
   }
   function openMap(shop) {
     if (!shop) return false;
-    var lat = (shop.lat === 0 || shop.lat) ? Number(shop.lat) : NaN, lng = (shop.lng === 0 || shop.lng) ? Number(shop.lng) : NaN;
-    var u = googleMapUrl(shop);
+    var c = mapCoordsOf(shop);
     try {
-      if (window.jb374Map && typeof jb374Map.open === 'function') {
-        /* 좌표가 있으면 3-way 지도(한국=네이버·카카오 / 중국=고덕 / 해외=구글 길찾기) 로 열기 */
-        if (isFinite(lat) && isFinite(lng)) { if (jb374Map.open({ lat: lat, lng: lng, q: shop.name || '' })) return true; }
+      /* 한국·중국 가게(좌표 기준)는 기존 3-way 지도 선택 유지. 해외는 구글 지도 핀 우선(현재 위치만 뜨는 dir_action=navigate 제거) */
+      if (window.jb374Map && typeof jb374Map.open === 'function' && c) {
+        var reg = typeof jb374Map.regionOf === 'function' ? jb374Map.regionOf(c.lat, c.lng) : 'world';
+        if (reg === 'kr' || reg === 'cn') { if (jb374Map.open({ lat: c.lat, lng: c.lng, q: shop.name || '' })) return true; }
       }
     } catch (e0) { }
+    var u = googleMapUrl(shop);
     if (!u) { toast('지도 정보가 없어요'); return false; }
+    var dir = googleMapDirUrl(shop);
+    window.__v393MapLast = { url: u, dir: dir, coords: c, query: mapQueryOf(shop) };
     return openExt(u);
   }
   function taxiUrlGrab(shop) {
@@ -447,6 +495,94 @@
     var u = 'https://bolt.eu/';
     if (lat !== '') u += '?dropoff[latitude]=' + enc(lat) + '&dropoff[longitude]=' + enc(lng) + '&dropoff[address]=' + enc(addr);
     return u;
+  }
+  /* v393 74번-2: 국가별 택시 부르기 — 가게 country 우선, 없으면 city/region 으로 판별 */
+  function shopCountryOf(shop) {
+    var raw = String((shop && (shop.country || shop.countryCode || shop.country_code)) || '').toLowerCase().trim();
+    if (/^(th|tha|thailand)$/.test(raw)) return 'th';
+    if (/^(vn|vnm|vietnam)$/.test(raw)) return 'vn';
+    if (/^(kr|kor|south korea|korea)$/.test(raw)) return 'kr';
+    if (/^(jp|jpn|japan)$/.test(raw)) return 'jp';
+    var t = String((shop && (shop.city || shop.region)) || '').toLowerCase();
+    if (/태국|방콕|파타야|치앙마이|푸켓|bangkok|pattaya|chiang|phuket|thailand/.test(t)) return 'th';
+    if (/베트남|다낭|나트랑|호치민|하노이|vietnam|da ?nang|nha ?trang|hanoi|ho ?chi ?minh|saigon/.test(t)) return 'vn';
+    if (/한국|대한민국|서울|부산|대구|인천|제주|korea|seoul|busan|daegu|incheon|jeju/.test(t)) return 'kr';
+    if (/일본|도쿄|오사카|후쿠오카|교토|삿포로|japan|tokyo|osaka|fukuoka|kyoto|sapporo/.test(t)) return 'jp';
+    return 'etc';
+  }
+  var TAXI_BY_COUNTRY = {
+    th: [['grab', 'Grab'], ['bolt', 'Bolt']],
+    vn: [['grab', 'Grab'], ['xanhsm', 'Xanh SM']],
+    kr: [['kakaot', '카카오 T'], ['uber', 'Uber']],
+    jp: [['go', 'GO'], ['uber', 'Uber']],
+    etc: [['uber', 'Uber']]
+  };
+  function taxiOptionsFor(shop) { var c = shopCountryOf(shop); return { country: c, list: TAXI_BY_COUNTRY[c] || TAXI_BY_COUNTRY.etc }; }
+  function shopHasDest(shop) { if (!shop) return false; if (mapCoordsOf(shop)) return true; return !!String(shop.localAddress || shop.address || '').trim(); }
+  function taxiLinksFor(provider, shop) {
+    var c = mapCoordsOf(shop);
+    var lat = c ? c.lat : '', lng = c ? c.lng : '';
+    var addr = String((shop && (shop.localAddress || shop.address)) || '').trim();
+    var name = String((shop && shop.name) || '').trim();
+    var label = name || addr || '목적지';
+    var out = { deep: '', web: '' };
+    if (provider === 'grab') {
+      var g = 'grab://open?screenType=BOOKING';
+      if (lat !== '') g += '&dropoffLatitude=' + enc(lat) + '&dropoffLongitude=' + enc(lng);
+      if (addr) g += '&dropoffAddress=' + enc(addr);
+      out.deep = g; out.web = 'https://ride.grab.com/';
+    } else if (provider === 'bolt') {
+      var b = 'https://bolt.eu/';
+      var qs = [];
+      if (lat !== '') { qs.push('dropoff[latitude]=' + enc(lat)); qs.push('dropoff[longitude]=' + enc(lng)); }
+      if (addr) qs.push('dropoff[address]=' + enc(addr));
+      if (qs.length) b += '?' + qs.join('&');
+      out.web = b;
+    } else if (provider === 'uber') {
+      var ub = 'https://m.uber.com/ul/?action=setPickup&pickup=my_location';
+      if (lat !== '') ub += '&dropoff[latitude]=' + enc(lat) + '&dropoff[longitude]=' + enc(lng) + '&dropoff[nickname]=' + enc(label);
+      else if (addr) ub += '&dropoff[formatted_address]=' + enc(addr) + '&dropoff[nickname]=' + enc(label);
+      out.web = ub;
+    } else if (provider === 'kakaot') {
+      var k = 'kakaot://route?';
+      if (lat !== '') k += 'ep=' + enc(lat + ',' + lng) + '&epname=' + enc(label); else k += 'epname=' + enc(addr || label);
+      out.deep = k;
+      out.web = (lat !== '') ? ('https://map.kakao.com/link/to/' + enc(label) + ',' + enc(lat) + ',' + enc(lng)) : ('https://map.kakao.com/?q=' + enc(addr || label));
+    } else if (provider === 'xanhsm') {
+      out.web = 'https://www.xanhsm.com/';
+    } else if (provider === 'go') {
+      out.web = 'https://go.mobile/';
+    }
+    return out;
+  }
+  function openTaxi(provider, shop) {
+    var links = taxiLinksFor(provider, shop);
+    var target = links.deep || links.web;
+    if (!target) { toast('이 국가에서 쓸 수 있는 택시 앱이 없어요'); return false; }
+    window.__v393TaxiLast = { provider: provider, deep: links.deep, web: links.web, shopId: shop && shop.shopId || '' };
+    openExt(target);
+    if (links.deep && links.web) {
+      try { setTimeout(function () { try { if (!document.hidden) openExt(links.web); } catch (e0) { } }, 1200); } catch (e1) { }
+    }
+    return true;
+  }
+  function openTaxiSheet(shop) {
+    if (!shop) return false;
+    var opt = taxiOptionsFor(shop);
+    var can = shopHasDest(shop);
+    var h = headHtml('택시 부르기 · ' + (shop.name || ''), 'closeTaxiSheet');
+    h += '<p class="v381Sub">' + esc((shop.localAddress || shop.address || shop.name || '')) + (can ? '' : ' · 주소나 좌표가 없어요') + '</p>';
+    h += '<div class="v393TaxiList" id="v393TaxiList" data-country="' + esc(opt.country) + '">';
+    for (var i = 0; i < opt.list.length; i++) {
+      var k = opt.list[i][0], lb = opt.list[i][1];
+      h += '<button type="button" class="v393TaxiOpt" data-v381-act="taxiGo" data-provider="' + esc(k) + '"' + (can ? '' : ' disabled aria-disabled="true"') + '>' +
+        '<b>' + esc(lb) + '</b><small>' + (can ? '이 가게 목적지로 바로 열기' : '주소·좌표가 없어 사용할 수 없어요') + '</small></button>';
+    }
+    h += '</div><div class="v386SheetNote">목적지 좌표·현지 주소를 앱 링크에 담아 열어요 · 앱이 없으면 웹으로 이어서 열려요</div>';
+    h += '<button type="button" class="v381BtnSm" style="width:100%" data-v381-act="closeTaxiSheet">닫기</button>';
+    overlay('v393TaxiSheet', h);
+    if (!can) toast('주소·좌표가 없어 택시를 부를 수 없어요');
+    return true;
   }
   function legacyCopy(s, okMsg) {
     try {
@@ -709,9 +845,46 @@
       promoVideoLink: s.promoVideoLink || lc.promoVideoLink || '',
       promoVideoKind: s.promoVideoKind || lc.promoVideoKind || '',
       avgReplyMinutes: Number(s.avgReplyMinutes) || 0, cancelPolicy: s.cancelPolicy || '', noShowNotice: s.noShowNotice || '',
-      couponText: promo, category: s.category || 'massage', status: s.status || 'active',
+      couponText: promo, category: s.category || 'massage', categoryLabel: cleanCategoryLabel(s.categoryLabel), status: s.status || 'active',
+      /* v393 74번-8: 영업 상태 2종(영업 중/휴무) + 날짜별 휴무일 */
+      bizStatus: (String(s.bizStatus || lc.bizStatus || '') === 'closed') ? 'closed' : 'open',
+      closedDates: Array.isArray(s.closedDates) ? s.closedDates.map(String) : (Array.isArray(lc.closedDates) ? lc.closedDates.map(String) : []),
       sections: JSON.parse(JSON.stringify(Array.isArray(s.sections) ? s.sections : []))
     };
+  }
+  function closedDatesOf(obj) {
+    var a = obj && obj.closedDates;
+    if (!Array.isArray(a)) return [];
+    var out = []; for (var i = 0; i < a.length; i++) { var d = String(a[i] || ''); if (validDate(d)) out.push(d); }
+    return out;
+  }
+  function isClosedToday(obj) {
+    if (!obj) return false;
+    if (String(obj.bizStatus || '') === 'closed') return true;
+    return closedDatesOf(obj).indexOf(todayStr()) >= 0;
+  }
+  function bizBadgeLabel(obj) { return isClosedToday(obj) ? '휴무' : '영업 중'; }
+  function bizBadgeHtml(obj, id, extraCls) {
+    var cl = isClosedToday(obj) ? 'closed' : 'open';
+    return '<span class="v393BizBadge ' + cl + (extraCls ? ' ' + extraCls : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-biz="' + cl + '">' + bizBadgeLabel(obj) + '</span>';
+  }
+  function ownerBizStatusSet(v) {
+    if (!O.form || !O.form.shopId || O.busy) return;
+    v = (String(v) === 'closed') ? 'closed' : 'open';
+    try { syncOwnerDom(); } catch (e0) { }
+    O.form.bizStatus = v; if (O.shop) O.shop.bizStatus = v;
+    O.busy = true;
+    ownerShopPatch({ shopId: O.form.shopId, bizStatus: v }).then(function (r) {
+      O.busy = false;
+      if (r && r.ok) {
+        for (var i = 0; i < (O.shops || []).length; i++) if (String(O.shops[i].shopId) === String(O.form.shopId)) O.shops[i].bizStatus = v;
+        if (R && Array.isArray(R.shops)) for (var j = 0; j < R.shops.length; j++) if (String(R.shops[j].shopId) === String(O.form.shopId)) R.shops[j].bizStatus = v;
+        toast(v === 'closed' ? '오늘 휴무로 바꿨어요' : '영업 중으로 바꿨어요');
+        b385Haptic(20);
+        if (O.step === 'home') renderOwner();
+        try { if (R.shops !== null) uLoadShops(R); } catch (eL) { }
+      } else { ownerSetNote(promoErrByCode(r, '영업 상태를 저장하지 못했어요'), 'err'); if (O.step === 'home') renderOwner(); }
+    }, function () { O.busy = false; ownerSetNote('영업 상태를 저장하지 못했어요', 'err'); if (O.step === 'home') renderOwner(); });
   }
   function secName(id) { var ss = (O.form && O.form.sections) || []; for (var i = 0; i < ss.length; i++) if (ss[i].id === id) return ss[i].name || ''; return ''; }
   function ownerSetNote(msg, kind) {
@@ -846,13 +1019,22 @@
       return f;
     } catch (e) { return null; }
   }
-  function openOwner() {
+  function findOwnerShop(shopId) {
+    shopId = String(shopId || '');
+    var arr = O.shops || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i] && String(arr[i].shopId) === shopId) return arr[i];
+    return null;
+  }
+  function openOwner(shopId) {
     O.err = ''; O.note = ''; O.noteKind = 'ok'; O.counterId = ''; O.rejectId = ''; O.busy = false;
     if (!isLive()) { O.step = 'pin'; renderOwnerPin(); return; }
     O.step = 'pin';
     overlay('v381OwnerModal', headHtml('오너 모드', 'closeOwner') + '<div class="v381Empty">불러오는 중…</div>');
     ownerMe().then(function (r) {
-      if (r && r.ok && r.owner && r.shops && r.shops.length) { O.shops = r.shops; O.shop = r.shops[0]; OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); setMyShopIds(r.shops); startOwnerHome(); }
+      if (r && r.ok && r.owner && r.shops && r.shops.length) {
+        O.shops = r.shops; O.shop = findOwnerShop(shopId) || r.shops[0];
+        OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); setMyShopIds(r.shops); startOwnerHome();
+      }
       else { OWNER_SECTOR.authed = false; OWNER_SECTOR.shopIds = []; renderOwnerPin(); }
     }, function () { renderOwnerPin(); });
   }
@@ -906,6 +1088,78 @@
     O.calMonth = todayStr().slice(0, 7) + '-01'; O.calDays = null; O.date = ''; O.slots = []; O.bookings = []; O.inboxFilter = 'all';
     renderOwner();
     loadOwnerBookings();
+    try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin.setShop === 'function' && O.shop) window.jb389OwnerWin.setShop(O.shop); } catch (eV) { }
+  }
+  /* v393 74번-4: 오너 모드 상단 지점 탭 전환 — 오너 폼과 예약 현황 창 데이터를 동시에 그 가게(shopId)로 바꿔요 */
+  function ownerSwitchShop(shopId) {
+    shopId = String(shopId || '');
+    if (!shopId) return false;
+    if (O.step === 'home') { try { syncOwnerDom(); } catch (e0) { } }
+    var target = findOwnerShop(shopId);
+    if (!target) { toast('가게를 찾을 수 없어요'); return false; }
+    O.shop = target; O.form = freshForm(target);
+    if (O.tab === 'inbox') O.tab = 'basic';
+    O.secIdx = 0; O.schedSectionId = (O.form.sections[0] && O.form.sections[0].id) || '';
+    O.calDays = null; O.calMonth = todayStr().slice(0, 7) + '-01'; O.date = ''; O.slots = [];
+    O.bookings = []; O.counterId = ''; O.rejectId = ''; O.note = ''; O.err = ''; O.noteKind = 'ok';
+    renderOwner();
+    loadOwnerBookings();
+    if (O.tab === 'schedule') ownerLoadCal();
+    try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin.setShop === 'function') window.jb389OwnerWin.setShop(target); } catch (e1) { }
+    toast('오너 모드 · ' + (target.name || '가게'));
+    return true;
+  }
+  function openOwnerAddShop() {
+    var nextN = ((O.shops && O.shops.length) || 0) + 1;
+    var h = headHtml('새 가게 추가', 'closeShopAdd');
+    h += '<p class="v381Sub">새 지점 이름을 적어 주세요 · 추가하면 바로 그 가게의 오너 모드로 바뀌어요</p>';
+    h += '<label class="v381Fld"><span>가게 이름</span><input id="v393NewShopName" maxlength="60" value="' + esc(nextN + '번 가게') + '" placeholder="예: 방콕 2호점"></label>';
+    h += '<div class="v393FormErr v381Err" id="v393AddShopErr" role="alert"></div>';
+    h += '<div class="v381Row2"><button type="button" class="v381BtnSm" data-v381-act="closeShopAdd">취소</button><button type="button" class="v381BtnPri" id="v393AddShopGo" data-v381-act="ownerShopAddGo" style="margin:0">추가</button></div>';
+    overlay('v393AddShopModal', h);
+  }
+  function ownerShopAddGo() {
+    var inp = el('v393NewShopName'); var nm = inp ? String(inp.value || '').trim().slice(0, 60) : '';
+    var er = el('v393AddShopErr');
+    if (!nm) { if (er) er.textContent = '가게 이름을 입력해 주세요'; return; }
+    if (O._addBusy) return; O._addBusy = true;
+    var payload = { name: nm, category: 'massage', region: '', city: '', address: '', localAddress: '', landmark: '', lat: null, lng: null, mapUrl: '', hours: '', description: '', introBlocks: [], photos: [], sections: [], status: 'active', bizStatus: 'open', closedDates: [] };
+    ownerShopCreate(payload).then(function (r) {
+      O._addBusy = false;
+      if (r && r.ok && r.shop && r.shop.shopId) {
+        var ns = r.shop; if (!ns.name) ns.name = nm;
+        O.shops = (O.shops || []).concat([ns]); setMyShopIds(O.shops);
+        closeOverlay('v393AddShopModal');
+        OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs();
+        O.step = 'home'; O.tab = 'basic'; O.shop = ns; O.form = freshForm(ns);
+        O.secIdx = 0; O.schedSectionId = ''; O.calDays = null; O.date = ''; O.slots = []; O.bookings = []; O.note = ''; O.err = '';
+        renderOwner(); loadOwnerBookings();
+        try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin.setShop === 'function') window.jb389OwnerWin.setShop(ns); } catch (e1) { }
+        try { if (R.shops !== null) uLoadShops(R); } catch (e2) { }
+        toast('새 가게를 추가했어요 · ' + nm); b385Haptic(25);
+      } else {
+        var msg = '새 가게를 추가하지 못했어요';
+        if (r && r.error === 'bad_fields') msg = r.message || '가게 이름을 다시 확인해 주세요';
+        else if (r && (r.status === 404 || r.status === 405 || r.error === 'not_found')) msg = '새 가게 추가 API가 아직 없어요 (POST /owner/shop)';
+        else if (r && (r.status === 401 || r.error === 'unauthorized')) msg = 'BeeChat 로그인이 필요해요';
+        if (er) er.textContent = msg; else ownerSetNote(msg, 'err');
+      }
+    }, function () { O._addBusy = false; if (er) er.textContent = '새 가게를 추가하지 못했어요'; });
+  }
+  function ownerHeadHtml(f) {
+    var shops = O.shops || [];
+    var curId = String((f && f.shopId) || (O.shop && O.shop.shopId) || '');
+    var h = '<div class="v381Head v393OwnerHead">';
+    h += '<div class="v393BranchTabs" id="v393BranchTabs" role="tablist" aria-label="가게 지점">';
+    for (var i = 0; i < shops.length; i++) {
+      var s = shops[i] || {}; var sid = String(s.shopId || '');
+      var nm = String(s.name || '').trim() || ((i + 1) + '번 가게');
+      var on = sid === curId;
+      h += '<button type="button" class="v393BranchTab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-v381-act="ownerShopSwitch" data-id="' + esc(sid) + '" data-idx="' + (i + 1) + '">' + esc(nm) + '</button>';
+    }
+    h += '<button type="button" class="v393BranchAdd" id="v393BranchAdd" data-v381-act="ownerShopAdd" aria-label="새 가게 추가" title="새 가게 추가">+</button>';
+    h += '</div><button type="button" class="v381X" data-v381-act="closeOwner" aria-label="닫기">✕</button></div>';
+    return h;
   }
   function countNewBookings() { var n = 0; for (var i = 0; i < O.bookings.length; i++) if (O.bookings[i].status === 'requested' || O.bookings[i].status === 'counter_proposed') n++; return n; }
   function loadOwnerBookings() {
@@ -988,20 +1242,22 @@
     if (O.step === 'pin') return renderOwnerPin();
     if (O.step === 'preview') return renderOwnerPreview();
     var f = O.form || {};
-    var newN = countNewBookings();
-    var h = (OWNER_SECTOR.authed ? sectorBarHtml('owner') : '') + headHtml('오너 모드 · ' + (f.name || '내 가게'), 'closeOwner');
+    var h = (OWNER_SECTOR.authed ? sectorBarHtml('owner') : '') + ownerHeadHtml(f);
     h += '<div class="v381OwnerBar"><button type="button" class="v381BtnSm" id="v381OwnerPreviewBtn" data-v381-act="ownerPreview">유저 화면으로 미리 보기</button>'
-      + '<button type="button" class="v381BtnSm" id="v389OpenWinBtn" data-v389="openwin">예약 현황 창 열기<span class="v389OwnerTabBadge" id="v389OpenWinBadge"></span></button></div>';
-    h += '<div class="v381OwnerCard"><div class="v381ShopTop"><b>' + esc(f.name || '내 가게') + '</b><span class="v381Tier' + (String(f.status) === 'paused' ? ' v392PausedTier' : '') + '" id="v392OwnerCardStatus">' + esc(ownerStatusLabel(f.status)) + '</span></div>'
-      + '<small>' + esc(CATLAB[f.category] || '마사지 · 스파 · 네일') + (f.region ? ' · ' + esc(f.region) : '') + ' · 섹션 ' + (f.sections ? f.sections.length : 0) + '개 · 사진 ' + (f.photos ? f.photos.length : 0) + '장</small></div>';
+      + '<button type="button" class="v381BtnSm" id="v389OpenWinBtn" data-v389="openwin">예약 현황 창 열기<span class="v389OwnerTabBadge v393Dual" id="v389OpenWinBadge"></span></button></div>';
+    /* v393 74번-8: 상단 상태 배지 = 오늘 영업 중(초록)/휴무(회색) — 내려두기(비공개)는 아래 공개 상태 박스에서 따로 관리 */
+    h += '<div class="v381OwnerCard"><div class="v381ShopTop"><b>' + esc(f.name || '내 가게') + '</b>' + bizBadgeHtml(f, 'v392OwnerCardStatus', 'v381Tier') + '</div>'
+      + '<small>' + esc(catLabelOf(f) || '마사지 · 스파 · 네일') + (f.region ? ' · ' + esc(f.region) : '') + ' · 섹션 ' + (f.sections ? f.sections.length : 0) + '개 · 사진 ' + (f.photos ? f.photos.length : 0) + '장</small></div>';
     /* v392 71번: 가게 공개 상태 · 내려두기(비공개) ↔ 다시 공개 · 삭제(2단계 확인) */
     h += ownerPublishBoxHtml();
-    h += '<div class="v381Tabs">' + tabBtn('basic', '기본 정보') + tabBtn('sections', '섹션 · 품목') + tabBtn('schedule', '시간표')
-      + '<button type="button" class="v381Tab' + (O.tab === 'inbox' ? ' on' : '') + '" data-v381-act="ownerTab" data-tab="inbox"><span class="v389OwnerTabTxt">예약 현황</span><span class="v389OwnerTabBadge" id="v389OwnerTabBadge"></span></button></div>';
+    /* v393 74번-7: 오너 모드 탭 1줄 균등 3버튼 [기본 정보] · [시간표] · [섹션·품목] (하단 예약 현황 탭 삭제) */
+    h += '<div class="v381Tabs v393OwnerTabs" id="v393OwnerTabs">' + tabBtn('basic', '기본 정보') + tabBtn('schedule', '시간표') + tabBtn('sections', '섹션·품목') + '</div>';
     h += '<div class="v381Note' + (O.noteKind === 'err' ? ' err' : '') + '" id="v381OwnerNote"' + (O.note ? '' : ' hidden') + '>' + esc(O.note || '') + '</div>';
     var body = O.tab === 'sections' ? renderOwnerSectionsHtml() : (O.tab === 'schedule' ? renderOwnerScheduleHtml() : (O.tab === 'inbox' ? renderOwnerInboxHtml() : renderOwnerBasicHtml()));
     h += '<div id="v381OwnerBody">' + body + '</div>';
     overlay('v381OwnerModal', h);
+    /* v393: 오너 모달을 다시 그릴 때마다 상단 예약 현황 창 배지(2색)를 최신 상태로 되살린다 */
+    try { if (window.jb389OwnerWin && jb389OwnerWin.badges && jb389OwnerWin.badges.sync) jb389OwnerWin.badges.sync(); } catch (eBz) { }
   }
   function curOptions(cur) {
     var c = String(cur || 'THB').toUpperCase(), h = '', found = false;
@@ -1010,7 +1266,7 @@
     return h;
   }
   function catOptions(cur) {
-    var ks = ['massage', 'tattoo', 'food', 'tour', 'etc'], h = '';
+    var ks = ['massage', 'hotel', 'tattoo', 'food', 'tour', 'etc'], h = '';
     for (var i = 0; i < ks.length; i++) h += '<option value="' + ks[i] + '"' + (ks[i] === (cur || 'massage') ? ' selected' : '') + '>' + esc(CATLAB[ks[i]]) + '</option>';
     return h;
   }
@@ -1100,6 +1356,13 @@
     h += '<button type="button" class="v381BtnPri" id="v381BlkOpenEditor" data-v381-act="openEditor">소개글 ' + (blkS.n ? '편집' : '작성') + '</button>';
     h += '</div>';
     h += '<label class="v381Fld"><span>영업시간</span><input id="v381OBHours" maxlength="120" value="' + esc(f.hours || '') + '" placeholder="예: 매일 10:00–22:00 (라스트 오더 21:30)"></label>';
+    /* v393 74번-8: 영업 상태 2종(영업 중=초록 / 휴무=회색) — 날짜별 휴무는 [시간표] 탭의 [이날 휴무] */
+    var bz = (String(f.bizStatus || '') === 'closed') ? 'closed' : 'open';
+    h += '<div class="v381SecTtl"><b>영업 상태</b><span>오늘 가게 카드 상단 배지 · 2종</span></div>';
+    h += '<div class="v393BizSeg" id="v393BizSeg" role="group" aria-label="영업 상태">' +
+      '<button type="button" class="v393BizBtn open' + (bz === 'open' ? ' on' : '') + '" data-v381-act="ownerBizStatus" data-v="open" aria-pressed="' + (bz === 'open' ? 'true' : 'false') + '">영업 중</button>' +
+      '<button type="button" class="v393BizBtn closed' + (bz === 'closed' ? ' on' : '') + '" data-v381-act="ownerBizStatus" data-v="closed" aria-pressed="' + (bz === 'closed' ? 'true' : 'false') + '">휴무</button></div>';
+    h += '<div class="v381BkNote" id="v393BizNote">' + (isClosedToday(f) ? '오늘은 휴무로 표시돼요.' : '오늘은 영업 중으로 표시돼요.') + '</div>';
     h += '<div class="v381SecTtl"><b>위치</b><span>구글 지도 링크 · 주소에서 좌표를 자동으로 찾아요</span></div>';
     h += '<div class="v381Row2"><label class="v381Fld"><span>지역 (도시)</span><input id="v381OBRegion" maxlength="60" value="' + esc(f.region || '') + '" placeholder="예: Bangkok"></label><label class="v381Fld"><span>랜드마크 한 줄</span><input id="v381OBLandmark" maxlength="120" value="' + esc(f.landmark || '') + '" placeholder="예: 아속역 3번 출구 도보 5분"></label></div>';
     h += '<label class="v381Fld"><span>주소</span><input id="v381OBAddress" maxlength="200" value="' + esc(f.address || '') + '" placeholder="현지 주소"></label>';
@@ -1110,6 +1373,8 @@
     h += '<div class="v385LocNote" id="v385LocNote">' + ((f.lat != null && f.lng != null) ? ('저장된 위치 좌표 · ' + Number(f.lat).toFixed(6) + ', ' + Number(f.lng).toFixed(6)) : '아직 위치 좌표가 없어요 — 구글 지도 공유 링크를 붙여넣어 주세요') + '</div>';
     h += '<div class="v381SecTtl"><b>안내</b><span>유저 예약 화면에 그대로 보여요</span></div>';
     h += '<div class="v381Row2"><label class="v381Fld"><span>평균 답장 시간 (분)</span><input id="v381OBAvgReply" type="number" min="0" max="1440" value="' + esc(String(f.avgReplyMinutes || 0)) + '"></label><label class="v381Fld"><span>카테고리</span><select id="v381OBCategory">' + catOptions(f.category) + '</select></label></div>';
+    /* v393: 기타(etc) 선택 시 업종 직접 입력 칸 노출 → categoryLabel (최대 30자) */
+    h += '<label class="v381Fld v393CatLabelFld" id="v393CatLabelWrap"' + (String(f.category || '') === 'etc' ? '' : ' hidden') + '><span>업종 이름 (기타 선택 시 · 30자)</span><input type="text" id="v381OBCategoryLabel" maxlength="30" value="' + esc(cleanCategoryLabel(f.categoryLabel)) + '" placeholder="예: 렌터카, 다이빙, 사진관"></label>';
     h += '<label class="v381Fld"><span>취소 안내</span><input id="v381OBCancelPolicy" maxlength="200" value="' + esc(f.cancelPolicy || '') + '" placeholder="예: 방문 2시간 전 무료 취소"></label>';
     h += '<label class="v381Fld"><span>노쇼 안내</span><input id="v381OBNoshow" maxlength="200" value="' + esc(f.noShowNotice || '') + '" placeholder="예: 15분 이상 지각 시 자동 취소"></label>';
     /* v385 38번: 프리미엄 회원 전용 할인권 — 혜택 문구만 입력하면 유저 상세에 PREMIUM 배너 틀로 노출 */
@@ -1133,6 +1398,7 @@
       var mu = val('v381OBMapUrl'); if (mu !== null) f.mapUrl = mu;
       var ar = val('v381OBAvgReply'); if (ar !== null) f.avgReplyMinutes = Number(ar) || 0;
       var cat = val('v381OBCategory'); if (cat !== null) f.category = cat;
+      var cl = val('v381OBCategoryLabel'); if (cl !== null) f.categoryLabel = cleanCategoryLabel(cl);
       var cp = val('v381OBCancelPolicy'); if (cp !== null) f.cancelPolicy = cp;
       var ns = val('v381OBNoshow'); if (ns !== null) f.noShowNotice = ns;
       var cu = val('v381OBPromoBenefit'); if (cu !== null) { f.promoBenefitText = cu; f.couponText = cu; }
@@ -1170,16 +1436,24 @@
       mapUrl: f.mapUrl || '', hours: String(f.hours || ''), description: desc || String(f.description || ''),
       introBlocks: blocks, promoBenefitText: promo, avgReplyMinutes: Number(f.avgReplyMinutes) || 0,
       cancelPolicy: f.cancelPolicy || '', noShowNotice: f.noShowNotice || '', couponText: promo,
-      category: f.category || 'massage', photos: (f.photos || []).slice(0, 5), sections: f.sections || [],
+      category: f.category || 'massage', categoryLabel: cleanCategoryLabel(f.categoryLabel), photos: (f.photos || []).slice(0, 5), sections: f.sections || [],
       /* v388 60·64번: 대표 사진 · 짧은 영상 · 홍보 영상 링크 (서버가 모르는 필드는 무시될 뿐이라 로컬 캐시와 함께 남긴다) */
       cover: String(f.cover || (f.photos && f.photos[0]) || ''),
       promoVideo: String(f.promoVideo || ''),
       promoVideoLink: String(f.promoVideoLink || ''),
-      promoVideoKind: String(f.promoVideoKind || '')
+      promoVideoKind: String(f.promoVideoKind || ''),
+      /* v393 74번-8: 영업 상태 2종 · 날짜별 휴무일(PATCH /owner/shop 에서도 저장) */
+      bizStatus: (String(f.bizStatus || '') === 'closed') ? 'closed' : 'open',
+      closedDates: closedDatesOf(f).slice()
     };
   }
   function applySavedShop(shop) {
-    O.shop = shop; O.shops = [shop]; O.form = freshForm(shop);
+    /* v393: 다중 지점 목록 유지 — 현재 가게만 교체 */
+    var sid0 = String(shop && shop.shopId || '');
+    var list0 = O.shops || []; var found0 = false;
+    for (var si0 = 0; si0 < list0.length; si0++) if (list0[si0] && String(list0[si0].shopId) === sid0) { list0[si0] = shop; found0 = true; }
+    if (!found0 && sid0) list0.push(shop);
+    O.shops = list0; O.shop = shop; O.form = freshForm(shop);
     var okSec = false; for (var i = 0; i < O.form.sections.length; i++) if (O.form.sections[i].id === O.schedSectionId) okSec = true;
     if (!okSec) { O.schedSectionId = (O.form.sections[0] && O.form.sections[0].id) || ''; O.calDays = null; O.date = ''; O.slots = []; }
     if (O.secIdx >= O.form.sections.length) O.secIdx = Math.max(0, O.form.sections.length - 1);
@@ -1194,7 +1468,7 @@
         /* v392 73번: 로컬 캐시에 소개글 사진 base64(최대 12장·장당 260KB)를 직렬화하지 않는다 — 서버가 원본을 보관 */
         var locBlocks = [];
         try { var nb = bl.normalizeBlocks(O.form.introBlocks); for (var nbi = 0; nbi < nb.length; nbi++) { if (nb[nbi].type !== 'photo') locBlocks.push(nb[nbi]); } } catch (eNB) { locBlocks = []; }
-        var locObj = { hours: String(O.form.hours || ''), introBlocks: locBlocks, promoBenefitText: String(O.form.promoBenefitText || ''), cover: (String(O.form.cover || '').length > 6000 ? '' : String(O.form.cover || '')), promoVideo: String(O.form.promoVideo || ''), promoVideoLink: String(O.form.promoVideoLink || ''), promoVideoKind: String(O.form.promoVideoKind || ''), at: Date.now() };
+        var locObj = { hours: String(O.form.hours || ''), introBlocks: locBlocks, promoBenefitText: String(O.form.promoBenefitText || ''), cover: (String(O.form.cover || '').length > 6000 ? '' : String(O.form.cover || '')), promoVideo: String(O.form.promoVideo || ''), promoVideoLink: String(O.form.promoVideoLink || ''), promoVideoKind: String(O.form.promoVideoKind || ''), bizStatus: (String(O.form.bizStatus || '') === 'closed' ? 'closed' : 'open'), closedDates: closedDatesOf(O.form).slice(), categoryLabel: cleanCategoryLabel(O.form.categoryLabel), at: Date.now() };
         /* v388: 큰 영상 dataURL 은 localStorage 용량을 먹을 수 있어 1.5MB 를 넘으면 로컬 캐시에는 비우고 서버 응답을 기다린다 */
         try { if (locObj.promoVideo && locObj.promoVideo.length > 2000000) locObj.promoVideo = ''; } catch (eQ) { }
         bl.writeLocalShop(O.form.shopId, locObj);
@@ -1214,6 +1488,10 @@
           if (!shopR.promoVideo) shopR.promoVideo = O.form.promoVideo || '';
           if (!shopR.promoVideoLink) shopR.promoVideoLink = O.form.promoVideoLink || '';
           if (!shopR.promoVideoKind) shopR.promoVideoKind = O.form.promoVideoKind || '';
+          if (shopR.bizStatus == null) shopR.bizStatus = (String(O.form.bizStatus || '') === 'closed') ? 'closed' : 'open';
+          if (!Array.isArray(shopR.closedDates)) shopR.closedDates = closedDatesOf(O.form).slice();
+          if (shopR.categoryLabel == null) shopR.categoryLabel = cleanCategoryLabel(O.form.categoryLabel);
+          if (!shopR.category && O.form.category) shopR.category = O.form.category;
         }
         applySavedShop(shopR);
         var noteOk = '저장되었습니다.' + (O.locWarn ? ' · ' + O.locWarn : '');
@@ -1259,22 +1537,19 @@
       ownerSaveAll('저장되었습니다.');
       return;
     }
-    if (bb && addrText) {
+    /* v393 74번-3: maps.app.goo.gl 단축 링크도 저장 시 확장 시도(브라우저 fetch 가능 범위) · 실패하면 주소/가게명 폴백 */
+    if (bb && (linkText || addrText)) {
       var had = (f.lat != null && f.lng != null);
-      ownerSetNote('주소에서 위치를 찾아보는 중…', 'ok');
+      ownerSetNote(linkText ? '지도 링크에서 위치를 찾아보는 중…' : '주소에서 위치를 찾아보는 중…', 'ok');
       bb.extractLocation(linkText, addrText, function (got) {
         if (got) {
           O.form.lat = got.lat; O.form.lng = got.lng; syncLocHidden(); O.locWarn = '';
         } else {
-          O.locWarn = had ? '주소에서 좌표를 찾지 못해 저장된 좌표를 유지했어요' : '주소에서 좌표를 찾지 못했어요 — 구글 지도 공유 링크를 붙여넣어 주세요';
+          O.locWarn = had ? '주소에서 좌표를 찾지 못해 저장된 좌표를 유지했어요' : '주소에서 좌표를 찾지 못했어요 — 주소·가게 이름으로 지도를 찾아요';
         }
         ownerSaveAll('저장되었습니다.');
       });
       return;
-    }
-    if (linkText && !c) {
-      var had2 = (f.lat != null && f.lng != null);
-      O.locWarn = had2 ? '지도 링크에서 좌표를 찾지 못해 저장된 좌표를 유지했어요' : '지도 링크에서 좌표를 찾지 못했어요 — 구글 지도 공유 링크를 붙여넣어 주세요';
     }
     ownerSaveAll('저장되었습니다.');
   }
@@ -1465,27 +1740,32 @@
     for (var w = 0; w < 7; w++) h += '<span class="v381CalWd">' + WD[w] + '</span>';
     for (var b = 0; b < firstWd; b++) h += '<span class="v381CalBlank"></span>';
     var t0 = todayStr();
+    var cdates = closedDatesOf(O.form);
     for (var d = 1; d <= dim; d++) {
       var ds = y + '-' + pad2(m + 1) + '-' + pad2(d);
       var slots = (O.calDays && O.calDays[ds]) || [];
       var has = false; for (var q = 0; q < slots.length; q++) if (slots[q] && slots[q].open !== false) has = true;
       var past = ds < t0;
-      h += '<button type="button" class="v381CalDay' + (ds === O.date ? ' on' : '') + (has ? ' has' : '') + '" data-v381-act="ownerCalDay" data-day="' + ds + '"' + (past ? ' disabled' : '') + '>' + d + '</button>';
+      var isOff = cdates.indexOf(ds) >= 0;
+      h += '<button type="button" class="v381CalDay' + (ds === O.date ? ' on' : '') + (has && !isOff ? ' has' : '') + (isOff ? ' off' : '') + '" data-v381-act="ownerCalDay" data-day="' + ds + '" data-off="' + (isOff ? '1' : '0') + '"' + (past ? ' disabled' : '') + '><span class="v393CalNum">' + d + '</span>' + (isOff ? '<em class="v393CalOff">휴무</em>' : '') + '</button>';
     }
     h += '</div></div>';
     if (!O.date) h += '<div class="v381Empty">달력에서 날짜를 눌러 시간표를 편집하세요</div>';
     else {
-      h += '<div class="v381SecTtl" style="margin-top:6px"><b>' + esc(fmtSlotDate(O.date)) + ' · ' + esc(secName(O.schedSectionId)) + '</b><span>정원과 예약 받기 여부</span></div>';
+      var dayOff = cdates.indexOf(O.date) >= 0;
+      h += '<div class="v381SecTtl v393DateHead" style="margin-top:6px"><b>' + esc(fmtSlotDate(O.date)) + ' · ' + esc(secName(O.schedSectionId)) + '</b>' +
+        '<label class="v393DayOffToggle' + (dayOff ? ' on' : '') + '" id="v393DayOffLabel"><input type="checkbox" id="v393DayOff" data-day="' + esc(O.date) + '"' + (dayOff ? ' checked' : '') + '><span>이날 휴무</span></label></div>';
+      if (dayOff) h += '<div class="v393OffBanner" id="v393OffBanner">이 날은 휴무예요 · 시간표 예약이 마감되고 달력에 휴무로 표시돼요</div>';
       h += '<div id="v381OwnerSlots">';
       var sl = O.slots || [];
       if (!sl.length) h += '<div class="v381Empty">이 날은 아직 시간대가 없어요 — [시간대 추가] 또는 [10~19시 1시간 간격 채우기]</div>';
       for (var s = 0; s < sl.length; s++) {
-        var x = sl[s];
-        h += '<div class="v381SlotRow" data-idx="' + s + '" data-reserved="' + (x.reserved || 0) + '">'
+        var x = sl[s]; var rn = Number(x.reserved) || 0;
+        h += '<div class="v381SlotRow" data-idx="' + s + '" data-reserved="' + rn + '" data-time="' + esc(x.time) + '">'
           + '<input type="time" class="v381SlotTime" value="' + esc(x.time) + '" aria-label="시간">'
           + '<label>정원 <input type="number" class="v381SlotCap" min="1" max="20" value="' + esc(String(x.capacity)) + '"></label>'
           + '<label><input type="checkbox" class="v381SlotOpen"' + (x.open !== false ? ' checked' : '') + '> 예약 받기</label>'
-          + '<span class="v381SlotRes">예약 ' + (x.reserved || 0) + '석</span>'
+          + '<button type="button" class="v381SlotRes v393SlotResBtn' + (rn > 0 ? ' has' : ' empty') + '" data-v381-act="ownerSlotGuests" data-idx="' + s + '" data-time="' + esc(x.time) + '" aria-label="' + esc(x.time) + ' 예약 ' + rn + '석 손님 명함 보기">예약 ' + rn + '석</button>'
           + '<button type="button" class="v381BtnXs" data-v381-act="ownerSlotDel" data-idx="' + s + '" aria-label="시간대 삭제">✕</button>'
           + '</div>';
       }
@@ -1493,6 +1773,93 @@
       h += '<div class="v381Row3"><button type="button" class="v381BtnSm" id="v381OwnerAddSlot" data-v381-act="ownerSlotAdd">＋ 시간대 추가</button><button type="button" class="v381BtnSm" data-v381-act="ownerSlotFill">10~19시 1시간 간격 채우기</button><button type="button" class="v381BtnPri sm" id="v381OwnerSave" data-v381-act="ownerSave">시간표 저장</button></div>';
     }
     return h;
+  }
+  /* v393 74번-8: 날짜별 휴무([이날 휴무]) — PATCH /owner/shop {shopId, closedDates} + 그날 슬롯 open=false PUT /owner/schedule */
+  function ownerSetDayOff(date, off) {
+    if (!O.form || !validDate(date)) return;
+    if (O.busy) { renderOwner(); return; }
+    try { syncOwnerDom(); } catch (e0) { }
+    off = !!off;
+    var arr = closedDatesOf(O.form).slice();
+    if (off) { if (arr.indexOf(date) < 0) arr.push(date); }
+    else { arr = arr.filter(function (x) { return x !== date; }); }
+    O.form.closedDates = arr; if (O.shop) O.shop.closedDates = arr.slice();
+    O.busy = true;
+    ownerShopPatch({ shopId: O.form.shopId, closedDates: arr }).then(function (r) {
+      if (!(r && r.ok)) { O.busy = false; ownerSetNote(promoErrByCode(r, '휴무일을 저장하지 못했어요'), 'err'); renderOwner(); return; }
+      for (var i = 0; i < (O.shops || []).length; i++) if (String(O.shops[i].shopId) === String(O.form.shopId)) O.shops[i].closedDates = arr.slice();
+      if (R && Array.isArray(R.shops)) for (var j = 0; j < R.shops.length; j++) if (String(R.shops[j].shopId) === String(O.form.shopId)) R.shops[j].closedDates = arr.slice();
+      var slots = (O.slots || []).slice();
+      if (!O._offPrev) O._offPrev = {};
+      if (date === O.date && slots.length) {
+        if (off) O._offPrev[date] = slots.map(function (s) { return { time: s.time, open: s.open !== false }; });
+        var prev = O._offPrev[date] || [];
+        var upd = slots.map(function (s) {
+          var op = true; for (var z = 0; z < prev.length; z++) if (prev[z].time === s.time) op = !!prev[z].open;
+          return { time: s.time, capacity: Number(s.capacity) || 1, open: off ? false : op };
+        });
+        putSchedule(O.form.shopId, O.schedSectionId, date, upd).then(function (r2) {
+          O.busy = false;
+          if (r2 && r2.ok) {
+            O.slots = upd.map(function (x, ii) { return { time: x.time, capacity: x.capacity, reserved: (slots[ii] && slots[ii].reserved) || 0, open: x.open }; });
+            toast(off ? (date + ' 휴무 · 그날 예약을 마감했어요') : (date + ' 휴무를 풀었어요'));
+          } else { ownerSetNote(promoErrByCode(r2, '그날 시간표를 마감하지 못했어요'), 'err'); }
+          ownerLoadCal(); renderOwner();
+        }, function () { O.busy = false; ownerSetNote('그날 시간표를 마감하지 못했어요', 'err'); renderOwner(); });
+      } else {
+        O.busy = false;
+        toast(off ? (date + '을(를) 휴무로 정했어요') : (date + ' 휴무를 풀었어요'));
+        if (O.calDays) ownerLoadCal();
+        renderOwner();
+      }
+    }, function () { O.busy = false; ownerSetNote('휴무일을 저장하지 못했어요', 'err'); renderOwner(); });
+  }
+  /* v393 74번-10: 시간표 [예약 N석] → 그 시간대 손님 디지털 명함 카드 팝업 */
+  function slotGuestsOf(date, time) {
+    var out = [], arr = O.bookings || [];
+    for (var i = 0; i < arr.length; i++) {
+      var b = arr[i] || {};
+      if (String(b.date || '') !== String(date || '') || String(b.time || '') !== String(time || '')) continue;
+      if (['rejected', 'cancelled'].indexOf(String(b.status || '')) >= 0) continue;
+      out.push(b);
+    }
+    return out;
+  }
+  function guestCardHtml(b, idx, total) {
+    var uc = b.userCard || {};
+    var nm = String(uc.name || b.userName || b.userNickname || '손님');
+    var st = String(b.status || 'requested');
+    var hasCard = !!(uc && (uc.name || uc.tagline || uc.city || uc.country || (uc.contacts && uc.contacts.length)));
+    var h = '<div class="v393GuestCard" data-bk="' + esc(b.bookingId) + '" data-has-card="' + (hasCard ? '1' : '0') + '">';
+    h += '<div class="v393GuestTop"><span class="v393GuestIdx">' + (idx + 1) + ' / ' + total + '</span><span class="v381Status st-' + esc(st) + '">' + esc(STATUS_LAB[st] || st) + '</span></div>';
+    h += '<b class="v393GuestName">' + esc(nm) + '</b>';
+    h += '<div class="v393GuestLine"><span>인원</span><b>' + esc(String(b.partySize || 1)) + '명</b></div>';
+    h += '<div class="v393GuestLine"><span>예약번호</span><b>' + esc(b.bookingNo || '-') + '</b></div>';
+    h += '<div class="v393GuestLine"><span>품목</span><b>' + esc(b.sectionName || '예약') + (b.itemName ? ' · ' + esc(b.itemName) : '') + '</b></div>';
+    h += '<div class="v393GuestLine"><span>일시</span><b>' + esc(b.date || '') + ' ' + esc(b.time || '') + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + '</b></div>';
+    if (hasCard) h += userCardBox(uc);
+    h += '<div class="v393GuestActs">';
+    if (b.roomId) h += '<button type="button" class="v381BtnSm msg" data-v381-act="guestCardChat" data-id="' + esc(b.bookingId) + '" data-room="' + esc(b.roomId) + '">1:1 예약 대화방</button>';
+    if (st === 'requested' || st === 'counter_proposed') {
+      h += '<span class="v393GuestActsLab">수락·거절</span>';
+      h += '<button type="button" class="v381BtnSm appr" data-v381-act="guestCardAccept" data-id="' + esc(b.bookingId) + '">수락</button>';
+      h += '<button type="button" class="v381BtnSm rej" data-v381-act="guestCardReject" data-id="' + esc(b.bookingId) + '">거절</button>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+  function openSlotGuests(date, time) {
+    var list = slotGuestsOf(date, time);
+    if (!list.length) { toast('아직 예약이 없어요'); return false; }
+    var h = headHtml('손님 디지털 명함 · ' + time + ' (' + list.length + '명)', 'closeGuestCards');
+    h += '<div class="v393GuestSwipe" id="v393GuestSwipe" data-n="' + list.length + '">';
+    for (var i = 0; i < list.length; i++) h += guestCardHtml(list[i], i, list.length);
+    h += '</div>';
+    if (list.length > 1) h += '<div class="v386SheetNote">옆으로 넘기면 다음 손님 명함을 볼 수 있어요</div>';
+    h += '<button type="button" class="v381BtnSm" style="width:100%" data-v381-act="closeGuestCards">닫기</button>';
+    overlay('v393GuestCardsModal', h);
+    window.__v393GuestCards = { date: date, time: time, bookingIds: list.map(function (x) { return x.bookingId; }) };
+    return true;
   }
   function readOwnerSlots() {
     var box = el('v381OwnerSlots'); if (!box) return O.slots;
@@ -1821,8 +2188,10 @@
   function uLoadShops(S, manual) {
     S.loading = true;
     var reqId = (S._shopsReq = (Number(S._shopsReq) || 0) + 1);   /* v388 62번: 늦게 온 예전 응답이 새 목록을 덮지 않게 */
-    /* v386: 카테고리는 기기에서 8개 탭으로 묶기 위해 서버에는 도시만 물어본다 */
-    shopsList({ city: S.city }).then(function (r) {
+    /* v393: 호텔 · 숙박 탭은 GET /shops?category=hotel 서버 분류를 그대로 받고, 나머지 탭은 도시만 물어본다 */
+    var qcat = (S.cat === 'hotel') ? 'hotel' : '';
+    try { S._catQ = qcat; } catch (eCQ) { }
+    shopsList({ city: S.city, category: qcat }).then(function (r) {
       if (reqId !== S._shopsReq) return;
       S.loading = false;
       if (r && r.ok && Array.isArray(r.shops)) { S.shops = r.shops; S.err = ''; if (manual) { try { toast('가게 목록을 새로고침했어요'); } catch (eT0) { } } }
@@ -1873,7 +2242,7 @@
     var bb = B385();
     return {
       S: S, esc: esc, money: money, comma: comma,
-      isOfficial: isOfficialShop, catLabel: function (c) { return CATLAB[c] || c || ''; },
+      isOfficial: isOfficialShop, catLabel: function (c) { return catLabelOf(c); },
       minPrice: function (s) { return bb ? bb.minPriceOf(s) : null; },
       thumb: function (s) { return bb ? bb.thumbOf(s) : ''; },
       withLocal: function (s) { return bb ? bb.withLocalShop(s) : s; },
@@ -1910,7 +2279,7 @@
       h += '<div class="v381ShopList v385ShopList" id="v381BkShops">';
       for (var i = 0; i < S.shops.length; i++) {
         var s = S.shops[i];
-        h += '<div class="v381ShopCard v385ShopCard" data-v381-bk="pickShop" data-shop="' + esc(s.shopId) + '" role="button" tabindex="0"><div class="v385ShopInfo"><div class="v385ShopName"><b>' + esc(s.name) + '</b></div><small class="v385ShopMeta">' + esc((CATLAB[s.category] || s.category || '') + (s.region ? ' · ' + s.region : '')) + '</small></div></div>';
+        h += '<div class="v381ShopCard v385ShopCard" data-v381-bk="pickShop" data-shop="' + esc(s.shopId) + '" role="button" tabindex="0"><div class="v385ShopInfo"><div class="v385ShopName"><b>' + esc(s.name) + '</b></div><small class="v385ShopMeta">' + esc((catLabelOf(s) || '') + (s.region ? ' · ' + s.region : '')) + '</small></div></div>';
       }
       h += '</div>';
     }
@@ -1936,7 +2305,7 @@
     var s = S.shop || {};
     var h = '<button type="button" class="v381BtnXs" data-v381-bk="backShops">← 업체 목록</button>';
     h += '<div class="v381ShopCard on"><div class="v381ShopTop"><b>' + esc(s.name || '') + '</b></div>';
-    h += '<small>' + esc((CATLAB[s.category] || s.category || '') + (s.region ? ' · ' + s.region : '')) + '</small></div>';
+    h += '<small>' + esc((catLabelOf(s) || '') + (s.region ? ' · ' + s.region : '')) + '</small></div>';
     h += '<button type="button" class="v381BtnPri" id="v381BkStartBook" data-v381-bk="startBook">예약하기</button>';
     return h;
   }
@@ -2262,10 +2631,9 @@
     if (s.landmark) h += '<div class="v381InfoLine">랜드마크 · ' + esc(s.landmark) + '</div>';
     if (!s.address && !s.localAddress && !s.landmark) h += '<div class="v381InfoLine">등록된 주소가 없어요 · 가게 이름으로 지도를 검색해요</div>';
     h += '</div>';
-    h += '<div class="v386SheetRow"><button type="button" class="v381BtnPri" data-v381-bk="mapOpen" data-shop="' + esc(s.shopId || '') + '">지도 · 길찾기</button>' +
+    h += '<div class="v386SheetRow v393GuideRows"><button type="button" class="v381BtnPri" data-v381-bk="mapOpen" data-shop="' + esc(s.shopId || '') + '">구글 지도·길찾기</button>' +
       '<button type="button" class="v381BtnSm" data-v381-bk="copyAddr">현지어 주소 복사</button>' +
-      '<button type="button" class="v381BtnSm" data-v381-bk="taxiGrab">택시 · 그랩</button>' +
-      '<button type="button" class="v381BtnSm" data-v381-bk="taxiBolt">택시 · 볼트</button></div>';
+      '<button type="button" class="v381BtnSm" data-v381-bk="taxiSheet">택시 부르기</button></div>';
     overlay('v386LocSheet', h);
     RM.locShop = s;
   }
@@ -2274,6 +2642,53 @@
     if (RM.locShop && el('v386LocSheet') && !el('v386LocSheet').hidden) return RM.locShop;
     if (RM.cardShop && el('v386ShopCardSheet') && !el('v386ShopCardSheet').hidden) return RM.cardShop;
     return (S && S.shop) ? S.shop : null;
+  }
+  /* v393 74번-5: 내 가게 상세 하단 [내 가게 관리] → 1번 가게 · 2번 가게 · 3번 가게 자동 동기화 시트(새 가게 추가 없음) */
+  function manageShopListHtml(shops, curId) {
+    var h = '<div class="v393ManageList" id="v393ManageList">';
+    for (var i = 0; i < shops.length; i++) {
+      var s = shops[i] || {}; var sid = String(s.shopId || '');
+      var on = sid === String(curId || '');
+      h += '<button type="button" class="v393ManageRow' + (on ? ' on' : '') + '" data-v381-act="managePickShop" data-id="' + esc(sid) + '">' +
+        '<b>' + (i + 1) + '번 가게</b><span>' + esc(s.name || '이름 없음') + '</span>' + (on ? '<em>지금 보는 중</em>' : '') + '</button>';
+    }
+    return h + '</div>';
+  }
+  function openManageMyShopSheet(shop) {
+    var curId = String((shop && shop.shopId) || (O.form && O.form.shopId) || '');
+    function paint(shops) {
+      var h = headHtml('내 가게 관리', 'closeManageSheet');
+      h += '<p class="v381Sub">가게를 고르면 오너 모드와 예약 현황 창이 그 가게로 함께 바뀌어요</p>';
+      h += manageShopListHtml(shops || [], curId);
+      h += '<button type="button" class="v381BtnSm" style="width:100%;margin-top:8px" data-v381-act="closeManageSheet">닫기</button>';
+      overlay('v393ManageSheet', h);
+    }
+    if (isLive()) {
+      ownerMe().then(function (r) {
+        if (r && r.ok && r.owner && r.shops && r.shops.length) { O.shops = r.shops; setMyShopIds(r.shops); OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); paint(r.shops); }
+        else paint(O.shops && O.shops.length ? O.shops : (shop ? [shop] : []));
+      }, function () { paint(O.shops && O.shops.length ? O.shops : (shop ? [shop] : [])); });
+    } else paint(O.shops && O.shops.length ? O.shops : (shop ? [shop] : []));
+    return true;
+  }
+  function pickManageShop(shopId) {
+    closeOverlay('v393ManageSheet');
+    shopId = String(shopId || '');
+    var ow = el('v381OwnerModal');
+    if (ow && !ow.hidden) { ownerSwitchShop(shopId); return; }
+    openOwner(shopId);
+  }
+  /* v393 74번-5: [예약 현황 창] 여닫기 토글 */
+  function toggleReserveWin(shop) {
+    var w = window.jb389OwnerWin;
+    if (!w) { toast('예약 현황 창을 열 수 없어요'); return false; }
+    var target = shop || activeShopForSheet() || (activeUState() && activeUState().shop) || null;
+    if (target && target.shopId && typeof w.setShop === 'function') { try { w.setShop(target); } catch (e0) { } }
+    var st = (typeof w.state === 'function') ? w.state() : null;
+    var isOpen = !!(st && st.owner && (st.win === 'open' || st.win === 'max'));
+    if (isOpen) { w.close(); toast('예약 현황 창을 닫았어요'); }
+    else { if (typeof w.openMini === 'function') w.openMini(); else if (typeof w.open === 'function') w.open(); toast('예약 현황 창을 열었어요'); }
+    return true;
   }
   function openShopCardSheet(shop) {
     if (!shop) return;
@@ -2365,12 +2780,17 @@
     if (act === 'pickShop') { syncUInputs(S); uOpenShop(S, String(node.getAttribute('data-shop') || '')); return; }
     if (act === 'sortTab') { syncUInputs(S); S.sortBy = String(node.getAttribute('data-sort') || 'rec'); uPaint(S); return; }
     if (act === 'search') { syncUInputs(S); S.shops = null; S.msg = ''; S.err = ''; uPaint(S); uLoadShops(S); return; }
-    if (act === 'cat') { syncUInputs(S); S.cat = String(node.getAttribute('data-cat') || 'all'); S.msg = ''; S.err = ''; uPaint(S); if (!S.shops) uLoadShops(S); return; }
+    if (act === 'cat') {
+      syncUInputs(S); var prevCat = S.cat; S.cat = String(node.getAttribute('data-cat') || 'all'); S.msg = ''; S.err = ''; uPaint(S);
+      if (!S.shops || prevCat === 'hotel' || S.cat === 'hotel') uLoadShops(S);
+      return;
+    }
     if (act === 'toggleMap') { syncUInputs(S); S.showMap = !S.showMap; ensureLoc(function () { if (S.showMap) uPaint(S); }); uPaint(S); return; }
     if (act === 'mapOpen') { var sm = activeShopForSheet() || shopFromNode(S, node); if (sm) openMap(sm); return; }
     if (act === 'copyAddr') { var sc = activeShopForSheet() || shopFromNode(S, node); if (sc) copyText(sc.localAddress || sc.address || '', '현지어 주소를 복사했어요'); return; }
     if (act === 'taxiGrab') { var sg = activeShopForSheet() || shopFromNode(S, node); if (sg) openExt(taxiUrlGrab(sg)); return; }
     if (act === 'taxiBolt') { var sb = activeShopForSheet() || shopFromNode(S, node); if (sb) openExt(taxiUrlBolt(sb)); return; }
+    if (act === 'taxiSheet') { var stx = activeShopForSheet() || shopFromNode(S, node); if (stx) openTaxiSheet(stx); return; }
     if (act === 'backShops') { syncUInputs(S); S.view = 'shops'; S.msg = ''; S.err = ''; S.msgKind = 'ok'; uPaint(S); uLoadShops(S); return; }
     /* v388 62번: 수동 새로고침(↻) — 목록을 비우지 않고 항상 GET /shops 재조회 */
     if (act === 'refreshShops') { syncUInputs(S); S.msg = ''; S.err = ''; uLoadShops(S, true); return; }
@@ -2411,7 +2831,8 @@
     if (act === 'shopCardShare') { shopCardShareClick(); return; }
     if (act === 'shopCardChat') { chatWithShop(RM.cardShop || S.shop); return; }
     if (act === 'chatShop') { syncUInputs(S); chatWithShop(S.shop); return; }
-    if (act === 'manageMyShop') { openOwner(); return; }
+    if (act === 'manageMyShop') { openManageMyShopSheet(S.shop); return; }
+    if (act === 'manageReserveWin') { toggleReserveWin(S.shop); return; }
     if (act === 'dateChip') {
       var d0 = String(node.getAttribute('data-d') || ''); syncUInputs(S);
       if (d0 === 'today') { S.date = todayStr(); S.calOpen = false; S.time = ''; }
@@ -2457,12 +2878,14 @@
   /* ------------------------------------------------------------------ *
    *  ③-b 예약 전용 1:1 BeeChat 방 (친구 추가 없음 · userUid·ownerUid 만)
    * ------------------------------------------------------------------ */
-  var RM = { roomId: '', role: '', messages: [], booking: null, shopName: '', status: '', closed: false, readOnly: false, text: '', err: '', busy: false, lastSeq: -1, loaded: false, lastLoad: 0 };
+  var RM = { roomId: '', role: '', messages: [], booking: null, shopName: '', shopId: '', status: '', closed: false, readOnly: false, text: '', err: '', busy: false, lastSeq: -1, loaded: false, lastLoad: 0, data: {}, peerCover: '', peerAv: '' };
+  var V393_SHOP_COVERS = {};
   function openRoom(roomId) {
     if (!roomId) return;
-    RM.roomId = String(roomId); RM.messages = []; RM.booking = null; RM.err = ''; RM.text = ''; RM.busy = false; RM.lastSeq = -1; RM.loaded = false; RM.lastLoad = 0;
+    RM.roomId = String(roomId); RM.messages = []; RM.booking = null; RM.err = ''; RM.text = ''; RM.busy = false; RM.lastSeq = -1; RM.loaded = false; RM.lastLoad = 0; RM.role = ''; RM.shopName = ''; RM.shopId = ''; RM.status = ''; RM.data = {}; RM.peerCover = ''; RM.peerAv = '';
     renderRoomModal();
     loadRoom(true);
+    try { if (window.jb389OwnerWin && jb389OwnerWin.noteRoomSeen) jb389OwnerWin.noteRoomSeen(RM.roomId); } catch (eS) { }
     syncFabVisibility();
   }
   function closeRoom() { closeOverlay('v381RoomModal'); RM.roomId = ''; refreshAfterRoomClose(); syncFabVisibility(); }
@@ -2479,10 +2902,122 @@
       if (r && r.ok) {
         var changed = (r.seq !== RM.lastSeq) || !RM.loaded || r.status !== RM.status || r.readOnly !== RM.readOnly;
         RM.role = r.role || ''; RM.messages = r.messages || []; RM.booking = r.booking || null; RM.shopName = r.shopName || '';
+        RM.shopId = r.shopId || (r.booking && r.booking.shopId) || ''; RM.data = r.data || {};
         RM.status = r.status || ''; RM.closed = !!r.closed; RM.readOnly = !!r.readOnly; RM.lastSeq = r.seq || 0; RM.loaded = true; RM.err = '';
+        /* v393 74번-11: 손님 화면 프로필 사진 자리 = 가게 대표 사진 — 아직 없으면 가게 정보를 한 번 받아온다 */
+        if (RM.role === 'user' && !(RM.booking && (RM.booking.shopCover || RM.booking.shopPhoto || RM.booking.shopThumb)) && !shopCoverOfId(RM.shopId)) {
+          fetchShopCoverFor(RM.shopId, function (cov) { if (rid === RM.roomId) { RM.peerCover = cov; renderRoomModal(); } });
+        }
+        try {
+          if (window.jb389OwnerWin && jb389OwnerWin.noteRoomSeen) jb389OwnerWin.noteRoomSeen(rid);
+          var lt = ''; var la = 0; for (var li = RM.messages.length - 1; li >= 0; li--) { var lm = RM.messages[li] || {}; if (lm.type && lm.type !== 'text') continue; if (String(lm.role || '') === String(RM.role || '')) continue; if (lm.text) { lt = String(lm.text); la = Number(lm.at) || 0; break; } }
+          if (window.jb389OwnerWin && jb389OwnerWin.noteRoomLast) jb389OwnerWin.noteRoomLast(rid, lt, la);
+        } catch (eN) { }
         if (changed || force) renderRoomModal();
       } else if (force) { RM.err = apiErrText(r, '예약 대화를 불러오지 못했어요'); renderRoomModal(); }
     }, function () { });
+  }
+  /* v393 74번-11: 예약 대화방 — 일반 BeeChat 스타일 · 실제 프로필 · 읽음 숫자 1 */
+  function shopCoverOfId(shopId) {
+    shopId = String(shopId || ''); if (!shopId) return '';
+    try {
+      var list = (R && Array.isArray(R.shops)) ? R.shops : [];
+      for (var i = 0; i < list.length; i++) if (list[i] && String(list[i].shopId) === shopId) return list[i].cover || (list[i].photos && list[i].photos[0]) || list[i].thumb || '';
+    } catch (e0) { }
+    try { if (V393_SHOP_COVERS[shopId]) return V393_SHOP_COVERS[shopId]; } catch (eC) { }
+    try { var bb = B385(); if (bb && bb.readLocalShop) { var lc = bb.readLocalShop(shopId); if (lc && lc.cover) return lc.cover; } } catch (e1) { }
+    return '';
+  }
+  function fetchShopCoverFor(shopId, cb) {
+    shopId = String(shopId || ''); if (!shopId || V393_SHOP_COVERS[shopId] || typeof cb !== 'function') return;
+    if (!isLive()) return;
+    try {
+      shopGet(shopId).then(function (r) {
+        var sh = r && r.ok ? (r.shop || r) : null;
+        var cov = sh && (sh.cover || (sh.photos && sh.photos[0]) || sh.thumb);
+        if (cov) { V393_SHOP_COVERS[shopId] = String(cov); try { cb(cov); } catch (e0) { } }
+      }, function () { });
+    } catch (e1) { }
+  }
+  function avatarSrcOf(av) {
+    if (!av) return '';
+    if (typeof av === 'string') return av;
+    if (typeof av === 'object') {
+      if (av.type === 'photo' && av.fileId) {
+        try { if (window.jb370Avatar && typeof window.jb370Avatar.srcOf === 'function') { var s0 = String(window.jb370Avatar.srcOf(av) || ''); if (s0) return s0; } } catch (e0) { }
+        return 'https://june-bee-ai.junseongwon544.workers.dev/ch3/avatars/' + enc(av.fileId) + '?raw=1';
+      }
+      var ch = String(av.character || 'baseball');
+      if (['baseball', 'camera', 'camping', 'coffee', 'cycling', 'music', 'surfing'].indexOf(ch) < 0) ch = 'baseball';
+      if (av.type === 'character' || av.character) return 'modules/ch3-avatars/avatar-' + ch + '.webp';
+      if (av.src) return String(av.src); if (av.url) return String(av.url);
+    }
+    return '';
+  }
+  function peerProfileNow() {
+    var b = RM.booking || {};
+    var role = String(RM.role || '');
+    if (role === 'owner') {
+      var uid = String(b.userUid || b.userId || '');
+      var prof = null;
+      try {
+        var st = ch3State();
+        if (st) {
+          if (st.profileCache && uid && st.profileCache[uid]) prof = st.profileCache[uid];
+          if (!prof && st.friends && uid) for (var i = 0; i < st.friends.length; i++) if (st.friends[i] && String(st.friends[i].userId) === uid) { prof = st.friends[i]; break; }
+          if (!prof && st.rooms && uid) for (var j = 0; j < st.rooms.length; j++) { var rr = st.rooms[j]; if (rr && rr.peer && String(rr.peer.userId) === uid) { prof = rr.peer; break; } }
+        }
+      } catch (e0) { }
+      var nm = (prof && prof.nickname) || (b.userCard && (b.userCard.name || b.userCard.nickname)) || b.userName || '손님';
+      var av = (prof && prof.avatar) || b.userAvatar || (b.userCard && b.userCard.avatar) || '';
+      for (var k = (RM.messages || []).length - 1; k >= 0; k--) {
+        var m = RM.messages[k] || {};
+        if (String(m.role || '') === 'owner') continue;
+        if (!av && (m.fromAvatar || m.avatar)) av = m.fromAvatar || m.avatar;
+        if (m.fromName && (nm === '손님' || !nm)) nm = String(m.fromName);
+        if (av || m.fromName) break;
+      }
+      var src = avatarSrcOf(av);
+      return { name: String(nm), src: src, initial: String(nm || '손').charAt(0), kind: 'guest' };
+    }
+    var shopName = RM.shopName || b.shopName || '예약 대화';
+    var cov = b.shopCover || b.shopPhoto || b.shopThumb || shopCoverOfId(b.shopId) || shopCoverOfId(RM.shopId) || RM.peerCover || '';
+    return { name: String(shopName), src: cov, initial: String(shopName || '가').charAt(0), kind: 'shop' };
+  }
+  function peerAvatarHtml(prof, big) {
+    var cls = 'ch3-av ' + (big ? 'v393RoomHeadAv' : 'ch3-av-xs v393RoomMav') + (prof && prof.src ? ' ch3-av-photo' : '');
+    if (prof && prof.src) return '<span class="' + cls + '"><img src="' + esc(prof.src) + '" alt=""></span>';
+    return '<span class="' + cls + '">' + esc((prof && prof.initial) || '?') + '</span>';
+  }
+  function roomPeerLastSeq() {
+    var role = String(RM.role || ''), best = 0;
+    for (var i = 0; i < (RM.messages || []).length; i++) {
+      var m = RM.messages[i] || {}; var ty = String(m.type || 'text');
+      if (['text', 'image', 'file', 'location'].indexOf(ty) < 0) continue;
+      if (String(m.role || '') === role) continue;
+      best = Math.max(best, Number(m.seq) || 0);
+    }
+    return best;
+  }
+  function roomUnreadFor(m) {
+    if (!m) return 0;
+    if (m.read === true || m.readAt || m.readBy || m.readSeq) return 0;
+    if (m.read === false) return 1;
+    var d = RM.data || {};
+    var seq = Number(m.seq) || 0; if (seq <= 0) return 0;
+    var myUid = (RM.booking && RM.role === 'user') ? String(RM.booking.userUid || '') : String((RM.booking && RM.booking.ownerUid) || '');
+    var peer = null;
+    var reads = d.reads;
+    if (reads && typeof reads === 'object') {
+      if (Array.isArray(reads)) { for (var i = 0; i < reads.length; i++) { var x = reads[i] || {}; if (x.userId && myUid && String(x.userId) === myUid) continue; var v = Number(x.lastReadSeq != null ? x.lastReadSeq : x.seq); if (isFinite(v)) peer = (peer == null) ? v : Math.max(peer, v); } }
+      else { for (var k in reads) { if (!Object.prototype.hasOwnProperty.call(reads, k)) continue; if (k === '__last' || (myUid && k === myUid)) continue; var v2 = Number(reads[k]); if (isFinite(v2)) peer = (peer == null) ? v2 : Math.max(peer, v2); } if (reads.__last != null) peer = (peer == null) ? Number(reads.__last) : Math.max(peer, Number(reads.__last)); }
+    }
+    if (peer == null && d.lastReadSeq != null && d.lastReadBy && (!myUid || String(d.lastReadBy) !== myUid)) peer = Number(d.lastReadSeq) || 0;
+    if (peer == null && d.peerLastReadSeq != null) peer = Number(d.peerLastReadSeq) || 0;
+    if (peer == null && d.lastReadSeq != null && d.lastReadBy == null) peer = Number(d.lastReadSeq) || 0;
+    if (peer == null && d.lastReadAt && m.at) { return (Number(d.lastReadAt) >= Number(m.at)) ? 0 : 1; }
+    if (peer == null) peer = roomPeerLastSeq();
+    return (seq > peer) ? 1 : 0;
   }
   function scrollRoomBottom() { try { var box = el('v381RoomMsgs'); if (box) box.scrollTop = box.scrollHeight; } catch (e0) { } }
   function roomSummaryHtml(b) {
@@ -2518,7 +3053,7 @@
   }
   function roomMessagesHtml() {
     if (!RM.messages || !RM.messages.length) return '<div class="v381Empty">아직 메시지가 없어요</div>';
-    var h = '';
+    var h = ''; var peer = peerProfileNow(); var myRole = String(RM.role || '');
     for (var i = 0; i < RM.messages.length; i++) {
       var m = RM.messages[i] || {};
       var roleCls = m.role === 'owner' ? 'owner' : (m.role === 'user' ? 'user' : 'sys');
@@ -2526,30 +3061,50 @@
         h += '<div class="v381UserCardMsg">' + userCardBox(m.card || {}) + '<div class="v381MsgMeta">유저 디지털 명함이 자동으로 전달됐어요</div></div>';
         continue;
       }
-      if (m.type === 'booking_request' || m.type === 'booking_confirm' || m.type === 'booking_suggest') { h += bookingCardHtml(m.card || {}, m.type); continue; }
+      if (m.type === 'booking_request' || m.type === 'booking_confirm' || m.type === 'booking_suggest') { h += '<div class="v393RoomCardWrap">' + bookingCardHtml(m.card || {}, m.type) + '</div>'; continue; }
       if (m.type === 'booking_reject') { h += '<div class="v381SysMsg rej"><b>예약 거절</b><span>' + esc(m.text || '') + '</span></div>'; continue; }
       if (m.type === 'booking_cancel') { h += '<div class="v381SysMsg"><b>예약 취소</b><span>' + esc(m.text || '') + '</span></div>'; continue; }
       if (m.type === 'booking_complete') { h += '<div class="v381SysMsg"><b>방문 완료</b><span>' + esc(m.text || '') + '</span></div>'; continue; }
-      h += '<div class="v381BubbleRow ' + roleCls + '"><div class="v381Bubble">' + esc(m.text || '') + '<span class="v381BubbleMeta">' + (m.role === 'owner' ? '사장님' : '손님') + ' · ' + esc(fmtSendAt(m.at).slice(11)) + '</span></div></div>';
+      var mine = String(m.role || '') === myRole && !!myRole;
+      var tm = esc(fmtSendAt(m.at).slice(11));
+      if (!mine) {
+        h += '<div class="v393RoomMsg" data-mid="' + esc(m.id || '') + '">' + peerAvatarHtml(peer, false) +
+          '<div class="v393RoomMsgBody"><div class="v393RoomSender">' + esc(peer.name || (m.role === 'owner' ? '사장님' : '손님')) + '</div>' +
+          '<div class="v393RoomBubble">' + esc(m.text || '') + '</div></div>' +
+          '<div class="v393RoomMeta"><span class="v393RoomTime">' + tm + '</span></div></div>';
+      } else {
+        var cnt = roomUnreadFor(m);
+        h += '<div class="v393RoomMsg mine" data-mid="' + esc(m.id || '') + '">' +
+          '<div class="v393RoomMsgBody"><div class="v393RoomBubble">' + esc(m.text || '') + '</div></div>' +
+          '<div class="v393RoomMeta"><span class="v393RoomTime">' + tm + '</span>' +
+          (cnt > 0 ? '<span class="v393RoomUnread" data-unread="' + cnt + '" aria-label="읽지 않음 ' + cnt + '">' + cnt + '</span>' : '') + '</div></div>';
+      }
     }
     return h;
   }
   function renderRoomModal() {
     var b = RM.booking;
-    var title = RM.role === 'owner' ? ((b && b.userCard && b.userCard.name) || '손님') : ((RM.shopName || (b && b.shopName) || '예약 대화'));
-    var h = headHtml(title + (b && b.bookingNo ? ' · ' + b.bookingNo : ''), 'closeRoom');
+    var peer = peerProfileNow();
+    var title = peer.name || (RM.role === 'owner' ? '손님' : '예약 대화');
+    var sub = (b && b.bookingNo ? b.bookingNo + ' · ' : '') + (STATUS_LAB[RM.status] || RM.status || '예약 대화');
+    var h = '<div class="v381Head v393RoomHead">' + peerAvatarHtml(peer, true) +
+      '<div class="v393RoomHeadMid"><b id="v393RoomTitle">' + esc(title) + '</b><small id="v393RoomSub">' + esc(sub) + '</small></div>' +
+      '<button type="button" class="v381X" data-v381-act="closeRoom" aria-label="닫기">✕</button></div>';
+    h += '<div class="v393RoomScroll" id="v393RoomScroll">';
     if (b) h += roomSummaryHtml(b);
     if (RM.role === 'owner' && b && (RM.status === 'requested' || RM.status === 'counter_proposed')) {
       h += '<div class="v381Row3" style="margin:6px 0"><button type="button" class="v381BtnSm appr" id="v381RoomAccept" data-v381-act="roomAccept">승낙 (확정 카드 발송)</button><button type="button" class="v381BtnSm rej" id="v381RoomReject" data-v381-act="roomReject">거절</button></div>';
       h += '<div class="v381BkNote v385RoomHint" id="v386RoomHint">대안 시간 제안은 예약 수신함에서 할 수 있어요</div>';
     }
-    h += '<div class="v381RoomMsgs" id="v381RoomMsgs">' + roomMessagesHtml() + '</div>';
-    if (RM.err) h += '<div class="v381Err" role="alert">' + esc(RM.err) + '</div>';
-    if (RM.readOnly) h += '<div class="v381Note">종료 후 7일이 지나 읽기 전용이에요 · 계속 연락하려면 친구 추가를 해 주세요</div>';
+    h += '<div class="v381RoomMsgs v393RoomMsgs" id="v381RoomMsgs">' + roomMessagesHtml() + '</div>';
+    h += '</div>';
+    if (RM.err) h += '<div class="v381Err v393RoomErr" role="alert">' + esc(RM.err) + '</div>';
+    if (RM.readOnly) h += '<div class="v381Note v393RoomRO">종료 후 7일이 지나 읽기 전용이에요 · 계속 연락하려면 친구 추가를 해 주세요</div>';
     else {
-      h += '<div class="v381RoomInput"><input type="text" id="v381RoomText" class="v381Input" maxlength="1000" placeholder="메시지를 입력해 주세요" value="' + esc(RM.text) + '"><button type="button" class="v381BtnPri sm" id="v381RoomSend" data-v381-act="roomSend">보내기</button></div>';
+      h += '<div class="v381RoomInput v393RoomComposer"><input type="text" id="v381RoomText" class="v381Input" maxlength="1000" placeholder="메시지를 입력해 주세요" value="' + esc(RM.text) + '"><button type="button" class="v381BtnPri sm" id="v381RoomSend" data-v381-act="roomSend">보내기</button></div>';
     }
     overlay('v381RoomModal', h);
+    var sh = qs('#v381RoomModal .v381Sheet'); if (sh) sh.classList.add('v393RoomSheet');
     scrollRoomBottom();
   }
   function roomSendClick() {
@@ -2559,7 +3114,7 @@
     RM.busy = true; RM.text = '';
     roomSend(RM.roomId, text).then(function (r) {
       RM.busy = false;
-      if (r && r.ok) { RM.err = ''; RM.lastLoad = 0; loadRoom(true); }
+      if (r && r.ok) { RM.err = ''; RM.lastLoad = 0; try { if (window.jb389OwnerWin && jb389OwnerWin.noteRoomLast) jb389OwnerWin.noteRoomLast(RM.roomId, text, Date.now()); } catch (eNL) { } loadRoom(true); }
       else { RM.err = apiErrText(r, r && r.error === 'read_only' ? '종료 후 7일이 지나 읽기 전용이에요' : '메시지를 보내지 못했어요'); renderRoomModal(); }
     }, function () { RM.busy = false; RM.err = '메시지를 보내지 못했어요'; renderRoomModal(); });
   }
@@ -2601,8 +3156,14 @@
       status: String(p.status || 'active'), mine: !!p.mine, ownerUid: String(p.ownerUid || ''),
       createdAt: Number(p.createdAt || 0),
       /* 구버전 로컬 데이터 호환 필드 */
-      shopName: name, body: desc, city: region, category: String(p.category || 'shop')
+      shopName: name, body: desc, city: region, category: String(p.category || 'shop'), categoryLabel: cleanCategoryLabel(p.categoryLabel)
     };
+  }
+  function promoCatOf(p) {
+    p = p || {};
+    var c = String(p.category || 'etc'); var lab = cleanCategoryLabel(p.categoryLabel);
+    if (c === 'etc' && lab) return lab;
+    return CATLAB[c] || lab || '기타';
   }
   function promoLocalItems() {
     var arr = localPromo().posts.slice(), out = [];
@@ -2681,6 +3242,8 @@
     var region = String(f.region != null ? f.region : (f.city || '')).trim().slice(0, 60);
     var priceText = String(f.priceText != null ? f.priceText : '').trim().slice(0, 60);
     var price = Number(f.price) || 0;
+    var category = String(f.category || 'etc').trim().slice(0, 30) || 'etc';
+    var categoryLabel = cleanCategoryLabel(f.categoryLabel);
     if (!name) return { ok: false, field: 'name', error: '가게 이름을 입력해 주세요' };
     if (!desc) return { ok: false, field: 'desc', error: '한 줄 소개를 입력해 주세요' };
     if (price < 0 || price > 100000000) return { ok: false, field: 'price', error: '금액은 0~100,000,000 사이로 입력해 주세요' };
@@ -2701,7 +3264,7 @@
     for (var j = 0; j < posts.length; j++) {
       if (String(posts[j].desc || posts[j].body || '').replace(/\s+/g, ' ').trim().toLowerCase() === blow) return { ok: false, field: 'desc', error: '같은 글은 반복해서 올릴 수 없어요.' };
     }
-    return { ok: true, post: { name: name, region: region, desc: desc, price: price, priceText: priceText, photos: Array.isArray(f.photos) ? f.photos.slice(0, 3) : [] } };
+    return { ok: true, post: { name: name, region: region, desc: desc, price: price, priceText: priceText, category: category, categoryLabel: categoryLabel, photos: Array.isArray(f.photos) ? f.photos.slice(0, 3) : [] } };
   }
   /* 오프라인/비로그인 폴백 — 기기 저장(localStorage) 홍보 글 */
   function promoAdd(f) {
@@ -2710,7 +3273,7 @@
     if (!v.ok) return v;
     var post = v.post;
     post.id = 'pr_' + hex(12); post.createdAt = nowMs(); post.mine = true; post.status = 'active'; post.ratingAvg = null;
-    post.shopName = post.name; post.body = post.desc; post.city = post.region; post.category = 'shop';
+    post.shopName = post.name; post.body = post.desc; post.city = post.region; post.category = v.post.category || 'etc'; post.categoryLabel = v.post.categoryLabel || '';
     var priv = null;
     try {
       if (window.jb384Promo && typeof window.jb384Promo.savePrivate === 'function') {
@@ -2733,7 +3296,7 @@
       if (String(s.status) === 'paused') continue;   /* v392 71번: 내려둔 가게는 공개 목록에서 숨김 */
       h += '<div class="v381PromoShop" data-shop="' + esc(s.shopId) + '">'
         + '<div class="v381ShopTop"><b>' + esc(s.name) + '</b>' + (isOfficialShop(s) ? '<span class="v381Tier">공식 제휴</span>' : '') + '</div>'
-        + '<small>' + esc(CATLAB[s.category] || s.category || '') + (s.region ? ' · ' + esc(s.region) : '') + '</small>'
+        + '<small>' + esc(catLabelOf(s) || '') + (s.region ? ' · ' + esc(s.region) : '') + '</small>'
         + (s.couponText ? '<div class="v381Coupon">프리미엄 회원 전용 할인권 · ' + esc(s.couponText) + '</div>' : '')
         + '<div class="v381CardLine">BeeChat 예약 · 디지털 명함 연동</div></div>';
     }
@@ -2747,6 +3310,7 @@
     h += '<span class="v392PromoInfo">';
     h += '<b class="v392PromoName">' + esc(it.name || '업체') + '</b>';
     h += '<span class="v392PromoRegion">' + esc(it.region || '지역 미입력') + '</span>';
+    h += '<span class="v393PromoCat" data-cat="' + esc(String(it.category || '')) + '">' + esc(promoCatOf(it)) + '</span>';
     h += '<span class="v392PromoDesc">' + esc(promoOneLine(it.desc, 44)) + '</span>';
     h += '</span></button>';
     return h;
@@ -2903,6 +3467,8 @@
       + '<div class="v381Fld"><span>사진 (1~3장 · 한 번에 여러 장 선택)</span><div id="v392PfPhotosWrap">' + promoFormPhotosHtml() + '</div></div>'
       + '<label class="v381Fld"><span>가게 이름 (필수 · 60자)</span><input type="text" id="v381PfName" maxlength="60" placeholder="예: 오션 스파"></label>'
       + '<label class="v381Fld"><span>지역 (도시 · 60자)</span><input type="text" id="v381PfCity" maxlength="60" placeholder="예: 방콕"></label>'
+      + '<label class="v381Fld"><span>업종</span><select id="v381PfCategory">' + catOptions('etc') + '</select></label>'
+      + '<label class="v381Fld" id="v393PfCatLabelWrap"><span>업종 이름 (기타 선택 시 · 30자)</span><input type="text" id="v381PfCategoryLabel" maxlength="30" placeholder="예: 렌터카, 다이빙, 사진관"></label>'
       + '<label class="v381Fld"><span>한 줄 소개 (필수 · 500자)</span><textarea id="v381PfBody" maxlength="500" rows="4" placeholder="외부 연락처 없이 앱 안 디지털 명함으로 연락받도록 적어 주세요"></textarea></label>'
       + '<div class="v381Row2"><label class="v381Fld"><span>금액 표시 (선택 · 60자)</span><input type="text" id="v381PfPriceText" maxlength="60" placeholder="예: 400 THB~"></label><label class="v381Fld"><span>금액 숫자 (선택)</span><input type="number" id="v381PfPrice" min="0" max="100000000" value="0"></label></div>'
       /* v384 ③(30번): 운영자 전용 비공개 연락처 입력칸(5개) — 공개 글에는 표시되지 않음 */
@@ -2913,14 +3479,14 @@
   }
   function promoSubmitClick() {
     var er = el('v381PfErr');
-    var f = { name: val('v381PfName') || '', region: val('v381PfCity') || '', desc: val('v381PfBody') || '', priceText: val('v381PfPriceText') || '', price: Number(val('v381PfPrice')) || 0 };
+    var f = { name: val('v381PfName') || '', region: val('v381PfCity') || '', desc: val('v381PfBody') || '', priceText: val('v381PfPriceText') || '', price: Number(val('v381PfPrice')) || 0, category: val('v381PfCategory') || 'etc', categoryLabel: cleanCategoryLabel(val('v381PfCategoryLabel') || '') };
     var priv = {};
     try { if (window.jb384Promo && typeof window.jb384Promo.readFormPrivate === 'function') priv = window.jb384Promo.readFormPrivate() || {}; } catch (eRP) { }
     var v = promoValidate(f, PR.loaded ? PR.items : promoList());
     if (!v.ok) { if (er) er.textContent = v.error; return; }
     if (!PR.formPhotos.length) { if (er) er.textContent = '사진을 1장 이상 올려 주세요'; return; }
     if (PR.busy) return;
-    var payload = { name: v.post.name, region: v.post.region, desc: v.post.desc, priceText: v.post.priceText, price: v.post.price, photos: PR.formPhotos.slice(0, 3) };
+    var payload = { name: v.post.name, region: v.post.region, desc: v.post.desc, priceText: v.post.priceText, price: v.post.price, category: v.post.category, categoryLabel: v.post.categoryLabel, photos: PR.formPhotos.slice(0, 3) };
     var hasPriv = false; for (var pk in priv) if (Object.prototype.hasOwnProperty.call(priv, pk) && priv[pk]) hasPriv = true;
     if (hasPriv) payload.privateContact = priv;
     var finish = function (okPost, localOnly) {
@@ -2942,7 +3508,7 @@
       }, function () {
         PR.busy = false;
         /* 네트워크 실패 시에만 기기 저장으로 폴백 */
-        var lr = promoAdd({ name: payload.name, region: payload.region, desc: payload.desc, price: payload.price, priceText: payload.priceText, photos: payload.photos });
+        var lr = promoAdd({ name: payload.name, region: payload.region, desc: payload.desc, price: payload.price, priceText: payload.priceText, category: payload.category, categoryLabel: payload.categoryLabel, photos: payload.photos });
         if (lr.ok) {
           try { var lp = localPromo(); for (var i = 0; i < lp.posts.length; i++) if (lp.posts[i].id === lr.post.id) lp.posts[i].photos = payload.photos.slice(0, 3); saveJson(LS.PROMO, lp); } catch (eLP) { }
           finish(lr.post, true);
@@ -2950,7 +3516,7 @@
       });
       return;
     }
-    var lr2 = promoAdd({ name: payload.name, region: payload.region, desc: payload.desc, price: payload.price, priceText: payload.priceText, photos: payload.photos });
+    var lr2 = promoAdd({ name: payload.name, region: payload.region, desc: payload.desc, price: payload.price, priceText: payload.priceText, category: payload.category, categoryLabel: payload.categoryLabel, photos: payload.photos });
     if (!lr2.ok) { if (er) er.textContent = lr2.error; return; }
     try { var lp2 = localPromo(); for (var j = 0; j < lp2.posts.length; j++) if (lp2.posts[j].id === lr2.post.id) lp2.posts[j].photos = payload.photos.slice(0, 3); saveJson(LS.PROMO, lp2); } catch (eLP2) { }
     finish(lr2.post, true);
@@ -2970,7 +3536,7 @@
     if (phs.length) { for (var i = 0; i < phs.length; i++) h += '<div class="v392PromoShot"><img src="' + esc(phs[i]) + '" alt="홍보 사진 ' + (i + 1) + '"></div>'; }
     else h += '<div class="v392PromoShot v392PromoShotPh"><em>' + esc(String(p.name || '홍').charAt(0)) + '</em></div>';
     h += '</div>';
-    h += '<div class="v392PromoDHead"><h3 id="v392PromoDName">' + esc(p.name || '업체') + '</h3><span class="v392PromoRegion">' + esc(p.region || '지역 미입력') + '</span></div>';
+    h += '<div class="v392PromoDHead"><h3 id="v392PromoDName">' + esc(p.name || '업체') + '</h3><span class="v392PromoRegion">' + esc(p.region || '지역 미입력') + '</span><span class="v393PromoCat v393PromoCatD" data-cat="' + esc(String(p.category || '')) + '">' + esc(promoCatOf(p)) + '</span></div>';
     h += '<p class="v392PromoDDesc" id="v392PromoDDesc">' + esc(p.desc || '').replace(/\n/g, '<br>') + '</p>';
     /* v392 68번: 금액은 상세 화면에서만 노출 */
     h += '<div class="v392PromoPrice" id="v392PromoPrice"><small>가격</small><b>' + esc(promoPriceLabel(p)) + '</b></div>';
@@ -3680,6 +4246,21 @@
     if (act === 'ownerPinIssue') { ownerIssuePinClick(); return; }
     if (act === 'ownerPinGo') { ownerPinGoClick(); return; }
     if (act === 'ownerTab') { ownerTabClick(node.getAttribute('data-tab')); return; }
+    /* v393 74번: 지점 전환 · 새 가게 추가 · 영업 상태(2종) · 영업 현황/명함/택시 시트 */
+    if (act === 'ownerShopSwitch') { ownerSwitchShop(node.getAttribute('data-id') || ''); return; }
+    if (act === 'ownerShopAdd') { openOwnerAddShop(); return; }
+    if (act === 'closeShopAdd') { closeOverlay('v393AddShopModal'); return; }
+    if (act === 'ownerShopAddGo') { ownerShopAddGo(); return; }
+    if (act === 'ownerBizStatus') { ownerBizStatusSet(node.getAttribute('data-v') || 'open'); return; }
+    if (act === 'closeTaxiSheet') { closeOverlay('v393TaxiSheet'); return; }
+    if (act === 'taxiGo') { var tsg = activeShopForSheet() || (activeUState() && activeUState().shop); closeOverlay('v393TaxiSheet'); if (tsg) openTaxi(node.getAttribute('data-provider') || 'uber', tsg); return; }
+    if (act === 'closeManageSheet') { closeOverlay('v393ManageSheet'); return; }
+    if (act === 'managePickShop') { pickManageShop(node.getAttribute('data-id') || ''); return; }
+    if (act === 'ownerSlotGuests') { openSlotGuests(O.date, node.getAttribute('data-time') || ''); return; }
+    if (act === 'closeGuestCards') { closeOverlay('v393GuestCardsModal'); return; }
+    if (act === 'guestCardChat') { var gcRid = node.getAttribute('data-room') || ''; closeOverlay('v393GuestCardsModal'); if (gcRid) openRoom(gcRid); return; }
+    if (act === 'guestCardAccept') { var gcIdA = node.getAttribute('data-id') || ''; closeOverlay('v393GuestCardsModal'); ownerBkAct(gcIdA, 'accept'); return; }
+    if (act === 'guestCardReject') { var gcIdR = node.getAttribute('data-id') || ''; closeOverlay('v393GuestCardsModal'); ownerBkAct(gcIdR, 'reject'); return; }
     if (act === 'ownerPreview') { ownerEnterPreview(); return; }
     if (act === 'ownerBack') { ownerBackFromPreview(); return; }
     if (act === 'ownerBasicSave') { ownerBasicSave(); return; }
@@ -3785,7 +4366,16 @@
         }
         return;
       }
-      if (id === 'v381OBCategory') { if (O.form) O.form.category = String(tg.value || 'massage'); return; }
+      if (id === 'v381OBCategory') {
+        if (O.form) O.form.category = String(tg.value || 'massage');
+        var cw = el('v393CatLabelWrap'); if (cw) cw.hidden = (String(tg.value || '') !== 'etc');
+        return;
+      }
+      if (id === 'v381PfCategory') {
+        var pw = el('v393PfCatLabelWrap'); if (pw) pw.hidden = (String(tg.value || '') !== 'etc');
+        return;
+      }
+      if (id === 'v393DayOff') { ownerSetDayOff(String(tg.getAttribute('data-day') || O.date || ''), !!tg.checked); return; }
       if (id === 'v381OSecEnabled') { var sec = (O.form && O.form.sections) ? O.form.sections[O.secIdx] : null; if (sec) sec.enabled = !!tg.checked; return; }
       if (tg.classList && tg.classList.contains('v381ItemIn')) {
         var sec2 = (O.form && O.form.sections) ? O.form.sections[O.secIdx] : null; if (!sec2) return;
@@ -3888,7 +4478,7 @@
     version: VERSION, WORKER_ROOT: API_BASE, API_BASE: API_BASE, CONTACT_MSG: CONTACT_MSG, LS: LS,
     api: {
       ownerMe: ownerMe, ownerPinIssue: ownerPinIssue, ownerClaim: ownerClaim, ownerShopPut: ownerShopPut,
-      ownerShopGet: ownerShopGet, ownerShopPatch: ownerShopPatch, ownerShopDelete: ownerShopDelete,
+      ownerShopGet: ownerShopGet, ownerShopPatch: ownerShopPatch, ownerShopDelete: ownerShopDelete, ownerShopCreate: ownerShopCreate,
       promoPostsList: promoPostsList, promoPostGet: promoPostGet, promoPostCreate: promoPostCreate, promoPostPatch: promoPostPatch, promoPostDelete: promoPostDelete,
       shopsList: shopsList, shopGet: shopGet, getSchedule: getSchedule, putSchedule: putSchedule,
       createBooking: createBooking, mineBookings: mineBookings, ownerBookings: ownerBookings, bookingAction: bookingAction,
@@ -3913,7 +4503,7 @@
     promo: { open: openPromo, list: promoList, validate: promoValidate, add: promoAdd, hasContactInfo: contactScore, warnOpen: openPromoWarn, formOpen: openPromoForm, load: promoLoad, detailOpen: openPromoDetail, setStatus: promoSetStatus, del: promoDeleteConfirm, state: function () { return PR; } },
     promoOps: { pause: ownerSetStatus, delConfirm: ownerDelConfirm, delAsk: openOwnerDelConfirm },
     card: { mine: myUserCard },
-    util: { ymd: ymd, todayStr: todayStr, addDaysStr: addDaysStr, validDate: validDate, validTime: validTime, addMinutes: addMinutes, krwApprox: krwApprox, taxiUrlGrab: taxiUrlGrab, taxiUrlBolt: taxiUrlBolt, googleMapUrl: googleMapUrl, distanceKm: distanceKm },
+    util: { ymd: ymd, todayStr: todayStr, fetchShopCoverFor: fetchShopCoverFor, shopCoverOfId: shopCoverOfId, catLabelOf: catLabelOf, catOptions: catOptions, addDaysStr: addDaysStr, validDate: validDate, validTime: validTime, addMinutes: addMinutes, krwApprox: krwApprox, taxiUrlGrab: taxiUrlGrab, taxiUrlBolt: taxiUrlBolt, googleMapUrl: googleMapUrl, googleMapDirUrl: googleMapDirUrl, mapCoordsOf: mapCoordsOf, distanceKm: distanceKm, taxiOptionsFor: taxiOptionsFor, taxiLinksFor: taxiLinksFor, shopCountryOf: shopCountryOf, openTaxi: openTaxi, openTaxiSheet: openTaxiSheet, isClosedToday: isClosedToday, bizBadgeLabel: bizBadgeLabel, ownerSwitchShop: ownerSwitchShop },
     afterRender: afterRender381, tick: tick
   };
 

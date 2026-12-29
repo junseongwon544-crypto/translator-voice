@@ -55,14 +55,14 @@ V392 = rd(os.path.join(ROOT, 'modules/v392-honeyway.js'))
 V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 CH3 = rd(os.path.join(ROOT, 'modules/ch3-messenger.js'))
 
-check('⓪-1 build.gradle.kts versionCode 392 · versionName "1.0.192"',
-      re.search(r'versionCode\s*=\s*392\b', gradle) is not None and 'versionName = "1.0.192"' in gradle)
-check('⓪-2 index.html 1.0.192 — 푸터 2곳 · V265_VERSION 192/392 · ver 폴백 192 · 1.0.191 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.192') == 2 and "var V265_VERSION = '1.0.' + '192', V265_VERSION_CODE = 392;" in html
-      and "if(!ver) ver = '1.0.' + '192';" in html and '1.0.191' not in html and idx_bytes <= 4300000)
-check('⓪-3 v160 1.0.192 (7) · v349 1.0.192 (7) · v342 1.0.192/392',
-      v160.count('June bee Version 1.0.192') == 7 and v349.count('June bee Version 1.0.192') == 7
-      and "var VERSION = '1.0.192', VERSION_CODE = 392;" in v342)
+check('⓪-1 build.gradle.kts versionCode 393 · versionName "1.0.193" (v393 기준 갱신)',
+      re.search(r'versionCode\s*=\s*393\b', gradle) is not None and 'versionName = "1.0.193"' in gradle)
+check('⓪-2 index.html 1.0.193 — 푸터 2곳 · V265_VERSION 193/393 · ver 폴백 193 · 1.0.192 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.193') == 2 and "var V265_VERSION = '1.0.' + '193', V265_VERSION_CODE = 393;" in html
+      and "if(!ver) ver = '1.0.' + '193';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
+check('⓪-3 v160 1.0.193 (7) · v349 1.0.193 (7) · v342 1.0.193/393 (v393 기준 갱신)',
+      v160.count('June bee Version 1.0.193') == 7 and v349.count('June bee Version 1.0.193') == 7
+      and "var VERSION = '1.0.193', VERSION_CODE = 393;" in v342)
 
 # 미러 SHA-256 100%
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
@@ -85,8 +85,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개)' % len(mod_files)
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v392 업데이트'), ('en', 'June bee v392 Update'), ('ja', 'June bee v392 アップデート'),
-        ('zh', 'June bee v392 更新'), ('th', 'June bee v392 อัปเดต'), ('vi', 'June bee v392 cập nhật'), ('es', 'June bee v392 actualización')]
+ttls = [('ko', 'June bee v393 업데이트'), ('en', 'June bee v393 Update'), ('ja', 'June bee v393 アップデート'),
+        ('zh', 'June bee v393 更新'), ('th', 'June bee v393 อัปเดต'), ('vi', 'June bee v393 cập nhật'), ('es', 'June bee v393 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -96,9 +96,10 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v391'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = v
-check('⓪-6 notices.js 최상단 v392 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v391 카드', ok_n, det_n[:5])
+    rest = v.split('</div>', 1)[1]
+    if not rest.startswith('<div class="ncard"><b class="nttl">June bee v392'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = rest.split('</div>', 1)[0] + '</div>'
+check('⓪-6 notices.js 최상단 v393 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v392 카드 (v393 기준 갱신)', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (HoneyWay · 관심 · 내려두기 · 다시 공개 · 삭제 · 무료 홍보 게시판 · 금액 · 잘라내기 · 보정 · 원본 복원 · 둥근 · 고딕 · 명조 · 이모지 · 2x2)',
       all(x in nb_ko for x in ['HoneyWay', '관심', '내려두기', '다시 공개', '삭제', '무료 홍보 게시판', '금액', '잘라내기', '보정', '원본 복원', '둥근', '고딕', '명조', '이모지', '2x2']))
 try:
@@ -352,10 +353,10 @@ with sync_playwright() as p:
           p0['br'] == '12px' and p0['centerDiff'] <= 2 and p0['iw'] == p0['cw'] and p1_['br'] == '12px' and p1_['ml'] == '0px', d['photos'])
     check('②-3 사진 정렬 유지 — sm/align left 사진은 왼쪽 정렬(데이터 손실 없음)', 'v385Align-left' in p1_['w'] and 'v385Photo-sm' in p1_['w'], p1_['w'])
     gb = d['gbs']
-    check('②-4 유저 안내 버튼 4개 → 2×2 대칭 그리드 (동일 너비 · 2행 2열 좌표 · 택시 · 볼트 포함)',
-          d['gdisp'] == 'grid' and len(gb) == 4 and len(set(b['w'] for b in gb)) == 1 and len(set(b['h'] for b in gb)) == 1
-          and gb[0]['y'] == gb[1]['y'] and gb[2]['y'] == gb[3]['y'] and gb[2]['y'] > gb[0]['y'] and gb[0]['x'] == gb[2]['x'] and gb[1]['x'] == gb[3]['x']
-          and any('택시 · 볼트' in b['t'] for b in gb) and any('구글 지도 · 길찾기' in b['t'] for b in gb), gb)
+    check('②-4 (v393 74-2 갱신) 유저 안내 버튼 1줄 균등 3버튼 — 구글 지도·길찾기 · 현지어 주소 복사 · 택시 부르기(국가별 바텀시트)',
+          d['gdisp'] == 'grid' and len(gb) == 3 and len(set(b['w'] for b in gb)) == 1 and len(set(b['h'] for b in gb)) == 1
+          and len(set(b['y'] for b in gb)) == 1
+          and [b['t'] for b in gb] == ['구글 지도·길찾기', '현지어 주소 복사', '택시 부르기'], gb)
     check('②-5 안심 가격 체크 — 방콕 타이 마사지 60분 400 THB → "안심 가격 체크 · 방콕 평균 시세(약 450 THB)보다 약 11% 저렴해요" · 기준 출처 ref',
           d['fair'] and d['fair']['txt'] == '안심 가격 체크 · 방콕 평균 시세(약 450 THB)보다 약 11% 저렴해요' and d['fair']['src'] == 'ref', d['fair'])
     s = d['samples']
@@ -495,7 +496,7 @@ with sync_playwright() as p:
       const ps = Array.from(document.querySelectorAll('#v386Detail *')).slice(0, 600).map(e => parseFloat(getComputedStyle(e).fontSize) || 0).filter(v => v > 0);
       return { gb, ph, txts, docW: document.documentElement.scrollWidth, dw: Math.round(document.getElementById('v386Detail').getBoundingClientRect().width), minFs: Math.min.apply(null, ps.filter(v => true)) };
     }""")
-    check('③-5 360px 다크 상세 — 안내 버튼 2×2 동일 너비·좌표 · 가로 넘침 0', len(d3['gb']) == 4 and len(set(b['w'] for b in d3['gb'])) == 1 and d3['gb'][0]['y'] == d3['gb'][1]['y'] and d3['gb'][2]['y'] > d3['gb'][0]['y'] and d3['docW'] <= 360 and d3['dw'] == 360, d3)
+    check('③-5 (v393 74-2 갱신) 360px 다크 상세 — 안내 3버튼 같은 행·동일 너비 · 가로 넘침 0', len(d3['gb']) == 3 and len(set(b['w'] for b in d3['gb'])) == 1 and len(set(b['y'] for b in d3['gb'])) == 1 and d3['docW'] <= 360 and d3['dw'] == 360, d3)
     check('③-6 360px 사진 가운데 정렬(오차 ≤ 2px) · 12px 라운드 · 섹션 헤더는 날짜·옵션 1개만', d3['ph'][0]['br'] == '12px' and d3['ph'][0]['diff'] <= 2 and d3['ph'][0]['w'] == d3['ph'][0]['cw'] and d3['txts'] == ['날짜 · 옵션'], (d3['ph'], d3['txts']))
     dismiss_nudge(pg3); pg3.screenshot(path=os.path.join(SHOTS, 'v392_detail_dark_360.png'))
     check('③-7 360px 다크 pageerror 0', len(errs3) == 0, errs3[:2])
@@ -515,7 +516,9 @@ with sync_playwright() as p:
     pg4.evaluate("() => { document.querySelector('#v381BkShops .v386Card[data-shop=\"shp_my\"]').click(); }"); pg4.wait_for_timeout(1800)
     hero0 = pg4.evaluate("() => { var h = window.jb388Extra.heroState(); return { hero: !!h.hero, idx: h.idx, paused: h.paused, timer: !!h.timer }; }")
     # 내 가게 관리 버튼으로 오너 모드 열기
-    pg4.evaluate("() => { var b = document.getElementById('v386CtaManage'); if (b) b.click(); }"); pg4.wait_for_timeout(1200)
+    # v393 74-5: [내 가게 관리] → 시트에서 1번 가게 선택 → 오너 모드(기존 71번 검증 흐름 유지)
+    pg4.evaluate("() => { var b = document.getElementById('v386CtaManage'); if (b) b.click(); }"); pg4.wait_for_timeout(700)
+    pg4.evaluate("() => { var r = document.querySelector('#v393ManageList .v393ManageRow[data-id=\"shp_my\"]'); if (r) r.click(); else { var b = document.getElementById('v386CtaManage'); if (b) b.click(); } }"); pg4.wait_for_timeout(1300)
     own = pg4.evaluate(r"""() => {
       const h = window.jb388Extra.heroState();
       return { modal: !document.getElementById('v381OwnerModal').hidden, pub: !!document.getElementById('v392PublishBox'), badge: (document.getElementById('v392OwnerStatusBadge') || {}).textContent,

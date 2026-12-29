@@ -29,6 +29,7 @@
   var CATS = [
     { k: 'all', label: '전체' },
     { k: 'massage', label: '마사지/스파' },
+    { k: 'hotel', label: '호텔 · 숙박' },
     { k: 'tour', label: '투어/티켓' },
     { k: 'food', label: '맛집/카페' },
     { k: 'beauty', label: '뷰티/네일' },
@@ -60,6 +61,7 @@
   function catGroup(cat) {
     var c = String(cat || '').toLowerCase();
     if (/massage|spa|마사지|스파/.test(c)) return 'massage';
+    if (/hotel|hostel|resort|stay|lodging|숙박|호텔|리조트/.test(c)) return 'hotel';
     if (/tour|ticket|투어|티켓/.test(c)) return 'tour';
     if (/food|restaurant|cafe|맛집|카페/.test(c)) return 'food';
     if (/beauty|nail|tattoo|뷰티|네일|타투/.test(c)) return 'beauty';
@@ -226,18 +228,39 @@
     h += '</div>';
     return h;
   }
+  function shopClosedToday(s) {
+    try {
+      if (!s) return false;
+      if (String(s.bizStatus || s.businessStatus || '') === 'closed') return true;
+      var arr = Array.isArray(s.closedDates) ? s.closedDates : [];
+      var d = new Date(); var ds = d.getFullYear() + '-' + (d.getMonth() + 1 < 10 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate();
+      return arr.indexOf(ds) >= 0;
+    } catch (e) { return false; }
+  }
+  function shopCatLabelOf(s, C) {
+    s = s || {};
+    var lab = String(s.categoryLabel || '').trim();
+    if (String(s.category || '') === 'etc' && lab) return lab;
+    if (C && typeof C.catLabel === 'function') return C.catLabel(s.category || '');
+    return lab || String(s.category || '');
+  }
   function cardHtml(s, C, idx, favMode) {
     var th = C.thumb(s), mp = C.minPrice(s), rate = Number(s.ratingAvg || s.rating || 0) || 0, rv = Number(s.ratingCount || s.reviewCount || 0) || 0;
     var city = String(s.region || s.city || '');
     var ar = V388_ASPECTS[(Number(idx) || 0) % V388_ASPECTS.length];
     var h = '<div class="v386Card v388Card' + (favMode ? ' v392FavCard' : '') + '" data-v381-bk="pickShop" data-shop="' + esc(s.shopId) + '" data-v388-ar="' + ar + '" role="button" tabindex="0">';
     h += '<div class="v386CardImg" style="aspect-ratio:1/' + ar + '">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : '<span class="v386CardPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span>');
+    /* v393 74번-8: 가게 카드 상단 배지 — 오늘이 휴무일 때만 휴무(회색), 평소 영업 중(초록) */
+    var closedNow = shopClosedToday(s);
+    h += '<span class="v393CardBizBadge ' + (closedNow ? 'closed' : 'open') + '" data-biz="' + (closedNow ? 'closed' : 'open') + '">' + (closedNow ? '휴무' : '영업 중') + '</span>';
     if (city) h += '<span class="v386CityBadge">' + esc(city) + '</span>';
     /* v392: 관심(찜) 모아 보기 카드 — 하트를 누르면 바로 찜 해제 (카드 클릭은 상세 진입 유지) */
     if (favMode) h += '<button type="button" class="v392CardFav" data-v381-bk="favRemove" data-shop="' + esc(s.shopId) + '" aria-label="관심 해제" title="관심 해제">' + SVG.heartFill + '</button>';
     h += '</div>';
     h += '<div class="v386CardBody">';
     h += '<b class="v386CardName">' + esc(s.name || '') + '</b>';
+    /* v393: 기타(etc) 업종 직접 입력명을 카드 메타에 표시 */
+    if (String(s.category || '') === 'etc' && String(s.categoryLabel || '').trim()) h += '<div class="v393CardCat" data-cat="etc">' + esc(String(s.categoryLabel).trim()) + '</div>';
     if (rate > 0) h += '<div class="v386CardRate">★ ' + (Math.round(rate * 10) / 10) + ' <span>(' + rv + ')</span></div>';
     else h += '<div class="v386CardRate v386NoRate">아직 후기 없음</div>';
     if (mp) h += '<div class="v386CardPrice"><b>' + esc(C.money(mp.amount, mp.currency)) + '~</b><small>부터</small></div>';
@@ -366,6 +389,7 @@
     return s;
   }
   function calendarHtml(S) {
+    var closedDates = (S && S.shop && Array.isArray(S.shop.closedDates)) ? S.shop.closedDates : [];
     var today = S._today || '';
     var cm = S.calMonth || (String(today || '').slice(0, 7) + '-01');
     var p = cm.split('-'); var y = Number(p[0]) || 2026, m = (Number(p[1]) || 1) - 1;
@@ -380,7 +404,9 @@
       var slots = (S.days && S.days[ds]) || []; var has = false, avail = false;
       for (var q = 0; q < slots.length; q++) { if (slots[q] && slots[q].open !== false) { has = true; if ((Number(slots[q].remaining) || 0) >= (S.party || 1)) avail = true; } }
       var off = (t0 && ds < t0) || (tMax && ds > tMax);
-      h += '<button type="button" class="v381CalDay' + (ds === S.date ? ' on' : '') + (has ? ' has' : '') + (avail ? ' avail' : '') + '" data-v381-bk="uDay" data-day="' + ds + '"' + (off ? ' disabled' : '') + '>' + d + '</button>';
+      var isOff = closedDates.indexOf(ds) >= 0;
+      if (isOff) avail = false;
+      h += '<button type="button" class="v381CalDay' + (ds === S.date ? ' on' : '') + (has && !isOff ? ' has' : '') + (avail ? ' avail' : '') + (isOff ? ' off' : '') + '" data-v381-bk="uDay" data-day="' + ds + '"' + (off ? ' disabled' : '') + '>' + d + (isOff ? '<em class="v393CalOff">휴무</em>' : '') + '</button>';
     }
     h += '</div></div>';
     return h;
@@ -444,9 +470,11 @@
     h += '<button type="button" class="v386RatingRow" id="v386Rating" data-v381-bk="detailTab" data-tab="reviews">' +
       (rate > 0 ? '<b>★ ' + (Math.round(rate * 10) / 10) + '</b><span>(' + rc + ')</span><em>후기</em>' : '<span>아직 후기 없음</span>') + '</button>';
     h += '<div class="v386Tags" id="v386Tags">';
-    if (s.category) h += '<span class="v386Tag">' + esc(C.catLabel(s.category)) + '</span>';
+    if (s.category || s.categoryLabel) h += '<span class="v386Tag v393CatTag" data-cat="' + esc(String(s.category || '')) + '">' + esc(shopCatLabelOf(s, C)) + '</span>';
     if (s.region || s.city) h += '<span class="v386Tag">' + esc(s.region || s.city) + '</span>';
     if (C.isOfficial && C.isOfficial(s)) h += '<span class="v386Tag gold">공식 제휴</span>';
+    var closedDtl = shopClosedToday(s);
+    h += '<span class="v393BizBadge ' + (closedDtl ? 'closed' : 'open') + '" data-biz="' + (closedDtl ? 'closed' : 'open') + '">' + (closedDtl ? '휴무' : '영업 중') + '</span>';
     if (s.hours) h += '<span class="v386Tag">' + esc(String(s.hours).slice(0, 26)) + '</span>';
     h += '</div>';
     var locLine = String(s.address || s.localAddress || s.landmark || s.region || s.city || '');
@@ -558,18 +586,13 @@
     if (Number(s.avgReplyMinutes) > 0) h += '<div class="v386GuideRow"><span>평균 답장</span><b>보통 ' + esc(String(s.avgReplyMinutes)) + '분 내</b></div>';
     if (!s.hours && !s.address && !s.localAddress && !s.landmark && !s.mapUrl && s.lat == null) h += '<div class="v386GuideRow"><span>위치</span><b>위치 정보가 아직 없어요</b></div>';
     h += '</div>';
-    h += '<div class="v386GuideBtns">' +
-      '<button type="button" class="v381BtnSm" data-v381-bk="mapOpen" data-shop="' + esc(s.shopId) + '">구글 지도 · 길찾기</button>' +
+    /* v393 74번-2: 안내 버튼 1줄 균등 3버튼 [구글 지도·길찾기] · [현지어 주소 복사] · [택시 부르기] (국가별 바텀시트) */
+    h += '<div class="v386GuideBtns v393Guide3" id="v393GuideBtns">' +
+      '<button type="button" class="v381BtnSm" data-v381-bk="mapOpen" data-shop="' + esc(s.shopId) + '">구글 지도·길찾기</button>' +
       '<button type="button" class="v381BtnSm" data-v381-bk="copyAddr">현지어 주소 복사</button>' +
-      '<button type="button" class="v381BtnSm" data-v381-bk="taxiGrab">택시 · 그랩</button>' +
-      '<button type="button" class="v381BtnSm" data-v381-bk="taxiBolt">택시 · 볼트</button>' +
+      '<button type="button" class="v381BtnSm" data-v381-bk="taxiSheet">택시 부르기</button>' +
       '</div>';
-    if (s.cancelPolicy || s.noShowNotice) {
-      h += '<div class="v386Guide" id="v381BkPolicy" style="margin-top:8px">' +
-        (s.cancelPolicy ? '<div class="v386GuideRow"><span>취소</span><b>' + esc(s.cancelPolicy) + '</b></div>' : '') +
-        (s.noShowNotice ? '<div class="v386GuideRow"><span>노쇼</span><b>' + esc(s.noShowNotice) + '</b></div>' : '') +
-        '</div>';
-    }
+    /* v393 74번-1: 맨 아래 취소/노쇼 카드 제거 — 예약 전 확인사항 아코디언과 중복 */
     h += '</section>';
 
     /* ================= 이용약관 · 사용방법 아코디언 (v391: 맨 아래로 이동) ================= */
@@ -610,11 +633,15 @@
     } else if (mp) {
       priceMain = C.money(mp.amount, mp.currency) + '~';
     }
-    h += '<div class="v386CtaBar" id="v386CtaBar">';
-    h += '<div class="v386CtaPrice" id="v386CtaPrice"><small>' + (mine ? '내 가게는 예약할 수 없어요' : esc(priceSub)) + '</small><b>' + (mine ? esc(s.name || '내 가게') : esc(priceMain)) + '</b></div>';
+    h += '<div class="v386CtaBar' + (mine ? ' v393MineCtaBar' : '') + '" id="v386CtaBar">';
     if (mine) {
-      h += '<div class="v386CtaRight"><button type="button" class="v386CtaBook v386CtaManage" id="v386CtaManage" data-v381-bk="manageMyShop">내 가게 관리</button></div>';
+      /* v393 74번-5: 내 가게 상세 하단 — '내 가게는 예약할 수 없어요'·가게 이름 제거 → 균등 2버튼 [내 가게 관리] | [예약 현황 창] */
+      h += '<div class="v393MineCta" id="v393MineCta">' +
+        '<button type="button" class="v393MineBtn" id="v386CtaManage" data-v381-bk="manageMyShop">내 가게 관리</button>' +
+        '<button type="button" class="v393MineBtn win" id="v386CtaWin" data-v381-bk="manageReserveWin">예약 현황 창</button>' +
+        '</div>';
     } else {
+      h += '<div class="v386CtaPrice" id="v386CtaPrice"><small>' + esc(priceSub) + '</small><b>' + esc(priceMain) + '</b></div>';
       h += '<div class="v386CtaRight">' +
         '<button type="button" class="v386CtaChat" id="v386CtaChat" data-v381-bk="chatShop">문의하기</button>' +
         '<button type="button" class="v386CtaBook" id="v386CtaBook" data-v381-bk="startBook">바로 예약</button>' +
@@ -914,7 +941,7 @@
   function shopCardData(shop, C) {
     var s = shop || {};
     var intro = firstIntro(s, C);
-    var title = C && C.catLabel ? C.catLabel(s.category) : String(s.category || '');
+    var title = shopCatLabelOf(s, C) || (C && C.catLabel ? C.catLabel(s.category) : String(s.category || ''));
     var tag = String(s.promoBenefitText || s.couponText || '').trim() || intro;
     tag = tag.length > 70 ? tag.slice(0, 70) + '…' : tag;
     var addr = [s.address || s.localAddress || '', s.region || s.city || ''].filter(function (x) { return !!x; }).join(', ');

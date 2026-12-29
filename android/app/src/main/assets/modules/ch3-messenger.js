@@ -1646,14 +1646,29 @@
       '<div class="ch3-roomright">' + bell + badge + '</div></div>';
   }
 
-  /* v345 💬 채팅 탭 — 1:1 대화만 (동행·번개 단체방은 단체방 탭으로 분리) */
+  /* v345 💬 채팅 탭 — 1:1 대화만 (동행·번개 단체방은 단체방 탭으로 분리)
+     v393 74번-11: 예약 1:1 대화방도 일반 채팅방과 같은 스타일·같은 리스트에 섞어 최신순으로 보여 준다 */
   function chatsHtml() {
-    var items = [];
-    for (var n = 0; n < state.rooms.length; n++) if (state.rooms[n].type !== 'group') items.push(state.rooms[n]);
-    if (!items.length) return '<div class="ch3-empty" style="padding-top:48px">' + esc(t('noChats')) + '</div>';
-    items.sort(function (a, b) { return (b.lastAt || 0) - (a.lastAt || 0); });
+    var rows = [], seenR = {};
+    for (var n = 0; n < state.rooms.length; n++) {
+      if (state.rooms[n].type === 'group') continue;
+      rows.push({ at: Number(state.rooms[n].lastAt) || 0, roomId: String(state.rooms[n].roomId || ''), html: roomRowHtml(state.rooms[n]) });
+      if (state.rooms[n].roomId) seenR[String(state.rooms[n].roomId)] = 1;
+    }
+    try {
+      var bk = window.jb389OwnerWin && window.jb389OwnerWin.chatRooms && window.jb389OwnerWin.chatRooms.rows ? window.jb389OwnerWin.chatRooms.rows() : null;
+      if (Array.isArray(bk)) {
+        for (var b = 0; b < bk.length; b++) {
+          var it = bk[b]; if (!it || !it.roomId || seenR[String(it.roomId)]) continue;
+          seenR[String(it.roomId)] = 1;
+          rows.push({ at: Number(it.at) || 0, roomId: String(it.roomId), html: it.html });
+        }
+      }
+    } catch (eBk) { }
+    if (!rows.length) return '<div class="ch3-empty" id="ch3ChatsEmpty" style="padding-top:48px">' + esc(t('noChats')) + '</div>';
+    rows.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
     var html = '';
-    for (var i = 0; i < items.length; i++) html += roomRowHtml(items[i]);
+    for (var i = 0; i < rows.length; i++) html += rows[i].html;
     return html;
   }
 
