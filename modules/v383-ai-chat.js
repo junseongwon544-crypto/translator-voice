@@ -709,18 +709,87 @@
   }
 
   /* ------------------------------------------------------------------ *
-   *  음성 입력 — 앱 안에서는 index.html 의 SpeechRecognition(Android 기기 인식기) 그대로
+   *  음성 입력 — v396 P0: 안드로이드 네이티브 STT 브리지(AndroidBridge.startListening) 1순위
+   *     · 웹/미지원 환경에서만 SpeechRecognition 폴백
+   *     · interimResults(srPartial) 실시간 입력창 반영 · srFinal → 자동 전송 · 실패 이유 토스트
    * ------------------------------------------------------------------ */
   function SR() { try { return window.SpeechRecognition || window.webkitSpeechRecognition || null; } catch (e) { return null; } }
+  function nativeSttBridge() {
+    try { var B = window.AndroidBridge; if (B && typeof B.startListening === 'function') return B; } catch (e0) { }
+    try { var N = window.AndroidNative; if (N && typeof N.startListening === 'function') return N; } catch (e1) { }
+    return null;
+  }
+  var v396NativeOn = false, v396Wired = false, v396SawStart = false, v396Partial = '', v396Err = '', v396Engine = '';
+  function voiceOnNativeEv(ev, fn) {
+    try { if (typeof window.__jbOn === 'function') { window.__jbOn(ev, fn); return; } } catch (e0) { }
+    try { window.addEventListener('android:' + ev, function (e) { try { fn((e && e.detail) || {}); } catch (x) { } }); } catch (e1) { }
+  }
+  function setAiInput(txt) { var inp = el('v383AiInput'); if (inp) { try { inp.value = String(txt == null ? '' : txt); } catch (e0) { } } }
+  function wireNativeStt() {
+    if (v396Wired) return; v396Wired = true;
+    voiceOnNativeEv('srEngine', function (d) { try { v396Engine = String((d && d.engine) || ''); } catch (e0) { } });
+    voiceOnNativeEv('srStart', function () { if (!v396NativeOn) return; v396SawStart = true; });
+    voiceOnNativeEv('srPartial', function (d) {
+      if (!v396NativeOn) return;
+      var tx = String((d && d.text) || '').trim(); if (!tx) return;
+      v396SawStart = true; v396Partial = tx;
+      setAiInput(tx);
+    });
+    voiceOnNativeEv('srFinal', function (d) {
+      if (!v396NativeOn) return;
+      var tx = String((d && d.text) || v396Partial || '').trim();
+      v396SawStart = true;
+      if (tx) setAiInput(tx);
+      stopVoice();
+      if (tx) submitText(tx);
+      else toast(t('micFail') + ' · no-speech');
+    });
+    voiceOnNativeEv('srError', function (d) {
+      if (!v396NativeOn) return;
+      var code = String((d && (d.code || d.error)) || 'other'); v396Err = code;
+      stopVoice();
+      if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'permission') toast(t('micDenied') + ' · ' + code);
+      else if (code === 'no-speech' || code === 'aborted') toast('음성을 듣지 못했어요 · 다시 눌러 주세요 (' + code + ')');
+      else toast(t('micFail') + ' · ' + code);
+    });
+    voiceOnNativeEv('srEnd', function () {
+      if (!v396NativeOn) return;
+      var tx = String(v396Partial || '').trim();
+      stopVoice();
+      if (tx) submitText(tx);
+      else if (v396Err !== 'aborted') toast('음성을 듣지 못했어요 · 다시 눌러 주세요 (' + (v396Err || 'no-speech') + ')');
+    });
+  }
   function stopVoice() {
     listening = false; S.voice = false;
     try { if (rec && typeof rec.stop === 'function') rec.stop(); } catch (e0) { }
-    rec = null;
+    if (v396NativeOn) {
+      try { var Bs = nativeSttBridge(); if (Bs && typeof Bs.stopListening === 'function') Bs.stopListening(); } catch (e1) { }
+      try { var Bs2 = nativeSttBridge(); if (Bs2 && typeof Bs2.setBeechatVoiceBasic === 'function') Bs2.setBeechatVoiceBasic(false); } catch (e2) { }
+    }
+    v396NativeOn = false; rec = null;
     if (S.status === 'listening') setStatus('idle');
   }
   function startVoice() {
     try { stopTts(); } catch (eTts5) { }   /* v389: 꿀벌(마이크) 버튼을 누르면 음성 답변 즉시 중지 — 에코·끼어들기 방지 */
     if (listening) { stopVoice(); return true; }
+    /* v396 P0: 안드로이드 앱에서는 네이티브 STT 브리지 1순위 (WebView SpeechRecognition 먹통 해결) */
+    var NB = nativeSttBridge();
+    if (NB) {
+      try {
+        wireNativeStt();
+        v396NativeOn = true; v396SawStart = false; v396Partial = ''; v396Err = ''; v396Engine = '';
+        listening = true; S.voice = true; rec = null;
+        setStatus('listening');
+        try { if (typeof NB.setBeechatVoiceBasic === 'function') NB.setBeechatVoiceBasic(true); } catch (eB0) { }
+        NB.startListening(langTag(), false, true);
+        return true;
+      } catch (eNs) {
+        v396NativeOn = false; listening = false; S.voice = false; setStatus('idle');
+        toast(t('micFail') + ' · native-start');
+        return false;
+      }
+    }
     var SRec = SR();
     if (!SRec) { toast(t('noVoice')); return false; }
     try {
@@ -741,7 +810,7 @@
             if (res.isFinal) finalTxt += tx; else interim += tx;
           }
           var got = String(finalTxt || interim || '').trim();
-          if (got) { var inp = el('v383AiInput'); if (inp) inp.value = got; }
+          if (got) setAiInput(got);
           if (String(finalTxt || '').trim()) {
             var say = String(finalTxt).trim();
             stopVoice(); submitText(say);
@@ -751,14 +820,14 @@
       r.onerror = function (ev) {
         var code = (ev && (ev.error || ev.code)) || '';
         stopVoice();
-        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'permission') toast(t('micDenied'));
-        else if (code !== 'no-speech' && code !== 'aborted') toast(t('micFail'));
+        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'permission') toast(t('micDenied') + ' · ' + code);
+        else if (code !== 'no-speech' && code !== 'aborted') toast(t('micFail') + ' · ' + (code || 'other'));
       };
       r.onend = function () { if (listening) stopVoice(); };
       r.start();
       return true;
     } catch (eS) {
-      stopVoice(); toast(t('micFail')); return false;
+      stopVoice(); toast(t('micFail') + ' · start'); return false;
     }
   }
 
@@ -959,6 +1028,7 @@
       open: open, close: close, submitText: submitText, sendBooking: sendBooking,
       openKlook: openKlook, openBookingTab: openBookingTab, openRoom: openRoom,
       startVoice: startVoice, stopVoice: stopVoice,
+      voiceEngine: function () { return v396NativeOn ? 'native' : 'fallback'; },
       /* v389 추가: 0원 내장 음성 답변(TTS) — 토글·중지·낭독 */
       tts: { on: ttsOn, toggle: toggleTts, stop: stopTts, speak: function (txt) { return speakOut(txt); }, last: function () { return S.lastTts; } },
       destinationTip: showDestinationTip, micHintText: micHintText,

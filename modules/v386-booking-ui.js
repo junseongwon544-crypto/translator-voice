@@ -312,9 +312,12 @@
     var favAll = [];
     for (var fq = 0; fq < shArr.length; fq++) { if (shArr[fq] && fmap[String(shArr[fq].shopId)]) favAll.push(shArr[fq]); }
     var favN = favAll.length;
-    var h = '<div class="v386Home" id="v386Home">';
+    var ownHome = false; try { ownHome = !!(C && typeof C.isOwner === 'function' && C.isOwner()); } catch (eOwn) { }
+    if (S && S.preview) ownHome = false;
+    var h = '<div class="v386Home' + (ownHome ? ' v396HasOwnerFab' : '') + '" id="v386Home">';
     /* v392: HoneyWay 예약 홈 헤더 타이틀 */
-    h += '<div class="v392HomeHead" id="v392HomeHead"><b class="v392HomeTitle" id="v392HomeTitle">HoneyWay</b><small>여행지 가게 예약 · 투어 · 스파 · 맛집</small></div>';
+    h += '<div class="v392HomeHead" id="v392HomeHead"><b class="v392HomeTitle" id="v392HomeTitle">HoneyWay</b><small>여행지 가게 예약 · 투어 · 스파 · 맛집</small>' +
+      '<button type="button" class="v396FontQuick" id="v396FontQuickBtn" aria-label="글씨 크기 설정" title="글씨 크기">가</button></div>';
     /* 1줄: 검색창 + 지도 + 내 예약 + 관심 */
     h += '<div class="v386Top" id="v385BkTop">' +
       '<label class="v386Search"><span class="v386SearchIco" aria-hidden="true">' + SVG.search + '</span>' +
@@ -374,6 +377,12 @@
         /* v388 65번: 지그재그(메이슨리) 2열 + 제휴·광고 카드 슬롯 · v392: 관심 모드에서는 찜 카드만 */
         h += masonryHtml(list, S, C, !!S.favOnly);
       }
+    }
+    /* v396 ⑥: 오너에게만 HoneyWay 홈 하단 플로팅 2버튼 — [내 가게 관리] + [예약 현황] (클룩 카드 '보러가기' 가리지 않게 하단 여백 확보) */
+    if (ownHome) {
+      h += '<div class="v396OwnerFab" id="v396OwnerFab" role="group" aria-label="사장님 바로가기">' +
+        '<button type="button" class="v396OwnerFabBtn" id="v396HomeManageBtn" data-v381-bk="homeManageMy">내 가게 관리</button>' +
+        '<button type="button" class="v396OwnerFabBtn win" id="v396HomeWinBtn" data-v381-bk="homeReserveWin">예약 현황</button></div>';
     }
     h += '</div>';
     return h;
@@ -437,6 +446,33 @@
     try { if (window.jb385Booking && typeof window.jb385Booking.promoDiscountOf === 'function') return window.jb385Booking.promoDiscountOf(s || {}); } catch (e0) { }
     return { on: false, pct: 0, text: '' };
   }
+  /* v396 79번: 상세 안내 4단 직접 기입 값 읽기 — 빈 값은 그대로 비워 둔다(고정 기본 문구 없음) */
+  function shopCustomInfo(s) {
+    s = s || {};
+    function lines(v) {
+      if (Array.isArray(v)) { var o = []; for (var i = 0; i < v.length; i++) { var t = String(v[i] == null ? '' : v[i]).replace(/^\s*[-•·✓✕]\s*/, '').trim(); if (t) o.push(t); } return o; }
+      if (typeof v === 'string') { var a = v.split(/\r?\n/), r = []; for (var j = 0; j < a.length; j++) { var t2 = a[j].replace(/^\s*[-•·✓✕]\s*/, '').trim(); if (t2) r.push(t2); } return r; }
+      return [];
+    }
+    function str(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+    var inc = (s.included != null) ? s.included : ((s.includes != null) ? s.includes : ((s.includedItems != null) ? s.includedItems : []));
+    var exc = (s.excluded != null) ? s.excluded : ((s.excludes != null) ? s.excludes : ((s.excludedItems != null) ? s.excludedItems : []));
+    var pc = s.precheck || s.preCheck || s.precheckInfo || {};
+    var tm = s.terms || s.termsInfo || {};
+    var ht = s.howto || s.howTo || s.usage || s.usageInfo || {};
+    return {
+      included: lines(inc), excluded: lines(exc),
+      precheck: [
+        ['이용요건', str(pc.requirements || pc.requirement || pc.conditions || pc.useRequirements)],
+        ['추가정보', str(pc.extra || pc.additionalInfo || pc.additional || pc.extraInfo)],
+        ['규정 및 제한사항', str(pc.rules || pc.restrictions || pc.limits || pc.ruleNotes)],
+        ['준비물', str(pc.prepare || pc.preparations || pc.bring || pc.items)],
+        ['편의성 · 접근성', str(pc.access || pc.accessibility || pc.accessInfo)]
+      ],
+      terms: { confirm: str(tm.confirm || tm.bookingConfirm || tm.confirmation || tm.confirmInfo), refund: str(tm.refund || tm.refundPolicy || tm.cancelRefund || tm.refundInfo) },
+      howto: { validity: str(ht.validity || ht.validPeriod || ht.validityPeriod || ht.valid), hoursExtra: str(ht.hoursExtra || ht.hoursNote || ht.openingHours || ht.enterDeadline), voucher: str(ht.voucher || ht.voucherType || ht.voucherInfo), meeting: str(ht.meeting || ht.meetingInfo || ht.meetingPoint) }
+    };
+  }
   function discMoney(C, amount, cur, pct) {
     var n = Math.round((Number(amount) || 0) * (100 - Math.max(0, Math.min(90, Number(pct) || 0))) / 100);
     return C.money(n, cur);
@@ -464,6 +500,21 @@
     var opts = optionsOf(s);
     var sel = null;
     for (var oi = 0; oi < opts.length; oi++) if (opts[oi].it.id === S.itemId) { sel = opts[oi]; break; }
+    /* v396 ⑤: 섹션이 2개 이상이면 상단 섹션 탭/칩으로 모든 섹션 품목을 전환해 보여 준다 */
+    var dSecId = String(S.detailSecId || '');
+    var dSecOk = false; for (var ds0 = 0; ds0 < secs.length; ds0++) if (String(secs[ds0].id || '') === dSecId) { dSecOk = true; break; }
+    if (!dSecOk) dSecId = '';
+    if (!dSecId && sel && sel.sec) dSecId = String(sel.sec.id || '');
+    if (!dSecId && secs.length) dSecId = String(secs[0].id || '');
+    if (secs.length > 1 && dSecId) {
+      var fopts = [];
+      for (var fo = 0; fo < opts.length; fo++) if (opts[fo].sec && String(opts[fo].sec.id || '') === dSecId) fopts.push(opts[fo]);
+      if (fopts.length) {
+        opts = fopts;
+        var selIn = false; for (var si5 = 0; si5 < opts.length; si5++) if (opts[si5].it.id === S.itemId) { selIn = true; break; }
+        if (!selIn) { sel = opts[0]; try { S.itemId = sel.it.id; } catch (eSel5) { } }
+      }
+    }
     var mine = !S.preview && C.isMyShop && C.isMyShop(s.shopId);
     var rate = Number(s.ratingAvg || s.rating || 0) || 0, rc = Number(s.ratingCount || s.reviewCount || 0) || 0;
     var fav = C.isFav(s.shopId);
@@ -544,6 +595,15 @@
     } else {
       var isToday = S.date === today, isTom = S.date === tomorrow;
       var pickLabel = (S.date && !isToday && !isTom) ? ('날짜 선택 · ' + ymdShort(S.date)) : '날짜 선택';
+      /* v396 ⑤: 섹션 탭/칩 — 섹션 2개 이상일 때 상단에 표시, 탭하면 그 섹션 품목만 */
+      if (secs.length > 1) {
+        h += '<div class="v396SecTabs" id="v396SecTabs" role="tablist" aria-label="섹션 선택">';
+        for (var st5 = 0; st5 < secs.length; st5++) {
+          var onS5 = String(secs[st5].id || '') === dSecId;
+          h += '<button type="button" class="v396SecTab' + (onS5 ? ' on' : '') + '" data-v381-bk="dSec" data-id="' + esc(secs[st5].id || '') + '" role="tab" aria-selected="' + (onS5 ? 'true' : 'false') + '">' + esc(secs[st5].name || '섹션') + '</button>';
+        }
+        h += '</div>';
+      }
       h += '<div class="v386DateChips" id="v386DateChips">' +
         '<button type="button" class="v386DateChip' + (isToday ? ' on' : '') + '" data-v381-bk="dateChip" data-d="today">오늘 ' + ymdShort(today) + '</button>' +
         '<button type="button" class="v386DateChip' + (isTom ? ' on' : '') + '" data-v381-bk="dateChip" data-d="tomorrow">내일 ' + ymdShort(tomorrow) + '</button>' +
@@ -575,8 +635,18 @@
           : esc(C.money(it2.price, it2.currency)));
         h += '<div class="v386OptName"><b>' + esc(it2.name || '') + '</b><span>' + esc(String(it2.durationMin || 0)) + '분 · ' + it2Price + '</span></div>';
         if (it2.description) h += '<p class="v386OptDesc">' + esc(it2.description) + '</p>';
-        h += '<ul class="v386Incl" id="v386Incl"><li><i>✓</i>' + esc(it2.name || '선택 옵션') + ' 1인 이용</li><li><i>✓</i>1:1 예약 대화방 · 확정 카드</li><li><i>✓</i>현장 결제 · 앱 수수료 없음</li></ul>';
-        h += '<ul class="v386Excl" id="v386Excl"><li><i>✕</i>교통비 · 개인 경비</li><li><i>✕</i>현장에서 추가하는 서비스</li></ul>';
+        var ci5 = shopCustomInfo(s);
+        /* v396 79번: 포함/불포함 — 사장님이 기입한 항목만 노출, 비어 있으면 통째로 숨김(고정 기본 문구 없음) */
+        if (ci5.included.length) {
+          h += '<ul class="v386Incl" id="v386Incl">';
+          for (var ic5 = 0; ic5 < ci5.included.length; ic5++) h += '<li><i>✓</i>' + esc(ci5.included[ic5]) + '</li>';
+          h += '</ul>';
+        }
+        if (ci5.excluded.length) {
+          h += '<ul class="v386Excl" id="v386Excl">';
+          for (var ec5 = 0; ec5 < ci5.excluded.length; ec5++) h += '<li><i>✕</i>' + esc(ci5.excluded[ec5]) + '</li>';
+          h += '</ul>';
+        }
         if (!it2.quoteOnly && Number(it2.price) > 0 && C.fair) {
           var chk = C.fair({ city: s.region || s.city || '', item: it2.name || '', currency: it2.currency || 'THB', amount: Number(it2.price) || 0, selfSrc: String(s.shopId || '') + ':' + String(it2.id || '') });
           if (chk) h += '<div class="v385FairLine' + (chk.level === 'high' ? ' high' : '') + '" id="v381BkFair" data-level="' + chk.level + '" data-v385-fair="' + esc(chk.source || 'none') + '">' + esc(chk.text) + '</div>';
@@ -591,6 +661,8 @@
           s.hours ? ('영업시간 · ' + s.hours) : '',
           Number(s.avgReplyMinutes) > 0 ? ('평균 답장 · 보통 ' + s.avgReplyMinutes + '분 내') : ''
         ]];
+        /* v396 79번: 예약 전 확인사항 5종 — 기입한 소제목만 노출, 빈 항목은 숨김 */
+        for (var pc5 = 0; pc5 < ci5.precheck.length; pc5++) if (ci5.precheck[pc5][1]) accPre[2].push(ci5.precheck[pc5][0] + ' · ' + ci5.precheck[pc5][1]);
         var openPre = !!(S.acc && S.acc[accPre[0]]);
         h += '<div class="v386Acc" id="v386Acc">';
         h += '<div class="v386AccItem' + (openPre ? ' open' : '') + '" data-acc="' + accPre[0] + '">';
@@ -633,19 +705,24 @@
     /* v393 74번-1: 맨 아래 취소/노쇼 카드 제거 — 예약 전 확인사항 아코디언과 중복 */
     h += '</section>';
 
-    /* ================= 이용약관 · 사용방법 아코디언 (v391: 맨 아래로 이동) ================= */
+    /* ================= 이용약관 · 사용방법 아코디언 (v391: 맨 아래로 이동 · v396 79번: 사장님 기입 항목만) ================= */
     if (sel) {
+      var ciT = shopCustomInfo(s);
+      var crT = null; try { if (window.jb381 && jb381.util && jb381.util.cancelRuleOf) crT = jb381.util.cancelRuleOf(s); } catch (eCRT) { }
+      var termsLines = [];
+      if (ciT.terms.confirm) termsLines.push(ciT.terms.confirm);
+      termsLines.push(crT ? ('취소 규정 · ' + crT.label + (s.cancelPolicy ? ' · ' + s.cancelPolicy : '')) : (s.cancelPolicy ? ('취소 · ' + s.cancelPolicy) : '취소 규정은 사장님과 1:1 대화방에서 확인해요'));
+      if (ciT.terms.refund) termsLines.push(ciT.terms.refund);
+      var howLines = [];
+      if (ciT.howto.validity) howLines.push('사용(교환) 유효기간 · ' + ciT.howto.validity);
+      if (s.hours) howLines.push('운영시간 · ' + s.hours + (ciT.howto.hoursExtra ? ' · ' + ciT.howto.hoursExtra : ''));
+      else if (ciT.howto.hoursExtra) howLines.push('운영시간 · ' + ciT.howto.hoursExtra);
+      if (ciT.howto.voucher) howLines.push('바우처 종류 · ' + ciT.howto.voucher);
+      if (ciT.howto.meeting) howLines.push('미팅 정보 · ' + ciT.howto.meeting);
+      if (s.address || s.localAddress) howLines.push('주소 · ' + (s.address || s.localAddress));
       var accsMore = [
-        ['terms', '이용약관', [
-          '예약은 신청 후 사장님이 승낙하면 확정돼요 · 결제는 매장에서 현장 결제예요',
-          '정원이 찬 시간은 승낙되지 않을 수 있고, 다른 시간을 제안받을 수 있어요',
-          '예약 취소는 1:1 예약 대화방이나 내 예약에서 할 수 있어요'
-        ]],
-        ['how', '사용방법', [
-          '1. 날짜와 옵션을 고르고 [바로 예약]을 눌러 주세요',
-          '2. 내 디지털 명함과 예약 요청 카드가 사장님께 자동으로 전달돼요',
-          '3. 확정 카드가 오면 방문할 때 현지어 주소와 지도, 택시 버튼을 써요'
-        ]]
+        ['terms', '이용약관', termsLines],
+        ['how', '사용방법', howLines]
       ];
       h += '<section class="v386Sec v391TermsSec" id="v386SecTerms" data-v386-sec="terms">';
       h += '<div class="v386Acc" id="v386AccMore">';
