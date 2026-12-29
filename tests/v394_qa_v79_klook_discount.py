@@ -125,6 +125,10 @@ check('⓪-10 정적 — v79 연동·할인권·시간표 구현 표식 (v381 ·
       and all(x in V383 for x in ['AndroidNative.speak', 'N.speak(say, langTag(), null, true)', 'stopSpeech', 'stopSpeaking'])
       and all(x in V394 for x in ['v394MineTab', 'v394MineTabs', 'v394BkCard', 'v394StatusCard', 'v394ProdCard', 'v394AccItem', 'v394RuleModal', 'v394SummaryModal', 'v394BlockedNotice', 'v394CancelBtn', 'wallToMs', 'msText', 'v394Orig']))
 
+check('⓪-11 A7 정적 — GIF 1.1MB 이하(1,500,000자) 안내 · GIF_MAX_CHARS 1500000 · 413 too_large 오류 field/detail/limit 표시',
+      'GIF 1.1MB 이하(1,500,000자)' in VB and '2~3MB 이하 GIF' not in VB and 'GIF_MAX_CHARS = 1500000' in VB
+      and 'too_large' in VB and 'fileErrDetail' in VB and '한도: ' in VB)
+
 # ============================================================================
 #  공통 하네스 (v393 과 동일 · v79 mock 확장)
 # ============================================================================
@@ -182,6 +186,7 @@ EXTRA_ROUTES = r"""
       return Promise.resolve(J({ ok:true, id:s.shopId, status:s.status || 'active', bizStatus:s.bizStatus || 'open', closedDates:s.closedDates || [], shop: ownerView(s) }));
     }
     if (p==='/owner/shop' && method==='PUT') {
+      if (st.forceOwnerPut) { var fp = st.forceOwnerPut; st.forceOwnerPut = null; st.reqs.push({ m:method, p:p, qs:qs, body:body, auth: hdr.Authorization || hdr.authorization || '' }); return Promise.resolve(J(fp.body, fp.status)); }
       var sid = body.shopId; var sp = st.shops[sid]; if (!sp) { st.reqs.push({ m:method, p:p, qs:qs, body:body }); return Promise.resolve(J({ ok:false, error:'not_found' }, 404)); }
       st.reqs.push({ m:method, p:p, qs:qs, body:body, auth: hdr.Authorization || hdr.authorization || '' });
       var merged = Object.assign({}, sp, body); merged.city = merged.region || ''; merged.updatedAt = Date.now(); st.shops[sid] = merged;
@@ -1001,7 +1006,45 @@ with sync_playwright() as p:
     check('⑧-5 360px 다크 오너 시간표 pageerror 0', len(errs8o) == 0, errs8o[:3])
     c8o.close()
 
-    print('\n(1~8 구간 완료) PASS %d · FAIL %d' % (PASS, FAIL))
+
+    # ========================================================================
+    #  ⑨ A7 GIF 1.1MB 상한 안내 + 워커 413 too_large 오류 field/detail/limit 표시
+    # ========================================================================
+    print('\n[⑨ A7 GIF 1.1MB 상한(1,500,000자) 안내 · 413 too_large 오류 상세 표시]')
+    c9 = new_ctx(br, 390, 844)
+    pg9, errs9 = boot(c9, {'owner': True}, owner_boot=True)
+    pg9.evaluate("() => { window.jb381.owner.open('shp_my'); }"); pg9.wait_for_timeout(1200)
+    note0 = pg9.evaluate("() => (document.getElementById('v388ShortMediaNote')||{}).textContent || ''")
+    check('⑨-1 가게 영상·GIF 안내 — "GIF 1.1MB 이하(1,500,000자)만 올릴 수 있어요" · 예전 2~3MB 안내 제거',
+          'GIF 1.1MB 이하(1,500,000자)' in note0 and '2~3MB' not in note0 and '0.8MB 이하 MP4' in note0, note0)
+    pg9.evaluate(r"""() => {
+      window.jb381.owner.state().form.photos.length = 3;
+      const inp = document.getElementById('v388PromoMediaInput');
+      const dt = new DataTransfer();
+      dt.items.add(new File([new Uint8Array(Math.floor(1.2 * 1024 * 1024))], 'big.gif', { type: 'image/gif' }));
+      inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
+    }"""); pg9.wait_for_timeout(500)
+    g1 = pg9.evaluate("() => ({ toast: (document.getElementById('ch3Toast')||{}).textContent || '', n: window.jb381.owner.state().form.photos.length })")
+    check('⑨-2 1.2MB GIF 선택 → "GIF는 1.1MB 이하(1,500,000자)만 올릴 수 있어요 · 고른 파일은 1.2MB예요" 안내 · 사진에 추가 0',
+          '1.1MB 이하(1,500,000자)' in g1['toast'] and '1.2MB' in g1['toast'] and g1['n'] == 3, g1)
+    pg9.evaluate(r"""() => {
+      const inp = document.getElementById('v388PromoMediaInput');
+      const dt = new DataTransfer();
+      dt.items.add(new File([new Uint8Array(2000)], 'small.gif', { type: 'image/gif' }));
+      inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
+    }"""); pg9.wait_for_timeout(600)
+    g2 = pg9.evaluate("() => window.jb381.owner.state().form.photos.length")
+    check('⑨-3 1.1MB 이하 GIF(2KB)는 그대로 사진에 추가(3→4장)', g2 == 4, g2)
+    # 워커 413 too_large 응답
+    pg9.evaluate("() => { window.__MOCK.forceOwnerPut = { status: 413, body: { ok:false, error:'too_large', field:'photos[3]', detail:'GIF dataURL 1,600,000자', limit:1500000, message:'파일 용량이 너무 커요' } }; document.getElementById('v381OBBasicSave').click(); }"); pg9.wait_for_timeout(1500)
+    g3 = pg9.evaluate("() => { const n=document.getElementById('v381OwnerNote'); return { txt: n ? n.textContent : '', cls: n ? n.className : '', hidden: n ? n.hidden : null, tab: window.jb381.owner.state().tab, busy: window.jb381.owner.state().busy }; }")
+    check('⑨-4 저장 413 too_large → 오류 안내에 message · 항목 photos[3] · detail 1,600,000자 · 한도 1,500,000자 읽기 쉽게 표시 · 기본 정보 탭 전환 · busy 해제',
+          '파일 용량이 너무 커요' in g3['txt'] and 'photos[3]' in g3['txt'] and '1,600,000자' in g3['txt'] and '한도: 1,500,000자' in g3['txt']
+          and 'err' in g3['cls'] and g3['hidden'] is False and g3['tab'] == 'basic' and g3['busy'] is False, g3)
+    check('⑨-5 390px A7 GIF·오류 흐름 pageerror 0', len(errs9) == 0, errs9[:3])
+    c9.close()
+
+    print('\n(1~9 구간 완료) PASS %d · FAIL %d' % (PASS, FAIL))
     br.close()
 
 if FAIL:

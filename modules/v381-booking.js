@@ -187,6 +187,15 @@
       }, function () { return { ok: false, status: 0, error: 'network' }; });
     } catch (e1) { return Promise.resolve({ ok: false, status: 0, error: 'network' }); }
   }
+  /* v394 A7: 워커 오류의 field · detail · limit 을 읽기 쉬운 한 줄로 (413 too_large 포함) */
+  function fileErrDetail(r) {
+    if (!r) return '';
+    var out = [];
+    if (r.field) out.push('항목: ' + String(r.field));
+    if (r.detail) out.push(String(r.detail));
+    if (Number(r.limit) > 0) out.push('한도: ' + String(Number(r.limit)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '자');
+    return out.join(' · ');
+  }
   function apiErrText(r, fallback) {
     if (!r) return fallback || '요청을 처리하지 못했어요';
     if (r.status === 401 || r.error === 'unauthorized') return 'BeeChat 로그인이 필요해요';
@@ -196,6 +205,13 @@
     if (r.error === 'owner_required') return '이 업체의 사장님 계정으로만 할 수 있어요';
     if (r.error === 'forbidden') return '권한이 없어요';
     if (r.error === 'not_found') return '찾을 수 없어요';
+    if (r.error === 'too_large' || r.status === 413) {
+      var baseT = r.message ? String(r.message) : '파일 용량이 커서 저장할 수 없어요';
+      var dd = fileErrDetail(r);
+      return baseT + (dd ? ' · ' + dd : ' · GIF는 1.1MB 이하(1,500,000자)만 올릴 수 있어요');
+    }
+    if (r.message) return String(r.message) + (r.field ? ' (' + String(r.field) + ')' : '');
+    if (r.detail) return (fallback || '요청을 처리하지 못했어요') + ' · ' + String(r.detail);
     return fallback || '요청을 처리하지 못했어요';
   }
 
@@ -1406,7 +1422,7 @@
       '<label class="v381BtnSm v388MediaBtn" id="v388ShortMediaBtn">짧은 영상 · GIF 올리기<input type="file" id="v388PromoMediaInput" accept="image/gif,video/mp4" multiple hidden></label>' +
       '<button type="button" class="v381BtnSm v388MediaBtn" id="v388PromoLinkBtn" data-v381-act="promoLinkOpen">홍보 영상 링크 붙이기</button>' +
       '</div>';
-    h += '<p class="v388MediaNote" id="v388ShortMediaNote">프레임 없이 앱 안에서 깔끔하게 자동 반복 재생돼요! 15초·0.8MB 이하 MP4(720p 권장 · dataURL 약 1.1MB 상한) 또는 2~3MB 이하 GIF만 올릴 수 있어요.</p>';
+    h += '<p class="v388MediaNote" id="v388ShortMediaNote">프레임 없이 앱 안에서 깔끔하게 자동 반복 재생돼요! 15초·0.8MB 이하 MP4(720p 권장 · dataURL 약 1.1MB 상한) 또는 GIF 1.1MB 이하(1,500,000자)만 올릴 수 있어요.</p>';
     h += '<p class="v388MediaNote" id="v388PromoLinkNote">긴 홍보 영상은 유튜브·쇼츠·인스타 릴스 링크로 올려 주세요! 유튜브·쇼츠는 앱 안 공식 플레이어로 바로 재생되고, 릴스는 보기 버튼으로 열려요.</p>';
     if (f.promoVideo) h += '<div class="v388PromoVidBox" id="v388OwnerPromoVid"><video src="' + esc(f.promoVideo) + '" autoplay loop muted playsinline webkit-playsinline preload="metadata"></video><button type="button" class="v381BtnXs" data-v381-act="promoVideoDel">영상 삭제</button></div>';
     if (f.promoVideoLink) h += '<div class="v388MediaPrev" id="v388OwnerPromoLink"><span>' + promoLinkPrevHtml(f.promoVideoLink) + '</span><button type="button" class="v381BtnXs" data-v381-act="promoLinkDel">링크 삭제</button></div>';
@@ -1622,12 +1638,16 @@
         renderOwner();
         if (typeof cb === 'function') cb();
       } else {
-        ownerSetNote(apiErrText(r, '저장하지 못했어요'), 'err');
-        if (r && r.error === 'bad_fields') {
+        var emTxt = apiErrText(r, '저장하지 못했어요');
+        ownerSetNote(emTxt, 'err');
+        if (r && r.error === 'too_large') {
+          O.tab = 'basic';
+          if (O.step === 'home') { renderOwner(); ownerSetNote(emTxt, 'err'); }
+        } else if (r && r.error === 'bad_fields') {
           var fld = String(r.field || r.detail || '');
           if (fld.indexOf('items') === 0) O.tab = 'sections'; else if (fld.indexOf('sections') === 0) O.tab = 'sections';
           else if (fld === 'photos') O.tab = 'basic';
-          if (O.step === 'home') renderOwner(); else ownerSetNote(apiErrText(r, '저장하지 못했어요'), 'err');
+          if (O.step === 'home') { renderOwner(); ownerSetNote(emTxt, 'err'); } else ownerSetNote(emTxt, 'err');
         }
       }
     }, function () { O.busy = false; ownerSetNote('저장하지 못했어요', 'err'); });
@@ -1736,7 +1756,10 @@
       if (k < 0) O.form.cover = ph[0];
     } catch (e) { }
   }
-  /* v388 59번: 사진 한 번에 최대 5장 다중 선택 + 순차 압축·업로드 / 64번: GIF는 재인코딩 없이 원본 유지(3MB 이하) */
+  /* v388 59번: 사진 한 번에 최대 5장 다중 선택 + 순차 압축·업로드 / 64번: GIF는 재인코딩 없이 원본 유지
+     v394 A7: 워커 v79 GIF 상한 = dataURL 1.1MB(1,500,000자) — 넘으면 안내 후 거절 */
+  var GIF_MAX_CHARS = 1500000, GIF_MAX_BYTES = Math.floor(1.1 * 1024 * 1024);
+  function gifSizeLabel(n) { var mb = (Number(n) || 0) / (1024 * 1024); return (Math.round(mb * 10) / 10) + 'MB'; }
   function handlePhotoFiles(files) {
     if (!files || !files.length || !O.form) return;
     if (!Array.isArray(O.form.photos)) O.form.photos = [];
@@ -1749,13 +1772,14 @@
       if (idx >= list.length) { ensurePhotoCover(); paintOwnerPhotoGrid(); return; }
       var file = list[idx++];
       if (isGifFile(file)) {
-        if (Number(file.size) > 3 * 1024 * 1024) { toast('GIF는 3MB 이하만 올릴 수 있어요'); next(); return; }
+        if (Number(file.size) > GIF_MAX_BYTES) { toast('GIF는 1.1MB 이하(1,500,000자)만 올릴 수 있어요 · 고른 파일은 ' + gifSizeLabel(file.size) + '예요'); next(); return; }
         try {
           var fr = new FileReader();
           fr.onload = function () {
             var u = String(fr.result || '');
-            if (u.indexOf('data:image/gif') === 0) { if (O.form.photos.length < 5) O.form.photos.push(u); }
-            else toast('GIF를 읽지 못했어요 — 다른 파일로 다시 시도해 주세요');
+            if (u.indexOf('data:image/gif') !== 0) toast('GIF를 읽지 못했어요 — 다른 파일로 다시 시도해 주세요');
+            else if (u.length > GIF_MAX_CHARS) toast('GIF는 1.1MB 이하(1,500,000자)만 올릴 수 있어요 · 이 GIF는 ' + String(u.length).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '자예요');
+            else if (O.form.photos.length < 5) { O.form.photos.push(u); if (O.form.photos.length > 5) O.form.photos.length = 5; }
             next();
           };
           fr.onerror = function () { toast('GIF를 읽지 못했어요 — 다른 파일로 다시 시도해 주세요'); next(); };
@@ -3408,6 +3432,7 @@
     if (r.error === 'forbidden') return '내가 올린 글만 관리할 수 있어요';
     if (r.error === 'contact_not_allowed') return r.message || CONTACT_MSG;
     if (r.error === 'bad_fields') return r.message ? String(r.message) : '입력 내용을 다시 확인해 주세요';
+    if (r.error === 'too_large' || r.status === 413) return apiErrText(r, '파일 용량이 커서 저장할 수 없어요');
     if (r.error === 'rate_limited') return '잠시 후 다시 시도해 주세요';
     if (r.error === 'offline') return '서버에 연결하지 못했어요';
     return fallback || apiErrText(r, '처리하지 못했어요');
