@@ -827,3 +827,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v395-loader — index.html 스크립트 줄을 늘리지 않고 v395 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v395-booking-chrome.js : 77번 예약(HoneyWay) 창 상단 정리 — 일반 유저는 프로필 헤더·모드 토글 바 숨김
+                              · 투명 배경 플로팅 [← 뒤로] · [✕ 닫기] · 가게 상세 hero 맨 위까지 · 찜/공유 이동
+                              · 오너(사업자) 계정은 [일반 모드 | 오너 모드] 토글 바 유지 */
+(function v395Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v395-booking-chrome.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v395-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
