@@ -139,6 +139,9 @@
       /* v385 36번: 예약 탭에서 PIN 인증된 사장님의 2섹터(일반|오너) 스와이프가 우선한다 */
       if (typeof window.__v385SectorActive === 'function' && window.__v385SectorActive()) { DBG.lastFail = 'v385sector'; return; }
       if (!ev || !ev.touches || ev.touches.length !== 1) { DBG.lastFail = 'touches'; return; }
+      /* v391: 상세 사진 슬라이더처럼 data-no-swipe 가 붙은 영역의 좌우 스와이프는 그쪽이 처리 —
+         이벤트 전파를 끊지 않고(사진 넘김 리스너가 받도록) 여기서만 무시한다 */
+      if (ev.target && ev.target.closest && ev.target.closest('[data-no-swipe]')) { S = null; BLOCK = false; DBG.lastFail = 'noSwipe'; return; }
       /* 입력칸·시트·대화방·캔버스 위 터치는 스와이프를 아예 시작하지 않는다 (뒤쪽 제스처 모듈에도 넘기지 않음)
          같은 터치의 touchend 도 막아야 한다 — 안 그러면 stale 좌표로 v374 다이얼 닫기 같은 뒤쪽 핸들러가 오작동한다 */
       if (blockedTarget(ev.target)) {

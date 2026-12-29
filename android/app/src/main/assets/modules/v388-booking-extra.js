@@ -34,9 +34,14 @@
   }
 
   /* =====================================================================
-     ① 상세 사진 슬라이더 자동 넘김 (Ken Burns + 진행 바 + 점 + 터치 일시정지)
+     ① 상세 사진 슬라이더 — v391: 크로스페이드(1.05초) · 사진마다 줌인↔줌아웃 교대(4.2초)
+        · 자동 넘김은 항상 i → (i+1) % n 순환(5 다음은 1번이 바로 페이드 · 역주행 없음)
+        · 손으로 좌우 스와이프(touchstart/touchend deltaX 40px 이상) → 이전/다음
+        · 만지면 일시정지, 떼면 잠시 뒤 다시 자동 · 사진 위 배지/점/진행 바 없음
+        · 짧은 MP4 슬라이드가 보일 때만 재생, 넘어가면 일시정지
      ===================================================================== */
-  var HS = { hero: null, track: null, slides: [], n: 0, idx: 0, timer: 0, resumeT: 0, paused: false, animUntil: 0, bound: false };
+  var SWIPE_MIN = 40;
+  var HS = { hero: null, track: null, slides: [], n: 0, idx: 0, timer: 0, resumeT: 0, paused: false, bound: false, touch: null };
   function heroMs() {
     try { if (window.jb386Booking && Number(window.jb386Booking.V388_ADVANCE_MS) > 0) return Number(window.jb386Booking.V388_ADVANCE_MS); } catch (e) { }
     return HERO_MS;
@@ -47,6 +52,22 @@
     if (!HS.hero || HS.n < 2 || HS.paused) return;
     HS.timer = setTimeout(function () { HS.timer = 0; try { if (document.hidden || HS.paused) return; advanceHero(); } catch (e) { } }, heroMs());
   }
+  function zoomClassOf(k) { return (k % 2 === 0) ? 'v391ZoomIn' : 'v391ZoomOut'; }
+  /* 활성 슬라이드의 Ken Burns(줌) 애니메이션을 처음부터 다시 시작 — 이전 슬라이드는 멈춘 자리를 유지한 채 위로 페이드아웃 */
+  function applyZoom(sl, k, restart) {
+    try {
+      var img = sl.querySelector ? sl.querySelector('.v388Ken') : null;
+      if (!img) return;
+      var cls = zoomClassOf(k);
+      if (restart) {
+        sl.classList.remove('v391ZoomIn'); sl.classList.remove('v391ZoomOut');
+        void sl.offsetWidth;
+        sl.classList.add(cls);
+      } else if (!sl.classList.contains(cls)) {
+        sl.classList.add(cls);
+      }
+    } catch (e) { }
+  }
   function setHeroActive(i) {
     if (!HS.slides || !HS.slides.length) return;
     i = ((i % HS.n) + HS.n) % HS.n;
@@ -54,16 +75,20 @@
     for (var k = 0; k < HS.slides.length; k++) {
       var sl = HS.slides[k]; var on = (k === i);
       try { sl.classList.toggle('on', on); } catch (e0) { }
+      if (on) applyZoom(sl, k, true);
       var v = sl.querySelector('video');
       if (v) { try { if (on) { v.muted = true; v.play(); } else { v.pause(); } } catch (e1) { } }
     }
+    /* v391: 점 · 배지 · 진행 바는 사진 위에 표시하지 않는다(요소가 없어도 조용히 넘어감 — null-safe) */
     for (var d = 0; d < HS.slides.length; d++) {
       var dot = HS.hero ? HS.hero.querySelector('[data-v388-dot="' + d + '"]') : null;
       if (dot) { try { dot.classList.toggle('on', d === i); } catch (e2) { } }
     }
     try { HS.hero.setAttribute('data-v388-idx', String(i)); } catch (e3) { }
     var badge = el('v386GalBadge'); if (badge) badge.textContent = '갤러리 ' + (i + 1) + '/' + HS.n;
-    /* 진행 바 애니메이션을 처음부터 다시 */
+    /* 상세 화면을 다시 그려도 보던 사진이 유지되도록 예약 상태의 photoIdx 도 맞춘다 */
+    try { var B = window.jb381; if (B && B.book && typeof B.book.state === 'function') { var S = B.book.state(); if (S) S.photoIdx = i; } } catch (e5) { }
+    /* 진행 바 애니메이션용 클래스(진행 바는 숨김 — 남아 있을 때만 동작) */
     try {
       if (HS.hero) {
         HS.hero.classList.remove('playing');
@@ -76,10 +101,8 @@
   function goHero(i) {
     if (!HS.hero || !HS.track || HS.n < 2) return;
     i = ((i % HS.n) + HS.n) % HS.n;
-    var w = HS.track.clientWidth || HS.hero.clientWidth || 1;
-    HS.animUntil = Date.now() + 700;
+    /* v391: 가로 스크롤 없이 다음 슬라이드를 .on 으로 올려 크로스페이드 — 5 다음은 1번이 바로 페이드된다 */
     setHeroActive(i);
-    try { if (typeof HS.track.scrollTo === 'function') HS.track.scrollTo({ left: i * w, behavior: 'smooth' }); else HS.track.scrollLeft = i * w; } catch (e0) { try { HS.track.scrollLeft = i * w; } catch (e1) { } }
     armHero();
   }
   function advanceHero() {
@@ -107,33 +130,57 @@
     clearHeroTimer();
     if (HS.resumeT) { try { clearTimeout(HS.resumeT); } catch (eR) { } HS.resumeT = 0; }
     HS.hero = hero; HS.track = track; HS.slides = slides; HS.n = slides.length;
-    HS.paused = false; HS.idx = 0; HS.animUntil = 0;
-    var w = track.clientWidth || hero.clientWidth || 1;
-    var idx = Math.round((track.scrollLeft || 0) / (w || 1));
+    HS.paused = false; HS.touch = null;
+    var idx = 0;
+    for (var si = 0; si < slides.length; si++) { if (slides[si].classList && slides[si].classList.contains('on')) { idx = si; break; } }
     idx = Math.max(0, Math.min(slides.length - 1, idx));
     setHeroActive(idx);
-    /* 터치·포인터 → 일시정지, 손을 떼면 잠시 뒤 다시 재생 / 수동 스크롤 → 타이머 리셋 */
-    var down = function () { heroPause(); };
-    var up = function () { heroResumeSoon(); };
+    /* 포인터(마우스·펜) → 일시정지/재개. 터치는 아래 touchstart/touchend 에서 스와이프까지 함께 처리 */
+    var down = function (ev) { if (ev && ev.pointerType === 'touch') return; heroPause(); };
+    var up = function (ev) { if (ev && ev.pointerType === 'touch') return; heroResumeSoon(); };
     try {
-      hero.addEventListener('touchstart', down, { passive: true });
-      hero.addEventListener('touchend', up, { passive: true });
-      hero.addEventListener('touchcancel', up, { passive: true });
       hero.addEventListener('pointerdown', down, { passive: true });
       hero.addEventListener('pointerup', up, { passive: true });
       hero.addEventListener('pointercancel', up, { passive: true });
     } catch (eL) { }
+    var tStart = function (ev) {
+      try {
+        var t = (ev.touches && ev.touches[0]) || (ev.changedTouches && ev.changedTouches[0]); if (!t) return;
+        HS.touch = { x: t.clientX, y: t.clientY, active: true, horiz: false };
+        heroPause();
+      } catch (eT0) { }
+    };
+    var tMove = function (ev) {
+      try {
+        var st = HS.touch; if (!st || !st.active) return;
+        var t = ev.touches && ev.touches[0]; if (!t) return;
+        var dx = t.clientX - st.x, dy = t.clientY - st.y;
+        /* 가로로 확실히 미는 손짓일 때만 기본 세로 스크롤을 막는다 */
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          st.horiz = true;
+          if (ev.cancelable) ev.preventDefault();
+        }
+      } catch (eT1) { }
+    };
+    var tEnd = function (ev) {
+      try {
+        var st = HS.touch; HS.touch = null;
+        var t = (ev.changedTouches && ev.changedTouches[0]) || (ev.touches && ev.touches[0]);
+        var dx = 0, dy = 0;
+        if (st && t) { dx = t.clientX - st.x; dy = t.clientY - st.y; }
+        heroResumeSoon();
+        if (st && Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 0.8) {
+          if (dx < 0) goHero(HS.idx + 1); else goHero(HS.idx - 1);
+        }
+      } catch (eT2) { heroResumeSoon(); }
+    };
+    var tCancel = function () { HS.touch = null; heroResumeSoon(); };
     try {
-      track.addEventListener('scroll', function () {
-        if (!HS.track) return;
-        if (Date.now() < HS.animUntil) return;   /* 자동 넘김 중간 스크롤은 무시 */
-        var ww = HS.track.clientWidth || 1;
-        var ci = Math.round((HS.track.scrollLeft || 0) / (ww || 1));
-        ci = Math.max(0, Math.min(HS.n - 1, ci));
-        if (ci !== HS.idx) setHeroActive(ci);
-        armHero();
-      }, { passive: true });
-    } catch (eS) { }
+      hero.addEventListener('touchstart', tStart, { passive: true });
+      hero.addEventListener('touchmove', tMove, { passive: false });
+      hero.addEventListener('touchend', tEnd, { passive: true });
+      hero.addEventListener('touchcancel', tCancel, { passive: true });
+    } catch (eT) { }
     armHero();
   }
   function syncHero() {
