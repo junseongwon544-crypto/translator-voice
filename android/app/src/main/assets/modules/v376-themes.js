@@ -581,7 +581,7 @@
         try { if (document.hidden) return; } catch (eH) { }
         if (!window.__v376EdgeGuard) { try { wireEdgeGuard(); } catch (eG2) { } }
         decorate();
-      }, 500);
+      }, 800);   /* v390 ⚡ 500ms → 800ms */
     } catch (e1) { }
   }
   window.jb376Themes = {

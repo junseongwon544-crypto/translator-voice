@@ -2234,19 +2234,24 @@
     listPollBusy = false; reqPollBusy = false; friendsPollBusy = false;
   }
   function syncPolls() {
-    stopRoomPoll(); stopListPoll();
-    if (!canPollNow()) return false;
+    /* v390 ⚡ 탭을 오갈 때마다 타이머를 해제·재생성하지 않는다 — 같은 구성이면 그대로 두고, 필요한 것만 켜고 끈다 */
+    if (!canPollNow()) { stopRoomPoll(); stopListPoll(); return false; }
     if (state.view === 'room' && state.roomId) {
-      roomPollTimer = setInterval(function () { pollRoomOnce(); }, POLL_ROOM_MS);
+      if (listPollTimer || reqPollTimer || friendsPollTimer) stopListPoll();
+      if (!roomPollTimer) roomPollTimer = setInterval(function () { pollRoomOnce(); }, POLL_ROOM_MS);
       return true;
     }
     if (state.view === 'tabs') {
-      listPollTimer = setInterval(function () { pollListOnce(); }, POLL_LIST_MS);
+      if (roomPollTimer) stopRoomPoll();
+      if (!listPollTimer) listPollTimer = setInterval(function () { pollListOnce(); }, POLL_LIST_MS);
       /* v389 66-15: BeeChat 이 열려 있는 동안 15초마다 가벼운 친구 목록 폴링(바뀔 때만 재렌더) */
-      friendsPollTimer = setInterval(function () { pollFriendsOnce(); }, FRIENDS_POLL_MS);
-      if (state.tab === 'friends') reqPollTimer = setInterval(function () { pollReqOnce(); }, POLL_REQ_MS);
+      if (!friendsPollTimer) friendsPollTimer = setInterval(function () { pollFriendsOnce(); }, FRIENDS_POLL_MS);
+      if (state.tab === 'friends') {
+        if (!reqPollTimer) reqPollTimer = setInterval(function () { pollReqOnce(); }, POLL_REQ_MS);
+      } else if (reqPollTimer) { try { clearInterval(reqPollTimer); } catch (eCqr) { } reqPollTimer = 0; reqPollBusy = false; }
       return true;
     }
+    stopRoomPoll(); stopListPoll();
     return false;
   }
   function maxMsgSeq() {
@@ -2476,6 +2481,23 @@
     return false;
   }
 
+  /* v390 ⚡ 탭 전환 지연 수정 — 전에는 switchTab 이 refreshRooms()(네트워크)를 await 한 뒤에야 render() 해서
+     응답이 올 때까지 화면이 그대로였다 (서버가 느리면 탭 전환이 그만큼 늦어짐).
+     이제 캐시된 state 로 같은 프레임에 먼저 그리고, 응답으로 목록·배지가 실제로 바뀌었을 때만 다시 그린다. */
+  function listSig() {
+    try {
+      var p = [], rs = state.rooms || [];
+      for (var i = 0; i < rs.length; i++) {
+        var r = rs[i]; if (!r) continue;
+        p.push([r.roomId, r.type, r.state, r.left ? 1 : 0, r.lastAt || 0, Number(r.unread) || 0, r.name || '',
+          r.lastMessage ? ((r.lastMessage.preview || '') + '|' + (r.lastMessage.at || 0)) : '', r.memberCount || 0]);
+      }
+      var fr = state.friends || [], fq = [], rq = state.requests || [];
+      for (var j = 0; j < fr.length; j++) if (fr[j]) fq.push([fr[j].userId, fr[j].nickname || '', fr[j].avatar ? 1 : 0, friendAlias(fr[j].userId), friendFav(fr[j].userId) ? 1 : 0]);
+      for (var k = 0; k < rq.length; k++) if (rq[k]) p.push(['q', rq[k].userId || rq[k]]);
+      return JSON.stringify([p, fq, state.counts && state.counts.requests, state.counts && state.counts.unread]);
+    } catch (eLs) { return ''; }
+  }
   async function switchTab(tab) {
     /* v378 ②: 자동 예약 탭 — 이제 토스트만 띄우지 않고 「업데이트 예정」 안내 탭으로 전환한다 */
     if (tab === 'autoreserve') {
@@ -2486,13 +2508,16 @@
     }
     /* v345 🤝 단체방 — 오픈 스위치가 꺼져 있으면 무료는 진입 차단 + PRO 안내 토스트 */
     if (tab === 'groups' && !chatMeetAllowed()) { toast(t('groupPremOnly')); return; }
-    stopRoomPoll(); stopListPoll();
     state.tab = tab; state.view = 'tabs'; state.roomId = null; state.room = null; state.messages = [];
+    /* v390 ⚡ await 없이 먼저 그린다 — 탭 강조·목록이 클릭한 그 프레임에 바뀐다 */
+    render();
+    var sig0 = listSig();
     await refreshRooms();
     /* v389 66-15: 친구 탭 진입/복귀 시 서버 친구 목록 강제 동기화 */
     if (tab === 'friends') { try { await syncFriendsNow({ force: true }); } catch (eFS) { } }
     try { v369SeenUnread = unreadSnapshot(); } catch (eU2) {}
-    render();
+    /* 응답이 새 내용을 가져왔을 때만 다시 그린다 (같으면 DOM 재조립 0회) */
+    if (state.open && state.view === 'tabs' && state.tab === tab && listSig() !== sig0) render();
     try { syncPolls(); } catch (ePoll3) {}
   }
 

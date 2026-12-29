@@ -93,8 +93,11 @@
         var s = byId('v348Sheet'); if(s) mo.observe(s, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
         var o = byId('v348MeetRoom'); if(o) mo.observe(o, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
       }
-      /* v348 요소는 나중에 생기므로 가끔 다시 확인 (시트가 열릴 때 DOM 이 새로 만들어질 수 있다) */
-      setInterval(function(){ try{ syncBodyClass(); }catch(e0){} }, 400);
+      /* v348 요소는 나중에 생기므로 가끔 다시 확인 (시트가 열릴 때 DOM 이 새로 만들어질 수 있다)
+         v390 ⚡ watch() 가 boot 와 700ms 뒤 두 번 불려 400ms 타이머가 2개씩 살아 있던 것 — 싱글톤 가드 */
+      if(!watch.__iv){
+        watch.__iv = setInterval(function(){ try{ if(document.hidden) return; }catch(eH){} try{ syncBodyClass(); }catch(e0){} }, 400);
+      }
       syncBodyClass();
     }catch(e){}
   }

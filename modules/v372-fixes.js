@@ -570,7 +570,7 @@
     try{ setTimeout(overrideCoach, 700); setTimeout(overrideCoach, 2000); setTimeout(wrapPushHook, 1200); setTimeout(wrapPushHook, 3000); }catch(eC2){}
     try{ setTimeout(preload, 1300); setTimeout(function(){ try{ if (window.jb342OnPushHook && !window.jb342OnPushHook.__v372wrap) wrapPushHook(); }catch(e0){} }, 2600); }catch(eP0){}
     try{ setTimeout(tick, 60); setTimeout(tick, 350); setTimeout(tick, 1200); setTimeout(tick, 2400); }catch(e6){}
-    try{ setInterval(function(){ try{ if (typeof window.v338PollSkip === 'function' && window.v338PollSkip('v372')) return; }catch(eP){} tick(); }, 500); }catch(e7){}
+    try{ setInterval(function(){ try{ if (typeof window.v338PollSkip === 'function' && window.v338PollSkip('v372')) return; }catch(eP){} tick(); }, 800); }catch(e7){}   /* v390 ⚡ 500ms → 800ms */
     try{ window.addEventListener('focus', function(){ try{ if (el('v372PermSheet') && !el('v372PermSheet').hidden) paintPermSheet(); }catch(e8){} }); }catch(e9){}
     try{ document.addEventListener('visibilitychange', function(){ if (!document.hidden){ try{ if (el('v372PermSheet') && !el('v372PermSheet').hidden) paintPermSheet(); }catch(eA){} } }); }catch(eB){}
   }

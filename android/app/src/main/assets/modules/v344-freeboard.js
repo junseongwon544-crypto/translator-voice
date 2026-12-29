@@ -570,7 +570,7 @@
     try{ hookTabs(); }catch(e5){}
     try{ syncTabs(); }catch(e6){}
     try{ boardTick(); }catch(e7){}
-    try{ setInterval(tick, 400); }catch(e8){}
+    try{ setInterval(tick, 800); }catch(e8){}   /* v390 ⚡ 400ms → 800ms (게시판 아이콘·탭 주기 점검) */
   }
   try{
     if(typeof window !== 'undefined'){

@@ -988,7 +988,7 @@
       }, true);
     } catch (eSd0) { }
     try { document.addEventListener('change', function (ev) { try { if (ev && ev.target && ev.target.id === 'uiLangSel') { setTimeout(applyFood, 420); setTimeout(paintGate, 480); setTimeout(function () { try { ensureDiaryTabs(); diaryTab(DTAB); } catch (e0) { } }, 460); } } catch (e0) { } }, true); } catch (e6) { }
-    try { setInterval(function () { try { if (document.hidden) return; } catch (eH) { } tick(); }, 350); } catch (e7) { }
+    try { setInterval(function () { try { if (document.hidden) return; } catch (eH) { } tick(); }, 600); } catch (e7) { }   /* v390 ⚡ 350ms → 600ms */
     try { tick(); } catch (e8) { }
   }
   function watchSharePanel() {

@@ -274,6 +274,9 @@
   }
   function tick() {
     try { if (document.hidden) return; } catch (eH) { }
+    /* v390 ⚡ BeeChat 이 닫혀 있으면 주입할 대상이 없다 — 열려 있을 때만 점검 (320ms → 600ms) */
+    var st0 = ch3State();
+    if (!st0 || !st0.open) return;
     try { inject(); } catch (e0) { }
     try {
       /* 지갑이 보이는 순간에도 즉시 [친구 추가] 주입 */
@@ -290,7 +293,7 @@
     try { document.addEventListener('click', airHelpClick, false); } catch (e5) { }
     try { inject(); } catch (e6) { }
     try { setTimeout(inject, 300); setTimeout(inject, 1000); setTimeout(inject, 2500); } catch (e7) { }
-    try { setInterval(tick, 320); } catch (e8) { }
+    try { if (!tick.__iv) tick.__iv = setInterval(tick, 600); } catch (e8) { }
   }
 
   window.jb389QrArrive = { version: VERSION, show: qrArriveShow, close: closeQrArrive, state: function () { return QR; } };

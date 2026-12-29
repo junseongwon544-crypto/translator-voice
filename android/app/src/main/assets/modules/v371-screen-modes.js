@@ -242,15 +242,18 @@
     return false;
   }
   /* 🌏 여행자 커뮤니티 플로팅 버튼 표시 조건 = BeeChat 메인 탭 화면 + 모달·시트·대화방 없음 */
-  function floatingAllowed(){
-    return currentScreen() === 'beechat' && !overlayOpen() && !beechatOverlayBlocked();
+  function floatingAllowed(hideAll){
+    /* v390 ⚡ sync() 가 구한 overlayOpen() 결과를 그대로 쓴다 (같은 동기화 안에서 3~4번 다시 스캔하던 것 제거) */
+    var hide = (typeof hideAll === 'boolean') ? hideAll : overlayOpen();
+    return currentScreen() === 'beechat' && !hide && !beechatOverlayBlocked();
   }
   function overlayOpen(){
     try{
       var ids = ['v234DrawerModal','aiVoiceModal','v285FoodModal','transitModal','setModal','helpModal','noticeModal','langPanel','mapDrawer','mapModal','onboardModal','proModal','v228ProModal','packModal','aiConnectModal','aiGuideZoom','photoBox','taxiModal','sosModal','weatherModal','tipModal','airportModal','ledgerModal','ripoffModal','bigShowModal','liveFullModal','photoFullModal','v265DiaryModal','v346WorldModal','v288CourseShareModal','v238PreTripModal','v306MeetModal','v283Lightbox','v346ShortsAsk','v347Modal','v360FlightDetail','v353EventModal'];
       for(var i = 0; i < ids.length; i++){ if(visibleRect(el(ids[i]))) return true; }
-      if(document.querySelectorAll){
-        var ps = document.querySelectorAll('.promodal');
+      if(document.getElementsByClassName){
+        /* v390 ⚡ querySelectorAll('.promodal') 전체 탐색 → 라이브 컬렉션 조회로 (매 동기화마다 ~5000 노드 스캔 제거) */
+        var ps = document.getElementsByClassName('promodal');
         for(var j = 0; j < ps.length; j++){
           var p = ps[j];
           if(!p || p.id === 'aiModal' || p.id === 'v276CommModal' || p.id === 'v307PostDetail') continue;
@@ -299,12 +302,12 @@
     e.hidden = false; if(e.style) e.style.display = '';
     try{ e.setAttribute('aria-label', meta.label); e.title = meta.label; }catch(e1){}
   }
-  function syncEdges(){
+  function syncEdges(hideAllArg){
     try{
       var st = state();
       var screen = currentScreen();
       var nb = neighbors(screen);
-      var hideAll = overlayOpen();
+      var hideAll = (typeof hideAllArg === 'boolean') ? hideAllArg : overlayOpen();
       var prev = hideAll ? '' : nb.prev;
       var next = hideAll ? '' : nb.next;
 
@@ -423,10 +426,10 @@
       if(l.getAttribute('data-v371-avoid')) l.removeAttribute('data-v371-avoid');
     }catch(e){}
   }
-  function syncFloating(){
+  function syncFloating(hideAllArg){
     try{
       var screen = currentScreen();
-      var hideAll = overlayOpen();
+      var hideAll = (typeof hideAllArg === 'boolean') ? hideAllArg : overlayOpen();
       dedupe('v366CommBtn'); dedupe('v366TrEdge');
       var l = el('ch3Launcher');
       var cb = el('v366CommBtn');
@@ -435,7 +438,7 @@
       /* 🌏 여행자 커뮤니티 플로팅 버튼 — BeeChat 메인 탭 화면(친구/채팅/단체방/자동 예약/요청)이고
          대화방·바텀시트·모달이 열려 있지 않을 때만 1개 */
       if(cb){
-        var showCb = floatingAllowed();
+        var showCb = floatingAllowed(hideAll);
         setHidden(cb, !showCb);
         if(showCb){
           var lab = t356('launcherToComm', '여행자 커뮤니티').replace(/^🌏\s*/, '');
@@ -486,8 +489,10 @@
       state();
       paintSettings();
       if(ch3Open()) ensureFlankEls();
-      syncEdges();
-      syncFloating();
+      /* v390 ⚡ 모달 열림 스캔(overlayOpen)은 sync 한 번에 1회만 — syncEdges·syncFloating 와 공유 */
+      var hideAll = overlayOpen();
+      syncEdges(hideAll);
+      syncFloating(hideAll);
     }catch(e){} finally { _syncing = false; }
   }
   function syncSoon(){
@@ -604,6 +609,19 @@
     }catch(e){}
   }
 
+  /* v390 ⚡ BeeChat 내부(#ch3App 자손)의 hidden·class 변화는 ch3App 전용 관찰자(childList)와 300ms 점검이 처리한다.
+     body 전체를 감시하는 이 관찰자는 #ch3App 바깥의 변화(모달·시트·화면 전환)에만 반응하게 걸러 낸다. */
+  function onlyCh3Muts(muts){
+    try{
+      var app = el('ch3App'); if(!app) return false;
+      for(var i = 0; i < muts.length; i++){
+        var t = muts[i] && muts[i].target;
+        if(!t || t === app) return false;
+        if(!app.contains(t)) return false;
+      }
+      return true;
+    }catch(eCM){ return false; }
+  }
   /* ---------- 초기화 ---------- */
   function init(){
     if(_inited) return; _inited = true;
@@ -617,7 +635,7 @@
     /* DOM 변화 감지(모달·화면 열림/닫힘) — 40ms 디바운스 */
     try{
       if(typeof MutationObserver !== 'undefined' && document.body){
-        var mo = new MutationObserver(function(){ syncSoon(); });
+        var mo = new MutationObserver(function(muts){ try{ if(muts && muts.length && onlyCh3Muts(muts)) return; }catch(eMF){} syncSoon(); });
         mo.observe(document.body, { attributes:true, attributeFilter:['hidden','class'], subtree:true, childList:false });
       }
     }catch(e7){}
