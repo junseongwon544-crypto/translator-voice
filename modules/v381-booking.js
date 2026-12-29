@@ -178,6 +178,47 @@
       return r;
     });
   }
+  /* v392: httpJson 은 본문을 r.data 에 담아 돌려준다 — 새 API 는 본문 필드를 최상위로 펼쳐 반환 */
+  function unwrapData(r) {
+    if (r && r.ok && r.data && typeof r.data === 'object') {
+      var o = r.data; o.ok = true; o.httpStatus = r.status; return o;
+    }
+    return r;
+  }
+  /* v392 71번: 가게 내려두기/다시 공개 · 삭제 (워커 v78) */
+  function ownerShopGet(shopId) {
+    if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
+    return httpJson('GET', API_BASE + '/owner/shop' + (shopId ? ('?shopId=' + enc(shopId)) : '')).then(unwrapData);
+  }
+  function ownerShopPatch(body) {
+    if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
+    return httpJson('PATCH', API_BASE + '/owner/shop', body || {}).then(unwrapData);
+  }
+  function ownerShopDelete(shopId) {
+    if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
+    return httpJson('DELETE', API_BASE + '/owner/shop' + (shopId ? ('?shopId=' + enc(shopId)) : ''), shopId ? { shopId: shopId } : {}).then(unwrapData);
+  }
+  /* v392 68번: 무료 홍보 게시판 (/promo-posts) — 워커 v78 실서버 계약 */
+  function promoPostsList(mine) {
+    if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
+    return httpJson('GET', API_BASE + '/promo-posts' + (mine ? '?mine=1' : '')).then(unwrapData);
+  }
+  function promoPostGet(id) {
+    if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
+    return httpJson('GET', API_BASE + '/promo-posts/' + enc(id)).then(unwrapData);
+  }
+  function promoPostCreate(payload) {
+    if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
+    return httpJson('POST', API_BASE + '/promo-posts', payload || {}).then(unwrapData);
+  }
+  function promoPostPatch(id, status) {
+    if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
+    return httpJson('PATCH', API_BASE + '/promo-posts/' + enc(id), { status: status }).then(unwrapData);
+  }
+  function promoPostDelete(id) {
+    if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
+    return httpJson('DELETE', API_BASE + '/promo-posts/' + enc(id)).then(unwrapData);
+  }
   function shopsList(q) {
     q = q || {};
     return httpJson('GET', API_BASE + '/shops?city=' + enc(q.city || '') + '&category=' + enc((q.category && q.category !== 'all') ? q.category : '')).then(function (r) {
@@ -877,6 +918,72 @@
   function tabBtn(tab, label) {
     return '<button type="button" class="v381Tab' + (O.tab === tab ? ' on' : '') + '" data-v381-act="ownerTab" data-tab="' + tab + '">' + label + '</button>';
   }
+  /* v392 71번: 공식 제휴사(오너 모드) 가게 공개 상태 · 내려두기/다시 공개 · 삭제(2단계 확인) */
+  function ownerStatusLabel(st) { return String(st) === 'paused' ? '내려둠 · 비공개' : '영업 중'; }
+  function ownerPublishBoxHtml() {
+    var f = O.form || {};
+    var paused = String(f.status) === 'paused';
+    var h = '<div class="v392PublishBox" id="v392PublishBox">';
+    h += '<div class="v392PublishRow"><b>가게 공개 상태</b><span class="v392PubBadge ' + (paused ? 'paused' : 'active') + '" id="v392OwnerStatusBadge">' + esc(ownerStatusLabel(f.status)) + '</span></div>';
+    h += '<p class="v392PublishNote">' + (paused ? '내려둔 동안 유저 HoneyWay 목록 · 검색 · 상세에서 보이지 않아요. 다시 공개하면 바로 보여요.' : '지금 유저 HoneyWay 목록과 상세에 공개되고 있어요. 내려두면 목록과 상세에서 잠시 숨겨요.') + '</p>';
+    h += '<div class="v392PublishBtns">';
+    h += paused ? '<button type="button" class="v381BtnSm v392PubOnBtn" id="v392OwnerResumeBtn" data-v381-act="ownerResume">다시 공개</button>'
+                 : '<button type="button" class="v381BtnSm v392PubOffBtn" id="v392OwnerPauseBtn" data-v381-act="ownerPause">내려두기(비공개)</button>';
+    h += '<button type="button" class="v381BtnSm v392DelBtn" id="v392OwnerDelBtn" data-v381-act="ownerDelAsk">삭제</button>';
+    h += '</div></div>';
+    return h;
+  }
+  function ownerSetStatus(status) {
+    if (!O.form || !O.form.shopId) return;
+    if (O.busy) return;
+    status = String(status) === 'paused' ? 'paused' : 'active';
+    O.busy = true; ownerSetNote(status === 'paused' ? '내려두는 중…' : '다시 공개하는 중…', 'ok');
+    ownerShopPatch({ shopId: O.form.shopId, status: status }).then(function (r) {
+      O.busy = false;
+      if (r && r.ok) {
+        O.form.status = status; if (O.shop) O.shop.status = status;
+        for (var i = 0; i < (O.shops || []).length; i++) if (String(O.shops[i].shopId) === String(O.form.shopId)) O.shops[i].status = status;
+        try { toast(status === 'paused' ? '가게를 내려뒀어요 · 다시 공개할 수 있어요' : '가게를 다시 공개했어요'); } catch (eT) { }
+        b385Haptic(25);
+        ownerSetNote(status === 'paused' ? '가게를 내려뒀어요 · 유저 목록과 상세에서 보이지 않아요' : '가게를 다시 공개했어요 · 유저 목록과 상세에 보여요', 'ok');
+        if (O.step === 'home') renderOwner();
+        try { if (R.shops !== null) uLoadShops(R); } catch (eL) { }
+      } else {
+        ownerSetNote(promoErrByCode(r, '가게 공개 상태를 바꾸지 못했어요'), 'err');
+      }
+    }, function () { O.busy = false; ownerSetNote('가게 공개 상태를 바꾸지 못했어요', 'err'); });
+  }
+  function openOwnerDelConfirm() {
+    if (!O.form || !O.form.shopId) return;
+    var nm = esc(O.form.name || '내 가게');
+    overlay('v392OwnerDelModal',
+      headHtml('가게 삭제 확인', 'ownerDelNo')
+      + '<p class="v381Sub">「' + nm + '」 가게를 정말 삭제할까요?</p>'
+      + '<ul class="v381WarnList"><li>가게 정보 · 사진 · 소개글 · 섹션과 품목이 모두 삭제돼요</li><li>유저 HoneyWay 목록과 상세에서 사라지고 되돌릴 수 없어요</li></ul>'
+      + '<div class="v381Row2"><button type="button" class="v381BtnSm" id="v392OwnerDelNo" data-v381-act="ownerDelNo">취소</button><button type="button" class="v381BtnSm rej" id="v392OwnerDelYes" data-v381-act="ownerDelYes">삭제 확정</button></div>');
+  }
+  function ownerDelConfirm() {
+    if (!O.form || !O.form.shopId || O.busy) return;
+    var sid = O.form.shopId;
+    O.busy = true;
+    ownerShopDelete(sid).then(function (r) {
+      O.busy = false;
+      if (r && r.ok) {
+        closeOverlay('v392OwnerDelModal');
+        var left = []; for (var i = 0; i < (O.shops || []).length; i++) if (String(O.shops[i].shopId) !== String(sid)) left.push(O.shops[i]);
+        O.shops = left; setMyShopIds(left);
+        try { toast('가게를 삭제했어요'); } catch (eT) { }
+        b385Haptic(30);
+        try { if (R.shops !== null) uLoadShops(R); } catch (eL) { }
+        if (left.length) { O.shop = left[0]; startOwnerHome(); }
+        else { O.shop = null; O.form = null; O.step = 'pin'; OWNER_SECTOR.authed = false; OWNER_SECTOR.shopIds = []; closeOverlay('v381OwnerModal'); try { if (ch3M() && typeof ch3M().render === 'function') ch3M().render(); } catch (eR) { } if (R.shops !== null) uLoadShops(R); }
+      } else {
+        closeOverlay('v392OwnerDelModal');
+        ownerSetNote(promoErrByCode(r, '가게를 삭제하지 못했어요'), 'err');
+        if (O.step === 'home') renderOwner();
+      }
+    }, function () { O.busy = false; closeOverlay('v392OwnerDelModal'); ownerSetNote('가게를 삭제하지 못했어요', 'err'); });
+  }
   function renderOwner() {
     if (O.step === 'pin') return renderOwnerPin();
     if (O.step === 'preview') return renderOwnerPreview();
@@ -885,8 +992,10 @@
     var h = (OWNER_SECTOR.authed ? sectorBarHtml('owner') : '') + headHtml('오너 모드 · ' + (f.name || '내 가게'), 'closeOwner');
     h += '<div class="v381OwnerBar"><button type="button" class="v381BtnSm" id="v381OwnerPreviewBtn" data-v381-act="ownerPreview">유저 화면으로 미리 보기</button>'
       + '<button type="button" class="v381BtnSm" id="v389OpenWinBtn" data-v389="openwin">예약 현황 창 열기<span class="v389OwnerTabBadge" id="v389OpenWinBadge"></span></button></div>';
-    h += '<div class="v381OwnerCard"><div class="v381ShopTop"><b>' + esc(f.name || '내 가게') + '</b><span class="v381Tier">' + (f.status === 'active' ? '영업 중' : esc(f.status || '')) + '</span></div>'
+    h += '<div class="v381OwnerCard"><div class="v381ShopTop"><b>' + esc(f.name || '내 가게') + '</b><span class="v381Tier' + (String(f.status) === 'paused' ? ' v392PausedTier' : '') + '" id="v392OwnerCardStatus">' + esc(ownerStatusLabel(f.status)) + '</span></div>'
       + '<small>' + esc(CATLAB[f.category] || '마사지 · 스파 · 네일') + (f.region ? ' · ' + esc(f.region) : '') + ' · 섹션 ' + (f.sections ? f.sections.length : 0) + '개 · 사진 ' + (f.photos ? f.photos.length : 0) + '장</small></div>';
+    /* v392 71번: 가게 공개 상태 · 내려두기(비공개) ↔ 다시 공개 · 삭제(2단계 확인) */
+    h += ownerPublishBoxHtml();
     h += '<div class="v381Tabs">' + tabBtn('basic', '기본 정보') + tabBtn('sections', '섹션 · 품목') + tabBtn('schedule', '시간표')
       + '<button type="button" class="v381Tab' + (O.tab === 'inbox' ? ' on' : '') + '" data-v381-act="ownerTab" data-tab="inbox"><span class="v389OwnerTabTxt">예약 현황</span><span class="v389OwnerTabBadge" id="v389OwnerTabBadge"></span></button></div>';
     h += '<div class="v381Note' + (O.noteKind === 'err' ? ' err' : '') + '" id="v381OwnerNote"' + (O.note ? '' : ' hidden') + '>' + esc(O.note || '') + '</div>';
@@ -944,10 +1053,10 @@
     } catch (e1) { }
     return false;
   }
-  function renderOwnerBasicHtml() {
+  /* v392 73번(오너 모드 누적 렉): 사진 그리드는 그리드 DOM 만 부분 갱신 — 전체 오너 폼·다른 dataURL 을 다시 그리지 않는다 */
+  function ownerPhotoGridHtml() {
     var f = O.form || {};
-    var h = '<div class="v381SecTtl"><b>사진</b><span>최대 5장 · 한 번에 여러 장 선택 · 앱에 맞게 자동 축소</span></div>';
-    h += '<div class="v381PhotoGrid" id="v381PhotoGrid">';
+    var h = '';
     var photos = f.photos || [];
     if (!f.cover && photos.length) f.cover = photos[0];
     for (var i = 0; i < photos.length; i++) {
@@ -957,7 +1066,15 @@
         '<button type="button" class="v381PhotoDel" data-v381-act="ownerPhotoDel" data-i="' + i + '" aria-label="사진 삭제">✕</button></div>';
     }
     if (photos.length < 5) h += '<label class="v381PhotoAdd" id="v381PhotoAddLabel">+ 사진 추가<input type="file" id="v381PhotoInput" accept="image/*" multiple hidden></label>';
-    h += '</div>';
+    return h;
+  }
+  function paintOwnerPhotoGrid() {
+    try { var g = el('v381PhotoGrid'); if (g && O.form) g.innerHTML = ownerPhotoGridHtml(); } catch (e) { }
+  }
+  function renderOwnerBasicHtml() {
+    var f = O.form || {};
+    var h = '<div class="v381SecTtl"><b>사진</b><span>최대 5장 · 한 번에 여러 장 선택 · 앱에 맞게 자동 축소</span></div>';
+    h += '<div class="v381PhotoGrid" id="v381PhotoGrid">' + ownerPhotoGridHtml() + '</div>';
     /* v388 64번: 짧은 영상 · GIF 올리기 / 홍보 영상 링크 붙이기 버튼 2종 + 안내 문구 */
     h += '<div class="v381SecTtl"><b>가게 영상 · GIF</b><span>사진에 GIF(움짤)도 올릴 수 있어요</span></div>';
     h += '<div class="v388MediaBox" id="v388MediaBox">';
@@ -965,7 +1082,7 @@
       '<label class="v381BtnSm v388MediaBtn" id="v388ShortMediaBtn">짧은 영상 · GIF 올리기<input type="file" id="v388PromoMediaInput" accept="image/gif,video/mp4" multiple hidden></label>' +
       '<button type="button" class="v381BtnSm v388MediaBtn" id="v388PromoLinkBtn" data-v381-act="promoLinkOpen">홍보 영상 링크 붙이기</button>' +
       '</div>';
-    h += '<p class="v388MediaNote" id="v388ShortMediaNote">프레임 없이 앱 안에서 깔끔하게 자동 반복 재생돼요! 15초·5MB 이하 MP4(720p 권장) 또는 2~3MB 이하 GIF만 올릴 수 있어요.</p>';
+    h += '<p class="v388MediaNote" id="v388ShortMediaNote">프레임 없이 앱 안에서 깔끔하게 자동 반복 재생돼요! 15초·0.8MB 이하 MP4(720p 권장 · dataURL 약 1.1MB 상한) 또는 2~3MB 이하 GIF만 올릴 수 있어요.</p>';
     h += '<p class="v388MediaNote" id="v388PromoLinkNote">긴 홍보 영상은 유튜브·쇼츠·인스타 릴스 링크로 올려 주세요! 유튜브·쇼츠는 앱 안 공식 플레이어로 바로 재생되고, 릴스는 보기 버튼으로 열려요.</p>';
     if (f.promoVideo) h += '<div class="v388PromoVidBox" id="v388OwnerPromoVid"><video src="' + esc(f.promoVideo) + '" autoplay loop muted playsinline webkit-playsinline preload="metadata"></video><button type="button" class="v381BtnXs" data-v381-act="promoVideoDel">영상 삭제</button></div>';
     if (f.promoVideoLink) h += '<div class="v388MediaPrev" id="v388OwnerPromoLink"><span>' + promoLinkPrevHtml(f.promoVideoLink) + '</span><button type="button" class="v381BtnXs" data-v381-act="promoLinkDel">링크 삭제</button></div>';
@@ -1074,7 +1191,10 @@
     try {
       var bl = B385();
       if (bl && O.form && O.form.shopId) {
-        var locObj = { hours: String(O.form.hours || ''), introBlocks: bl.normalizeBlocks(O.form.introBlocks), promoBenefitText: String(O.form.promoBenefitText || ''), cover: String(O.form.cover || ''), promoVideo: String(O.form.promoVideo || ''), promoVideoLink: String(O.form.promoVideoLink || ''), promoVideoKind: String(O.form.promoVideoKind || ''), at: Date.now() };
+        /* v392 73번: 로컬 캐시에 소개글 사진 base64(최대 12장·장당 260KB)를 직렬화하지 않는다 — 서버가 원본을 보관 */
+        var locBlocks = [];
+        try { var nb = bl.normalizeBlocks(O.form.introBlocks); for (var nbi = 0; nbi < nb.length; nbi++) { if (nb[nbi].type !== 'photo') locBlocks.push(nb[nbi]); } } catch (eNB) { locBlocks = []; }
+        var locObj = { hours: String(O.form.hours || ''), introBlocks: locBlocks, promoBenefitText: String(O.form.promoBenefitText || ''), cover: (String(O.form.cover || '').length > 6000 ? '' : String(O.form.cover || '')), promoVideo: String(O.form.promoVideo || ''), promoVideoLink: String(O.form.promoVideoLink || ''), promoVideoKind: String(O.form.promoVideoKind || ''), at: Date.now() };
         /* v388: 큰 영상 dataURL 은 localStorage 용량을 먹을 수 있어 1.5MB 를 넘으면 로컬 캐시에는 비우고 서버 응답을 기다린다 */
         try { if (locObj.promoVideo && locObj.promoVideo.length > 2000000) locObj.promoVideo = ''; } catch (eQ) { }
         bl.writeLocalShop(O.form.shopId, locObj);
@@ -1209,7 +1329,7 @@
     if (all.length > slots) toast(slots > 0 ? ('사진은 최대 5장까지예요 · 지금 ' + O.form.photos.length + '장이 있어 ' + slots + '장만 더 추가돼요') : '사진은 최대 5장까지예요 · 사진 칸이 가득 찼어요');
     var idx = 0;
     function next() {
-      if (idx >= list.length) { ensurePhotoCover(); renderOwner(); return; }
+      if (idx >= list.length) { ensurePhotoCover(); paintOwnerPhotoGrid(); return; }
       var file = list[idx++];
       if (isGifFile(file)) {
         if (Number(file.size) > 3 * 1024 * 1024) { toast('GIF는 3MB 이하만 올릴 수 있어요'); next(); return; }
@@ -1628,8 +1748,8 @@
       view: 'shops', preview: false, city: '', cat: 'all', shops: null, loading: false, showMap: false,
       shop: null, sectionId: '', date: '', days: null, calMonth: '', schedLoading: false, time: '', party: 2, itemId: '', note: '',
       mine: null, msg: '', msgKind: 'ok', err: '', busy: false, delAsk: '',
-      /* v386: 클룩 스타일 홈·상세 */
-      sortBy: 'rec', photoIdx: 0, detailTab: 'options', calOpen: false, descOpen: false, acc: {}
+      /* v386: 클룩 스타일 홈·상세 · v392: 관심(찜) 모아 보기 */
+      sortBy: 'rec', photoIdx: 0, detailTab: 'options', calOpen: false, descOpen: false, acc: {}, favOnly: false
     };
   }
   var R = newUState();
@@ -1760,7 +1880,7 @@
       promoBanner: function (t) { return bb ? bb.promoBannerHtml(t) : ''; },
       renderBlocks: function (b) { return bb ? bb.renderBlocks(b) : ''; },
       blockText: function (b) { return bb ? bb.blockTextJoin(b, 2000) : ''; },
-      fair: function (o) { if (!bb) return null; var r = bb.checkPrice(o); return { level: r.level, text: bb.fairText(r) }; },
+      fair: function (o) { if (!bb) return null; var r = bb.checkPrice(o); return { level: r.level, text: bb.fairText(r), source: r.source || 'none' }; },
       distKm: function (s) { var me = myLoc(); if (!me || !s || s.lat == null || s.lng == null) return null; return distanceKm(me, { lat: Number(s.lat), lng: Number(s.lng) }); },
       isFav: function (id) { var u = UI386(); return u ? u.isFav(id) : false; },
       isMyShop: isMyShopId,
@@ -1902,7 +2022,7 @@
         var bbF = B385();
         if (bbF) {
           var chkF = bbF.checkPrice({ city: s.region || s.city || '', item: itSel.name || '', currency: itSel.currency || 'THB', amount: Number(itSel.price) || 0 });
-          h += '<div class="v385FairLine' + (chkF.level === 'high' ? ' high' : '') + '" id="v381BkFair" data-level="' + chkF.level + '">' + esc(bbF.fairText(chkF)) + '</div>';
+          h += '<div class="v385FairLine' + (chkF.level === 'high' ? ' high' : '') + '" id="v381BkFair" data-level="' + chkF.level + '" data-v385-fair="' + esc(chkF.source || 'none') + '">' + esc(bbF.fairText(chkF)) + '</div>';
         }
       }
     } else if (items.length) h += '<div class="v381TotalLine">품목을 고르면 최종 금액이 나와요</div>';
@@ -2100,6 +2220,38 @@
       var badge = el('v386GalBadge'); if (badge) badge.textContent = '갤러리 ' + (idx + 1) + '/' + n;
     } catch (e) { }
   }
+  /* v392: 이용후기 전용 창 — 평점 요약 · 리뷰 카드 · 후기 사진 3장 가로 정렬 · 빈 상태 */
+  function starsStr(rate) {
+    var full = Math.round(Number(rate) || 0), out = '';
+    for (var i = 1; i <= 5; i++) out += (i <= full) ? '★' : '☆';
+    return out;
+  }
+  function openReviewsSheet(shop) {
+    if (!shop) return;
+    var s = B385() ? B385().withLocalShop(shop) : shop;
+    var rate = Number(s.ratingAvg || s.rating || 0) || 0, rc = Number(s.ratingCount || s.reviewCount || 0) || 0;
+    var h = headHtml('이용후기' + (s.name ? ' · ' + s.name : ''), 'closeReviewsSheet');
+    h += '<div class="v392RevSheet" id="v392RevSheet">';
+    if (rate > 0) h += '<div class="v386RevSum"><b class="v386RevScore">' + (Math.round(rate * 10) / 10) + '</b><div><div class="v386RevStars" aria-hidden="true">' + starsStr(rate) + '</div><small>리뷰 ' + rc + '개 · 실제 이용 고객 평점</small></div></div>';
+    var rvs = Array.isArray(s.reviews) ? s.reviews : [];
+    if (!rvs.length) h += '<div class="v386RevEmpty" id="v392RevEmpty">아직 등록된 후기가 없어요 · 이용 후 첫 후기를 남겨 주세요</div>';
+    else {
+      h += '<div class="v386RevList" id="v392RevList">';
+      for (var i = 0; i < rvs.length; i++) {
+        var rvw = rvs[i] || {};
+        h += '<div class="v386RevItem"><b>' + esc(rvw.name || '여행자') + ' <span>★ ' + (Number(rvw.rating) || 0) + '</span></b><p>' + esc(rvw.text || '') + '</p>';
+        if (Array.isArray(rvw.photos) && rvw.photos.length) {
+          var ph = rvw.photos.filter(function (x) { return !!x; }).slice(0, 3);
+          if (ph.length) { h += '<div class="v386RevPhotos" data-n="' + ph.length + '">'; for (var k = 0; k < ph.length; k++) h += '<img src="' + esc(ph[k]) + '" alt="">'; h += '</div>'; }
+        }
+        h += '</div>';
+      }
+      h += '</div>';
+    }
+    h += '</div>';
+    h += '<button type="button" class="v381BtnSm v392RevBackBtn" id="v392RevBack" data-v381-act="closeReviewsSheet">← 뒤로가기</button>';
+    overlay('v392ReviewsSheet', h);
+  }
   function openLocSheet(shop) {
     if (!shop) return;
     var s = B385() ? B385().withLocalShop(shop) : shop;
@@ -2227,15 +2379,24 @@
     /* v386: 상세 섹션 탭 · 날짜 칩 · 옵션 카드 · 아코디언 · 펼치기 · 찜 · 공유 · 위치 시트 · 가게 명함 */
     if (act === 'detailTab') {
       var tb = String(node.getAttribute('data-tab') || ''); if (!tb) return;
+      /* v392: 이용후기는 본문 섹션 대신 전용 창(#v392ReviewsSheet)으로 연다 */
+      if (tb === 'reviews') { S.detailTab = 'options'; syncUInputs(S); openReviewsSheet(S.shop); return; }
       S.detailTab = tb; uPaint(S);
       try {
-        var sec = el(tb === 'options' ? 'v386SecOptions' : (tb === 'reviews' ? 'v386SecReviews' : (tb === 'intro' ? 'v386SecIntro' : 'v386SecGuide')));
+        var sec = el(tb === 'options' ? 'v386SecOptions' : (tb === 'intro' ? 'v386SecIntro' : 'v386SecGuide'));
         if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (eTab) { }
       return;
     }
     if (act === 'toggleDesc') { syncUInputs(S); S.descOpen = !S.descOpen; uPaint(S); return; }
     if (act === 'favToggle') { var uf = UI386(); var sF = S.shop || {}; if (uf && sF.shopId) { var on = uf.toggleFav(sF.shopId); toast(on ? '찜한 가게에 담았어요' : '찜을 해제했어요'); b385Haptic(15); uPaint(S); } return; }
+    /* v392 관심(찜) 모아 보기 — HoneyWay 상단 [관심] 버튼 · 찜 카드 하트 해제 */
+    if (act === 'favList') { syncUInputs(S); S.favOnly = !S.favOnly; S.msg = ''; S.err = ''; S.msgKind = 'ok'; uPaint(S); return; }
+    if (act === 'favRemove') {
+      var ufr = UI386(); var sidF = String(node.getAttribute('data-shop') || '');
+      if (ufr && sidF) { if (ufr.isFav(sidF)) { ufr.toggleFav(sidF); toast('찜을 해제했어요'); b385Haptic(15); } uPaint(S); }
+      return;
+    }
     if (act === 'shareShop') {
       var sSh = S.shop || {}; var uS = UI386(); var bbS = B385();
       var txtS = (sSh.name || '') + (sSh.region ? ' · ' + sSh.region : '') + (sSh.address ? '\n' + sSh.address : '') + '\n' + googleMapUrl(sSh);
@@ -2424,44 +2585,132 @@
    *  ④ 커뮤니티 업체 홍보 게시판 (공식 제휴사 = 실서버 실제 업체 · 일반 홍보 = 기기 저장)
    * ------------------------------------------------------------------ */
   var PROMO_SHOPS = null;
+  /* v392 68·71번: 무료 홍보 게시판 — 워커 v78 /promo-posts 실서버 + 오프라인/비로그인 시 기기 저장 폴백 */
+  var PR = { loaded: false, loading: false, items: [], mine: [], err: '', mineErr: '', mineLogged: false, formPhotos: [], seq: 0, busy: false };
+  var LS_PROMO_REQ = 'jb392_promo_requests_v1';
   function localPromo() { var p = loadJson(LS.PROMO, null); if (!p || !Array.isArray(p.posts)) p = { posts: [] }; return p; }
-  function promoList() { return localPromo().posts.slice(); }
+  function normPost(p) {
+    p = p || {};
+    var photos = Array.isArray(p.photos) ? p.photos.filter(function (x) { return typeof x === 'string' && !!x; }).slice(0, 3) : [];
+    var name = String(p.name || p.shopName || '');
+    var region = String(p.region || p.city || '');
+    var desc = String(p.desc || p.body || '');
+    return {
+      id: String(p.id || p.postId || p._id || ''), name: name, region: region, desc: desc,
+      price: Number(p.price) || 0, priceText: String(p.priceText || ''), photos: photos,
+      status: String(p.status || 'active'), mine: !!p.mine, ownerUid: String(p.ownerUid || ''),
+      createdAt: Number(p.createdAt || 0),
+      /* 구버전 로컬 데이터 호환 필드 */
+      shopName: name, body: desc, city: region, category: String(p.category || 'shop')
+    };
+  }
+  function promoLocalItems() {
+    var arr = localPromo().posts.slice(), out = [];
+    for (var i = 0; i < arr.length; i++) { var n = normPost(arr[i]); n._local = true; n.mine = true; out.push(n); }
+    return out;
+  }
+  function promoList() {
+    if (PR.loaded) return PR.items.slice();
+    return promoLocalItems().filter(function (x) { return x.status !== 'paused'; });
+  }
+  function promoPriceLabel(p) {
+    p = p || {};
+    var pt = String(p.priceText || '').trim();
+    if (pt) return pt;
+    if (Number(p.price) > 0) return comma(p.price);
+    return '가격 문의';
+  }
+  function promoOneLine(t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); n = n || 46; return t.length > n ? t.slice(0, n) + '…' : t; }
+  function promoErrByCode(r, fallback) {
+    if (!r) return fallback || '처리하지 못했어요';
+    if (r.status === 401 || r.error === 'unauthorized') return 'BeeChat 로그인이 필요해요';
+    if (r.error === 'not_found') return '홍보 글을 찾을 수 없어요';
+    if (r.error === 'forbidden') return '내가 올린 글만 관리할 수 있어요';
+    if (r.error === 'contact_not_allowed') return r.message || CONTACT_MSG;
+    if (r.error === 'bad_fields') return r.message ? String(r.message) : '입력 내용을 다시 확인해 주세요';
+    if (r.error === 'rate_limited') return '잠시 후 다시 시도해 주세요';
+    if (r.error === 'offline') return '서버에 연결하지 못했어요';
+    return fallback || apiErrText(r, '처리하지 못했어요');
+  }
+  function paintPromoIfOpen() {
+    var p = el('v381PromoPanel'); if (p && !p.hidden) { p.innerHTML = promoPanelHtml(); p.hidden = false; }
+  }
+  var _promoLoadingOnce = false;
+  function promoLoad(force) {
+    if (!isLive()) {
+      PR.loaded = false; PR.loading = false; PR.items = promoLocalItems(); PR.mine = []; PR.mineErr = ''; PR.mineLogged = false;
+      paintPromoIfOpen(); return;
+    }
+    if (PR.loading && !force) return;
+    var seq = (PR.seq = (Number(PR.seq) || 0) + 1);
+    PR.loading = true;
+    if (!PR.loaded) paintPromoIfOpen();
+    promoPostsList(false).then(function (r) {
+      if (seq !== PR.seq) return;
+      PR.loading = false;
+      if (r && r.ok) {
+        var arr = r.posts || r.items || [], out = [];
+        for (var i = 0; i < arr.length; i++) out.push(normPost(arr[i]));
+        PR.items = out; PR.loaded = true; PR.err = '';
+      } else {
+        PR.loaded = false; PR.items = promoLocalItems(); PR.err = '서버에서 홍보 글을 불러오지 못해 기기에 저장된 글만 보여요';
+      }
+      paintPromoIfOpen();
+    }, function () {
+      if (seq !== PR.seq) return;
+      PR.loading = false; PR.loaded = false; PR.items = promoLocalItems(); PR.err = '서버에 연결하지 못해 기기에 저장된 글만 보여요';
+      paintPromoIfOpen();
+    });
+    if (sessionToken()) {
+      promoPostsList(true).then(function (m) {
+        if (seq !== PR.seq) return;
+        if (m && m.ok) {
+          var marr = m.posts || m.items || [], mo = [];
+          for (var j = 0; j < marr.length; j++) { var np = normPost(marr[j]); np.mine = true; mo.push(np); }
+          PR.mine = mo; PR.mineErr = ''; PR.mineLogged = true;
+        } else if (m && (m.status === 401 || m.error === 'unauthorized')) { PR.mine = []; PR.mineLogged = false; PR.mineErr = ''; }
+        else { PR.mineErr = promoErrByCode(m, '내 홍보 글을 불러오지 못했어요'); }
+        paintPromoIfOpen();
+      }, function () { if (seq !== PR.seq) return; PR.mineErr = '내 홍보 글을 불러오지 못했어요'; });
+    } else { PR.mine = []; PR.mineLogged = false; }
+  }
   function promoValidate(f, posts) {
     f = f || {};
-    var name = String(f.shopName || '').trim().slice(0, 40);
-    var body = String(f.body || '').trim().slice(0, 500);
-    var city = String(f.city || '').trim().slice(0, 40);
-    var cat = String(f.category || 'shop');
-    var cardId = String(f.cardId || ''), cardName = String(f.cardName || '');
-    if (!name) return { ok: false, field: 'shopName', error: '업체명을 입력해 주세요' };
-    if (!body) return { ok: false, field: 'body', error: '홍보 내용을 입력해 주세요' };
-    if (!cardId) return { ok: false, field: 'cardId', error: '디지털 명함을 연결해 주세요' };
+    var name = String(f.name != null ? f.name : (f.shopName || '')).trim().slice(0, 60);
+    var desc = String(f.desc != null ? f.desc : (f.body || '')).trim().slice(0, 500);
+    var region = String(f.region != null ? f.region : (f.city || '')).trim().slice(0, 60);
+    var priceText = String(f.priceText != null ? f.priceText : '').trim().slice(0, 60);
+    var price = Number(f.price) || 0;
+    if (!name) return { ok: false, field: 'name', error: '가게 이름을 입력해 주세요' };
+    if (!desc) return { ok: false, field: 'desc', error: '한 줄 소개를 입력해 주세요' };
+    if (price < 0 || price > 100000000) return { ok: false, field: 'price', error: '금액은 0~100,000,000 사이로 입력해 주세요' };
     /* v384 ③(30번): 공개 본문 강화 필터 — 오탐(온라인: · deadline:) 없이 차단, 비공개 연락처는 별도 필드 */
     try {
       if (window.jb384Promo && typeof window.jb384Promo.validatePublic === 'function') {
-        var vp = window.jb384Promo.validatePublic({ shopName: name, body: body, city: city, category: cat, cardName: cardName });
+        var vp = window.jb384Promo.validatePublic({ name: name, desc: desc, region: region, priceText: priceText, shopName: name, body: desc, city: region });
         if (vp && vp.ok === false) return { ok: false, field: 'contact', error: vp.error || CONTACT_MSG, match: vp.match || '' };
       }
     } catch (eVP) { }
-    if (contactScore(name) || contactScore(body) || contactScore(city)) return { ok: false, field: 'contact', error: CONTACT_MSG };
-    posts = posts || promoList();
+    if (contactScore(name) || contactScore(desc) || contactScore(region) || contactScore(priceText)) return { ok: false, field: 'contact', error: CONTACT_MSG };
+    posts = posts || [];
     var nlow = name.toLowerCase();
     for (var i = 0; i < posts.length; i++) {
-      if (String(posts[i].shopName || '').trim().toLowerCase() === nlow) return { ok: false, field: 'shopName', error: '업체당 홍보 글은 1개만 올릴 수 있어요.' };
+      if (String(posts[i].name || posts[i].shopName || '').trim().toLowerCase() === nlow) return { ok: false, field: 'name', error: '업체당 홍보 글은 1개만 올릴 수 있어요.' };
     }
-    var blow = body.replace(/\s+/g, ' ').trim().toLowerCase();
+    var blow = desc.replace(/\s+/g, ' ').trim().toLowerCase();
     for (var j = 0; j < posts.length; j++) {
-      if (String(posts[j].body || '').replace(/\s+/g, ' ').trim().toLowerCase() === blow) return { ok: false, field: 'body', error: '같은 글은 반복해서 올릴 수 없어요.' };
+      if (String(posts[j].desc || posts[j].body || '').replace(/\s+/g, ' ').trim().toLowerCase() === blow) return { ok: false, field: 'desc', error: '같은 글은 반복해서 올릴 수 없어요.' };
     }
-    return { ok: true, post: { shopName: name, category: cat, city: city, body: body, cardId: cardId, cardName: cardName || name + ' 디지털 명함' } };
+    return { ok: true, post: { name: name, region: region, desc: desc, price: price, priceText: priceText, photos: Array.isArray(f.photos) ? f.photos.slice(0, 3) : [] } };
   }
+  /* 오프라인/비로그인 폴백 — 기기 저장(localStorage) 홍보 글 */
   function promoAdd(f) {
     var p = localPromo();
     var v = promoValidate(f, p.posts);
     if (!v.ok) return v;
     var post = v.post;
-    post.id = 'pr_' + hex(12); post.createdAt = nowMs(); post.mine = true; post.ratingAvg = null;
-    /* v384 ③(30번): 비공개 연락처(인스타·오픈카톡·위챗·WhatsApp·전화)는 글 객체에 넣지 않고 별도 저장소에 분리 */
+    post.id = 'pr_' + hex(12); post.createdAt = nowMs(); post.mine = true; post.status = 'active'; post.ratingAvg = null;
+    post.shopName = post.name; post.body = post.desc; post.city = post.region; post.category = 'shop';
     var priv = null;
     try {
       if (window.jb384Promo && typeof window.jb384Promo.savePrivate === 'function') {
@@ -2471,7 +2720,7 @@
     } catch (ePV) { }
     p.posts.unshift(post);
     saveJson(LS.PROMO, p);
-    return { ok: true, post: post, privateSaved: !!priv }; 
+    return { ok: true, post: post, privateSaved: !!priv };
   }
   function promoOfficialHtml() {
     var h = '<div class="v381PromoHead"><b>공식 제휴사</b><span>실서버 등록 업체</span></div>'
@@ -2481,6 +2730,7 @@
     if (!list.length) return h + '<div class="v381Empty">아직 등록된 제휴사가 없어요 · 오너 모드에서 첫 가게를 등록해 보세요</div>';
     for (var i = 0; i < list.length; i++) {
       var s = list[i];
+      if (String(s.status) === 'paused') continue;   /* v392 71번: 내려둔 가게는 공개 목록에서 숨김 */
       h += '<div class="v381PromoShop" data-shop="' + esc(s.shopId) + '">'
         + '<div class="v381ShopTop"><b>' + esc(s.name) + '</b>' + (isOfficialShop(s) ? '<span class="v381Tier">공식 제휴</span>' : '') + '</div>'
         + '<small>' + esc(CATLAB[s.category] || s.category || '') + (s.region ? ' · ' + esc(s.region) : '') + '</small>'
@@ -2489,35 +2739,66 @@
     }
     return h;
   }
-  function promoListHtml() {
-    var posts = promoList(); var h = '';
-    if (!posts.length) return '<div class="v381Empty">아직 일반 업체 홍보글이 없어요</div>';
-    for (var i = 0; i < posts.length; i++) {
-      var p = posts[i];
-      h += '<div class="v381PromoPost" data-id="' + esc(p.id) + '">'
-        + '<div class="v381ShopTop"><b>' + esc(p.shopName) + '</b>' + (p.mine ? '<span class="v381Tier">내 글</span>' : '') + '</div>'
-        + '<small style="font-size:11px;font-weight:800;color:#5B6472">' + esc(CATLAB[p.category] || p.category || '일반 업체') + (p.city ? ' · ' + esc(p.city) : '') + '</small>'
-        + '<div class="v381PromoBody">' + esc(p.body) + '</div>'
-        + '<div class="v381CardLine">디지털 명함 연동됨 · ' + esc(p.cardName || '') + '</div>'
-        /* v384 ③(30번): 운영자 모드일 때만 비공개 연락처 블록 — 일반 사용자 화면에는 절대 렌더하지 않는다 */
-        + (function () { try { if (window.jb384Promo && typeof window.jb384Promo.operatorViewHtml === 'function') return window.jb384Promo.operatorViewHtml(p.id); } catch (eOV) { } return ''; })()
-        + '</div>';
-    }
+  /* v392 68번: 목록(바깥) 카드 — 대표 사진 + 가게 이름 + 지역 배지 + 한 줄 소개만 (금액 미노출) */
+  function promoCardHtml(it) {
+    var ph = it.photos && it.photos[0];
+    var h = '<button type="button" class="v392PromoCard" data-v381-act="promoOpen" data-id="' + esc(it.id) + '">';
+    h += '<span class="v392PromoThumb">' + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy">' : '<em>' + esc(String(it.name || '홍').charAt(0)) + '</em>') + '</span>';
+    h += '<span class="v392PromoInfo">';
+    h += '<b class="v392PromoName">' + esc(it.name || '업체') + '</b>';
+    h += '<span class="v392PromoRegion">' + esc(it.region || '지역 미입력') + '</span>';
+    h += '<span class="v392PromoDesc">' + esc(promoOneLine(it.desc, 44)) + '</span>';
+    h += '</span></button>';
+    return h;
+  }
+  /* v392 71번: 내 글 카드 — [내려두기]/[다시 공개] · [삭제] */
+  function promoMineCardHtml(it) {
+    var paused = String(it.status) === 'paused';
+    var h = '<div class="v392MyPost' + (paused ? ' paused' : '') + '" data-id="' + esc(it.id) + '">';
+    h += '<div class="v392MyPostTop"><b>' + esc(it.name || '업체') + '</b><span class="v392PubBadge ' + (paused ? 'paused' : 'active') + '">' + (paused ? '내려둠 · 비공개' : '공개 중') + '</span></div>';
+    h += '<div class="v392MyPostMeta">' + esc(it.region || '지역 미입력') + ' · ' + esc(promoOneLine(it.desc, 34)) + '</div>';
+    h += '<div class="v392MyPostBtns">';
+    h += paused ? '<button type="button" class="v392BtnSm" data-v381-act="promoResume" data-id="' + esc(it.id) + '">다시 공개</button>'
+                : '<button type="button" class="v392BtnSm" data-v381-act="promoPause" data-id="' + esc(it.id) + '">내려두기</button>';
+    h += '<button type="button" class="v392BtnSm v392DelBtn" data-v381-act="promoDelAsk" data-id="' + esc(it.id) + '">삭제</button>';
+    h += '</div></div>';
     return h;
   }
   function promoPanelHtml() {
-    var n = promoList().length;
-    return '<div class="v276ph"><button type="button" class="v381BackBtn" id="v381PromoBack" data-v381-act="promoBack">← 돌아가기</button><h4>업체 홍보 게시판</h4></div>'
-      + '<p class="v276hint">제휴 업체와 일반 업체의 소식을 나눠요 · 연락은 앱 안 디지털 명함으로만 받아요</p>'
+    var items = PR.loaded ? PR.items : promoList();
+    var n = items.length;
+    var h = '<div class="v276ph"><button type="button" class="v381BackBtn" id="v381PromoBack" data-v381-act="promoBack">← 돌아가기</button><h4>업체 홍보 게시판</h4></div>'
+      + '<p class="v276hint">공식 제휴사와 무료 홍보 업체 소식을 나눠요 · 연락은 앱 안 디지털 명함과 예약 요청으로만 받아요</p>'
       + '<div id="v381PromoOfficial" class="v381PromoOfficial">' + promoOfficialHtml() + '</div>'
-      + '<div class="v381PromoHead" style="margin-top:14px"><b>일반 업체 홍보</b><span id="v381PromoCount">' + n + '개</span></div>'
-      + '<p class="v381PromoNote">업체당 글 1개 · 같은 글 반복 불가 · 외부 연락처(전화번호 · 카톡/라인 ID · 링크) 기재 금지</p>'
-      + '<button type="button" class="v276btn" id="v381PromoWriteBtn" data-v381-act="promoWrite">업체 홍보 글쓰기</button>'
-      + '<div id="v381PromoList" class="v381PromoList">' + promoListHtml() + '</div>'
-      + '<div class="v381PromoInfo" id="v381PromoInfo"><b>일반 업체 입점 안내</b><ul>'
+      + '<div class="v381PromoHead" style="margin-top:14px"><b>무료 홍보 게시판</b><span id="v381PromoCount">' + n + '개</span></div>'
+      + '<p class="v381PromoNote">사진 1~3장 · 업체당 글 1개 · 외부 연락처(전화번호 · 카톡/라인 ID · 링크) 기재 금지 · 금액은 카드를 눌러 상세에서만 보여요</p>'
+      + '<div class="v392PromoActions"><button type="button" class="v276btn" id="v381PromoWriteBtn" data-v381-act="promoWrite">업체 홍보 글쓰기</button><button type="button" class="v381BtnSm" id="v392PromoReload" data-v381-act="promoReload">새로고침</button></div>';
+    if (PR.err) h += '<div class="v381Note err" id="v392PromoErr">' + esc(PR.err) + '</div>';
+    if (PR.loading && !PR.loaded) h += '<div class="v381Empty">홍보 글을 불러오는 중…</div>';
+    else if (!items.length) h += '<div class="v381Empty" id="v392PromoEmpty">아직 등록된 홍보 글이 없어요 · 첫 홍보 글을 올려 보세요</div>';
+    else {
+      h += '<div class="v392PromoGrid" id="v392PromoGrid">';
+      for (var i = 0; i < items.length; i++) h += promoCardHtml(items[i]);
+      h += '</div>';
+    }
+    /* 내 글 — ?mine=1 (내려두기/다시 공개/삭제) */
+    h += '<div class="v392PromoMine" id="v392PromoMine">';
+    h += '<div class="v381PromoHead" style="margin-top:14px"><b>내 글</b><span>내려두기 · 다시 공개 · 삭제</span></div>';
+    if (!isLive()) h += '<div class="v381Empty">오프라인에서는 내 글 관리(내려두기 · 삭제)를 할 수 없어요 · 서버에 연결되면 열려요</div>';
+    else if (!sessionToken()) h += '<div class="v381Empty">BeeChat 로그인하면 내가 올린 홍보 글을 내려두거나 삭제할 수 있어요</div>';
+    else if (PR.mineErr) h += '<div class="v381Note err">' + esc(PR.mineErr) + '</div>';
+    else if (!PR.mine.length) h += '<div class="v381Empty" id="v392PromoMineEmpty">아직 올린 홍보 글이 없어요</div>';
+    else {
+      h += '<div class="v392MineList" id="v392MineList">';
+      for (var j = 0; j < PR.mine.length; j++) h += promoMineCardHtml(PR.mine[j]);
+      h += '</div>';
+    }
+    h += '</div>';
+    h += '<div class="v381PromoInfo" id="v381PromoInfo"><b>일반 업체 입점 안내</b><ul>'
       + '<li>최초 등록 · 문자 인증과 개설비 $1 (결제·SMS 실연동은 2단계)</li>'
       + '<li>월간 평점 3.5 이하 게시 제한 · 4.5 이상 제휴 연장</li>'
       + '<li>추천인 10명 소개 시 혜택</li></ul></div>';
+    return h;
   }
   function ensurePromoPanel() {
     var old = el('v381PromoPanel'); if (old) return old;
@@ -2548,14 +2829,15 @@
   function openPromo() {
     try { if (window.jb276 && typeof jb276.showPanel === 'function') jb276.showPanel('promo'); } catch (e0) { }
     var p = ensurePromoPanel();
-    if (p) { p.innerHTML = promoPanelHtml(); p.hidden = false; promoLoadShops(); }
+    if (p) { p.innerHTML = promoPanelHtml(); p.hidden = false; promoLoadShops(); promoLoad(true); }
   }
   function syncPromoPanel() {
     var p = el('v381PromoPanel'); if (!p) return;
     var panel = '';
     try { var st = window.jb276 && window.jb276.state; if (typeof st === 'function') st = st(); panel = st && st.panel ? String(st.panel) : ''; } catch (e0) { }
-    if (panel === 'promo') { if (p.hidden) { p.innerHTML = promoPanelHtml(); p.hidden = false; } }
-    else if (!p.hidden) p.hidden = true;
+    if (panel === 'promo') {
+      if (p.hidden) { p.innerHTML = promoPanelHtml(); p.hidden = false; promoLoadShops(); promoLoad(false); }
+    } else if (!p.hidden) p.hidden = true;
   }
   function openPromoWarn() {
     overlay('v381PromoWarn',
@@ -2579,17 +2861,50 @@
     if (!out.length) out.push({ id: 'card_me_default', name: myNickname() + ' 디지털 명함' });
     return out;
   }
+  /* v392 68번: 홍보 글쓰기 — 워커 v78 계약(photos[1~3] · name≤60 · region≤60 · desc≤500 · priceText≤60 · price 0~1e8 · privateContact 분리) */
+  function promoFormPhotosHtml() {
+    var h = '';
+    for (var i = 0; i < PR.formPhotos.length; i++) {
+      h += '<span class="v392PfThumb"><img src="' + esc(PR.formPhotos[i]) + '" alt="홍보 사진 ' + (i + 1) + '"><button type="button" data-v381-act="promoPhotoDel" data-i="' + i + '" aria-label="사진 삭제">✕</button></span>';
+    }
+    if (PR.formPhotos.length < 3) h += '<label class="v392PfAdd" id="v392PfAddLabel">+ 사진 추가 (' + PR.formPhotos.length + '/3)<input type="file" id="v392PromoPhotos" accept="image/*" multiple hidden></label>';
+    return h;
+  }
+  function paintPromoFormPhotos() {
+    var w = el('v392PfPhotosWrap'); if (w) w.innerHTML = promoFormPhotosHtml();
+  }
+  function handlePromoFormPhotos(files) {
+    if (!files || !files.length) return;
+    var all = Array.prototype.slice.call(files);
+    var slots = Math.max(0, 3 - PR.formPhotos.length);
+    var list = all.slice(0, slots);
+    if (all.length > slots) toast(slots > 0 ? ('홍보 사진은 최대 3장까지예요 · ' + slots + '장만 더 추가돼요') : '홍보 사진은 최대 3장까지예요');
+    var idx = 0;
+    function next() {
+      if (idx >= list.length) { paintPromoFormPhotos(); return; }
+      var file = list[idx++];
+      makeScaledPhoto(file, function (url) {
+        if (url && url.indexOf('data:image/') === 0 && url.length <= 250000 && PR.formPhotos.length < 3) PR.formPhotos.push(url);
+        else toast('사진을 줄이지 못했어요 — 다른 사진으로 다시 시도해 주세요');
+        next();
+      });
+    }
+    next();
+  }
+  function promoFormPhotoDel(i) {
+    if (i >= 0 && i < PR.formPhotos.length) PR.formPhotos.splice(i, 1);
+    paintPromoFormPhotos();
+  }
   function openPromoForm() {
-    var cards = myCardOptions();
-    var opts = '<option value="">디지털 명함을 선택하세요</option>';
-    for (var i = 0; i < cards.length; i++) opts += '<option value="' + esc(cards[i].id) + '" data-name="' + esc(cards[i].name) + '">' + esc(cards[i].name) + '</option>';
+    PR.formPhotos = [];
     overlay('v381PromoForm',
       '<div class="v381Head"><b>업체 홍보 글쓰기</b><button type="button" class="v381X" data-v381-act="closePromoForm" aria-label="닫기">✕</button></div>'
-      + '<label class="v381Fld"><span>업체명</span><input type="text" id="v381PfName" maxlength="40" placeholder="예: 오션 스파"></label>'
-      + '<div class="v381Row2"><label class="v381Fld"><span>카테고리</span><select id="v381PfCat"><option value="massage">마사지 · 스파 · 네일</option><option value="tattoo">타투</option><option value="food">로컬 맛집</option><option value="tour">투어 · 체험</option><option value="etc">기타</option></select></label>'
-      + '<label class="v381Fld"><span>도시</span><input type="text" id="v381PfCity" maxlength="40" placeholder="예: Pattaya"></label></div>'
-      + '<label class="v381Fld"><span>디지털 명함 (필수)</span><select id="v381PfCard">' + opts + '</select></label>'
-      + '<label class="v381Fld"><span>홍보 내용</span><textarea id="v381PfBody" maxlength="500" rows="4" placeholder="외부 연락처 없이 앱 안 디지털 명함으로 연락받도록 적어 주세요"></textarea></label>'
+      + '<p class="v381Sub">사진 1~3장을 넣고 가게 이름 · 지역 · 한 줄 소개를 적어 주세요 · 금액은 상세 화면에서만 보여요</p>'
+      + '<div class="v381Fld"><span>사진 (1~3장 · 한 번에 여러 장 선택)</span><div id="v392PfPhotosWrap">' + promoFormPhotosHtml() + '</div></div>'
+      + '<label class="v381Fld"><span>가게 이름 (필수 · 60자)</span><input type="text" id="v381PfName" maxlength="60" placeholder="예: 오션 스파"></label>'
+      + '<label class="v381Fld"><span>지역 (도시 · 60자)</span><input type="text" id="v381PfCity" maxlength="60" placeholder="예: 방콕"></label>'
+      + '<label class="v381Fld"><span>한 줄 소개 (필수 · 500자)</span><textarea id="v381PfBody" maxlength="500" rows="4" placeholder="외부 연락처 없이 앱 안 디지털 명함으로 연락받도록 적어 주세요"></textarea></label>'
+      + '<div class="v381Row2"><label class="v381Fld"><span>금액 표시 (선택 · 60자)</span><input type="text" id="v381PfPriceText" maxlength="60" placeholder="예: 400 THB~"></label><label class="v381Fld"><span>금액 숫자 (선택)</span><input type="number" id="v381PfPrice" min="0" max="100000000" value="0"></label></div>'
       /* v384 ③(30번): 운영자 전용 비공개 연락처 입력칸(5개) — 공개 글에는 표시되지 않음 */
       + (function () { try { if (window.jb384Promo && typeof window.jb384Promo.formFieldsHtml === 'function') return window.jb384Promo.formFieldsHtml(); } catch (eFF) { } return ''; })()
       + '<div class="v381Err" id="v381PfErr" role="alert"></div>'
@@ -2597,21 +2912,143 @@
       + '<button type="button" class="v381BtnSm" style="width:100%" data-v381-act="closePromoForm">취소</button>');
   }
   function promoSubmitClick() {
-    var nEl = el('v381PfName'), cEl = el('v381PfCat'), ciEl = el('v381PfCity'), bEl = el('v381PfBody'), cdEl = el('v381PfCard');
-    var cardId = cdEl ? String(cdEl.value || '') : '';
-    var cardName = '';
-    try { var op = cdEl && cdEl.options && cdEl.selectedIndex >= 0 ? cdEl.options[cdEl.selectedIndex] : null; cardName = op ? String(op.getAttribute('data-name') || op.textContent || '') : ''; } catch (e0) { }
-    var f = { shopName: nEl ? nEl.value : '', category: cEl ? cEl.value : 'shop', city: ciEl ? ciEl.value : '', body: bEl ? bEl.value : '', cardId: cardId, cardName: cardName };
-    /* v384 ③(30번): 비공개 연락처는 따로 읽어 privateContacts 로 넘긴다(공개 검증 대상 아님) */
-    try { if (window.jb384Promo && typeof window.jb384Promo.readFormPrivate === 'function') f.privateContacts = window.jb384Promo.readFormPrivate(); } catch (eRP) { }
-    var r = promoAdd(f);
     var er = el('v381PfErr');
-    if (!r.ok) { if (er) er.textContent = r.error; return; }
-    try { if (window.jb384Promo && typeof window.jb384Promo.clearFormPrivate === 'function') window.jb384Promo.clearFormPrivate(); } catch (eCP) { }
-    closeOverlay('v381PromoForm');
-    toast('업체 홍보 글을 올렸어요');
-    var p = el('v381PromoPanel');
-    if (p && !p.hidden) { p.innerHTML = promoPanelHtml(); p.hidden = false; }
+    var f = { name: val('v381PfName') || '', region: val('v381PfCity') || '', desc: val('v381PfBody') || '', priceText: val('v381PfPriceText') || '', price: Number(val('v381PfPrice')) || 0 };
+    var priv = {};
+    try { if (window.jb384Promo && typeof window.jb384Promo.readFormPrivate === 'function') priv = window.jb384Promo.readFormPrivate() || {}; } catch (eRP) { }
+    var v = promoValidate(f, PR.loaded ? PR.items : promoList());
+    if (!v.ok) { if (er) er.textContent = v.error; return; }
+    if (!PR.formPhotos.length) { if (er) er.textContent = '사진을 1장 이상 올려 주세요'; return; }
+    if (PR.busy) return;
+    var payload = { name: v.post.name, region: v.post.region, desc: v.post.desc, priceText: v.post.priceText, price: v.post.price, photos: PR.formPhotos.slice(0, 3) };
+    var hasPriv = false; for (var pk in priv) if (Object.prototype.hasOwnProperty.call(priv, pk) && priv[pk]) hasPriv = true;
+    if (hasPriv) payload.privateContact = priv;
+    var finish = function (okPost, localOnly) {
+      try { if (window.jb384Promo && typeof window.jb384Promo.clearFormPrivate === 'function') window.jb384Promo.clearFormPrivate(); } catch (eCP) { }
+      if (okPost && okPost.id && hasPriv) { try { window.jb384Promo.savePrivate(okPost.id, priv); } catch (eSP) { } }
+      closeOverlay('v381PromoForm');
+      PR.formPhotos = [];
+      if (localOnly) { PR.loaded = false; PR.items = promoLocalItems(); PR.err = ''; paintPromoIfOpen(); }
+      else { promoLoad(true); }
+      toast('업체 홍보 글을 올렸어요');
+      b385Haptic(20);
+    };
+    if (isLive()) {
+      PR.busy = true;
+      promoPostCreate(payload).then(function (r) {
+        PR.busy = false;
+        if (r && r.ok) { finish(normPost(r.post || r), false); }
+        else { if (er) er.textContent = promoErrByCode(r, '홍보 글을 올리지 못했어요'); }
+      }, function () {
+        PR.busy = false;
+        /* 네트워크 실패 시에만 기기 저장으로 폴백 */
+        var lr = promoAdd({ name: payload.name, region: payload.region, desc: payload.desc, price: payload.price, priceText: payload.priceText, photos: payload.photos });
+        if (lr.ok) {
+          try { var lp = localPromo(); for (var i = 0; i < lp.posts.length; i++) if (lp.posts[i].id === lr.post.id) lp.posts[i].photos = payload.photos.slice(0, 3); saveJson(LS.PROMO, lp); } catch (eLP) { }
+          finish(lr.post, true);
+        } else if (er) er.textContent = '서버에 연결하지 못했어요 · 잠시 후 다시 시도해 주세요';
+      });
+      return;
+    }
+    var lr2 = promoAdd({ name: payload.name, region: payload.region, desc: payload.desc, price: payload.price, priceText: payload.priceText, photos: payload.photos });
+    if (!lr2.ok) { if (er) er.textContent = lr2.error; return; }
+    try { var lp2 = localPromo(); for (var j = 0; j < lp2.posts.length; j++) if (lp2.posts[j].id === lr2.post.id) lp2.posts[j].photos = payload.photos.slice(0, 3); saveJson(LS.PROMO, lp2); } catch (eLP2) { }
+    finish(lr2.post, true);
+  }
+  function promoFind(id) {
+    var all = (PR.loaded ? PR.items : []).concat(PR.mine || []);
+    for (var i = 0; i < all.length; i++) if (String(all[i].id) === String(id)) return all[i];
+    var loc = promoLocalItems(); for (var j = 0; j < loc.length; j++) if (String(loc[j].id) === String(id)) return loc[j];
+    return null;
+  }
+  function promoDetailHtml(p, loading) {
+    var h = headHtml('홍보 글' + (p && p.name ? ' · ' + p.name : ''), 'closePromoDetail');
+    if (loading) return h + '<div class="v381Empty">홍보 글을 불러오는 중…</div>';
+    if (!p) return h + '<div class="v381Empty">홍보 글을 찾을 수 없어요</div>';
+    var phs = p.photos || [];
+    h += '<div class="v392PromoGallery" id="v392PromoGallery" data-n="' + phs.length + '">';
+    if (phs.length) { for (var i = 0; i < phs.length; i++) h += '<div class="v392PromoShot"><img src="' + esc(phs[i]) + '" alt="홍보 사진 ' + (i + 1) + '"></div>'; }
+    else h += '<div class="v392PromoShot v392PromoShotPh"><em>' + esc(String(p.name || '홍').charAt(0)) + '</em></div>';
+    h += '</div>';
+    h += '<div class="v392PromoDHead"><h3 id="v392PromoDName">' + esc(p.name || '업체') + '</h3><span class="v392PromoRegion">' + esc(p.region || '지역 미입력') + '</span></div>';
+    h += '<p class="v392PromoDDesc" id="v392PromoDDesc">' + esc(p.desc || '').replace(/\n/g, '<br>') + '</p>';
+    /* v392 68번: 금액은 상세 화면에서만 노출 */
+    h += '<div class="v392PromoPrice" id="v392PromoPrice"><small>가격</small><b>' + esc(promoPriceLabel(p)) + '</b></div>';
+    h += '<div class="v392PromoInfoNote">무료 홍보 업체예요 · 실시간 빈자리와 1:1 채팅 문의는 없어요 · 예약 요청을 보내면 사장님 확인 후 수락 또는 불가를 알려 드려요</div>';
+    h += '<div class="v392ReqBox" id="v392ReqBox"><b>예약 요청</b>';
+    h += '<label class="v381Fld"><span>품목</span><input type="text" id="v392ReqItem" maxlength="60" placeholder="예: 타이 마사지 60분"></label>';
+    h += '<div class="v381Row2"><label class="v381Fld"><span>희망 날짜</span><input type="date" id="v392ReqDate" min="' + todayStr() + '"></label><label class="v381Fld"><span>희망 시간</span><input type="time" id="v392ReqTime"></label></div>';
+    h += '<label class="v381Fld"><span>인원</span><input type="number" id="v392ReqParty" min="1" max="10" value="2"></label>';
+    h += '<button type="button" class="v381BtnPri" id="v392ReqSubmit" data-v381-act="promoReqSubmit" data-id="' + esc(p.id) + '">예약 요청 보내기</button>';
+    h += '<div class="v392ReqNote" id="v392ReqNote"></div></div>';
+    return h;
+  }
+  function openPromoDetail(id) {
+    id = String(id || ''); if (!id) return;
+    var p = promoFind(id);
+    overlay('v392PromoDetail', promoDetailHtml(p, !p));
+    if (isLive()) {
+      promoPostGet(id).then(function (r) {
+        var sh = el('v392PromoDetail'); if (!sh || sh.hidden) return;
+        if (r && r.ok) {
+          var sp = normPost(r.post || r.item || r);
+          if (sp.mine || (p && p.mine)) sp.mine = true;
+          overlay('v392PromoDetail', promoDetailHtml(sp, false));
+        } else if (!p) overlay('v392PromoDetail', promoDetailHtml(null, false));
+      }, function () { if (!p) overlay('v392PromoDetail', promoDetailHtml(null, false)); });
+    }
+  }
+  function promoReqSubmit(id) {
+    var note = el('v392ReqNote');
+    var item = val('v392ReqItem'), date = val('v392ReqDate'), time = val('v392ReqTime'), party = Number(val('v392ReqParty')) || 1;
+    var err = '';
+    if (!String(item || '').trim()) err = '품목을 입력해 주세요';
+    else if (!date || !validDate(date)) err = '희망 날짜를 선택해 주세요';
+    else if (!time || !validTime(time)) err = '희망 시간을 선택해 주세요';
+    else if (!(party >= 1 && party <= 10)) err = '인원은 1~10명까지예요';
+    if (err) { if (note) { note.className = 'v392ReqNote err'; note.textContent = err; } return; }
+    var p = promoFind(id) || {};
+    var reqs = loadJson(LS_PROMO_REQ, []); if (!Array.isArray(reqs)) reqs = [];
+    var rec = { id: 'prq_' + hex(10), postId: String(id), shopName: p.name || '', item: String(item).trim().slice(0, 60), date: date, time: time, partySize: party, status: 'pending', createdAt: nowMs() };
+    reqs.unshift(rec); if (reqs.length > 100) reqs = reqs.slice(0, 100); saveJson(LS_PROMO_REQ, reqs);
+    if (note) { note.className = 'v392ReqNote ok'; note.textContent = '예약 요청을 접수했어요 · ' + rec.date + ' ' + rec.time + ' · ' + rec.partySize + '명 · 사장님 확인 후 수락 또는 불가를 알려 드려요'; }
+    toast('예약 요청을 접수했어요'); b385Haptic(20);
+  }
+  function promoSetStatus(id, status) {
+    id = String(id || ''); if (!id) return;
+    if (!isLive()) { toast('서버에 연결해야 상태를 바꿀 수 있어요'); return; }
+    status = String(status) === 'paused' ? 'paused' : 'active';
+    promoPostPatch(id, status).then(function (r) {
+      if (r && r.ok) {
+        for (var i = 0; i < PR.mine.length; i++) if (String(PR.mine[i].id) === id) PR.mine[i].status = status;
+        for (var j = 0; j < PR.items.length; j++) if (String(PR.items[j].id) === id) PR.items[j].status = status;
+        toast(status === 'paused' ? '홍보 글을 내려뒀어요 · 다시 공개할 수 있어요' : '홍보 글을 다시 공개했어요');
+        b385Haptic(20);
+        promoLoad(true);
+      } else toast(promoErrByCode(r, '상태를 바꾸지 못했어요'));
+    }, function () { toast('서버에 연결하지 못했어요'); });
+  }
+  function openPromoDelConfirm(id) {
+    id = String(id || ''); if (!id) return;
+    var p = promoFind(id) || {};
+    overlay('v392PromoDelModal',
+      headHtml('홍보 글 삭제 확인', 'promoDelNo')
+      + '<p class="v381Sub">「' + esc(p.name || '홍보 글') + '」 홍보 글을 정말 삭제할까요?</p>'
+      + '<ul class="v381WarnList"><li>삭제하면 목록에서 사라지고 되돌릴 수 없어요</li></ul>'
+      + '<div class="v381Row2"><button type="button" class="v381BtnSm" id="v392PromoDelNo" data-v381-act="promoDelNo">취소</button><button type="button" class="v381BtnSm rej" id="v392PromoDelYes" data-v381-act="promoDelYes" data-id="' + esc(id) + '">삭제 확정</button></div>');
+  }
+  function promoDeleteConfirm(id) {
+    id = String(id || ''); if (!id) return;
+    if (!isLive()) { closeOverlay('v392PromoDelModal'); toast('서버에 연결해야 삭제할 수 있어요'); return; }
+    promoPostDelete(id).then(function (r) {
+      if (r && r.ok) {
+        var nm = [], j; for (j = 0; j < PR.mine.length; j++) if (String(PR.mine[j].id) !== id) nm.push(PR.mine[j]); PR.mine = nm;
+        var ni = []; for (j = 0; j < PR.items.length; j++) if (String(PR.items[j].id) !== id) ni.push(PR.items[j]); PR.items = ni;
+        closeOverlay('v392PromoDelModal'); closeOverlay('v392PromoDetail');
+        toast('홍보 글을 삭제했어요'); b385Haptic(25);
+        promoLoad(true);
+      } else { closeOverlay('v392PromoDelModal'); toast(promoErrByCode(r, '홍보 글을 삭제하지 못했어요')); }
+    }, function () { closeOverlay('v392PromoDelModal'); toast('서버에 연결하지 못했어요'); });
   }
 
   /* ------------------------------------------------------------------ *
@@ -2976,17 +3413,19 @@
   function addStrings() {
     try {
       var m = ch3M();
-      if (m && typeof m.addStrings === 'function') m.addStrings({ tabAutoReserve: { ko: '예약', en: 'Booking', ja: '予約', zh: '预约', th: 'จอง', vi: 'Đặt chỗ', es: 'Reservas' } });
+      /* v392 69번: 예약 탭 브랜드명 HoneyWay (7개 국어 공통 브랜드) */
+      if (m && typeof m.addStrings === 'function') m.addStrings({ tabAutoReserve: { ko: 'HoneyWay', en: 'HoneyWay', ja: 'HoneyWay', zh: 'HoneyWay', th: 'HoneyWay', vi: 'HoneyWay', es: 'HoneyWay' } });
     } catch (e0) { }
   }
   function ensureTabLabel() {
     try {
-      var lab = qs('#ch3Tabs5 .ch3-tabAuto .ch3-tablab'); if (lab && lab.textContent !== '예약') lab.textContent = '예약';
-      var btn = qs('#ch3Tabs5 .ch3-tabAuto'); if (btn) { btn.setAttribute('aria-label', '예약'); }
+      /* v392 69번: 하단 4번째 탭 라벨 · 커뮤니티 예약 아이콘 라벨 = HoneyWay */
+      var lab = qs('#ch3Tabs5 .ch3-tabAuto .ch3-tablab'); if (lab && lab.textContent !== 'HoneyWay') lab.textContent = 'HoneyWay';
+      var btn = qs('#ch3Tabs5 .ch3-tabAuto'); if (btn) { btn.setAttribute('aria-label', 'HoneyWay'); }
       /* v389 66-3: 하단 예약 탭 아이콘의 PREMIUM 라벨 제거 (자동 예약 FAB·커뮤니티 아이콘만 프리미엄 표시 유지) */
       var prem = qs('#ch3Tabs5 .ch3-tabAuto .ch3-tabprem'); if (prem && prem.parentNode) prem.parentNode.removeChild(prem);
       var cp = qs('#v276IcoAutoReserve .v366commPrem'); if (cp && cp.textContent !== 'PREMIUM') cp.textContent = 'PREMIUM';
-      var cLab = el('v276LabAuto'); if (cLab && cLab.textContent !== '예약') cLab.textContent = '예약';
+      var cLab = el('v276LabAuto'); if (cLab && cLab.textContent !== 'HoneyWay') cLab.textContent = 'HoneyWay';
     } catch (e0) { }
   }
   function ensureBookData(forceShops) {
@@ -3095,7 +3534,7 @@
     if (!O.form.photos) return;
     O.form.photos.splice(i, 1);
     ensurePhotoCover();
-    renderOwner();
+    paintOwnerPhotoGrid();
   }
   /* v388 60번: 대표 사진 선택 — 예약 홈 2열 카드 썸네일 · 상세 첫 장 고정 */
   function ownerPhotoCover(i) {
@@ -3103,7 +3542,7 @@
     if (!O.form || !Array.isArray(O.form.photos)) return;
     if (i < 0 || i >= O.form.photos.length) return;
     O.form.cover = O.form.photos[i];
-    renderOwner();
+    paintOwnerPhotoGrid();
     toast('대표 사진으로 정했어요 · 예약 홈 카드와 상세 첫 장에 보여요');
     b385Haptic(20);
   }
@@ -3123,8 +3562,9 @@
   }
   function handlePromoMp4(file) {
     if (!file || !O.form) return;
-    var MAXB = 5 * 1024 * 1024, MAXS = 15;
-    if (Number(file.size) > MAXB) { toast('영상은 5MB 이하만 올릴 수 있어요 (720p 권장)'); return; }
+    /* v392: 워커 v78 promoVideo 실질 dataURL 상한 약 1.1MB(base64) → 원본 파일 약 0.8MB 이하 */
+    var MAXB = 800 * 1024, MAXS = 15;
+    if (Number(file.size) > MAXB) { toast('영상은 0.8MB 이하만 올릴 수 있어요 (dataURL 약 1.1MB 상한 · 720p 권장)'); return; }
     try {
       var U = window.URL || window.webkitURL;
       var objUrl = U.createObjectURL(file);
@@ -3134,7 +3574,7 @@
       var finish = function (ok) {
         if (done) return; done = true;
         try { U.revokeObjectURL(objUrl); } catch (eR) { }
-        if (!ok) { toast('영상 정보를 읽지 못했어요 — 15초·5MB 이하 MP4(720p)만 올릴 수 있어요'); return; }
+        if (!ok) { toast('영상 정보를 읽지 못했어요 — 15초·0.8MB 이하 MP4(720p)만 올릴 수 있어요'); return; }
         var fr = new FileReader();
         fr.onload = function () {
           var d = String(fr.result || '');
@@ -3293,6 +3733,24 @@
     if (act === 'promoWarnAgree') { closeOverlay('v381PromoWarn'); openPromoForm(); return; }
     if (act === 'closePromoForm') { closeOverlay('v381PromoForm'); return; }
     if (act === 'promoSubmit') { promoSubmitClick(); return; }
+    /* v392 71번: 공식 제휴사(오너 모드) 내려두기·다시 공개·삭제(2단계 확인) */
+    if (act === 'ownerPause') { ownerSetStatus('paused'); return; }
+    if (act === 'ownerResume') { ownerSetStatus('active'); return; }
+    if (act === 'ownerDelAsk') { openOwnerDelConfirm(); return; }
+    if (act === 'ownerDelNo') { closeOverlay('v392OwnerDelModal'); return; }
+    if (act === 'ownerDelYes') { ownerDelConfirm(); return; }
+    /* v392 68·71번: 무료 홍보 게시판 실서버 — 상세 · 예약 요청 · 내 글 내려두기/다시 공개/삭제 */
+    if (act === 'promoOpen') { openPromoDetail(node.getAttribute('data-id')); return; }
+    if (act === 'closePromoDetail') { closeOverlay('v392PromoDetail'); return; }
+    if (act === 'closeReviewsSheet') { closeOverlay('v392ReviewsSheet'); try { var sR = activeUState(); if (sR && sR.detailTab === 'reviews') { sR.detailTab = 'options'; uPaint(sR); } } catch (eRS) { } return; }
+    if (act === 'promoReload') { promoLoad(true); return; }
+    if (act === 'promoPause') { promoSetStatus(node.getAttribute('data-id'), 'paused'); return; }
+    if (act === 'promoResume') { promoSetStatus(node.getAttribute('data-id'), 'active'); return; }
+    if (act === 'promoDelAsk') { openPromoDelConfirm(node.getAttribute('data-id')); return; }
+    if (act === 'promoDelNo') { closeOverlay('v392PromoDelModal'); return; }
+    if (act === 'promoDelYes') { promoDeleteConfirm(node.getAttribute('data-id')); return; }
+    if (act === 'promoReqSubmit') { promoReqSubmit(node.getAttribute('data-id')); return; }
+    if (act === 'promoPhotoDel') { promoFormPhotoDel(Number(node.getAttribute('data-i'))); return; }
   }
   function onDocChange(ev) {
     try {
@@ -3306,6 +3764,11 @@
       if (id === 'v388PromoMediaInput') {
         try { handlePromoMediaFiles(tg.files); } catch (eM0) { }
         try { tg.value = ''; } catch (eM1) { }
+        return;
+      }
+      if (id === 'v392PromoPhotos') {
+        try { handlePromoFormPhotos(tg.files); } catch (ePP0) { }
+        try { tg.value = ''; } catch (ePP1) { }
         return;
       }
       if (id === 'v381MsgDate' || id === 'v381MsgTime') { M.err = ''; showMsgNote(); return; }
@@ -3425,6 +3888,8 @@
     version: VERSION, WORKER_ROOT: API_BASE, API_BASE: API_BASE, CONTACT_MSG: CONTACT_MSG, LS: LS,
     api: {
       ownerMe: ownerMe, ownerPinIssue: ownerPinIssue, ownerClaim: ownerClaim, ownerShopPut: ownerShopPut,
+      ownerShopGet: ownerShopGet, ownerShopPatch: ownerShopPatch, ownerShopDelete: ownerShopDelete,
+      promoPostsList: promoPostsList, promoPostGet: promoPostGet, promoPostCreate: promoPostCreate, promoPostPatch: promoPostPatch, promoPostDelete: promoPostDelete,
       shopsList: shopsList, shopGet: shopGet, getSchedule: getSchedule, putSchedule: putSchedule,
       createBooking: createBooking, mineBookings: mineBookings, ownerBookings: ownerBookings, bookingAction: bookingAction,
       roomMessages: roomMessages, roomSend: roomSend,
@@ -3445,7 +3910,8 @@
     autoFab: function () { return el('v385AutoFab'); },
     isMyShop: isMyShopId, openShopEditor: openShopEditor, shopCard: { open: openShopCardSheet, save: shopCardSaveClick, share: shopCardShareClick, chat: chatWithShop },
     v386: { showFab: v386ShouldShowFab, syncFab: syncFabVisibility },
-    promo: { open: openPromo, list: promoList, validate: promoValidate, add: promoAdd, hasContactInfo: contactScore, warnOpen: openPromoWarn, formOpen: openPromoForm },
+    promo: { open: openPromo, list: promoList, validate: promoValidate, add: promoAdd, hasContactInfo: contactScore, warnOpen: openPromoWarn, formOpen: openPromoForm, load: promoLoad, detailOpen: openPromoDetail, setStatus: promoSetStatus, del: promoDeleteConfirm, state: function () { return PR; } },
+    promoOps: { pause: ownerSetStatus, delConfirm: ownerDelConfirm, delAsk: openOwnerDelConfirm },
     card: { mine: myUserCard },
     util: { ymd: ymd, todayStr: todayStr, addDaysStr: addDaysStr, validDate: validDate, validTime: validTime, addMinutes: addMinutes, krwApprox: krwApprox, taxiUrlGrab: taxiUrlGrab, taxiUrlBolt: taxiUrlBolt, googleMapUrl: googleMapUrl, distanceKm: distanceKm },
     afterRender: afterRender381, tick: tick

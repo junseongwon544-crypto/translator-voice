@@ -46,17 +46,17 @@ GRADLE_TXT = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='
 # ============================================================
 print('\n[⓪ 버전 1.0.191 / 391 · 미러 · esprima · 공지 · links.html · 정적]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 391 · versionName "1.0.191" · useLegacyPackaging = false',
-      re.search(r'versionCode\s*=\s*391\b', GRADLE_TXT) is not None and 'versionName = "1.0.191"' in GRADLE_TXT
+check('⓪-1 build.gradle.kts versionCode 392 · versionName "1.0.192" · useLegacyPackaging = false',
+      re.search(r'versionCode\s*=\s*392\b', GRADLE_TXT) is not None and 'versionName = "1.0.192"' in GRADLE_TXT
       and 'useLegacyPackaging = false' in GRADLE_TXT)
 idx_bytes = os.path.getsize(INDEX)
-check('⓪-2 index.html 버전 — 1.0.191 푸터 2곳 · V265_VERSION 191/391 · ver 폴백 191 · 1.0.190 0 · 용량 ≤ 4,300,000 B (%d B) · v391 인라인 코드 없음' % idx_bytes,
-      html.count('June bee Version 1.0.191') == 2 and "var V265_VERSION = '1.0.' + '191', V265_VERSION_CODE = 391;" in html
-      and "if(!ver) ver = '1.0.' + '191';" in html and '1.0.190' not in html and idx_bytes <= 4300000
+check('⓪-2 index.html 버전 — 1.0.192 푸터 2곳 · V265_VERSION 192/392 · ver 폴백 192 · 1.0.191 0 · 용량 ≤ 4,300,000 B (%d B) · v391 인라인 코드 없음' % idx_bytes,
+      html.count('June bee Version 1.0.192') == 2 and "var V265_VERSION = '1.0.' + '192', V265_VERSION_CODE = 392;" in html
+      and "if(!ver) ver = '1.0.' + '192';" in html and '1.0.191' not in html and idx_bytes <= 4300000
       and 'v391HeroTrack' not in html and 'v391KenIn' not in html)
-check('⓪-3 v160 appVersion 1.0.191 (7개) · v349 verFallback 1.0.191 (7개) · v342 오류보고 1.0.191/391',
-      V160.count('June bee Version 1.0.191') == 7 and V349.count('June bee Version 1.0.191') == 7
-      and "var VERSION = '1.0.191', VERSION_CODE = 391;" in V342)
+check('⓪-3 v160 appVersion 1.0.192 (7개) · v349 verFallback 1.0.192 (7개) · v342 오류보고 1.0.192/392',
+      V160.count('June bee Version 1.0.192') == 7 and V349.count('June bee Version 1.0.192') == 7
+      and "var VERSION = '1.0.192', VERSION_CODE = 392;" in V342)
 mism = []
 for f in ['index.html'] + ['modules/' + x for x in sorted(os.listdir(ASSETS + '/modules')) if x.endswith('.js')]:
     rp = os.path.join(ROOT, f); ap = os.path.join(ASSETS, f)
@@ -75,8 +75,8 @@ except Exception as e:
 
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", NOTICES, re.S)
 ok7 = True; det7 = []
-ttls = [('ko', 'June bee v391 업데이트'), ('en', 'June bee v391 Update'), ('ja', 'June bee v391 アップデート'),
-        ('zh', 'June bee v391 更新'), ('th', 'June bee v391 อัปเดต'), ('vi', 'June bee v391 cập nhật'), ('es', 'June bee v391 actualización')]
+ttls = [('ko', 'June bee v392 업데이트'), ('en', 'June bee v392 Update'), ('ja', 'June bee v392 アップデート'),
+        ('zh', 'June bee v392 更新'), ('th', 'June bee v392 อัปเดต'), ('vi', 'June bee v392 cập nhật'), ('es', 'June bee v392 actualización')]
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
     if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'):
@@ -86,13 +86,13 @@ for lg, ttl in ttls:
     if EMOJI.search(head): ok7 = False; det7.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok7 = False; det7.append(lg + ':hangul')
     if lg != 'ko' and HANGUL.search(body_first): ok7 = False; det7.append(lg + ':body-hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v390'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v391'):
         ok7 = False; det7.append(lg + ':2nd')
-check('⓪-6 notices.js 최상단 v391 공지 7개 국어 · 이모지 0 · 비한국어 한글 0(제목·본문) · 바로 아래 v390 카드', ok7, det7)
+check('⓪-6 notices.js 최상단 v392 공지 7개 국어 · 이모지 0 · 비한국어 한글 0(제목·본문) · 바로 아래 v391 카드', ok7, det7)
 mko = re.search(r"(?<![\w])ko:'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
 nb = mko.group(1) if mko else ''
-check('⓪-7 v391 한국어 공지 핵심 항목 (크로스페이드 · 줌인 · 줌아웃 · 5번째 · 1번째 · 배지 · 점 · 진행 바 · 좌우 · 이용약관 · 사용방법 · 맨 아래)',
-      all(x in nb for x in ['크로스페이드', '줌인', '줌아웃', '5번째', '1번째', '배지', '점', '진행 바', '좌우', '이용약관', '사용방법', '맨 아래']))
+check('⓪-7 v392 한국어 공지 핵심 항목 (HoneyWay · 관심 · 내려두기 · 다시 공개 · 삭제 · 무료 홍보 게시판 · 금액 · 잘라내기 · 보정 · 원본 복원 · 둥근 · 고딕 · 명조 · 이모지 · 2x2 · 0)',
+      all(x in nb for x in ['HoneyWay', '관심', '내려두기', '다시 공개', '삭제', '무료 홍보 게시판', '금액', '잘라내기', '보정', '원본 복원', '둥근', '고딕', '명조', '이모지', '2x2', '0']))
 d = subprocess.run(['git', '-C', ROOT, 'diff', BASE_COMMIT, '--name-only', '--', 'links.html'], capture_output=True, text=True, timeout=20)
 d2 = subprocess.run(['git', '-C', ROOT, 'status', '--porcelain', '--', 'links.html'], capture_output=True, text=True, timeout=20)
 LINKS = subprocess.run(['git', '-C', ROOT, 'show', 'HEAD:links.html'], capture_output=True, text=True, timeout=20).stdout
@@ -322,16 +322,15 @@ with sync_playwright() as p:
         moreInDetailLast: moreInDetailLast, order: { opt: r('v386SecOptions'), rev: r('v386SecReviews'), intro: r('v386SecIntro'), guide: r('v386SecGuide'), terms: r('v386SecTerms') },
         moreHtml: more ? more.innerText.replace(/\n/g, ' | ').slice(0, 120) : '',
         bodyHidden: Array.from(document.querySelectorAll('#v386Detail .v386AccItem')).map(x => ({ acc: x.getAttribute('data-acc'), hidden: x.querySelector('.v386AccBody').hidden, exp: x.querySelector('.v386AccHead').getAttribute('aria-expanded') })) }); }""")
-    check('②-1 옵션 탭 순서 — 섹션: 옵션 → 이용후기 → 가게 소개 → 안내 → 이용약관/사용방법(맨 마지막) · 상세의 마지막 요소가 #v386SecTerms',
-          a0['secs'] == ['v386SecOptions', 'v386SecReviews', 'v386SecIntro', 'v386SecGuide', 'v386SecTerms']
+    check('②-1 옵션 탭 순서 — 섹션: 옵션 → 가게 소개 → 안내 → 이용약관/사용방법(맨 마지막, v392 이용후기는 전용 창으로 분리) · 상세의 마지막 요소가 #v386SecTerms',
+          a0['secs'] == ['v386SecOptions', 'v386SecIntro', 'v386SecGuide', 'v386SecTerms']
           and a0['moreInDetailLast'] and a0['moreParent'] == 'v386SecTerms', a0)
     check('②-2 아코디언 DOM 순서 — [예약 전 확인사항, 이용약관, 사용방법] · 예약 전 확인사항은 옵션 섹션 안 제자리(1개) · 이용약관/사용방법은 #v386AccMore',
           a0['items'] == ['pre', 'terms', 'how'] and a0['heads'] == ['예약 전 확인사항', '이용약관', '사용방법']
           and a0['optAcc'] == 1 and a0['optAccId'] == 'pre', a0)
-    check('②-3 화면 위치 — 예약 전 확인사항이 옵션 상세 바로 아래 · 이용약관/사용방법은 안내(#v386SecGuide)보다 아래(맨 끝)',
-          a0['order']['terms'] and a0['order']['guide'] and a0['order']['rev'] and a0['order']['opt']
-          and a0['order']['opt']['top'] < a0['order']['rev']['top'] < a0['order']['terms']['top']
-          and a0['order']['rev']['top'] < a0['order']['guide']['top'] < a0['order']['terms']['top'], a0['order'])
+    check('②-3 화면 위치 — 예약 전 확인사항이 옵션 상세 바로 아래 · 가게 소개 → 안내 → 이용약관/사용방법 순(맨 끝)',
+          a0['order']['terms'] and a0['order']['guide'] and a0['order']['intro'] and a0['order']['opt']
+          and a0['order']['opt']['top'] < a0['order']['intro']['top'] < a0['order']['guide']['top'] < a0['order']['terms']['top'], a0['order'])
     # 토글: 이용약관
     ev(pg, "() => { document.querySelector('#v386AccMore .v386AccHead[data-acc=\"terms\"]').click(); }"); pg.wait_for_timeout(450)
     t1 = J(pg, r"""() => { const it = document.querySelector('#v386AccMore .v386AccItem[data-acc="terms"]'); const b = it.querySelector('.v386AccBody');
@@ -342,7 +341,7 @@ with sync_playwright() as p:
     check('②-4 [이용약관] 토글 → 열림(S.acc.terms=true · body 표시 · aria-expanded=true · open 클래스) · 다른 항목은 그대로 닫힘 · 맨 아래 위치 유지',
           t1['acc'].get('terms') is True and t1['hidden'] is False and t1['exp'] == 'true' and t1['openCls']
           and '예약은 신청 후' in t1['text'] and t1['howHidden'] is True and t1['preHidden'] is True
-          and t1['secs'] == ['v386SecOptions', 'v386SecReviews', 'v386SecIntro', 'v386SecGuide', 'v386SecTerms'], t1)
+          and t1['secs'] == ['v386SecOptions', 'v386SecIntro', 'v386SecGuide', 'v386SecTerms'], t1)
     ev(pg, "() => { document.querySelector('#v386AccMore .v386AccHead[data-acc=\"terms\"]').click(); }"); pg.wait_for_timeout(450)
     t2 = J(pg, r"""() => { const it = document.querySelector('#v386AccMore .v386AccItem[data-acc="terms"]'); return JSON.stringify({ terms: jb381.book.state().acc.terms, hidden: it.querySelector('.v386AccBody').hidden, exp: it.querySelector('.v386AccHead').getAttribute('aria-expanded') }); }""")
     check('②-5 [이용약관] 다시 누르면 닫힘(S.acc.terms=false · hidden · aria-expanded=false)', t2['terms'] is False and t2['hidden'] is True and t2['exp'] == 'false', t2)
@@ -355,7 +354,7 @@ with sync_playwright() as p:
       return JSON.stringify({ pre: jb381.book.state().acc.pre, hidden: b.hidden, text: b.innerText, inOpt: it.closest('#v386SecOptions') ? true : false, secs: Array.from(document.getElementById('v386Detail').querySelectorAll('section.v386Sec')).map(x=>x.id) }); }""")
     check('②-7 [예약 전 확인사항] 토글 → 옵션 섹션 안에서 그대로 열림(S.acc.pre=true · 취소/노쇼/영업시간 안내) · 아코디언 순서 유지',
           pr['pre'] is True and pr['hidden'] is False and '취소' in pr['text'] and pr['inOpt']
-          and pr['secs'] == ['v386SecOptions', 'v386SecReviews', 'v386SecIntro', 'v386SecGuide', 'v386SecTerms'], pr)
+          and pr['secs'] == ['v386SecOptions', 'v386SecIntro', 'v386SecGuide', 'v386SecTerms'], pr)
 
     # =====================================================================
     print('\n[③ 크로스페이드 전환 중 opacity 겹침 · 5→1 직행 순환 · 역주행 없음]')
@@ -456,7 +455,7 @@ with sync_playwright() as p:
     keep = J(pg, r"""() => { const sl=Array.from(document.querySelectorAll('.v388Slide')); return JSON.stringify({ dataIdx:document.getElementById('v381BkPhotos').getAttribute('data-v388-idx'), photoIdx:jb381.book.state().photoIdx, onIdx:sl.findIndex(x=>x.classList.contains('on')), zoom2:sl[2].classList.contains('v391ZoomIn'), accTerms:!!(jb381.book.state().acc&&jb381.book.state().acc.terms), secs:Array.from(document.getElementById('v386Detail').querySelectorAll('section.v386Sec')).map(x=>x.id) }); }""")
     check('④-9 아코디언을 눌러 화면을 다시 그려도 보던 사진(2번) 유지 — data-v388-idx=2 · photoIdx=2 · .on=2번 · 아코디언 순서 유지',
           keep['dataIdx'] == '2' and keep['photoIdx'] == 2 and keep['onIdx'] == 2 and keep['zoom2'] and keep['accTerms']
-          and keep['secs'] == ['v386SecOptions', 'v386SecReviews', 'v386SecIntro', 'v386SecGuide', 'v386SecTerms'], keep)
+          and keep['secs'] == ['v386SecOptions', 'v386SecIntro', 'v386SecGuide', 'v386SecTerms'], keep)
 
     # 스크린샷 1: 크로스페이드 전환 중 (0 → 1) — 장면을 담기 위해 이때만 transition 을 3초로 늘려 중간 상태를 잡는다
     ev(pg, "() => { window.jb388Extra.goHero(0); window.scrollTo(0, 0); }"); pg.wait_for_timeout(1300)
@@ -501,7 +500,7 @@ with sync_playwright() as p:
           and dk['trDur'] == '1.05s' and dk['badge'] is False and dk['dots'] is False and dk['prog'] is False, dk)
     check('⑤-2 360px 다크 — Ken Burns 교대 그대로 · 아코디언 순서 그대로(예약 전 확인사항 … 이용약관 → 사용방법)',
           dk['anims'] == ['v391KenIn', 'v391KenOut', 'v391KenIn', 'v391KenOut', 'v391KenIn']
-          and dk['secs'] == ['v386SecOptions', 'v386SecReviews', 'v386SecIntro', 'v386SecGuide', 'v386SecTerms']
+          and dk['secs'] == ['v386SecOptions', 'v386SecIntro', 'v386SecGuide', 'v386SecTerms']
           and dk['items'] == ['pre', 'terms', 'how'], dk)
     shot(pg, 'v391_detail_dark_360.png')
     check('⑤-3 360px 다크 pageerror 0', errs == [], errs[:4])

@@ -41,7 +41,16 @@
         · 짧은 MP4 슬라이드가 보일 때만 재생, 넘어가면 일시정지
      ===================================================================== */
   var SWIPE_MIN = 40;
-  var HS = { hero: null, track: null, slides: [], n: 0, idx: 0, timer: 0, resumeT: 0, paused: false, bound: false, touch: null };
+  var HS = { hero: null, track: null, slides: [], n: 0, idx: 0, timer: 0, resumeT: 0, paused: false, bound: false, touch: null, editPaused: false };
+  /* v392 73번(오너 모드 누적 렉): 오너 모드·가게 소개글 편집기가 열려 있는 동안 사진 슬라이더(크로스페이드+줌)와 광고 넘김을 멈춘다 */
+  function editingPausedNow() {
+    try {
+      var om = el('v381OwnerModal'); if (om && !om.hidden) return true;
+      var em = el('v386EditorModal'); if (em && !em.hidden) return true;
+      var cm = el('v386EdCropModal'); if (cm && !cm.hidden) return true;
+    } catch (e0) { }
+    return false;
+  }
   function heroMs() {
     try { if (window.jb386Booking && Number(window.jb386Booking.V388_ADVANCE_MS) > 0) return Number(window.jb386Booking.V388_ADVANCE_MS); } catch (e) { }
     return HERO_MS;
@@ -50,7 +59,7 @@
   function armHero() {
     clearHeroTimer();
     if (!HS.hero || HS.n < 2 || HS.paused) return;
-    HS.timer = setTimeout(function () { HS.timer = 0; try { if (document.hidden || HS.paused) return; advanceHero(); } catch (e) { } }, heroMs());
+    HS.timer = setTimeout(function () { HS.timer = 0; try { if (document.hidden || HS.paused || editingPausedNow()) return; advanceHero(); } catch (e) { } }, heroMs());
   }
   function zoomClassOf(k) { return (k % 2 === 0) ? 'v391ZoomIn' : 'v391ZoomOut'; }
   /* 활성 슬라이드의 Ken Burns(줌) 애니메이션을 처음부터 다시 시작 — 이전 슬라이드는 멈춘 자리를 유지한 채 위로 페이드아웃 */
@@ -289,6 +298,17 @@
   var started = false;
   function tick() {
     try { if (document.hidden) return; } catch (eH) { }
+    /* v392: 편집 화면(오너 모드·소개글 편집기)이 열려 있으면 슬라이더·광고 타이머를 멈춘다 */
+    try {
+      if (editingPausedNow()) {
+        if (!HS.editPaused) { HS.editPaused = true; heroPause(); }
+        return;
+      }
+      if (HS.editPaused) {
+        HS.editPaused = false;
+        if (HS.hero) { HS.paused = false; try { HS.hero.classList.remove('paused'); } catch (eEp0) { } armHero(); }
+      }
+    } catch (eEp) { }
     try { syncHero(); } catch (e1) { }
     try { syncAds(); } catch (e2) { }
   }
@@ -304,7 +324,8 @@
       window.jb388Extra = {
         version: VERSION, HERO_MS: HERO_MS, AD_MS: AD_MS,
         advanceHero: advanceHero, goHero: goHero, adNext: adNext, adOpenCta: adOpenCta, openUrl: openUrl,
-        heroState: function () { return HS; }, paintAd: paintAd, tick: tick
+        heroState: function () { return HS; }, paintAd: paintAd, tick: tick,
+        heroPause: heroPause, heroResumeSoon: heroResumeSoon, editingPausedNow: editingPausedNow
       };
     }
     if (typeof document !== 'undefined') {
