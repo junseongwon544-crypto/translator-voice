@@ -368,12 +368,30 @@
     W.dragging = null;
     try { savePref(); } catch (e0) { }
   }
+  /* v395 77번 후속: 내 가게 상세(#v393MineCta · [내 가게 관리] | [예약 현황 창])가 보이면
+     이미 [예약 현황 창] 버튼이 있으므로 최소화 알약 #v389Pill 을 숨긴다(중복 방지) */
+  function ownShopDetailActive() {
+    try {
+      var c = el('v393MineCta'); if (!c) return false;
+      if (c.getClientRects && c.getClientRects().length === 0) return false;
+      var app = el('ch3App'); if (app && app.hidden) return false;
+      var st = (window.JB_CH3_MESSENGER && window.JB_CH3_MESSENGER.getState) ? window.JB_CH3_MESSENGER.getState() : null;
+      if (st && (!st.open || st.view !== 'tabs' || st.tab !== 'autoreserve')) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function pillShouldShow() { return !!(W.owner && W.win === 'min') && !ownShopDetailActive(); }
+  function refreshPill() {
+    var p = el('v389Pill'); if (!p) return;
+    p.hidden = !pillShouldShow();
+    try { if (pillShouldShow()) p.classList.remove('v395PillHide'); else p.classList.add('v395PillHide'); } catch (e0) { }
+  }
   function applyWinLayout() {
     var w = ensureWin(); if (!w) return;
     var pill = el('v389Pill');
     var open = W.owner && (W.win === 'open' || W.win === 'max');
     w.hidden = !open;
-    if (pill) pill.hidden = !(W.owner && W.win === 'min');
+    if (pill) { pill.hidden = !pillShouldShow(); try { if (pillShouldShow()) pill.classList.remove('v395PillHide'); else pill.classList.add('v395PillHide'); } catch (eP) { } }
     if (!open) return;
     var vw = window.innerWidth || 390, vh = window.innerHeight || 700;
     if (W.win === 'max') {
@@ -1470,7 +1488,7 @@
     state: function () { return W; },
     isOwner: function () { return !!W.owner; },
     open: open, openMini: openMini, openFull: openFull, minimize: minimize, maximize: maximize, close: close,
-    restore: restoreFromMin, setShop: setShop, noteRoomSeen: noteRoomSeen, noteRoomLast: noteRoomLast,
+    restore: restoreFromMin, refreshPill: refreshPill, pillShouldShow: pillShouldShow, setShop: setShop, noteRoomSeen: noteRoomSeen, noteRoomLast: noteRoomLast,
     refresh: refreshAll, refreshBookings: function () { loadBookings(null, true); },
     pollNow: pollNow, checkAuth: checkAuth,
     confirmAction: confirmAction, closeConfirm: closeConfirm,
