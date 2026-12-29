@@ -64,14 +64,14 @@ V393 = rd(os.path.join(ROOT, 'modules/v393-booking.js'))
 V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 CH3 = rd(os.path.join(ROOT, 'modules/ch3-messenger.js'))
 
-check('⓪-1 build.gradle.kts versionCode 393 · versionName "1.0.193"',
-      re.search(r'versionCode\s*=\s*393\b', gradle) is not None and 'versionName = "1.0.193"' in gradle)
-check('⓪-2 index.html 1.0.193 — 푸터 2곳 · V265_VERSION 193/393 · ver 폴백 193 · 1.0.192 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.193') == 2 and "var V265_VERSION = '1.0.' + '193', V265_VERSION_CODE = 393;" in html
-      and "if(!ver) ver = '1.0.' + '193';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
-check('⓪-3 v160 1.0.193 (7) · v349 1.0.193 (7) · v342 1.0.193/393',
-      v160.count('June bee Version 1.0.193') == 7 and v349.count('June bee Version 1.0.193') == 7
-      and "var VERSION = '1.0.193', VERSION_CODE = 393;" in v342)
+check('⓪-1 build.gradle.kts versionCode 394 · versionName "1.0.194" (v394 이후)',
+      re.search(r'versionCode\s*=\s*394\b', gradle) is not None and 'versionName = "1.0.194"' in gradle)
+check('⓪-2 index.html 1.0.194 — 푸터 2곳 · V265_VERSION 194/394 · ver 폴백 194 · 1.0.192 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.194') == 2 and "var V265_VERSION = '1.0.' + '194', V265_VERSION_CODE = 394;" in html
+      and "if(!ver) ver = '1.0.' + '194';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
+check('⓪-3 v160 1.0.194 (7) · v349 1.0.194 (7) · v342 1.0.194/394',
+      v160.count('June bee Version 1.0.194') == 7 and v349.count('June bee Version 1.0.194') == 7
+      and "var VERSION = '1.0.194', VERSION_CODE = 394;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -91,8 +91,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v393-booking.js
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v393 업데이트'), ('en', 'June bee v393 Update'), ('ja', 'June bee v393 アップデート'),
-        ('zh', 'June bee v393 更新'), ('th', 'June bee v393 อัปเดต'), ('vi', 'June bee v393 cập nhật'), ('es', 'June bee v393 actualización')]
+ttls = [('ko', 'June bee v394 업데이트'), ('en', 'June bee v394 Update'), ('ja', 'June bee v394 アップデート'),
+        ('zh', 'June bee v394 更新'), ('th', 'June bee v394 อัปเดต'), ('vi', 'June bee v394 cập nhật'), ('es', 'June bee v394 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -102,9 +102,9 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v392'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = v
-check('⓪-6 notices.js 최상단 v393 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v392 카드', ok_n, det_n[:5])
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v393'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = v.split('</div>', 1)[1]
+check('⓪-6 notices.js 최상단 v394 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v393 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (74번 11건 키워드)',
       all(x in nb_ko for x in ['취소·노쇼', '3버튼', '택시 부르기', 'Grab', 'Bolt', 'Xanh SM', '카카오 T', 'GO', '핀', '단축 링크', '지점 탭', '새 가게', '내 가게 관리', '예약 현황 창', '1번 가게', '2번 가게', '3번 가게', '빨강', '파랑', '기본 정보', '시간표', '섹션·품목', '영업 중', '휴무', '이날 휴무', '10:00', '디지털 명함', '1:1 예약 대화방', '수락·거절', 'BeeChat', '읽음 숫자 1']))
 try:
@@ -385,7 +385,7 @@ with sync_playwright() as p:
           and len(set(b['y'] for b in gb)) == 1 and len(set(b['w'] for b in gb)) == 1 and len(set(b['h'] for b in gb)) == 1
           and d1['docW'] <= 390 and d1['cta'], d1)
     check('①-3 맨 아래 취소/노쇼 중복 카드(#v381BkPolicy) 제거 · 예약 전 확인사항 아코디언에 취소·노쇼 내용 유지',
-          (not d1['policy']) and '예약 전 확인사항' in d1['accTxt'] and '취소 · 취소 적음' in d1['accTxt'] and '노쇼 · 노쇼 주의' in d1['accTxt'], (d1['policy'], d1['accTxt'][:160], d1['guideTxt'][:200]))
+          (not d1['policy']) and '예약 전 확인사항' in d1['accTxt'] and '취소 규정 · 취소 제한 없음' in d1['accTxt'] and '취소 적음' in d1['accTxt'] and '노쇼 · 노쇼 주의' in d1['accTxt'], (d1['policy'], d1['accTxt'][:160], d1['guideTxt'][:200]))
     pg1.evaluate("() => { document.getElementById('v386SecGuide').scrollIntoView({block:'start'}); }"); pg1.wait_for_timeout(350)
     shot(pg1, 'v393_detail_guide3_390.png')
     # 택시 바텀시트 (태국)

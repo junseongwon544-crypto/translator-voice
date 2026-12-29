@@ -432,21 +432,78 @@
       } else { if (cb) cb(false); }
     }, function () { if (cb) cb(false); });
   }
+  /* v394 P1-6: 예약 현황 창 시간대 칩·잔여 자리는 이 가게의 모든 섹션(마사지·스파·네일…)을 합산한다 */
+  function shopSectionIds() {
+    var ss = shopSections(); var out = [];
+    for (var i = 0; i < ss.length; i++) { if (ss[i] && ss[i].enabled !== false && ss[i].id) out.push(String(ss[i].id)); }
+    if (!out.length) { var f = firstSectionId(); if (f) out.push(f); }
+    return out;
+  }
+  function mergeSectionDays(dayLists) {
+    var merged = {};   /* date -> { time -> { capacity, reserved, remaining, open, full, any } } */
+    for (var li = 0; li < dayLists.length; li++) {
+      var days = dayLists[li] || [];
+      for (var di = 0; di < days.length; di++) {
+        var d = days[di] || {}; var date = String(d.date || ''); if (!date) continue;
+        if (!merged[date]) merged[date] = {};
+        var slots = d.slots || [];
+        for (var si = 0; si < slots.length; si++) {
+          var sl = slots[si] || {}; var t = String(sl.time || ''); if (!validTime(t)) continue;
+          var m = merged[date][t] || (merged[date][t] = { time: t, capacity: 0, reserved: 0, remaining: 0, anyOpen: false, anyFull: false });
+          var cap = Number(sl.capacity) || 0, res = Number(sl.reserved) || 0;
+          var open = sl.open !== false, full = !!sl.full;
+          var rem = (sl.remaining != null) ? Number(sl.remaining) : Math.max(0, cap - res);
+          m.capacity += cap; m.reserved += res;
+          if (open && !full) { m.anyOpen = true; m.remaining += Math.max(0, rem); }
+          if (full) m.anyFull = true;
+        }
+      }
+    }
+    var out = {};
+    for (var date2 in merged) {
+      if (!Object.prototype.hasOwnProperty.call(merged, date2)) continue;
+      var times = [], tm = merged[date2];
+      for (var tt in tm) if (Object.prototype.hasOwnProperty.call(tm, tt)) times.push(tt);
+      times.sort();
+      var arr = [];
+      for (var ti = 0; ti < times.length; ti++) {
+        var x = tm[times[ti]];
+        var openAll = x.anyOpen;
+        arr.push({ time: x.time, capacity: x.capacity, reserved: x.reserved, remaining: x.remaining, open: openAll, full: (!x.anyOpen && x.anyFull) });
+      }
+      out[date2] = arr;
+    }
+    return out;
+  }
   function loadSchedule(dateStr, force, cb) {
     var a = api(); if (!a || !isLive() || !W.shopId) { if (cb) cb(false); return; }
     var month = String(dateStr || W.dateSel).slice(0, 7) + '-01';
-    var secId = firstSectionId();
-    var key = W.shopId + '|' + secId + '|' + month;
+    var secIds = shopSectionIds(); if (!secIds.length) { if (cb) cb(false); return; }
+    var key = W.shopId + '|' + secIds.join(',') + '|' + month;
     if (!force && W.schedKey === key && (Date.now() - W.schedAt) < 45000) { if (cb) cb(true); return; }
     var rg = monthRange(month);
-    a.getSchedule(W.shopId, secId, rg[0], rg[1]).then(function (r) {
-      if (r && r.ok && Array.isArray(r.days)) {
-        for (var i = 0; i < r.days.length; i++) { var d = r.days[i]; if (d && d.date) W.days[d.date] = d.slots || []; }
+    var lists = [], left = secIds.length, okAny = false;
+    function fin() {
+      left--;
+      if (left > 0) return;
+      if (okAny) {
+        var merged = mergeSectionDays(lists);
+        /* 이번 달 응답으로 해당 월 날짜를 통째로 갱신(섹션 응답이 비어 있던 날짜도 지운다) */
+        for (var dk in W.days) { if (Object.prototype.hasOwnProperty.call(W.days, dk) && dk.slice(0, 7) === month.slice(0, 7)) delete W.days[dk]; }
+        for (var d2 in merged) if (Object.prototype.hasOwnProperty.call(merged, d2)) W.days[d2] = merged[d2];
         W.schedKey = key; W.schedAt = Date.now();
         renderWin();
-        if (cb) cb(true);
-      } else { if (cb) cb(false); }
-    }, function () { if (cb) cb(false); });
+      }
+      if (cb) cb(okAny);
+    }
+    for (var i = 0; i < secIds.length; i++) {
+      (function (sid) {
+        a.getSchedule(W.shopId, sid, rg[0], rg[1]).then(function (r) {
+          if (r && r.ok && Array.isArray(r.days)) { okAny = true; lists.push(r.days); } else lists.push([]);
+          fin();
+        }, function () { lists.push([]); fin(); });
+      })(secIds[i]);
+    }
   }
   function refreshAll(force) {
     loadBookings(null, true);
@@ -516,7 +573,7 @@
             if (prev == null) { W.seen.rooms[rid] = lastSeq; saveSeen(); }
             else if (lastSeq > prev) {
               W.seen.rooms[rid] = lastSeq; saveSeen();
-              var oRoom = ''; try { oRoom = String((a.room && a.room.state && a.room.state().roomId) || ''); } catch (eR0) { }
+              var oRoom = ''; try { oRoom = String((window.jb381 && window.jb381.room && window.jb381.room.state && window.jb381.room.state().roomId) || ''); } catch (eR0) { }
               var rmEl = el('v381RoomModal'); var viewing = !!(rmEl && !rmEl.hidden && oRoom === rid);
               if (!viewing) {
                 W.msgUnseen[rid] = { bookingId: b.bookingId || '', name: bookingName(b), text: lastTxt.slice(0, 80), at: Date.now() };
@@ -704,7 +761,7 @@
     var slots = daySlots(dateStr) || [];
     var remain = 0;
     for (var k = 0; k < slots.length; k++) {
-      var s = slots[k] || {}; if (s.open === false) continue;
+      var s = slots[k] || {}; if (s.open === false || s.full) continue;
       var cap = Number(s.capacity) || 0, res = Number(s.reserved) || 0;
       var rem = (s.remaining != null) ? Number(s.remaining) : Math.max(0, cap - res);
       if (rem > 0) remain += rem;
@@ -720,8 +777,10 @@
   function slotChipHtml(time, s) {
     var cap = Number(s && s.capacity) || 0, res = Number(s && s.reserved) || 0;
     var open = !(s && s.open === false);
+    var full = !!(s && s.full);
     var cls = 'st-free', lab = '여유';
-    if (!open) { cls = 'st-closed'; lab = '마감'; }
+    if (full) { cls = 'st-closed'; lab = '마감(Full)'; }
+    else if (!open) { cls = 'st-closed'; lab = '마감'; }
     else if (res <= 0) { cls = 'st-empty'; lab = '비어 있음'; }
     else if (res >= cap) { cls = 'st-full'; lab = '만석'; }
     var on = (W.slotFilter === time) ? ' on' : '';

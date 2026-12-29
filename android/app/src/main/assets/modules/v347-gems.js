@@ -810,3 +810,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v394-loader — index.html 스크립트 줄을 늘리지 않고 v394 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v394-booking.js : 75번 클룩급 유저 예약내역 4탭 · 예약 상세 · PREMIUM 할인권 취소선/숨김
+                        · 예약 전 규정 재확인 모달 · 409 cancel_blocked 안내 · tz 현지시간 취소 마감 */
+(function v394Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v394-booking.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v394-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

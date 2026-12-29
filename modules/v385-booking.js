@@ -19,7 +19,7 @@
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, String(v)); return true; } catch (e) { return false; } }
   function lsJson(k, d) { try { var o = JSON.parse(localStorage.getItem(k) || 'null'); return o == null ? d : o; } catch (e) { return d; } }
-  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function enc(x) { return encodeURIComponent(String(x == null ? '' : x)); }
 
   var LS_STATS = 'jb385_price_stats_v1';
@@ -352,6 +352,7 @@
   function pick(v, arr, def) { v = String(v || ''); return arr.indexOf(v) >= 0 ? v : def; }
   function safeUrl(u) {
     u = String(u == null ? '' : u).trim();
+    if (/["'<>]/.test(u)) return '';   /* v394 P2-1: URL 에 따옴표·꺾쇠가 들어가면 버린다 */
     if (/^data:image\//i.test(u) || /^https?:\/\//i.test(u)) return u;
     return '';
   }
@@ -408,11 +409,15 @@
     h += '</div>';
     return h;
   }
-  function promoBannerHtml(text) {
-    var tx = String(text == null ? '' : text).trim(); if (!tx) return '';
-    return '<div class="v385PromoBanner" id="v381BkPromoBanner">' +
-      '<span class="v385PromoBadge">PREMIUM</span>' +
-      '<div class="v385PromoBody"><b>프리미엄 회원 전용 할인권</b><small>' + esc(tx) + '</small></div>' +
+  function promoBannerHtml(text, pct) {
+    var tx = String(text == null ? '' : text).trim();
+    var p = Number(pct) || 0; if (!isFinite(p) || p < 0) p = 0; if (p > 90) p = 90;
+    if (!tx && !p) return '';
+    var badge = p > 0 ? ('PREMIUM -' + Math.round(p) + '%') : 'PREMIUM';
+    var sub = tx ? esc(tx) : ('프리미엄 회원 ' + Math.round(p) + '% 할인');
+    return '<div class="v385PromoBanner" id="v381BkPromoBanner" data-pct="' + Math.round(p) + '">' +
+      '<span class="v385PromoBadge">' + esc(badge) + '</span>' +
+      '<div class="v385PromoBody"><b>프리미엄 회원 전용 할인권</b><small>' + sub + '</small></div>' +
       '</div>';
   }
 
@@ -444,6 +449,14 @@
     if (!out.promoVideoKind && lc.promoVideoKind) out.promoVideoKind = lc.promoVideoKind;
     if (!out.bizStatus && lc.bizStatus) out.bizStatus = lc.bizStatus;
     if (!out.categoryLabel && lc.categoryLabel) out.categoryLabel = lc.categoryLabel;
+    /* v394: 취소 규정 · 할인권 ON/OFF·할인율 · 현지 시간대(tz) 로컬 캐시 폴백 */
+    if (out.cancelCutoffHours == null && lc.cancelCutoffHours != null) out.cancelCutoffHours = lc.cancelCutoffHours;
+    if (out.cancelNoRefund == null && lc.cancelNoRefund != null) out.cancelNoRefund = lc.cancelNoRefund;
+    if (out.promoBenefitEnabled == null && lc.promoBenefitEnabled != null) out.promoBenefitEnabled = lc.promoBenefitEnabled;
+    if (out.promoDiscountPct == null && lc.promoDiscountPct != null) out.promoDiscountPct = lc.promoDiscountPct;
+    if (!out.tz && lc.tz) out.tz = lc.tz;
+    if (!out.breakStart && lc.breakStart) out.breakStart = lc.breakStart;
+    if (!out.breakEnd && lc.breakEnd) out.breakEnd = lc.breakEnd;
     if ((!Array.isArray(out.closedDates) || !out.closedDates.length) && Array.isArray(lc.closedDates) && lc.closedDates.length) out.closedDates = lc.closedDates;
     out._localFallback = !!(lc && lc.at);
     return out;
@@ -505,6 +518,18 @@
     ALIGNS: ALIGNS, REF_CITY: REF_CITY, REF_HOUR: REF_HOUR, refCityOf: refCityOf, refClassOf: refClassOf, refPriceFor: refPriceFor,
     renderBlocks: renderBlocks, promoBannerHtml: promoBannerHtml,
     readLocalShop: readLocalShop, writeLocalShop: writeLocalShop, withLocalShop: withLocalShop,
-    minPriceOf: minPriceOf, metaLine: metaLine, thumbOf: thumbOf
+    minPriceOf: minPriceOf, metaLine: metaLine, thumbOf: thumbOf,
+    safeUrl: safeUrl, esc: esc,
+    promoDiscountOf: function (shop) {
+      shop = shop || {};
+      var en = shop.promoBenefitEnabled;
+      if (en === false || en === 'false' || en === 0 || en === '0') return { on: false, pct: 0, text: '' };
+      var txt = String(shop.promoBenefitText || shop.couponText || '').trim();
+      var pct = Number(shop.promoDiscountPct); if (!isFinite(pct)) pct = 0; pct = Math.max(0, Math.min(90, Math.round(pct)));
+      if (!pct && txt) { var m = txt.match(/(\d+)\s*%/); if (m) pct = Math.max(0, Math.min(90, Number(m[1]) || 0)); }
+      if (pct > 0) return { on: true, pct: pct, text: txt };
+      if (txt) return { on: true, pct: 0, text: txt };
+      return { on: false, pct: 0, text: '' };
+    }
   };
 })();
