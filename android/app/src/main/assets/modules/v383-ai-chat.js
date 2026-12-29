@@ -217,9 +217,12 @@
     try { if (on) b.classList.remove('off'); else b.classList.add('off'); } catch (e0) { }
   }
   function stopTts() {
+    /* v394 P0-3: 안드로이드 TTS 무음·중지 불가 — Native.stopSpeech() 와 AndroidBridge.stopSpeaking() 까지 모두 호출 */
     try { if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (e0) { }
     try { if (window.speechSynthesis && window.speechSynthesis.pending) window.speechSynthesis.cancel(); } catch (e0b) { }
-    try { var B = window.AndroidBridge; if (B && typeof B.stopSpeak === 'function') B.stopSpeak(); else if (B && typeof B.ttsStop === 'function') B.ttsStop(); } catch (e1) { }
+    try { var N0 = window.AndroidNative; if (N0 && typeof N0.stopSpeech === 'function') N0.stopSpeech(); } catch (eNS) { }
+    try { var B = window.AndroidBridge; if (B && typeof B.stopSpeaking === 'function') B.stopSpeaking(); } catch (eBS) { }
+    try { var B2 = window.AndroidBridge; if (B2 && typeof B2.stopSpeak === 'function') B2.stopSpeak(); else if (B2 && typeof B2.ttsStop === 'function') B2.ttsStop(); } catch (e1) { }
     try { var N = window.AndroidNative; if (N && typeof N.stopSpeak === 'function') N.stopSpeak(); } catch (e2) { }
     S.speaking = false;
   }
@@ -239,8 +242,17 @@
       stopTts();
       S.lastTts = say;
       try { window.__jb389Tts = { text: say, at: Date.now() }; } catch (eW0) { }
+      /* v394 P0-3: 앱(안드로이드)에서는 AndroidNative.speak(text, lang, onDone, duck) 4인자 래퍼를 먼저 쓴다(무음·중지 불가 버그 수정) */
+      var N = window.AndroidNative;
+      if (N && N.ok && typeof N.speak === 'function') {
+        try { N.speak(say, langTag(), null, true); S.speaking = true; return true; } catch (eN) { }
+      }
       var B = window.AndroidBridge;
-      if (B && typeof B.speak === 'function') { var r = B.speak(say, langTag()); if (r !== '' && r !== undefined && r !== null) { S.speaking = true; return true; } }
+      if (B && typeof B.speak === 'function') {
+        var r = '';
+        try { r = B.speak(say, langTag(), true); } catch (eB1) { try { r = B.speak(say, langTag()); } catch (eB2) { r = ''; } }
+        if (r !== '' && r !== undefined && r !== null) { S.speaking = true; return true; }
+      }
       if (B && typeof B.tts === 'function') { var r2 = B.tts(say, langTag()); if (r2 !== '' && r2 !== undefined && r2 !== null) { S.speaking = true; return true; } }
       if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined') {
         var u = new SpeechSynthesisUtterance(say); u.lang = langTag(); u.rate = 1.02; u.pitch = 1.0;

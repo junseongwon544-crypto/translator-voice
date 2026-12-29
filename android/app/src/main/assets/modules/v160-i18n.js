@@ -679,7 +679,7 @@
     walkScene1:{ko:'🧳 다음 여행은 어디로 갈까?', en:'🧳 Where to next?', ja:'🧳 次はどこへ行こう？', zh:'🧳 下次去哪儿呢？', th:'🧳 ทริปหน้าจะไปไหนดี?', vi:'🧳 Chuyến tới đi đâu nhỉ?', es:'🧳 ¿A dónde vamos ahora?'},
     walkScene2:{ko:'📷 여기서 한 장 찍자!', en:'📷 Let us take a photo here!', ja:'📷 ここで一枚撮ろう！', zh:'📷 在这里拍一张！', th:'📷 ถ่ายรูปตรงนี้กัน!', vi:'📷 Chụp một tấm ở đây nhé!', es:'📷 ¡Una foto aquí!'},
     walkScene3:{ko:'🗺️ 길은 내가 알아!', en:'🗺️ I know the way!', ja:'🗺️ 道はわかってる！', zh:'🗺️ 路我认识！', th:'🗺️ ทางนี้รู้แล้ว!', vi:'🗺️ Đường này tôi biết!', es:'🗺️ ¡Yo sé el camino!'},
-    appVersion:{ko:'June bee Version 1.0.192', en:'June bee Version 1.0.192', ja:'June bee Version 1.0.192', zh:'June bee Version 1.0.192', th:'June bee Version 1.0.192', vi:'June bee Version 1.0.192', es:'June bee Version 1.0.192'},
+    appVersion:{ko:'June bee Version 1.0.194', en:'June bee Version 1.0.194', ja:'June bee Version 1.0.194', zh:'June bee Version 1.0.194', th:'June bee Version 1.0.194', vi:'June bee Version 1.0.194', es:'June bee Version 1.0.194'},
     proTrialDayF:{ko:'체험 {d}', en:'Trial {d}', ja:'体験 {d}', zh:'试用 {d}', th:'ทดลอง {d}', vi:'Dùng thử {d}', es:'Prueba {d}'},
     proTrialEnded:{ko:'체험 종료', en:'Trial ended', ja:'体験終了', zh:'试用结束', th:'หมดทดลอง', vi:'Hết dùng thử', es:'Prueba terminada'},
     proTrialHead:{ko:'🎁 무료 체험 안내', en:'🎁 Free trial details', ja:'🎁 無料体験のご案内', zh:'🎁 免费体验说明', th:'🎁 รายละเอียดทดลองใช้ฟรี', vi:'🎁 Thông tin dùng thử miễn phí', es:'🎁 Detalles de la prueba gratis'},
@@ -1194,3 +1194,15 @@
     for(var k in ADD324){ if(Object.prototype.hasOwnProperty.call(ADD324, k) && !V160_T[k]) V160_T[k] = ADD324[k]; }
   })();
   /* ==== /v324 ==== */
+  /* ==== v393 74번 추가 — 업종(호텔 · 숙박) 라벨 7개 국어 ==== */
+  (function(){
+    var ADD393 = {
+      '호텔 · 숙박':{ko:'호텔 · 숙박', en:'Hotel · stay', ja:'ホテル・宿泊', zh:'酒店 · 住宿', th:'โรงแรม · ที่พัก', vi:'Khách sạn · lưu trú', es:'Hotel · alojamiento'},
+      '업종':{ko:'업종', en:'Category', ja:'業種', zh:'行业', th:'ประเภทกิจการ', vi:'Ngành nghề', es:'Rubro'},
+      '업종 이름 (기타 선택 시 · 30자)':{ko:'업종 이름 (기타 선택 시 · 30자)', en:'Category name (when Other is selected · 30 chars)', ja:'業種名（その他選択時・30文字）', zh:'行业名称（选择其他时・30字）', th:'ชื่อประเภทกิจการ (เมื่อเลือกอื่น ๆ · 30 ตัวอักษร)', vi:'Tên ngành nghề (khi chọn Khác · 30 ký tự)', es:'Nombre del rubro (al elegir Otro · 30 caracteres)'},
+      '한 줄 소개 (필수 · 500자)':{ko:'한 줄 소개 (필수 · 500자)', en:'One-line intro (required · 500 chars)', ja:'一言紹介（必須・500文字）', zh:'一句话介绍（必填・500字）', th:'แนะนำสั้น ๆ (จำเป็น · 500 ตัวอักษร)', vi:'Giới thiệu ngắn (bắt buộc · 500 ký tự)', es:'Presentación breve (obligatoria · 500 caracteres)'},
+      '지역 (도시 · 60자)':{ko:'지역 (도시 · 60자)', en:'Area (city · 60 chars)', ja:'地域（都市・60文字）', zh:'地区（城市・60字）', th:'พื้นที่ (เมือง · 60 ตัวอักษร)', vi:'Khu vực (thành phố · 60 ký tự)', es:'Zona (ciudad · 60 caracteres)'},
+      '가게 이름 (필수 · 60자)':{ko:'가게 이름 (필수 · 60자)', en:'Shop name (required · 60 chars)', ja:'店名（必須・60文字）', zh:'店名（必填・60字）', th:'ชื่อร้าน (จำเป็น · 60 ตัวอักษร)', vi:'Tên cửa hàng (bắt buộc · 60 ký tự)', es:'Nombre de la tienda (obligatorio · 60 caracteres)'}
+    };
+    for(var k in ADD393){ if(Object.prototype.hasOwnProperty.call(ADD393, k) && !V160_T[k]) V160_T[k] = ADD393[k]; }
+  })();
