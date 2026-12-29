@@ -749,7 +749,7 @@
     try { wireAvatarFallback(); } catch (e3) { }
     try { ensureDialer(); } catch (e4) { }
     try { hookDialerApi(); } catch (e7) { }
-    try { setInterval(function () { try { if (document.hidden) return; } catch (eH) { } tick(); }, 350); } catch (e5) { }
+    try { setInterval(function () { try { if (document.hidden) return; } catch (eH) { } tick(); }, 600); } catch (e5) { }   /* v390 ⚡ 350ms → 600ms */
     try { tick(); } catch (e6) { }
   }
   window.jb375Beep = {

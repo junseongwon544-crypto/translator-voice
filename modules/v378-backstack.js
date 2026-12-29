@@ -15,7 +15,7 @@
   var VERSION = 378;
   if (window.jbBackStack) return;
 
-  var TICK_MS = 70;
+  var TICK_MS = 200;   /* v390 ⚡ 70ms → 200ms — 클릭·키 입력 직후에는 30ms 뒤 즉시 tick 이 돌아 체감 0 (초당 14회 전체 스냅샷 스캔 제거) */
   var MAX = 60;
   var BDBG = [];
   var stack = [];             /* 이전 화면 스냅샷들 (top = 바로 직전 화면) */
@@ -58,8 +58,8 @@
   /* ---------- 현재 화면 스냅샷 ---------- */
   function snapshot() {
     var layers = [];
-    /* 1) .promodal 오버레이 (문서 순서 = 아래 → 위) */
-    var pms = qsa('.promodal');
+    /* 1) .promodal 오버레이 (문서 순서 = 아래 → 위) — v390 ⚡ 라이브 컬렉션 조회 (전체 선택자 탐색 제거) */
+    var pms = document.getElementsByClassName ? document.getElementsByClassName('promodal') : qsa('.promodal');
     for (var i = 0; i < pms.length; i++) {
       var p = pms[i];
       if (!p || !p.id || p.hidden) continue;

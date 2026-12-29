@@ -270,13 +270,29 @@
     try{ apply(); }catch(e1){}
     try{
       if (typeof MutationObserver !== 'undefined' && document.body){
-        var mo = new MutationObserver(function(){ soon(); });
+        /* v390 ⚡ apply() 가 바꾸는 것은 홈·커뮤니티·바텀시트 아이콘(#ch3App 바깥)뿐 — BeeChat 내부(#ch3App 자손)의
+           잦은 DOM 재조립마다 50ms 디바운스로 전체 apply() 가 돌던 것을 막는다 */
+        var mo = new MutationObserver(function(muts){
+          try{
+            var app = document.getElementById('ch3App');
+            if(app && muts && muts.length){
+              var allIn = true;
+              for(var i = 0; i < muts.length; i++){
+                var mt = muts[i] && muts[i].target;
+                if(!mt || mt === app || !app.contains(mt)){ allIn = false; break; }
+              }
+              if(allIn) return;
+            }
+          }catch(eF){}
+          soon();
+        });
         mo.observe(document.body, { childList:true, subtree:true, characterData:true });
       }
     }catch(e2){}
     try{ setTimeout(apply, 120); setTimeout(apply, 400); setTimeout(apply, 1200); setTimeout(apply, 2400); }catch(e3){}
     try{
       setInterval(function(){
+        try{ if (document.hidden) return; }catch(eH){}
         try{ if (typeof window.v338PollSkip === 'function' && window.v338PollSkip('v372Icons')) return; }catch(eP){}
         try{ apply(); }catch(e4){}
       }, 900);

@@ -283,14 +283,23 @@
     if(live){ var lg = live.querySelector('.aiglab'); if(lg) setTxt(lg, t('labAiLens')); }
     var lab = el('v205PrepLab'); if(lab) setTxt(lab, t('labPrep'));
     var tl = el('v356TripLab'); if(tl) setTxt(tl, t('labTrip'));
-    /* 원터치 말하기 버튼 라벨 (v334 탭 버튼 · 7개 국어) */
-    var one = qsa('[id^="v334Tap"], .v334tapbtn, .v334taponce').length ? qsa('.v334tapTx') : [];
-    for(var i = 0; i < qsa('.v334tapTx').length; i++){ var e = qsa('.v334tapTx')[i]; if(e && e.textContent !== t('labOneTouch') && !e.classList.contains('on')) setTxt(e, t('labOneTouch')); }
+    /* 원터치 말하기 버튼 라벨 (v334 탭 버튼 · 7개 국어)
+       v390 ⚡ 500ms tick 마다 전체 문서 querySelectorAll 4회 → 라이브 컬렉션 조회 1회로 (5000노드 스캔 제거) */
+    var txs = document.getElementsByClassName ? document.getElementsByClassName('v334tapTx') : qsa('.v334tapTx');
+    var lab1 = t('labOneTouch');
+    for(var i = 0; i < txs.length; i++){ var e = txs[i]; if(e && e.textContent !== lab1 && !e.classList.contains('on')) setTxt(e, lab1); }
     dedupeEmoji();
   }
   function dedupeEmoji(){
-    /* 시트·최근 사용 칩·그리드의 (아이콘 + 이모지로 시작하는 라벨) 중복 제거 */
-    var pairs = qsa('.v347qcard, .v353recentChip, .v234tile');
+    /* 시트·최근 사용 칩·그리드의 (아이콘 + 이모지로 시작하는 라벨) 중복 제거 — v390 ⚡ getElementsByClassName 3종 */
+    var pairs = [];
+    if(document.getElementsByClassName){
+      var cl3 = ['v347qcard', 'v353recentChip', 'v234tile'];
+      for(var ci = 0; ci < cl3.length; ci++){
+        var col = document.getElementsByClassName(cl3[ci]);
+        for(var cj = 0; cj < col.length; cj++) pairs.push(col[cj]);
+      }
+    } else pairs = qsa('.v347qcard, .v353recentChip, .v234tile');
     for(var i = 0; i < pairs.length; i++){
       var c = pairs[i];
       var ico = c.querySelector('.v347qico, .v234ico, .v353rcIco');
@@ -653,7 +662,7 @@
         try{ decorateHome(); }catch(e1){}
         try{ ensureSheetHint(); }catch(e2){}
         try{ padTick(); }catch(e3){}
-      }, 500);
+      }, 1000);   /* v390 ⚡ 500ms → 1000ms (라벨·홈 장식 주기 점검) */
     }catch(e6){}
     try{
       document.addEventListener('change', function(ev){

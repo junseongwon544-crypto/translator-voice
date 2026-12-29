@@ -777,12 +777,17 @@
       return false;
     } catch (e) { return false; }
   };
+  var lastFabBlock = null;
   function syncFabVisibility() {
     try {
       var f = el('v385AutoFab'); if (f) f.hidden = !v386ShouldShowFab();
     } catch (e0) { }
     try {
-      if (el('v366CommBtn')) { var hide = !!window.__v386BlockFlanks(); if (window.jb371Modes && window.jb371Modes.syncEdges) window.jb371Modes.syncEdges(); }
+      if (el('v366CommBtn')) {
+        var hide = !!window.__v386BlockFlanks();
+        /* v390 ⚡ 이 값이 그대로면 600ms tick 마다 syncEdges(모달 전체 스캔)를 다시 돌리지 않는다 — 바뀔 때만 */
+        if (hide !== lastFabBlock) { lastFabBlock = hide; if (window.jb371Modes && window.jb371Modes.syncEdges) window.jb371Modes.syncEdges(); }
+      }
     } catch (e1) { }
   }
   function ensureAutoFab(main) {

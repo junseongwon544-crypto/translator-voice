@@ -458,7 +458,7 @@
         try{ ensureModeButton(); paintModeButtons(); }catch(e3){}
         try{ paintLauncher(); }catch(e4){}
         if(ch3Open()){ try{ ensureGroupLegend(); fixGroupTTL(); }catch(e5){} }
-      }, 500);
+      }, 800);   /* v390 ⚡ 500ms → 800ms (모드 버튼·런처·단체방 안내 주기 점검) */
     }catch(e6){}
   }
   try{

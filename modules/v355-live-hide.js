@@ -86,9 +86,10 @@
     }catch(e4){}
     try{
       setInterval(function(){
+        try{ if (document.hidden) return; }catch(eH){}
         try{ if(typeof window.v338PollSkip === 'function' && window.v338PollSkip('v355Live')) return; }catch(e0){}
         sync();
-      }, 300);
+      }, 800);   /* v390 ⚡ 300ms → 800ms — liveFullModal 은 자체 MutationObserver 가 즉시 감지하므로 주기는 안전망만 */
     }catch(e5){}
     try{
       var tries = 0;
