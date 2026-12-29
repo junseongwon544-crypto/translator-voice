@@ -168,7 +168,7 @@
     h += '</div></div>';
     return h;
   }
-  function masonryHtml(list, S, C) {
+  function masonryHtml(list, S, C, favMode) {
     var vw = 390; try { vw = window.innerWidth || 390; } catch (e0) { }
     var colW = Math.max(120, Math.floor((vw - 24 - 9) / 2));
     var city = String((S && S.city) || '').trim();
@@ -183,10 +183,10 @@
     for (var i = 0; i < list.length; i++) {
       var ar = V388_ASPECTS[i % V388_ASPECTS.length];
       var est = Math.round(colW * ar) + 92;
-      if (h0 <= h1) { c0.push(cardHtml(list[i], C, i)); h0 += est + 10; }
-      else { c1.push(cardHtml(list[i], C, i)); h1 += est + 10; }
-      if (i === 0) pushAd();
-      else if (i % 5 === 0) pushAd();
+      if (h0 <= h1) { c0.push(cardHtml(list[i], C, i, !!favMode)); h0 += est + 10; }
+      else { c1.push(cardHtml(list[i], C, i, !!favMode)); h1 += est + 10; }
+      /* v392: 관심(찜) 모아 보기에서는 찜한 가게 카드만 보여 준다(광고 카드 제외) */
+      if (!favMode) { if (i === 0) pushAd(); else if (i % 5 === 0) pushAd(); }
     }
     return '<div class="v388Masonry" id="v381BkShops" data-v388-masonry="1">' +
       '<div class="v388Col" data-col="0">' + c0.join('') + '</div>' +
@@ -226,13 +226,15 @@
     h += '</div>';
     return h;
   }
-  function cardHtml(s, C, idx) {
+  function cardHtml(s, C, idx, favMode) {
     var th = C.thumb(s), mp = C.minPrice(s), rate = Number(s.ratingAvg || s.rating || 0) || 0, rv = Number(s.ratingCount || s.reviewCount || 0) || 0;
     var city = String(s.region || s.city || '');
     var ar = V388_ASPECTS[(Number(idx) || 0) % V388_ASPECTS.length];
-    var h = '<div class="v386Card v388Card" data-v381-bk="pickShop" data-shop="' + esc(s.shopId) + '" data-v388-ar="' + ar + '" role="button" tabindex="0">';
+    var h = '<div class="v386Card v388Card' + (favMode ? ' v392FavCard' : '') + '" data-v381-bk="pickShop" data-shop="' + esc(s.shopId) + '" data-v388-ar="' + ar + '" role="button" tabindex="0">';
     h += '<div class="v386CardImg" style="aspect-ratio:1/' + ar + '">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : '<span class="v386CardPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span>');
     if (city) h += '<span class="v386CityBadge">' + esc(city) + '</span>';
+    /* v392: 관심(찜) 모아 보기 카드 — 하트를 누르면 바로 찜 해제 (카드 클릭은 상세 진입 유지) */
+    if (favMode) h += '<button type="button" class="v392CardFav" data-v381-bk="favRemove" data-shop="' + esc(s.shopId) + '" aria-label="관심 해제" title="관심 해제">' + SVG.heartFill + '</button>';
     h += '</div>';
     h += '<div class="v386CardBody">';
     h += '<b class="v386CardName">' + esc(s.name || '') + '</b>';
@@ -260,13 +262,22 @@
   }
   function homeHtml(S, C) {
     var escF = esc;
+    /* v392 69번: 브랜드 HoneyWay · 관심(찜) 모아 보기 — 기기 저장 찜 목록(LS_FAV)과 GET /shops 를 조인 */
+    var fmap = favMap();
+    var shArr = Array.isArray(S.shops) ? S.shops : [];
+    var favAll = [];
+    for (var fq = 0; fq < shArr.length; fq++) { if (shArr[fq] && fmap[String(shArr[fq].shopId)]) favAll.push(shArr[fq]); }
+    var favN = favAll.length;
     var h = '<div class="v386Home" id="v386Home">';
-    /* 1줄: 검색창 + 지도 + 내 예약 */
+    /* v392: HoneyWay 예약 홈 헤더 타이틀 */
+    h += '<div class="v392HomeHead" id="v392HomeHead"><b class="v392HomeTitle" id="v392HomeTitle">HoneyWay</b><small>여행지 가게 예약 · 투어 · 스파 · 맛집</small></div>';
+    /* 1줄: 검색창 + 지도 + 내 예약 + 관심 */
     h += '<div class="v386Top" id="v385BkTop">' +
       '<label class="v386Search"><span class="v386SearchIco" aria-hidden="true">' + SVG.search + '</span>' +
       '<input type="text" id="v381BkCity" class="v386SearchInput" placeholder="도시·가게 검색" value="' + escF(S.city || '') + '" enterkeyhint="search" aria-label="도시·가게 검색" autocomplete="off"></label>' +
       '<button type="button" class="v386TopBtn' + (S.showMap ? ' on' : '') + '" id="v381BkMapBtn" data-v381-bk="toggleMap" aria-label="지도" title="지도">' + SVG.pin + '<span>지도</span></button>' +
       '<button type="button" class="v386TopBtn" id="v381BkMineBtn" data-v381-bk="mine" aria-label="내 예약" title="내 예약">' + SVG.ticket + '<span>내 예약</span></button>' +
+      '<button type="button" class="v386TopBtn v392FavBtn' + (S.favOnly ? ' on' : '') + '" id="v392FavBtn" data-v381-bk="favList" aria-label="관심" title="관심" aria-pressed="' + (S.favOnly ? 'true' : 'false') + '">' + (S.favOnly ? SVG.heartFill : SVG.heart) + '<span>관심</span><em class="v392FavBadge"' + (favN > 0 ? '' : ' hidden') + ' aria-label="관심 가게 수">' + (favN > 99 ? '99+' : String(favN)) + '</em></button>' +
       '</div>';
     /* 카테고리: 아이콘 없는 글씨 탭만 */
     h += '<div class="v386CatTabs" id="v385Cats" role="tablist">';
@@ -303,15 +314,21 @@
     h += '</div>';
     if (S.shops === null) h += '<div class="v381Empty">업체를 불러오는 중…</div>';
     else {
-      var list = filterByCat(S.shops || [], S.cat || 'all');
+      var baseList = S.favOnly ? favAll : (S.shops || []);
+      var list = filterByCat(baseList, S.cat || 'all');
       list = filterByQuery(list, S.city);
       list = sortShops(list, S.sortBy || 'rec', C);
       if (!list.length) {
-        h += '<div class="v381EmptyBox" id="v381BkEmpty"><b>' + (S.shops.length ? '조건에 맞는 가게가 없어요' : '아직 등록된 업체가 없어요') + '</b><br>' + (S.shops.length ? '다른 카테고리나 검색어로 찾아보세요' : '제휴가 확정된 사장님이 오너 모드에서 가게를 등록하면 여기에 바로 보여요') +
-          '<div><button type="button" class="v381BtnSm v388RefreshEmpty" id="v388RefreshEmptyBtn" data-v381-bk="refreshShops">↻ 새로고침</button></div></div>';
+        if (S.favOnly && !favN) {
+          h += '<div class="v381EmptyBox v392FavEmpty" id="v392FavEmpty"><b>아직 관심 가게가 없어요</b><br>가게 상세 위쪽의 하트를 누르면 관심 가게로 모아 볼 수 있어요' +
+            '<div><button type="button" class="v381BtnSm v388RefreshEmpty" id="v392FavEmptyAll" data-v381-bk="favList">전체 가게 보기</button></div></div>';
+        } else {
+          h += '<div class="v381EmptyBox" id="v381BkEmpty"><b>' + (S.shops.length ? '조건에 맞는 가게가 없어요' : '아직 등록된 업체가 없어요') + '</b><br>' + (S.shops.length ? '다른 카테고리나 검색어로 찾아보세요' : '제휴가 확정된 사장님이 오너 모드에서 가게를 등록하면 여기에 바로 보여요') +
+            '<div><button type="button" class="v381BtnSm v388RefreshEmpty" id="v388RefreshEmptyBtn" data-v381-bk="refreshShops">↻ 새로고침</button></div></div>';
+        }
       } else {
-        /* v388 65번: 지그재그(메이슨리) 2열 + 제휴·광고 카드 슬롯 */
-        h += masonryHtml(list, S, C);
+        /* v388 65번: 지그재그(메이슨리) 2열 + 제휴·광고 카드 슬롯 · v392: 관심 모드에서는 찜 카드만 */
+        h += masonryHtml(list, S, C, !!S.favOnly);
       }
     }
     h += '</div>';
@@ -498,7 +515,7 @@
         h += '<ul class="v386Excl" id="v386Excl"><li><i>✕</i>교통비 · 개인 경비</li><li><i>✕</i>현장에서 추가하는 서비스</li></ul>';
         if (!it2.quoteOnly && Number(it2.price) > 0 && C.fair) {
           var chk = C.fair({ city: s.region || s.city || '', item: it2.name || '', currency: it2.currency || 'THB', amount: Number(it2.price) || 0, selfSrc: String(s.shopId || '') + ':' + String(it2.id || '') });
-          if (chk) h += '<div class="v385FairLine' + (chk.level === 'high' ? ' high' : '') + '" id="v381BkFair" data-level="' + chk.level + '">' + esc(chk.text) + '</div>';
+          if (chk) h += '<div class="v385FairLine' + (chk.level === 'high' ? ' high' : '') + '" id="v381BkFair" data-level="' + chk.level + '" data-v385-fair="' + esc(chk.source || 'none') + '">' + esc(chk.text) + '</div>';
         }
         h += '</div>';
         /* 아코디언(v391): 예약 전 확인사항만 제자리에 — 이용약관 · 사용방법은 상세 맨 아래로 이동 */
@@ -520,27 +537,10 @@
     }
     h += '</section>';
 
-    /* ================= 이용후기 섹션 ================= */
-    h += '<section class="v386Sec" id="v386SecReviews" data-v386-sec="reviews">';
-    h += '<div class="v386SecTtl"><b>이용후기</b><span>' + (rate > 0 ? '리뷰 ' + rc + '개' : '') + '</span></div>';
-    if (rate > 0) {
-      h += '<div class="v386RevSum"><b class="v386RevScore">' + (Math.round(rate * 10) / 10) + '</b><div><div class="v386RevStars" aria-hidden="true">' + starsHtml(rate) + '</div><small>리뷰 ' + rc + '개 · 실제 이용 고객 평점</small></div></div>';
-    } else {
-      h += '<div class="v386RevEmpty" id="v386RevEmpty">아직 등록된 후기가 없어요 · 이용 후 첫 후기를 남겨 주세요</div>';
-    }
-    if (Array.isArray(s.reviews) && s.reviews.length) {
-      h += '<div class="v386RevList">';
-      for (var rv = 0; rv < s.reviews.length; rv++) {
-        var rvw = s.reviews[rv] || {};
-        h += '<div class="v386RevItem"><b>' + esc(rvw.name || '여행자') + ' <span>★ ' + (Number(rvw.rating) || 0) + '</span></b><p>' + esc(rvw.text || '') + '</p></div>';
-      }
-      h += '</div>';
-    }
-    h += '</section>';
-
+    /* v392: 이용후기 섹션은 상세 본문에서 빼고 상단 [이용후기] 탭 → 전용 창(#v392ReviewsSheet)에서 보여 준다 */
     /* ================= 가게 소개 섹션 ================= */
     h += '<section class="v386Sec" id="v386SecIntro" data-v386-sec="intro">';
-    h += '<div class="v386SecTtl"><b>가게 소개</b><span>사장님이 직접 쓴 이야기</span></div>';
+    /* v392: 상단 탭바와 중복되는 본문 섹션 헤더(가게 소개 · 안내) 제거 — 사진/글·안내 카드로 바로 시작 */
     var blocksH = '';
     if (Array.isArray(s.introBlocks) && s.introBlocks.length && C.renderBlocks) blocksH = C.renderBlocks(s.introBlocks);
     if (blocksH) h += '<div class="v386BlogWrap">' + blocksH + '</div>';
@@ -550,7 +550,6 @@
 
     /* ================= 안내 섹션 ================= */
     h += '<section class="v386Sec" id="v386SecGuide" data-v386-sec="guide">';
-    h += '<div class="v386SecTtl"><b>안내</b><span>위치 · 운영 · 취소</span></div>';
     h += '<div class="v386Guide" id="v381BkLocation">';
     if (s.hours) h += '<div class="v386GuideRow"><span>영업시간</span><b id="v381BkHours">' + esc(s.hours) + '</b></div>';
     if (s.address) h += '<div class="v386GuideRow"><span>주소</span><b>' + esc(s.address) + '</b></div>';

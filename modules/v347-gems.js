@@ -776,3 +776,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v392-loader — index.html 스크립트 줄을 늘리지 않고 v392 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v392-honeyway.js : 69번 HoneyWay 브랜드 · 관심(찜) 모아 보기 · 71번 오너 가게/무료 홍보 내려두기·삭제
+                         · 68번 무료 홍보 게시판 실서버(/promo-posts) 연동 · 73번 정렬/폰트 상향/오너 렉 완화 */
+(function v392Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v392-honeyway.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v392-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
