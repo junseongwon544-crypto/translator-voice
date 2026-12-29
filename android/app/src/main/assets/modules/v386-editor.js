@@ -107,9 +107,10 @@
         '.v386EdFig[data-size="full"][data-align]{margin-left:-16px;margin-right:-16px;max-width:none}' +
         '.v386EdFig.sel img{outline:2.5px solid #F59E0B;outline-offset:1px}' +
         '.v386EdFig.dragging{opacity:.9}' +
-        '.v386EdFigHandle{display:none;position:absolute;right:-6px;bottom:-6px;width:30px;height:30px;border-radius:50%;background:#F59E0B;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.28);cursor:nwse-resize;touch-action:none;z-index:4}' +
+        /* v397 82번: 노란 귀퉁이 핸들 ┘ 터치 영역 44×44px · touch-action:none */
+        '.v386EdFigHandle{display:none;position:absolute;right:-10px;bottom:-10px;width:44px;height:44px;border-radius:50%;background:#F59E0B;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:nwse-resize;touch-action:none;-webkit-tap-highlight-color:transparent;z-index:4}' +
         '.v386EdFig.sel .v386EdFigHandle{display:block}' +
-        '.v386EdFigHandle:before{content:"";position:absolute;left:8px;top:8px;width:10px;height:10px;border-right:2px solid #2B1D00;border-bottom:2px solid #2B1D00}' +
+        '.v386EdFigHandle:before{content:"";position:absolute;left:14px;top:14px;width:12px;height:12px;border-right:2.5px solid #2B1D00;border-bottom:2.5px solid #2B1D00}' +
         '.v386EdFigHint{display:none;font-size:12px;font-weight:800;color:#B45309;text-align:center}' +
         '.v386EdFig.sel .v386EdFigHint{display:block}' +
         /* 하단 툴바 4개 — v396 87번: env(safe-area-inset-bottom) + 하단 패딩으로 아이콘 잘림 방지 */

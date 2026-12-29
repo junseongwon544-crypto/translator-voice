@@ -925,7 +925,10 @@
     h += '<div class="v389BkTop"><b>' + esc(name) + '</b><span class="v389St st-' + esc(st) + '">' + esc(STATUS_LAB[st] || st) + '</span></div>';
     h += '<div class="v389BkLine"><b>' + esc(b.sectionName || '예약') + (b.itemName ? ' · ' + esc(b.itemName) : '') + '</b>' + (Number(b.durationMin) > 0 ? ' · ' + esc(String(b.durationMin)) + '분' : '') + '</div>';
     h += '<div class="v389BkLine">' + esc(b.date) + ' ' + esc(b.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + ' · ' + esc(String(b.partySize || 1)) + '명</div>';
-    h += '<div class="v389BkLine">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + esc(money(b.totalPrice, b.currency)))) + ' · 현장 결제</div>';
+    /* v397 85번: 오너 예약 현황 카드 — 서버 스냅샷 discountApplied === true 일 때만 취소선 + 할인가 강조 */
+    var dApp389 = false, dHtml389 = esc(money(b.totalPrice, b.currency));
+    try { var DU389 = window.jb381 && jb381.util; if (DU389 && DU389.discAppliedOf) { dApp389 = DU389.discAppliedOf(b); dHtml389 = DU389.discPriceHtml(b); } } catch (eD389) { }
+    h += '<div class="v389BkLine v397PriceLine' + (dApp389 ? ' v397DiscPrice' : '') + '" data-disc-applied="' + (dApp389 ? '1' : '0') + '">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + dHtml389)) + ' · 현장 결제</div>';
     if (b.memo) h += '<div class="v389BkLine">요청 메모: ' + esc(b.memo) + '</div>';
     if (b.proposedTime) h += '<div class="v389BkLine">제안한 시간: ' + esc(b.proposedDate) + ' ' + esc(b.proposedTime) + (b.proposedNote ? ' · ' + esc(b.proposedNote) : '') + '</div>';
     h += '<div class="v389BkActs">';

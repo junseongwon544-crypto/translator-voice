@@ -67,17 +67,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V396 = rd(os.path.join(ROOT, 'modules/v396-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 396 · versionName "1.0.196"',
-      re.search(r'versionCode\s*=\s*396\b', gradle) is not None and 'versionName = "1.0.196"' in gradle)
+      re.search(r'versionCode\s*=\s*397\b', gradle) is not None and 'versionName = "1.0.197"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.196 — 푸터 2곳 · V265_VERSION 196/396 · ver 폴백 196 · 1.0.195 0회 · 크기 증가 0 (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.196') == 2 and "var V265_VERSION = '1.0.' + '196', V265_VERSION_CODE = 396;" in html
-      and "if(!ver) ver = '1.0.' + '196';" in html and '1.0.195' not in html and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.197') == 2 and "var V265_VERSION = '1.0.' + '197', V265_VERSION_CODE = 397;" in html
+      and "if(!ver) ver = '1.0.' + '197';" in html and '1.0.195' not in html and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.196 (7) · v349 1.0.196 (7) · v342 1.0.196/396',
-      v160.count('June bee Version 1.0.196') == 7 and v349.count('June bee Version 1.0.196') == 7
-      and "var VERSION = '1.0.196', VERSION_CODE = 396;" in v342)
+      v160.count('June bee Version 1.0.197') == 7 and v349.count('June bee Version 1.0.197') == 7
+      and "var VERSION = '1.0.197', VERSION_CODE = 397;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -97,8 +97,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v396-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v396 업데이트'), ('en', 'June bee v396 Update'), ('ja', 'June bee v396 アップデート'),
-        ('zh', 'June bee v396 更新'), ('th', 'June bee v396 อัปเดต'), ('vi', 'June bee v396 cập nhật'), ('es', 'June bee v396 actualización')]
+ttls = [('ko', 'June bee v397 업데이트'), ('en', 'June bee v397 Update'), ('ja', 'June bee v397 アップデート'),
+        ('zh', 'June bee v397 更新'), ('th', 'June bee v397 อัปเดต'), ('vi', 'June bee v397 cập nhật'), ('es', 'June bee v397 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -108,11 +108,11 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v395'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v396'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
-check('⓪-6 notices.js 최상단 v396 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v395 카드', ok_n, det_n[:5])
-check('⓪-7 공지 핵심 항목 (v396 키워드)',
-      all(x in nb_ko for x in ['승인 대기', '덮어쓰지', 'R2', '1600px', '글씨', '보통', '크게', '아주 크게', '운영팀', '섹션', '썸네일']))
+check('⓪-6 notices.js 최상단 v397 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v396 카드', ok_n, det_n[:5])
+check('⓪-7 공지 핵심 항목 (v397 키워드)',
+      all(x in nb_ko for x in ['할인 적용', '지도 검색', '저장되었습니다', '직원', 'PIN', '전환 효과', '개인정보처리방침', '회원 탈퇴', '카테고리', '드롭다운']))
 try:
     d_links = subprocess.run(['git', '-C', ROOT, 'diff', '--numstat', BASE_SHA, '--', 'links.html'], capture_output=True, text=True, timeout=20).stdout.strip()
 except Exception:
@@ -429,12 +429,12 @@ with sync_playwright() as p:
     }"""); pg1.wait_for_timeout(1500)
     f1 = json.loads(pg1.evaluate(r"""() => { const r=(window.__MOCK.reqs||[]).filter(x=>x.m==='PUT' && x.p==='/owner/shop').pop(); const b=r?r.body:{}; return JSON.stringify({ body: b, shop: window.__MOCK.shops['shp_my'] }); }"""))
     b1 = f1['body']
-    check('⑨-2 저장 → PUT /owner/shop 에 included/excluded/precheck/terms/howto 전송(빈 precheck.extra 는 빈 문자열)',
-          b1.get('included') == ['기본 오일 마사지', '1:1 예약 대화방'] and b1.get('excluded') == ['교통비 · 개인 경비']
-          and (b1.get('precheck') or {}).get('requirements') == '만 18세 이상' and (b1.get('precheck') or {}).get('rules') == '외부 음식 반입 금지'
-          and (b1.get('precheck') or {}).get('extra') == '' and (b1.get('terms') or {}).get('confirm') == '사장님 승낙 후 확정 카드가 발송돼요'
-          and (b1.get('terms') or {}).get('refund') == '당일 취소는 환불되지 않아요' and (b1.get('howto') or {}).get('validity') == '구매일로부터 90일'
-          and (b1.get('howto') or {}).get('meeting') == '1층 로비 10분 전 집결', b1)
+    check('⑨-2 저장 → PUT /owner/shop 에 워커 v82 정확 키 includedList/excludedList/preCheck/termsInfo/howToUse 전송(빈 preCheck.additionalInfo 는 빈 문자열) — v397 대조',
+          b1.get('includedList') == ['기본 오일 마사지', '1:1 예약 대화방'] and b1.get('excludedList') == ['교통비 · 개인 경비']
+          and (b1.get('preCheck') or {}).get('requirements') == '만 18세 이상' and (b1.get('preCheck') or {}).get('restrictions') == '외부 음식 반입 금지'
+          and (b1.get('preCheck') or {}).get('additionalInfo') == '' and (b1.get('termsInfo') or {}).get('confirmGuide') == '사장님 승낙 후 확정 카드가 발송돼요'
+          and (b1.get('termsInfo') or {}).get('cancelRefundGuide') == '당일 취소는 환불되지 않아요' and (b1.get('howToUse') or {}).get('validity') == '구매일로부터 90일'
+          and (b1.get('howToUse') or {}).get('meetingInfo') == '1층 로비 10분 전 집결' and ('included' not in b1) and ('precheck' not in b1), b1)
     pg1.evaluate("() => { var f=document.getElementById('v396DetailForm'); if (f && f.scrollIntoView) f.scrollIntoView({block:'center'}); }"); pg1.wait_for_timeout(450)
     shot(pg1, 'v396_owner_4step_390.png')
 

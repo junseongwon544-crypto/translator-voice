@@ -21,11 +21,14 @@
   var VERSION = 381;
   var API_BASE = 'https://june-bee-ai.junseongwon544.workers.dev';
   var CONTACT_MSG = '외부 연락처를 적으면 제휴 자격이 박탈될 수 있어요. 앱 안 디지털 명함으로 연락해 주세요.';
+  /* v397 91번: 오너 모드 ↔ 유저 모드(HoneyWay) 카테고리 1:1 통일 — 9종(massage·hotel·tour·food·beauty·tattoo·suit·activity·etc) */
   var CATS = [
-    { k: 'all', label: '전체' }, { k: 'massage', label: '마사지 · 스파 · 네일' }, { k: 'hotel', label: '호텔 · 숙박' }, { k: 'tattoo', label: '타투' },
-    { k: 'food', label: '로컬 맛집' }, { k: 'tour', label: '투어 · 체험' }, { k: 'etc', label: '기타' }
+    { k: 'all', label: '전체' }, { k: 'massage', label: '마사지/스파' }, { k: 'hotel', label: '호텔 · 숙박' }, { k: 'tour', label: '투어/티켓' },
+    { k: 'food', label: '맛집/카페' }, { k: 'beauty', label: '뷰티/네일' }, { k: 'tattoo', label: '타투' }, { k: 'suit', label: '맞춤정장' },
+    { k: 'activity', label: '액티비티' }, { k: 'etc', label: '기타' }
   ];
-  var CATLAB = { massage: '마사지 · 스파 · 네일', hotel: '호텔 · 숙박', tattoo: '타투', food: '로컬 맛집', restaurant: '로컬 맛집', cafe: '카페', tour: '투어 · 체험', beauty: '뷰티', shop: '기타', etc: '기타' };
+  var CAT_KEYS = ['massage', 'hotel', 'tour', 'food', 'beauty', 'tattoo', 'suit', 'activity', 'etc'];
+  var CATLAB = { massage: '마사지/스파', hotel: '호텔 · 숙박', tour: '투어/티켓', food: '맛집/카페', beauty: '뷰티/네일', tattoo: '타투', suit: '맞춤정장', activity: '액티비티', etc: '기타', restaurant: '맛집/카페', cafe: '맛집/카페', shop: '기타' };
   /* v393: 업종 표시 라벨 — 기타(etc)에 사용자가 적은 업종명(categoryLabel)이 있으면 그걸 먼저 보여 준다 */
   function catLabelOf(s) {
     if (s == null) return '';
@@ -137,6 +140,16 @@
   function hideBookingLocal(id) { id = String(id || ''); if (!id) return false; var a = loadJson(LS.HIDDEN, []); if (!Array.isArray(a)) a = []; if (a.indexOf(id) < 0) a.push(id); if (a.length > 300) a = a.slice(-300); saveJson(LS.HIDDEN, a); return true; }
   function deleteBookingServer(id) { try { if (isLive() && id) httpJson('DELETE', API_BASE + '/bookings/' + enc(id)).then(function () { }, function () { }); } catch (e) { } }
   function toast(m) {
+    /* v397 90번: 오너 시트(z 100060)보다 위인 전용 토스트(#v397Toast z 100300)를 먼저 쓴다 */
+    try {
+      var omT = el('v381OwnerModal'); var svT = /저장되었습니다|저장하지 못했|입력해 주세요|가게 이름|할인가|시간표/.test(String(m || ''));
+      if (typeof window.jb397Toast === 'function' && omT && !omT.hidden) {
+        window.jb397Toast(m);
+        try { if (window.JB_CH3_MESSENGER && typeof JB_CH3_MESSENGER.toast === 'function') JB_CH3_MESSENGER.toast(m); } catch (e0x) { }
+        return;
+      }
+      if (typeof window.jb397Toast === 'function' && svT) { window.jb397Toast(m); return; }
+    } catch (eT397) { }
     try { if (window.JB_CH3_MESSENGER && typeof JB_CH3_MESSENGER.toast === 'function') { JB_CH3_MESSENGER.toast(m); return; } } catch (e0) { }
     try { if (typeof window.v215Toast === 'function') { window.v215Toast(m); return; } } catch (e1) { }
     try { if (typeof window.v234Toast === 'function') { window.v234Toast(m); return; } } catch (e2) { }
@@ -196,11 +209,26 @@
     if (Number(r.limit) > 0) out.push('한도: ' + String(Number(r.limit)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '자');
     return out.join(' · ');
   }
+  /* v397(워커 v82): 400 contact_not_allowed 의 field 를 한글 항목명으로 */
+  function contactFieldLabel(f) {
+    f = String(f || '');
+    var m = { includedList: '포함', excludedList: '불포함', 'preCheck.requirements': '예약 전 확인사항 · 이용요건', 'preCheck.additionalInfo': '예약 전 확인사항 · 추가정보', 'preCheck.restrictions': '예약 전 확인사항 · 규정 및 제한사항', 'preCheck.itemsToBring': '예약 전 확인사항 · 준비물', 'preCheck.accessibility': '예약 전 확인사항 · 편의성 · 접근성', 'termsInfo.confirmGuide': '이용약관 · 예약확정 안내', 'termsInfo.cancelRefundGuide': '이용약관 · 취소 및 환불 규정', 'howToUse.validity': '사용방법 · 사용(교환) 유효기간', 'howToUse.hours': '사용방법 · 운영시간 · 입장 마감', 'howToUse.voucherType': '사용방법 · 바우처 종류', 'howToUse.meetingInfo': '사용방법 · 미팅 정보' };
+    if (m[f]) return m[f];
+    if (f.indexOf('includedList') === 0) return m.includedList;
+    if (f.indexOf('excludedList') === 0) return m.excludedList;
+    if (f.indexOf('preCheck.') === 0) return '예약 전 확인사항 (' + f.slice(9) + ')';
+    if (f.indexOf('termsInfo.') === 0) return '이용약관 (' + f.slice(10) + ')';
+    if (f.indexOf('howToUse.') === 0) return '사용방법 (' + f.slice(9) + ')';
+    return f;
+  }
   function apiErrText(r, fallback) {
     if (!r) return fallback || '요청을 처리하지 못했어요';
     if (r.status === 401 || r.error === 'unauthorized') return 'BeeChat 로그인이 필요해요';
     if (r.error === 'rate_limited') return '잠시 후 다시 시도해 주세요';
-    if (r.error === 'contact_not_allowed') return r.message || CONTACT_MSG;
+    if (r.error === 'contact_not_allowed') {
+      var cf = contactFieldLabel(r.field || r.detail || '');
+      return (r.message ? String(r.message) : CONTACT_MSG) + (cf ? ' · 연락처가 들어간 항목: ' + cf + ' — 그 항목의 연락처를 지우고 다시 저장해 주세요' : '');
+    }
     if (r.error === 'network' || r.status === 0) return '인터넷 연결을 확인해 주세요';
     if (r.error === 'owner_required') return '이 업체의 사장님 계정으로만 할 수 있어요';
     if (r.error === 'forbidden') return '권한이 없어요';
@@ -291,13 +319,15 @@
   function ownerMediaUpload(shopId, dataUrl, meta) {
     if (!isLive()) return Promise.resolve({ ok: false, error: 'offline' });
     meta = meta || {};
-    var body = { shopId: String(shopId || ''), dataUrl: String(dataUrl || ''), mime: String(meta.mime || ''), name: String(meta.name || '').slice(0, 120), kind: String(meta.kind || 'photo') };
+    /* v397(워커 v82 대조): 요청은 정확히 { shopId, dataUrl } 만 — mime/name/kind 등 extra 키 제거
+       응답 200: { ok, id, shopId, key, url, contentType, size } → url 최우선, 없으면 key 로 /media/shops/:shopId/:file 구성 */
+    var body = { shopId: String(shopId || ''), dataUrl: String(dataUrl || '') };
     return httpJson('POST', API_BASE + '/owner/media', body).then(function (r) {
       var u = unwrapData(r);
       if (u && u.ok) {
         var url = String(u.url || u.mediaUrl || (u.media && u.media.url) || '');
         var file = String(u.file || u.key || (u.media && (u.media.file || u.media.key)) || '');
-        if (!url && file) url = API_BASE + '/media/shops/' + enc(shopId) + '/' + enc(file);
+        if (!url && file) url = API_BASE + '/media/shops/' + enc(shopId) + '/' + enc(String(file).replace(/^shops\/[^\/]+\//, ''));
         if (url && url.charAt(0) === '/') url = API_BASE + url;
         u.url = url; u.file = file;
       }
@@ -715,6 +745,60 @@
     return t ? 10 : 0;
   }
   function money(amount, cur) { return comma(amount) + ' ' + String(cur || 'THB').toUpperCase(); }
+  /* =====================================================================
+     v397 85번: 품목 할인가(salePrice) — 워커 v82 확정 계약
+       · 품목: discountEnabled === true && 0 < salePrice < price → 유저 예약가 = salePrice
+       · 예약 카드 스냅샷 5필드: originalPrice · salePrice · discountPct · discountEnabled · discountApplied
+       · 서버가 POST /bookings 시 강제 계산한 discountApplied === true 일 때만 취소선 표시
+         (클라이언트가 discountPct 로 금액을 재계산하지 않는다 · 레거시는 originalPrice = unitPrice 폴백 · 취소선 없음)
+     ===================================================================== */
+  function itemHasDiscount(it) {
+    if (!it) return false;
+    var on = (it.discountEnabled === true || it.discountEnabled === 'true');
+    var pr = Number(it.price) || 0, sp = Number(it.salePrice) || 0;
+    return !!(on && !it.quoteOnly && pr > 0 && sp > 0 && sp < pr);
+  }
+  function itemSalePrice(it) {
+    if (itemHasDiscount(it)) return Math.round(Number(it.salePrice));
+    return Number(it && it.price) || 0;
+  }
+  function discSnap(b) {
+    b = b || {};
+    var unit = Number(b.unitPrice) || 0;
+    var orig = Number(b.originalPrice);
+    var hasOrig = (b.originalPrice != null && b.originalPrice !== '' && isFinite(orig) && orig > 0);
+    var origUnit = hasOrig ? orig : unit; /* 레거시(discountApplied 없음·false) → originalPrice = unitPrice 폴백 */
+    var party = Math.max(1, Number(b.partySize) || 1);
+    var total = Number(b.totalPrice) || 0;
+    var applied = (b.discountApplied === true || b.discountApplied === 'true');
+    var sale = Number(b.salePrice) || 0;
+    var pct = Math.round(Number(b.discountPct) || 0);
+    var dEn = (b.discountEnabled === true || b.discountEnabled === 'true');
+    var origTotal = Math.round(origUnit * party);
+    var show = !!(applied && !b.quoteOnly && total > 0 && origTotal > total);
+    return { originalPrice: origUnit, salePrice: sale, discountPct: pct, discountEnabled: dEn, discountApplied: applied, show: show, unitPrice: unit, totalPrice: total, origTotal: origTotal, partySize: party, currency: b.currency || 'THB' };
+  }
+  function discAppliedOf(b) { return discSnap(b).show; }
+  function origTotalOf(b) { return discSnap(b).origTotal; }
+  function discPriceHtml(b) {
+    var d = discSnap(b);
+    if (d.show) {
+      return '<span class="v397DiscWrap" data-disc-applied="1"><s class="v397Orig">' + esc(money(d.origTotal, d.currency)) + '</s> <b class="v397SaleAmt">' + esc(money(d.totalPrice, d.currency)) + '</b>' + (d.discountPct > 0 ? ' <em class="v397DiscBadge">' + d.discountPct + '% 할인</em>' : '') + '</span>';
+    }
+    return '<span class="v397DiscWrap" data-disc-applied="0">' + esc(money(d.totalPrice, d.currency)) + '</span>';
+  }
+  function discUnitHtml(b) {
+    var d = discSnap(b);
+    if (d.show && d.originalPrice > d.unitPrice) {
+      return '<span class="v397DiscWrap" data-disc-applied="1"><s class="v397Orig">' + esc(money(d.originalPrice, d.currency)) + '</s> <b class="v397SaleAmt">' + esc(money(d.unitPrice, d.currency)) + '</b></span>';
+    }
+    return '<span class="v397DiscWrap" data-disc-applied="0">' + esc(money(d.unitPrice, d.currency)) + '</span>';
+  }
+  function discPriceText(b) {
+    var d = discSnap(b);
+    if (!d.show) return money(d.totalPrice, d.currency);
+    return money(d.origTotal, d.currency) + ' → ' + money(d.totalPrice, d.currency) + (d.discountPct > 0 ? ' (' + d.discountPct + '% 할인)' : '');
+  }
   function contactScore(text) {
     /* v384 ③(30번): 강화 CONTACT_RES 필터(전각숫자·우회 구분기호·+66/+84·인스타·오픈카톡·위챗·WhatsApp·LINE·링크) — modules/v384-promo.js */
     try { if (window.jb384Promo && typeof window.jb384Promo.contactScore === 'function') return !!window.jb384Promo.contactScore(text); } catch (eHP) { }
@@ -940,7 +1024,8 @@
     step: 'pin', tab: 'basic', shop: null, shops: [], form: null,
     secIdx: 0, schedSectionId: '', calMonth: '', calDays: null, calLoading: false, date: '', slots: [],
     bookings: [], inboxFilter: 'all', counterId: '', rejectId: '', counterBusy: false,
-    err: '', note: '', noteKind: 'ok', busy: false, pinCode: '', pinShopId: '', pinExp: 0
+    err: '', note: '', noteKind: 'ok', busy: false, pinCode: '', pinShopId: '', pinExp: 0,
+    role: 'owner' /* v397 92번: 'owner'(사장) | 'staff'(직원 — 시간표만 수정) */
   };
   /* v396 79번: 상세 안내 4단 직접 기입(포함/불포함 · 예약 전 확인사항 5종 · 이용약관 2종 · 사용방법 4종) 정규화 */
   function v396Lines(v, max) {
@@ -955,28 +1040,42 @@
     return out;
   }
   function v396Str(v, n) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n || 300); }
+  /* v397(워커 v82 대조): 79번 4단 상세 안내 — 서버 정확 키 우선 읽기 + 기존 별칭 폴백
+     includedList[] · excludedList[] (각 20개·120자) · preCheck{requirements,additionalInfo,restrictions,itemsToBring,accessibility}
+     termsInfo{confirmGuide,cancelRefundGuide} · howToUse{validity,hours,voucherType,meetingInfo} (각 500자) */
+  function v397List(v, max, len) {
+    var a = [];
+    if (Array.isArray(v)) a = v.slice();
+    else if (typeof v === 'string') a = v.split(/\r?\n/);
+    var out = [];
+    for (var i = 0; i < a.length && out.length < (max || 20); i++) {
+      var t = String(a[i] == null ? '' : a[i]).replace(/^\s*[-•·✓✕]\s*/, '').replace(/\s+/g, ' ').trim();
+      if (t) out.push(t.slice(0, len || 120));
+    }
+    return out;
+  }
   function customInfoOf(s, fb) {
     s = s || {}; fb = fb || {};
-    var inc = (s.included != null) ? s.included : ((s.includes != null) ? s.includes : ((s.includedItems != null) ? s.includedItems : fb.included));
-    var exc = (s.excluded != null) ? s.excluded : ((s.excludes != null) ? s.excludes : ((s.excludedItems != null) ? s.excludedItems : fb.excluded));
-    var pc = s.precheck || s.preCheck || s.precheckInfo || fb.precheck || {};
-    var tm = s.terms || s.termsInfo || fb.terms || {};
-    var ht = s.howto || s.howTo || s.usage || s.usageInfo || fb.howto || {};
+    var inc = (s.includedList != null) ? s.includedList : ((s.included != null) ? s.included : ((s.includes != null) ? s.includes : ((s.includedItems != null) ? s.includedItems : fb.included)));
+    var exc = (s.excludedList != null) ? s.excludedList : ((s.excluded != null) ? s.excluded : ((s.excludes != null) ? s.excludes : ((s.excludedItems != null) ? s.excludedItems : fb.excluded)));
+    var pc = s.preCheck || s.precheck || s.preCheckInfo || s.precheckInfo || fb.precheck || {};
+    var tm = s.termsInfo || s.terms || s.termsInfo || fb.terms || {};
+    var ht = s.howToUse || s.howto || s.howTo || s.usage || s.usageInfo || fb.howto || {};
     return {
-      included: v396Lines(inc, 20), excluded: v396Lines(exc, 20),
+      included: v397List(inc, 20, 120), excluded: v397List(exc, 20, 120),
       precheck: {
-        requirements: v396Str(pc.requirements || pc.requirement || pc.conditions || pc.useRequirements, 300),
-        extra: v396Str(pc.extra || pc.additionalInfo || pc.additional || pc.extraInfo, 300),
-        rules: v396Str(pc.rules || pc.restrictions || pc.limits || pc.ruleNotes, 300),
-        prepare: v396Str(pc.prepare || pc.preparations || pc.bring || pc.items, 300),
-        access: v396Str(pc.access || pc.accessibility || pc.accessInfo, 300)
+        requirements: v396Str(pc.requirements || pc.requirement || pc.conditions || pc.useRequirements, 500),
+        extra: v396Str(pc.additionalInfo || pc.extra || pc.additional || pc.extraInfo, 500),
+        rules: v396Str(pc.restrictions || pc.rules || pc.limits || pc.ruleNotes, 500),
+        prepare: v396Str(pc.itemsToBring || pc.prepare || pc.preparations || pc.bring || pc.items, 500),
+        access: v396Str(pc.accessibility || pc.access || pc.accessInfo, 500)
       },
-      terms: { confirm: v396Str(tm.confirm || tm.bookingConfirm || tm.confirmation || tm.confirmInfo, 400), refund: v396Str(tm.refund || tm.refundPolicy || tm.cancelRefund || tm.refundInfo, 400) },
+      terms: { confirm: v396Str(tm.confirmGuide || tm.confirm || tm.bookingConfirm || tm.confirmation || tm.confirmInfo, 500), refund: v396Str(tm.cancelRefundGuide || tm.refund || tm.refundPolicy || tm.cancelRefund || tm.refundInfo, 500) },
       howto: {
-        validity: v396Str(ht.validity || ht.validPeriod || ht.validityPeriod || ht.valid, 200),
-        hoursExtra: v396Str(ht.hoursExtra || ht.hoursNote || ht.openingHours || ht.enterDeadline, 200),
-        voucher: v396Str(ht.voucher || ht.voucherType || ht.voucherInfo, 300),
-        meeting: v396Str(ht.meeting || ht.meetingInfo || ht.meetingPoint, 300)
+        validity: v396Str(ht.validity || ht.validPeriod || ht.validityPeriod || ht.valid, 500),
+        hoursExtra: v396Str(ht.hours || ht.hoursExtra || ht.hoursNote || ht.openingHours || ht.enterDeadline, 500),
+        voucher: v396Str(ht.voucherType || ht.voucher || ht.voucherInfo, 500),
+        meeting: v396Str(ht.meetingInfo || ht.meeting || ht.meetingPoint, 500)
       }
     };
   }
@@ -1018,10 +1117,18 @@
       breakStart: String(s.breakStart || lc.breakStart || ''), breakEnd: String(s.breakEnd || lc.breakEnd || ''),
       /* v396 79번: 상세 안내 4단 직접 기입 · 새 지점 초안(_draftId) */
       included: ci.included, excluded: ci.excluded, precheck: ci.precheck, terms: ci.terms, howto: ci.howto,
+      /* v397 82번: hero 슬라이드쇼 전환 효과 12종 + 속도 */
+      heroEffect: normHeroFx((s.heroEffect != null && s.heroEffect !== '') ? s.heroEffect : lc.heroEffect),
+      heroSpeed: normHeroSpeed((s.heroSpeed != null && s.heroSpeed !== '') ? s.heroSpeed : lc.heroSpeed),
       _draftId: s._draftId || '',
       sections: JSON.parse(JSON.stringify(Array.isArray(s.sections) ? s.sections : []))
     };
   }
+  /* v397 82번: hero 전환 효과 12종 · 속도 3종 정규화 */
+  var HERO_FX = ['fade_zoom', 'fade', 'slide_x', 'slide_y', 'zoom_cut', 'pan_kb', 'card_stack', 'blur_fade', 'wipe', 'flip', 'random', 'none'];
+  var HERO_SPD = ['slow', 'normal', 'fast'];
+  function normHeroFx(v) { v = String(v == null ? '' : v); return HERO_FX.indexOf(v) >= 0 ? v : 'fade_zoom'; }
+  function normHeroSpeed(v) { v = String(v == null ? '' : v); return HERO_SPD.indexOf(v) >= 0 ? v : 'normal'; }
   function closedDatesOf(obj) {
     var a = obj && obj.closedDates;
     if (!Array.isArray(a)) return [];
@@ -1039,6 +1146,7 @@
     return '<span class="v393BizBadge ' + cl + (extraCls ? ' ' + extraCls : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-biz="' + cl + '">' + bizBadgeLabel(obj) + '</span>';
   }
   function ownerBizStatusSet(v) {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드는 영업 상태를 바꿀 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL8) { } return; }
     if (!O.form || !O.form.shopId || O.busy) return;
     v = (String(v) === 'closed') ? 'closed' : 'open';
     try { syncOwnerDom(); } catch (e0) { }
@@ -1267,6 +1375,8 @@
   function startOwnerHome() {
     OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); if (O.shops && O.shops.length) setMyShopIds(O.shops);
     O.step = 'home'; O.tab = 'basic'; O.form = freshForm(O.shop || {});
+    /* v397 92번: 사장 PIN 이 설정되어 있으면 잠긴 직원 모드로 시작(사장 탭 → PIN 입력 해제) · 미설정이면 자유 편집(사장 모드) */
+    try { O.role = (window.jb397Ux && window.jb397Ux.pin && window.jb397Ux.pin.has()) ? 'staff' : 'owner'; } catch (eRole0) { O.role = 'owner'; }
     O.secIdx = 0; O.counterId = ''; O.rejectId = ''; O.note = ''; O.noteKind = 'ok'; O.err = '';
     O.schedSectionId = (O.form.sections[0] && O.form.sections[0].id) || '';
     O.calMonth = todayStr().slice(0, 7) + '-01'; O.calDays = null; O.date = ''; O.slots = []; O.bookings = []; O.inboxFilter = 'all';
@@ -1294,6 +1404,7 @@
     return true;
   }
   function openOwnerAddShop() {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드는 가게를 추가할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL3) { } return; }
     var nextN = ((O.shops && O.shops.length) || 0) + 1;
     var h = headHtml('새 가게 추가', 'closeShopAdd');
     h += '<p class="v381Sub">새 지점 이름을 적어 주세요 · 추가하면 바로 그 가게의 오너 모드로 바뀌어요</p>';
@@ -1303,6 +1414,7 @@
     overlay('v393AddShopModal', h);
   }
   function ownerShopAddGo() {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드는 가게를 추가할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL4) { } return; }
     var inp = el('v393NewShopName'); var nm = inp ? String(inp.value || '').trim().slice(0, 60) : '';
     var er = el('v393AddShopErr');
     if (!nm) { if (er) er.textContent = '가게 이름을 입력해 주세요'; return; }
@@ -1319,22 +1431,42 @@
     try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin.setShop === 'function') window.jb389OwnerWin.setShop(draft); } catch (e1) { }
     toast('새 지점을 추가했어요 · 가게 정보를 저장하면 반영돼요');
   }
+  /* v397 92번: 상단 가로 칩 → [현재 가게명 ▾] 드롭다운 + [+](가게 추가) + [직원|사장] + [🔒] 잠금
+     · 기존 회귀 호환: #v393BranchTabs(overflow-x:auto) 안에 .v393BranchTab(data-id · on) 버튼을 그대로 두고, 접힘 상태만 hidden */
   function ownerHeadHtml(f) {
     var shops = O.shops || [];
     var curId = String((f && f.shopId) || (O.shop && (O.shop.shopId || O.shop._draftId)) || '');
-    var h = '<div class="v381Head v393OwnerHead">';
-    h += '<div class="v393BranchTabs" id="v393BranchTabs" role="tablist" aria-label="가게 지점">';
+    var curName = '';
+    for (var ci = 0; ci < shops.length; ci++) {
+      var cs = shops[ci] || {}; var csid = String(cs.shopId || cs._draftId || '');
+      if (csid === curId || (!!cs.shopId && String(cs.shopId) === String(curId))) { curName = String(cs.name || '').trim() || ((ci + 1) + '번 가게'); break; }
+    }
+    if (!curName) curName = String((f && f.name) || '').trim() || '내 가게';
+    var staff = isStaffLocked();
+    var h = '<div class="v381Head v393OwnerHead v397OwnerHead">';
+    h += '<div class="v397DdWrap" id="v397ShopDd">';
+    h += '<button type="button" class="v397DdBtn" id="v397ShopDdBtn" data-v397-act="ddToggle" aria-haspopup="listbox" aria-expanded="false" aria-label="가게 선택 — ' + esc(curName) + '"><span class="v397DdName" id="v397ShopDdName">' + esc(curName) + '</span><i class="v397DdCaret" aria-hidden="true">▾</i></button>';
+    h += '<div class="v393BranchTabs v397DdMenu" id="v393BranchTabs" role="tablist" aria-label="가게 지점" hidden>';
     for (var i = 0; i < shops.length; i++) {
       var s = shops[i] || {}; var sid = String(s.shopId || s._draftId || '');
       var nm = String(s.name || '').trim() || ((i + 1) + '번 가게');
       var on = sid === curId || (!!s.shopId && String(s.shopId) === String(curId));
       var pend = String(s.status || '') === 'pending';
-      h += '<button type="button" class="v393BranchTab' + (on ? ' on' : '') + (pend ? ' v396PendTab' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-v381-act="ownerShopSwitch" data-id="' + esc(sid) + '" data-idx="' + (i + 1) + '">' + esc(nm) + (pend ? '<em class="v396PendTag">승인 대기</em>' : '') + '</button>';
+      h += '<button type="button" class="v393BranchTab v397DdItem' + (on ? ' on' : '') + (pend ? ' v396PendTab' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-v381-act="ownerShopSwitch" data-id="' + esc(sid) + '" data-idx="' + (i + 1) + '"><span class="v397DdItemName">' + esc(nm) + '</span>' + (pend ? '<em class="v396PendTag">승인 대기</em>' : '') + '</button>';
     }
-    h += '<button type="button" class="v393BranchAdd" id="v393BranchAdd" data-v381-act="ownerShopAdd" aria-label="새 가게 추가" title="새 가게 추가">+</button>';
-    h += '</div><button type="button" class="v381X" data-v381-act="closeOwner" aria-label="닫기">✕</button></div>';
+    h += '</div></div>';
+    h += '<div class="v397HeadRight">';
+    h += '<button type="button" class="v393BranchAdd v397HeadAdd' + (staff ? ' locked' : '') + '" id="v393BranchAdd" data-v381-act="ownerShopAdd" aria-label="새 가게 추가" title="새 가게 추가"' + (staff ? ' disabled' : '') + '>+</button>';
+    h += '<div class="v397RoleSeg" id="v397RoleSeg" role="group" aria-label="편집 권한 (직원 | 사장)">' +
+      '<button type="button" class="v397RoleBtn staff' + (staff ? ' on' : '') + '" id="v397RoleStaff" data-v397-act="roleStaff" aria-pressed="' + (staff ? 'true' : 'false') + '">직원</button>' +
+      '<button type="button" class="v397RoleBtn owner' + (!staff ? ' on' : '') + '" id="v397RoleOwner" data-v397-act="roleOwner" aria-pressed="' + (!staff ? 'true' : 'false') + '">사장</button></div>';
+    h += '<button type="button" class="v397LockBtn' + (staff ? ' locked' : '') + '" id="v397LockBtn" data-v397-act="lockTap" aria-label="' + (staff ? '편집 잠김 — 탭하면 PIN 입력' : '편집 잠금 (직원 모드로 전환)') + '" aria-pressed="' + (staff ? 'true' : 'false') + '">' + (staff ? '🔒' : '🔓') + '</button>';
+    h += '<button type="button" class="v381X" data-v381-act="closeOwner" aria-label="닫기">✕</button>';
+    h += '</div></div>';
     return h;
   }
+  /* v397 92번: 직원 모드 잠금 — 3. 시간표만 수정 가능, 나머지 전면 잠김 */
+  function isStaffLocked() { return String(O.role || 'owner') === 'staff'; }
   function countNewBookings() { var n = 0; for (var i = 0; i < O.bookings.length; i++) if (O.bookings[i].status === 'requested' || O.bookings[i].status === 'counter_proposed') n++; return n; }
   function loadOwnerBookings() {
     if (!O.shop) return;
@@ -1362,6 +1494,7 @@
     return h;
   }
   function ownerSetStatus(status) {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드는 공개 상태를 바꿀 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL5) { } return; }
     if (!O.form || !O.form.shopId) return;
     if (O.busy) return;
     status = String(status) === 'paused' ? 'paused' : 'active';
@@ -1382,6 +1515,7 @@
     }, function () { O.busy = false; ownerSetNote('가게 공개 상태를 바꾸지 못했어요', 'err'); });
   }
   function openOwnerDelConfirm() {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드는 가게를 삭제할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL6) { } return; }
     if (!O.form || !O.form.shopId) return;
     var nm = esc(O.form.name || '내 가게');
     overlay('v392OwnerDelModal',
@@ -1391,6 +1525,7 @@
       + '<div class="v381Row2"><button type="button" class="v381BtnSm" id="v392OwnerDelNo" data-v381-act="ownerDelNo">취소</button><button type="button" class="v381BtnSm rej" id="v392OwnerDelYes" data-v381-act="ownerDelYes">삭제 확정</button></div>');
   }
   function ownerDelConfirm() {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드는 가게를 삭제할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL7) { } return; }
     if (!O.form || !O.form.shopId || O.busy) return;
     var sid = O.form.shopId;
     O.busy = true;
@@ -1437,12 +1572,22 @@
     h += '<div class="v381Tabs v393OwnerTabs" id="v393OwnerTabs">' + tabBtn('basic', '1. 기본 정보') + tabBtn('sections', '2. 섹션·품목') + tabBtn('schedule', '3. 시간표') + '</div>';
     h += '<div class="v381Note' + (O.noteKind === 'err' ? ' err' : '') + '" id="v381OwnerNote"' + (O.note ? '' : ' hidden') + '>' + esc(O.note || '') + '</div>';
     var body = O.tab === 'sections' ? renderOwnerSectionsHtml() : (O.tab === 'schedule' ? renderOwnerScheduleHtml() : (O.tab === 'inbox' ? renderOwnerInboxHtml() : renderOwnerBasicHtml()));
-    h += '<div id="v381OwnerBody">' + body + '</div>';
+    /* v397 92번: 직원 모드 — 시간표 외 탭은 잠금 안내 배너 + 입력 전면 잠김(applyLockUi) */
+    if (isStaffLocked()) {
+      if (O.tab !== 'schedule') {
+        body = '<div class="v397LockBanner" id="v397LockBanner" role="alert"><b>🔒 직원 모드 — 이 화면은 잠겨 있어요</b><span>직원 모드에서는 3. 시간표(예약 가능 시간 · 마감 · 휴무)만 수정할 수 있어요. 기본 정보 · 섹션·품목 · 가격/할인 · 소개글 · 가게 추가 · 비공개/삭제는 사장 모드에서만 바꿀 수 있어요.</span><button type="button" class="v397LockUnlockBtn" data-v397-act="roleOwner">사장 모드로 전환 (PIN 입력)</button></div>' + body;
+      } else {
+        body = '<div class="v397StaffNote" id="v397StaffNote">직원 모드 · 3. 시간표(예약 가능 시간 · 마감 · 휴무)만 수정할 수 있어요</div>' + body;
+      }
+    }
+    h += '<div id="v381OwnerBody" class="' + (isStaffLocked() && O.tab !== 'schedule' ? 'v397BodyLocked' : '') + '" data-tab="' + esc(String(O.tab || 'basic')) + '">' + body + '</div>';
     /* v396 ⑦: 오너 모드 맨 아래 — 운영팀 문의 · 불편 접수 (1순위 BeeChat 운영자 1:1, 2순위 mailto) */
     h += '<button type="button" class="v381BtnSm v396ContactBtn" id="v396OwnerContactBtn" data-v381-act="ownerContact">운영팀 문의 · 불편 접수</button>';
     overlay('v381OwnerModal', h);
     /* v393: 오너 모달을 다시 그릴 때마다 상단 예약 현황 창 배지(2색)를 최신 상태로 되살린다 */
     try { if (window.jb389OwnerWin && jb389OwnerWin.badges && jb389OwnerWin.badges.sync) jb389OwnerWin.badges.sync(); } catch (eBz) { }
+    /* v397 92번: 직원 모드면 잠금 DOM 적용(입력 disabled + 잠금 표시) */
+    try { if (window.jb397Ux && typeof window.jb397Ux.applyLockUi === 'function') window.jb397Ux.applyLockUi(); } catch (eLk) { }
   }
   function curOptions(cur) {
     var c = String(cur || 'THB').toUpperCase(), h = '', found = false;
@@ -1451,8 +1596,10 @@
     return h;
   }
   function catOptions(cur) {
-    var ks = ['massage', 'hotel', 'tattoo', 'food', 'tour', 'etc'], h = '';
-    for (var i = 0; i < ks.length; i++) h += '<option value="' + ks[i] + '"' + (ks[i] === (cur || 'massage') ? ' selected' : '') + '>' + esc(CATLAB[ks[i]]) + '</option>';
+    /* v397 91번: 유저 HoneyWay 탭과 1:1 동일한 9개 카테고리 키·라벨 */
+    var ks = CAT_KEYS.slice(), h = '';
+    cur = String(cur || 'massage'); if (cur === 'restaurant' || cur === 'cafe') cur = 'food'; if (cur === 'shop') cur = 'etc';
+    for (var i = 0; i < ks.length; i++) h += '<option value="' + ks[i] + '"' + (ks[i] === cur ? ' selected' : '') + '>' + esc(CATLAB[ks[i]]) + '</option>';
     return h;
   }
   /* ---- 오너: 기본 정보 탭 ---- */
@@ -1484,6 +1631,7 @@
     return out;
   }
   function ownerEditorSave(blocks) {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드는 소개글을 수정할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL1) { } return; }
     if (!O.form) return;
     var bb = B385();
     var norm = bb ? bb.normalizeBlocks(blocks) : blocks;
@@ -1493,6 +1641,7 @@
     ownerBasicSave();
   }
   function openShopEditor() {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드는 소개글을 수정할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL2) { } return false; }
     try {
       if (!O.form) syncOwnerDom();
       var f = O.form || {};
@@ -1530,16 +1679,13 @@
     var f = O.form || {};
     var h = '<div class="v381SecTtl"><b>사진</b><span>최대 5장 · 한 번에 여러 장 선택 · 앱에 맞게 자동 축소</span></div>';
     h += '<div class="v381PhotoGrid" id="v381PhotoGrid">' + ownerPhotoGridHtml() + '</div>';
-    /* v388 64번: 짧은 영상 · GIF 올리기 / 홍보 영상 링크 붙이기 버튼 2종 + 안내 문구 */
-    h += '<div class="v381SecTtl"><b>가게 영상 · GIF</b><span>사진에 GIF(움짤)도 올릴 수 있어요</span></div>';
-    h += '<div class="v388MediaBox" id="v388MediaBox">';
+    /* v397 82#8: 짧은 영상·GIF 직접 업로드 버튼과 5줄 안내 삭제 — [홍보 영상 링크 붙이기] 1개만 유지 */
+    h += '<div class="v381SecTtl"><b>가게 홍보 영상</b><span>유튜브 · 쇼츠 · 인스타 릴스 링크</span></div>';
+    h += '<div class="v388MediaBox v397MediaBox" id="v388MediaBox">';
     h += '<div class="v388MediaRow">' +
-      '<label class="v381BtnSm v388MediaBtn" id="v388ShortMediaBtn">짧은 영상 · GIF 올리기<input type="file" id="v388PromoMediaInput" accept="image/gif,video/mp4" multiple hidden></label>' +
       '<button type="button" class="v381BtnSm v388MediaBtn" id="v388PromoLinkBtn" data-v381-act="promoLinkOpen">홍보 영상 링크 붙이기</button>' +
       '</div>';
-    h += '<p class="v388MediaNote" id="v388ShortMediaNote">프레임 없이 앱 안에서 깔끔하게 자동 반복 재생돼요! 15초·0.8MB 이하 MP4(720p 권장 · dataURL 약 1.1MB 상한) 또는 GIF 1.1MB 이하(1,500,000자)만 올릴 수 있어요.</p>';
-    h += '<p class="v388MediaNote" id="v388PromoLinkNote">긴 홍보 영상은 유튜브·쇼츠·인스타 릴스 링크로 올려 주세요! 유튜브·쇼츠는 앱 안 공식 플레이어로 바로 재생되고, 릴스는 보기 버튼으로 열려요.</p>';
-    if (f.promoVideo) h += '<div class="v388PromoVidBox" id="v388OwnerPromoVid"><video src="' + esc(f.promoVideo) + '" autoplay loop muted playsinline webkit-playsinline preload="metadata"></video><button type="button" class="v381BtnXs" data-v381-act="promoVideoDel">영상 삭제</button></div>';
+    h += '<p class="v388MediaNote" id="v388PromoLinkNote">유튜브 · 쇼츠 · 인스타 릴스 링크를 붙여 주세요! 유튜브 · 쇼츠는 가게 상세에서 바로 재생되고, 릴스는 보기 버튼으로 열려요.</p>';
     if (f.promoVideoLink) h += '<div class="v388MediaPrev" id="v388OwnerPromoLink"><span>' + promoLinkPrevHtml(f.promoVideoLink) + '</span><button type="button" class="v381BtnXs" data-v381-act="promoLinkDel">링크 삭제</button></div>';
     h += '</div>';
     h += '<label class="v381Fld"><span>가게 이름 (필수)</span><input id="v381OBName" maxlength="60" value="' + esc(f.name || '') + '" placeholder="예: 가게 이름"></label>';
@@ -1571,7 +1717,8 @@
     h += '<div class="v381BkNote" id="v393BizNote">' + (isClosedToday(f) ? '오늘은 휴무로 표시돼요.' : '오늘은 영업 중으로 표시돼요.') + '</div>';
     h += '<div class="v381SecTtl"><b>위치</b><span>구글 지도 링크 · 주소에서 좌표를 자동으로 찾아요</span></div>';
     h += '<div class="v381Row2"><label class="v381Fld"><span>지역 (도시)</span><input id="v381OBRegion" maxlength="60" value="' + esc(f.region || '') + '" placeholder="예: Bangkok"></label><label class="v381Fld"><span>랜드마크 한 줄</span><input id="v381OBLandmark" maxlength="120" value="' + esc(f.landmark || '') + '" placeholder="예: 아속역 3번 출구 도보 5분"></label></div>';
-    h += '<label class="v381Fld"><span>주소</span><input id="v381OBAddress" maxlength="200" value="' + esc(f.address || '') + '" placeholder="현지 주소"></label>';
+    /* v397 89번: 주소 입력칸 오른쪽 [지도 검색] — 0원 무료(구글 지도 열기 + OSM Nominatim 자동 채우기) */
+    h += '<div class="v381Fld v397AddrFld"><span>주소</span><div class="v397AddrRow"><input id="v381OBAddress" maxlength="200" value="' + esc(f.address || '') + '" placeholder="현지 주소"><button type="button" class="v397MapBtn" id="v397MapSearchBtn" data-v397-act="mapSearch" aria-label="지도 검색">지도 검색</button></div></div>';
     h += '<label class="v381Fld"><span>현지어 주소 (택시에 보여 줄 주소)</span><input id="v381OBLocalAddress" maxlength="200" value="' + esc(f.localAddress || '') + '" placeholder="현지 언어로 된 주소"></label>';
     /* v385 39번: 위도·경도 숫자 입력 칸 숨김 — 구글 지도 공유 링크/주소에서 자동 추출, 저장된 좌표는 숨은 칸에 유지 */
     h += '<label class="v381Fld"><span>구글 지도 공유 링크 (붙여넣으면 위치 자동 저장)</span><input id="v381OBMapUrl" maxlength="500" value="' + esc(f.mapUrl || '') + '" placeholder="https://maps.google.com/... @13.7373,100.5600"></label>';
@@ -1580,6 +1727,16 @@
     /* v394: 가게 현지 시간대(tz) — 지역(도시)으로 자동 매핑해 저장·취소 마감 계산에 사용 */
     var tzShow = String(f.tz || tzForCity((f.region || '') + ' ' + (f.country || '')) || '');
     h += '<div class="v385LocNote v394TzNote" id="v394TzNote" data-tz="' + esc(tzShow) + '">' + (tzShow ? ('현지 시간대 자동 설정 · ' + esc(tzShow) + ' · 예약 시간과 취소 마감을 이 시간대로 계산해요') : '지역(도시)을 적으면 현지 시간대(tz)를 자동으로 맞춰 드려요') + '</div>';
+    /* v397 82번: hero 슬라이드쇼 전환 효과 12종 + 속도 3종 */
+    var hFx = normHeroFx(f.heroEffect), hSpd = normHeroSpeed(f.heroSpeed);
+    var FX_LAB = [['fade_zoom', '페이드 + 줌'], ['fade', '페이드'], ['slide_x', '가로 슬라이드'], ['slide_y', '세로 슬라이드'], ['zoom_cut', '줌 컷'], ['pan_kb', '패닝'], ['card_stack', '카드 스택'], ['blur_fade', '블러 페이드'], ['wipe', '와이프'], ['flip', '플립'], ['random', '랜덤'], ['none', '효과 없음']];
+    var SPD_LAB = [['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게']];
+    h += '<div class="v381SecTtl"><b>사진 전환 효과</b><span>가게 상세 맨 위 사진 슬라이드쇼</span></div>';
+    h += '<div class="v397HeroSel" id="v397HeroSel"><div class="v381Row2"><label class="v381Fld"><span>전환 효과 (12종)</span><select id="v397HeroEffect">';
+    for (var fxi = 0; fxi < FX_LAB.length; fxi++) h += '<option value="' + FX_LAB[fxi][0] + '"' + (FX_LAB[fxi][0] === hFx ? ' selected' : '') + '>' + FX_LAB[fxi][1] + '</option>';
+    h += '</select></label><label class="v381Fld"><span>속도</span><select id="v397HeroSpeed">';
+    for (var spi = 0; spi < SPD_LAB.length; spi++) h += '<option value="' + SPD_LAB[spi][0] + '"' + (SPD_LAB[spi][0] === hSpd ? ' selected' : '') + '>' + SPD_LAB[spi][1] + '</option>';
+    h += '</select></label></div></div>';
     h += '<div class="v381SecTtl"><b>안내</b><span>유저 예약 화면에 그대로 보여요</span></div>';
     h += '<div class="v381Row2"><label class="v381Fld"><span>평균 답장 시간 (분)</span><input id="v381OBAvgReply" type="number" min="0" max="1440" value="' + esc(String(f.avgReplyMinutes || 0)) + '"></label><label class="v381Fld"><span>카테고리</span><select id="v381OBCategory">' + catOptions(f.category) + '</select></label></div>';
     /* v393: 기타(etc) 선택 시 업종 직접 입력 칸 노출 → categoryLabel (최대 30자) */
@@ -1623,19 +1780,19 @@
     h += '<label class="v381Fld"><span>포함 (한 줄에 하나씩)</span><textarea id="v396Included" rows="3" maxlength="1200" placeholder="예: 기본 오일 마사지&#10;...">' + esc(ci0.included.join('\n')) + '</textarea></label>';
     h += '<label class="v381Fld"><span>불포함 (한 줄에 하나씩)</span><textarea id="v396Excluded" rows="3" maxlength="1200" placeholder="예: 교통비 · 개인 경비">' + esc(ci0.excluded.join('\n')) + '</textarea></label>';
     h += '<div class="v396SubTtl">예약 전 확인사항</div>';
-    h += '<label class="v381Fld"><span>이용요건 (연령 · 인원 제한 등)</span><input id="v396PreRequirements" maxlength="300" value="' + esc(ci0.precheck.requirements) + '" placeholder="예: 만 18세 이상 · 최대 4인"></label>';
-    h += '<label class="v381Fld"><span>추가정보 (건강 · 복장 · 반려동물 · 보관함 등)</span><input id="v396PreExtra" maxlength="300" value="' + esc(ci0.precheck.extra) + '" placeholder="예: 임산부 이용 불가"></label>';
-    h += '<label class="v381Fld"><span>규정 및 제한사항 (외부 음식 금지 등)</span><input id="v396PreRules" maxlength="300" value="' + esc(ci0.precheck.rules) + '" placeholder="예: 외부 음식 반입 금지"></label>';
-    h += '<label class="v381Fld"><span>준비물 (수영복 · 수건 등)</span><input id="v396PrePrepare" maxlength="300" value="' + esc(ci0.precheck.prepare) + '" placeholder="예: 수영복 · 수건 지참"></label>';
-    h += '<label class="v381Fld"><span>편의성 · 접근성 (유모차 · 휠체어 가능 여부 등)</span><input id="v396PreAccess" maxlength="300" value="' + esc(ci0.precheck.access) + '" placeholder="예: 유모차 입장 가능"></label>';
+    h += '<label class="v381Fld"><span>이용요건 (연령 · 인원 제한 등)</span><input id="v396PreRequirements" maxlength="500" value="' + esc(ci0.precheck.requirements) + '" placeholder="예: 만 18세 이상 · 최대 4인"></label>';
+    h += '<label class="v381Fld"><span>추가정보 (건강 · 복장 · 반려동물 · 보관함 등)</span><input id="v396PreExtra" maxlength="500" value="' + esc(ci0.precheck.extra) + '" placeholder="예: 임산부 이용 불가"></label>';
+    h += '<label class="v381Fld"><span>규정 및 제한사항 (외부 음식 금지 등)</span><input id="v396PreRules" maxlength="500" value="' + esc(ci0.precheck.rules) + '" placeholder="예: 외부 음식 반입 금지"></label>';
+    h += '<label class="v381Fld"><span>준비물 (수영복 · 수건 등)</span><input id="v396PrePrepare" maxlength="500" value="' + esc(ci0.precheck.prepare) + '" placeholder="예: 수영복 · 수건 지참"></label>';
+    h += '<label class="v381Fld"><span>편의성 · 접근성 (유모차 · 휠체어 가능 여부 등)</span><input id="v396PreAccess" maxlength="500" value="' + esc(ci0.precheck.access) + '" placeholder="예: 유모차 입장 가능"></label>';
     h += '<div class="v396SubTtl">이용약관</div>';
-    h += '<label class="v381Fld"><span>예약확정 안내</span><input id="v396TermConfirm" maxlength="400" value="' + esc(ci0.terms.confirm) + '" placeholder="예: 사장님 승낙 후 확정 카드가 발송돼요"></label>';
-    h += '<label class="v381Fld"><span>취소 및 환불 규정 (추가 문구)</span><input id="v396TermRefund" maxlength="400" value="' + esc(ci0.terms.refund) + '" placeholder="예: 당일 취소는 환불되지 않아요"></label>';
+    h += '<label class="v381Fld"><span>예약확정 안내</span><input id="v396TermConfirm" maxlength="500" value="' + esc(ci0.terms.confirm) + '" placeholder="예: 사장님 승낙 후 확정 카드가 발송돼요"></label>';
+    h += '<label class="v381Fld"><span>취소 및 환불 규정 (추가 문구)</span><input id="v396TermRefund" maxlength="500" value="' + esc(ci0.terms.refund) + '" placeholder="예: 당일 취소는 환불되지 않아요"></label>';
     h += '<div class="v396SubTtl">사용방법</div>';
-    h += '<label class="v381Fld"><span>사용(교환) 유효기간</span><input id="v396HowValidity" maxlength="200" value="' + esc(ci0.howto.validity) + '" placeholder="예: 구매일로부터 90일"></label>';
-    h += '<label class="v381Fld"><span>운영시간 · 입장 마감 (추가)</span><input id="v396HowHours" maxlength="200" value="' + esc(ci0.howto.hoursExtra) + '" placeholder="예: 입장 마감 21:00"></label>';
-    h += '<label class="v381Fld"><span>바우처 종류</span><input id="v396HowVoucher" maxlength="300" value="' + esc(ci0.howto.voucher) + '" placeholder="예: 모바일 바우처 · QR 제시"></label>';
-    h += '<label class="v381Fld"><span>미팅 정보</span><input id="v396HowMeeting" maxlength="300" value="' + esc(ci0.howto.meeting) + '" placeholder="예: 1층 로비에서 10분 전 집결"></label>';
+    h += '<label class="v381Fld"><span>사용(교환) 유효기간</span><input id="v396HowValidity" maxlength="500" value="' + esc(ci0.howto.validity) + '" placeholder="예: 구매일로부터 90일"></label>';
+    h += '<label class="v381Fld"><span>운영시간 · 입장 마감 (추가)</span><input id="v396HowHours" maxlength="500" value="' + esc(ci0.howto.hoursExtra) + '" placeholder="예: 입장 마감 21:00"></label>';
+    h += '<label class="v381Fld"><span>바우처 종류</span><input id="v396HowVoucher" maxlength="500" value="' + esc(ci0.howto.voucher) + '" placeholder="예: 모바일 바우처 · QR 제시"></label>';
+    h += '<label class="v381Fld"><span>미팅 정보</span><input id="v396HowMeeting" maxlength="500" value="' + esc(ci0.howto.meeting) + '" placeholder="예: 1층 로비에서 10분 전 집결"></label>';
     h += '</div>';
     h += '<button type="button" class="v381BtnPri" id="v381OBBasicSave" data-v381-act="ownerBasicSave">가게 정보 저장</button>';
     return h;
@@ -1663,6 +1820,8 @@
       var hrs = val('v381OBHours'); if (hrs !== null) f.hours = hrs;
       /* v394: 취소 규정 · PREMIUM 할인권 ON/OFF·할인율 · 현지 시간대(tz) */
       var chEl = el('v381OBCancelHours'); if (chEl && Number(f.cancelCutoffHours) > 0) { var chv = Math.floor(Number(chEl.value) || 0); if (chv >= 1 && chv <= 720) f.cancelCutoffHours = chv; }
+      var hfxEl = el('v397HeroEffect'); if (hfxEl) f.heroEffect = normHeroFx(hfxEl.value);
+      var hspEl = el('v397HeroSpeed'); if (hspEl) f.heroSpeed = normHeroSpeed(hspEl.value);
       var peEl = el('v381OBPromoEnabled'); if (peEl) f.promoBenefitEnabled = !!peEl.checked;
       var psEl = el('v381OBPromoPct');
       if (psEl) {
@@ -1703,6 +1862,16 @@
           var cur = qs('.v381ItemCur', cards[i]); if (cur) it.currency = String(cur.value || 'THB');
           var qt = qs('.v381ItemQuote', cards[i]); if (qt) it.quoteOnly = !!qt.checked;
           var ds = qs('.v381ItemDesc', cards[i]); if (ds) it.description = String(ds.value || '');
+          /* v397 85번: 할인 3필드 — discountEnabled · discountPct(0~99) · salePrice */
+          var don = qs('.v397ItemDiscOn', cards[i]); if (don) it.discountEnabled = !!don.checked;
+          var dpct = qs('.v397ItemDiscPct', cards[i]); if (dpct) { var dpv = Math.round(Number(dpct.value) || 0); it.discountPct = Math.max(0, Math.min(99, dpv)); }
+          var dsal = qs('.v397ItemSalePrice', cards[i]); if (dsal) { it.salePrice = Math.max(0, Math.round(Number(dsal.value) || 0)); }
+          if (it.discountEnabled === true) {
+            var pr0 = Number(it.price) || 0;
+            if (pr0 > 0 && !(it.salePrice > 0 && it.salePrice < pr0)) {
+              if (it.discountPct > 0) it.salePrice = Math.round(pr0 * (100 - it.discountPct) / 100);
+            }
+          }
         }
       }
     } else if (O.tab === 'schedule') {
@@ -1737,8 +1906,15 @@
       /* v393 74번-8: 영업 상태 2종 · 날짜별 휴무일(PATCH /owner/shop 에서도 저장) */
       bizStatus: (String(f.bizStatus || '') === 'closed') ? 'closed' : 'open',
       closedDates: closedDatesOf(f).slice(),
-      /* v396 79번(워커 v80 연동): 상세 안내 4단 선택 필드 — 빈 배열·빈 문자열이면 유저 화면에서 숨김 */
-      included: ciB.included, excluded: ciB.excluded, precheck: ciB.precheck, terms: ciB.terms, howto: ciB.howto
+      /* v397(워커 v82 대조): 79번 4단 상세 안내 — 쓰기는 서버 정확 키만 전송(알 수 없는 옛 키는 워커가 무시하므로 제거)
+         includedList[] · excludedList[] · preCheck{requirements,additionalInfo,restrictions,itemsToBring,accessibility}
+         termsInfo{confirmGuide,cancelRefundGuide} · howToUse{validity,hours,voucherType,meetingInfo} */
+      includedList: v397List(ciB.included, 20, 120), excludedList: v397List(ciB.excluded, 20, 120),
+      preCheck: { requirements: v396Str(ciB.precheck.requirements, 500), additionalInfo: v396Str(ciB.precheck.extra, 500), restrictions: v396Str(ciB.precheck.rules, 500), itemsToBring: v396Str(ciB.precheck.prepare, 500), accessibility: v396Str(ciB.precheck.access, 500) },
+      termsInfo: { confirmGuide: v396Str(ciB.terms.confirm, 500), cancelRefundGuide: v396Str(ciB.terms.refund, 500) },
+      howToUse: { validity: v396Str(ciB.howto.validity, 500), hours: v396Str(ciB.howto.hoursExtra, 500), voucherType: v396Str(ciB.howto.voucher, 500), meetingInfo: v396Str(ciB.howto.meeting, 500) },
+      /* v397 82번: hero 전환 효과 · 속도 */
+      heroEffect: normHeroFx(f.heroEffect), heroSpeed: normHeroSpeed(f.heroSpeed)
     };
   }
   function applySavedShop(shop) {
@@ -1762,7 +1938,7 @@
         /* v392 73번: 로컬 캐시에 소개글 사진 base64(최대 12장·장당 260KB)를 직렬화하지 않는다 — 서버가 원본을 보관 */
         var locBlocks = [];
         try { var nb = bl.normalizeBlocks(O.form.introBlocks); for (var nbi = 0; nbi < nb.length; nbi++) { if (nb[nbi].type !== 'photo') locBlocks.push(nb[nbi]); } } catch (eNB) { locBlocks = []; }
-        var locObj = { hours: String(O.form.hours || ''), introBlocks: locBlocks, promoBenefitText: String(O.form.promoBenefitText || ''), promoBenefitEnabled: (O.form.promoBenefitEnabled !== false), promoDiscountPct: Math.max(0, Math.min(90, Math.round(Number(O.form.promoDiscountPct) || 0))), cancelCutoffHours: Number(O.form.cancelCutoffHours) === -1 ? -1 : Math.max(0, Math.min(720, Math.floor(Number(O.form.cancelCutoffHours) || 0))), cancelNoRefund: (Number(O.form.cancelCutoffHours) === -1), tz: String(O.form.tz || tzForCity((O.form.region || '') + ' ' + (O.form.country || '')) || ''), breakStart: String(O.form.breakStart || ''), breakEnd: String(O.form.breakEnd || ''), cover: (String(O.form.cover || '').length > 6000 ? '' : String(O.form.cover || '')), promoVideo: String(O.form.promoVideo || ''), promoVideoLink: String(O.form.promoVideoLink || ''), promoVideoKind: String(O.form.promoVideoKind || ''), bizStatus: (String(O.form.bizStatus || '') === 'closed' ? 'closed' : 'open'), closedDates: closedDatesOf(O.form).slice(), categoryLabel: cleanCategoryLabel(O.form.categoryLabel), included: (O.form.included || []).slice(), excluded: (O.form.excluded || []).slice(), precheck: JSON.parse(JSON.stringify(O.form.precheck || {})), terms: JSON.parse(JSON.stringify(O.form.terms || {})), howto: JSON.parse(JSON.stringify(O.form.howto || {})), at: Date.now() };
+        var locObj = { hours: String(O.form.hours || ''), introBlocks: locBlocks, promoBenefitText: String(O.form.promoBenefitText || ''), promoBenefitEnabled: (O.form.promoBenefitEnabled !== false), promoDiscountPct: Math.max(0, Math.min(90, Math.round(Number(O.form.promoDiscountPct) || 0))), cancelCutoffHours: Number(O.form.cancelCutoffHours) === -1 ? -1 : Math.max(0, Math.min(720, Math.floor(Number(O.form.cancelCutoffHours) || 0))), cancelNoRefund: (Number(O.form.cancelCutoffHours) === -1), tz: String(O.form.tz || tzForCity((O.form.region || '') + ' ' + (O.form.country || '')) || ''), breakStart: String(O.form.breakStart || ''), breakEnd: String(O.form.breakEnd || ''), cover: (String(O.form.cover || '').length > 6000 ? '' : String(O.form.cover || '')), promoVideo: String(O.form.promoVideo || ''), promoVideoLink: String(O.form.promoVideoLink || ''), promoVideoKind: String(O.form.promoVideoKind || ''), bizStatus: (String(O.form.bizStatus || '') === 'closed' ? 'closed' : 'open'), closedDates: closedDatesOf(O.form).slice(), categoryLabel: cleanCategoryLabel(O.form.categoryLabel), includedList: v397List(O.form.included, 20, 120), excludedList: v397List(O.form.excluded, 20, 120), preCheck: { requirements: v396Str((O.form.precheck || {}).requirements, 500), additionalInfo: v396Str((O.form.precheck || {}).extra, 500), restrictions: v396Str((O.form.precheck || {}).rules, 500), itemsToBring: v396Str((O.form.precheck || {}).prepare, 500), accessibility: v396Str((O.form.precheck || {}).access, 500) }, termsInfo: { confirmGuide: v396Str((O.form.terms || {}).confirm, 500), cancelRefundGuide: v396Str((O.form.terms || {}).refund, 500) }, howToUse: { validity: v396Str((O.form.howto || {}).validity, 500), hours: v396Str((O.form.howto || {}).hoursExtra, 500), voucherType: v396Str((O.form.howto || {}).voucher, 500), meetingInfo: v396Str((O.form.howto || {}).meeting, 500) }, heroEffect: normHeroFx(O.form.heroEffect), heroSpeed: normHeroSpeed(O.form.heroSpeed), at: Date.now() };
         /* v388: 큰 영상 dataURL 은 localStorage 용량을 먹을 수 있어 1.5MB 를 넘으면 로컬 캐시에는 비우고 서버 응답을 기다린다 */
         try { if (locObj.promoVideo && locObj.promoVideo.length > 2000000) locObj.promoVideo = ''; } catch (eQ) { }
         bl.writeLocalShop(O.form.shopId, locObj);
@@ -1815,13 +1991,15 @@
           if (!shopR.tz) shopR.tz = O.form.tz || '';
           if (shopR.breakStart == null) shopR.breakStart = O.form.breakStart || '';
           if (shopR.breakEnd == null) shopR.breakEnd = O.form.breakEnd || '';
-          /* v396 79번: 상세 안내 4단 직접 기입 필드 유지 */
+          /* v397(워커 v82): 상세 안내 4단 직접 기입 필드 유지 — 서버 정확 키 기준 */
           var ciKeep = customInfoOf(O.form, null);
-          if (shopR.included == null) shopR.included = ciKeep.included;
-          if (shopR.excluded == null) shopR.excluded = ciKeep.excluded;
-          if (shopR.precheck == null) shopR.precheck = ciKeep.precheck;
-          if (shopR.terms == null) shopR.terms = ciKeep.terms;
-          if (shopR.howto == null) shopR.howto = ciKeep.howto;
+          if (shopR.includedList == null) shopR.includedList = ciKeep.included.slice();
+          if (shopR.excludedList == null) shopR.excludedList = ciKeep.excluded.slice();
+          if (shopR.preCheck == null) shopR.preCheck = { requirements: ciKeep.precheck.requirements, additionalInfo: ciKeep.precheck.extra, restrictions: ciKeep.precheck.rules, itemsToBring: ciKeep.precheck.prepare, accessibility: ciKeep.precheck.access };
+          if (shopR.termsInfo == null) shopR.termsInfo = { confirmGuide: ciKeep.terms.confirm, cancelRefundGuide: ciKeep.terms.refund };
+          if (shopR.howToUse == null) shopR.howToUse = { validity: ciKeep.howto.validity, hours: ciKeep.howto.hoursExtra, voucherType: ciKeep.howto.voucher, meetingInfo: ciKeep.howto.meeting };
+          if (shopR.heroEffect == null || HERO_FX.indexOf(String(shopR.heroEffect)) < 0) shopR.heroEffect = normHeroFx(O.form.heroEffect);
+          if (shopR.heroSpeed == null || HERO_SPD.indexOf(String(shopR.heroSpeed)) < 0) shopR.heroSpeed = normHeroSpeed(O.form.heroSpeed);
           if (shopR.shopId == null) shopR.shopId = O.form.shopId || '';
           if (shopR.status == null) shopR.status = O.form.status || 'active';
         }
@@ -1829,7 +2007,8 @@
         applySavedShop(shopR);
         var noteOk = '저장되었습니다.' + (isPendSave ? ' · 운영팀 승인 후 공개돼요' : '') + (O.locWarn ? ' · ' + O.locWarn : '');
         O.noteKind = 'ok';
-        ownerSetNote(noteOk, 'ok'); toast(isPendSave ? '저장되었습니다. · 운영팀 승인 후 공개돼요' : '저장되었습니다.'); b385Haptic(25);
+        ownerSetNote(noteOk, 'ok'); toast(isPendSave ? '저장되었습니다 · 운영팀 승인 후 공개돼요' : '저장되었습니다'); b385Haptic(25);
+        try { if (typeof window.jb397FlashSaveBtn === 'function') window.jb397FlashSaveBtn(); } catch (eFB) { }
         try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin.setShop === 'function' && O.shop && O.shop.shopId) window.jb389OwnerWin.setShop(O.shop); } catch (eSw) { }
         renderOwner();
         try { if (R.shops !== null) uLoadShops(R); } catch (eUL) { }
@@ -1838,7 +2017,7 @@
         var emTxt = apiErrText(r, '저장하지 못했어요');
         if (r && r.error === 'shop_limit_reached') emTxt = '가게는 최대 ' + (Number(r.limit) > 0 ? Number(r.limit) : 5) + '곳까지 만들 수 있어요';
         else if (r && r.error === 'approval_required') emTxt = '2호점 이상은 운영팀 승인 후 공개돼요';
-        ownerSetNote(emTxt, 'err');
+        ownerSetNote(emTxt, 'err'); try { toast('저장하지 못했어요 · ' + emTxt); } catch (eTErr) { }
         if (r && r.error === 'too_large') {
           O.tab = 'basic';
           if (O.step === 'home') { renderOwner(); ownerSetNote(emTxt, 'err'); }
@@ -1849,10 +2028,11 @@
           if (O.step === 'home') { renderOwner(); ownerSetNote(emTxt, 'err'); } else ownerSetNote(emTxt, 'err');
         }
       }
-    }, function () { O.busy = false; ownerSetNote('저장하지 못했어요', 'err'); });
+    }, function () { O.busy = false; ownerSetNote('저장하지 못했어요 · 인터넷 연결을 확인해 주세요', 'err'); try { toast('저장하지 못했어요 · 인터넷 연결을 확인해 주세요'); } catch (eTNet) { } });
   }
   /* v394: 취소 규정 3단 선택(제한 없음 / N시간 전까지 / 취소 불가) — 폼 상태만 바꾸고 저장 시 PUT /owner/shop */
   function ownerCancelRuleSet(mode) {
+    if (isStaffLocked()) return;
     if (!O.form) return;
     try { syncOwnerDom(); } catch (e0) { }
     mode = String(mode || 'none');
@@ -1866,6 +2046,7 @@
     renderOwner();
   }
   function ownerCancelHoursSet(h) {
+    if (isStaffLocked()) return;
     if (!O.form) return;
     h = Math.max(1, Math.min(720, Math.floor(Number(h) || 2)));
     O.form.cancelCutoffHours = h; O.form.cancelNoRefund = false; O.form._v394CancelHours = h;
@@ -1883,9 +2064,10 @@
     } catch (e) { }
   }
   function ownerBasicSave() {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드는 시간표만 수정할 수 있어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL0) { } return; }
     syncOwnerDom();
     var f = O.form;
-    if (!String(f.name || '').trim()) { ownerSetNote('가게 이름을 입력해 주세요', 'err'); return; }
+    if (!String(f.name || '').trim()) { ownerSetNote('가게 이름을 입력해 주세요', 'err'); try { toast('가게 이름을 입력해 주세요'); } catch (eTNm) { } return; }
     var bb = B385();
     O.locWarn = '';
     var linkText = String(f.mapUrl || '');
@@ -2010,6 +2192,7 @@
   /* v396 78번 버그 수정: multiple 5장 선택 시 1~2장만 업로드되던 문제 — Array.from 선복사 + 순차 POST /owner/media + 진행률(1/5)
      · R2 업로드 실패 시 기존 압축 base64 로 폴백(안내 토스트) · 기존 data: 사진 하위 호환 유지 */
   function handlePhotoFiles(files) {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드는 사진을 바꿀 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL9) { } return; }
     if (!files || !files.length || !O.form) return;
     if (!Array.isArray(O.form.photos)) O.form.photos = [];
     var all = Array.prototype.slice.call(files);
@@ -2067,6 +2250,17 @@
     }
     next();
   }
+  /* v397 85번: 품목 할인 미리보기 문구 */
+  function discItemPreviewText(it) {
+    it = it || {};
+    var pr = Number(it.price) || 0, sale = Number(it.salePrice) || 0, pct = Number(it.discountPct) || 0;
+    var on = (it.discountEnabled === true || it.discountEnabled === 'true');
+    var cur = String(it.currency || 'THB');
+    if (!on) return '할인을 켜면 유저 예약 화면에 원래 가격(취소선)과 할인가가 함께 보여요';
+    if (sale > 0 && pr > sale) return '할인가 ' + comma(sale) + ' ' + cur + ' · 원래 ' + comma(pr) + ' ' + cur + ' (' + pct + '% 할인)';
+    if (pct > 0 && pr > 0) return '할인율 ' + pct + '% → 할인가 ' + comma(Math.round(pr * (100 - pct) / 100)) + ' ' + cur + ' · [섹션 · 품목 저장]을 눌러 저장해요';
+    return '할인율이나 할인가를 입력해 주세요';
+  }
   /* ---- 오너: 섹션 · 품목 탭 ---- */
   function renderOwnerSectionsHtml() {
     var secs = O.form.sections || [];
@@ -2097,6 +2291,15 @@
           + '<label class="v381Fld"><span>통화</span><select class="v381ItemIn v381ItemCur" data-k="currency">' + curOptions(it.currency || 'THB') + '</select></label></div>'
           + '<label class="v381Chk"><input class="v381ItemIn v381ItemQuote" data-k="quoteOnly" type="checkbox"' + (it.quoteOnly ? ' checked' : '') + '><span>상담 후 견적 (가격 숨김)</span></label>'
           + '<label class="v381Fld"><span>한 줄 설명 (선택)</span><input class="v381ItemIn v381ItemDesc" data-k="description" maxlength="300" value="' + esc(it.description || '') + '"></label>'
+          /* v397 85번: 품목별 할인 적용 스위치 + 할인가 ↔ 할인율(%) 양방향 자동 계산 */
+          + '<div class="v397ItemDisc' + (it.discountEnabled === true || it.discountEnabled === 'true' ? ' on' : '') + '" data-j="' + j + '">'
+          + '<label class="v397DiscSwitch"><input type="checkbox" class="v397ItemDiscOn" data-k="discountEnabled"' + (it.discountEnabled === true || it.discountEnabled === 'true' ? ' checked' : '') + '><span>할인 적용</span></label>'
+          + '<div class="v397DiscRow">'
+          + '<label class="v397DiscFld"><span>할인율 (%)</span><input type="number" class="v397ItemDiscPct" data-k="discountPct" min="0" max="99" step="1" inputmode="numeric" value="' + esc(String(Number(it.discountPct) || 0)) + '"></label>'
+          + '<label class="v397DiscFld"><span>할인가 (' + esc(String(it.currency || 'THB')) + ')</span><input type="number" class="v397ItemSalePrice" data-k="salePrice" min="0" step="1" inputmode="numeric" value="' + esc(String(Number(it.salePrice) || 0)) + '"></label>'
+          + '</div>'
+          + '<div class="v397DiscPrev" data-j="' + j + '">' + discItemPreviewText(it) + '</div>'
+          + '</div>'
           + '<button type="button" class="v381BtnXs" data-v381-act="ownerItemDel" data-j="' + j + '">이 품목 삭제</button>'
           + '</div>';
       }
@@ -2108,6 +2311,7 @@
     return h;
   }
   function ownerRecFill() {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드는 섹션·품목을 바꿀 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL10) { } return; }
     syncOwnerDom();
     var secs = O.form.sections || [];
     var existing = {}; for (var i = 0; i < secs.length; i++) existing[String(secs[i].name || '').trim()] = 1;
@@ -2125,14 +2329,31 @@
     ownerSetNote(added ? ('추천 섹션 ' + added + '개를 채웠어요 — 이름·품목·가격을 고친 뒤 [섹션 · 품목 저장]을 눌러 주세요') : '이미 추천 섹션이 다 들어 있어요', 'ok');
   }
   function ownerSectionsSave() {
+    if (typeof isStaffLocked === 'function' && isStaffLocked()) { toast('🔒 직원 모드는 시간표만 수정할 수 있어요 · [사장]을 눌러 PIN을 입력해 주세요'); return; }
     syncOwnerDom();
     var secs = O.form.sections || [];
+    function failMsg(i, msg) { O.secIdx = i; O.tab = 'sections'; renderOwner(); ownerSetNote(msg, 'err'); try { toast(msg); } catch (eTS) { } }
     for (var i = 0; i < secs.length; i++) {
-      if (!String(secs[i].name || '').trim()) { O.secIdx = i; O.tab = 'sections'; renderOwner(); ownerSetNote('섹션 이름을 입력해 주세요', 'err'); return; }
+      if (!String(secs[i].name || '').trim()) { failMsg(i, '섹션 이름을 입력해 주세요'); return; }
       for (var j = 0; j < (secs[i].items || []).length; j++) {
         var it = secs[i].items[j];
-        if (!String(it.name || '').trim()) { O.secIdx = i; O.tab = 'sections'; renderOwner(); ownerSetNote('품목 이름을 입력해 주세요', 'err'); return; }
-        if (!it.quoteOnly && !(Number(it.price) > 0)) { O.secIdx = i; O.tab = 'sections'; renderOwner(); ownerSetNote('«' + it.name + '» 가격을 넣거나 [상담 후 견적]을 체크해 주세요', 'err'); return; }
+        if (!String(it.name || '').trim()) { failMsg(i, '품목 이름을 입력해 주세요'); return; }
+        if (!it.quoteOnly && !(Number(it.price) > 0)) { failMsg(i, '«' + it.name + '» 가격을 넣거나 [상담 후 견적]을 체크해 주세요'); return; }
+        /* v397 85번: 할인 적용 검증 — 0 < salePrice < price · discountPct 0~99 */
+        if (it.discountEnabled === true || it.discountEnabled === 'true') {
+          it.discountEnabled = true;
+          var pr = Number(it.price) || 0;
+          var pct = Math.round(Number(it.discountPct) || 0); if (pct < 0) pct = 0; if (pct > 99) pct = 99;
+          var sale = Math.round(Number(it.salePrice) || 0);
+          if (!it.quoteOnly && pr > 0) {
+            if (!(sale > 0 && sale < pr)) {
+              if (pct > 0) sale = Math.round(pr * (100 - pct) / 100); else { pct = 10; sale = Math.round(pr * (100 - pct) / 100); }
+            }
+            if (!(sale > 0 && sale < pr)) { failMsg(i, '«' + it.name + '» 할인가는 0보다 크고 원래 가격보다 작아야 해요'); return; }
+            if (pct === 0) pct = Math.max(1, Math.min(99, Math.round((1 - sale / pr) * 100)));
+          }
+          it.discountPct = pct; it.salePrice = sale;
+        } else { it.discountEnabled = false; }
       }
     }
     ownerSaveAll('섹션 · 품목을 저장했어요');
@@ -2388,24 +2609,26 @@
   }
   function ownerSaveSchedule() {
     readOwnerSlots();
-    if (!O.date || !validDate(O.date)) { ownerSetNote('달력에서 날짜를 먼저 골라 주세요', 'err'); return; }
+    function schFail(msg) { ownerSetNote(msg, 'err'); try { toast(msg); } catch (eTS2) { } }
+    if (!O.date || !validDate(O.date)) { schFail('달력에서 날짜를 먼저 골라 주세요'); return; }
     var seen = {}, slots = [];
     for (var i = 0; i < O.slots.length; i++) {
       var s = O.slots[i];
-      if (!validTime(s.time)) { ownerSetNote('시간은 HH:MM 형식으로 넣어 주세요', 'err'); return; }
-      if (seen[s.time]) { ownerSetNote('같은 시간대를 두 번 넣을 수 없어요', 'err'); return; }
+      if (!validTime(s.time)) { schFail('시간은 HH:MM 형식으로 넣어 주세요'); return; }
+      if (seen[s.time]) { schFail('같은 시간대를 두 번 넣을 수 없어요'); return; }
       seen[s.time] = 1;
       var cap = Number(s.capacity);
-      if (!(cap >= 1 && cap <= 20) || Math.floor(cap) !== cap) { ownerSetNote('정원은 1~20 사이로 정해 주세요', 'err'); return; }
-      if (cap < Number(s.reserved || 0)) { ownerSetNote('정원은 예약된 인원보다 적게 줄일 수 없어요', 'err'); return; }
+      if (!(cap >= 1 && cap <= 20) || Math.floor(cap) !== cap) { schFail('정원은 1~20 사이로 정해 주세요'); return; }
+      if (cap < Number(s.reserved || 0)) { schFail('정원은 예약된 인원보다 적게 줄일 수 없어요'); return; }
       slots.push({ time: s.time, capacity: cap, open: s.open !== false, full: !!s.full });
     }
-    if (!slots.length) { ownerSetNote('시간대를 하나 이상 넣어 주세요', 'err'); return; }
+    if (!slots.length) { schFail('시간대를 하나 이상 넣어 주세요'); return; }
     if (O.busy) return; O.busy = true;
     putSchedule(O.form.shopId, O.schedSectionId, O.date, slots).then(function (r) {
       O.busy = false;
       if (r && r.ok) {
-        ownerSetNote('저장되었습니다.', 'ok'); toast('저장되었습니다.'); b385Haptic(25);
+        ownerSetNote('저장되었습니다.', 'ok'); toast('저장되었습니다'); b385Haptic(25);
+        try { if (typeof window.jb397FlashSaveBtn === 'function') window.jb397FlashSaveBtn('v381OwnerSave'); } catch (eFB2) { }
         ownerLoadCal();
         renderOwner();
       } else {
@@ -2415,9 +2638,9 @@
         else if (r && r.error === 'bad_fields' && (r.field === 'time' || r.detail === 'time')) m = '같은 시간대를 두 번 넣을 수 없어요';
         else if (r && r.error === 'owner_required') m = '이 업체의 사장님 계정으로만 저장할 수 있어요';
         else if (r && r.error === 'bad_fields' && (r.field === 'sectionId' || r.detail === 'sectionId')) m = '섹션을 먼저 저장해 주세요';
-        ownerSetNote(m, 'err');
+        ownerSetNote(m, 'err'); try { toast('저장하지 못했어요 · ' + m); } catch (eTSc) { }
       }
-    }, function () { O.busy = false; ownerSetNote('시간표를 저장하지 못했어요', 'err'); });
+    }, function () { O.busy = false; ownerSetNote('시간표를 저장하지 못했어요 · 인터넷 연결을 확인해 주세요', 'err'); try { toast('시간표를 저장하지 못했어요 · 인터넷 연결을 확인해 주세요'); } catch (eTSn) { } });
   }
   /* ---- 오너: 예약 수신함 ---- */
   function userCardBox(uc) {
@@ -2457,7 +2680,7 @@
         + userCardBox(uc)
         + '<div class="v381BkNote"><b>' + esc(b.sectionName || '예약') + (b.itemName ? ' · ' + esc(b.itemName) : '') + '</b> · ' + esc(String(b.durationMin || 0)) + '분</div>'
         + '<div class="v381BkNote">' + esc(b.date) + ' ' + esc(b.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + ' · ' + esc(String(b.partySize)) + '명</div>'
-        + '<div class="v381BkNote">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + esc(money(b.totalPrice, b.currency)))) + ' · 현장 결제</div>'
+        + '<div class="v381BkNote v397PriceLine" data-disc-applied="' + (discAppliedOf(b) ? '1' : '0') + '">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + discPriceHtml(b))) + ' · 현장 결제</div>'
         + (b.memo ? '<div class="v381BkNote">요청 메모: ' + esc(b.memo) + '</div>' : '')
         + (b.proposedTime ? '<div class="v381CardLine">제안한 시간: ' + esc(b.proposedDate) + ' ' + esc(b.proposedTime) + (b.proposedNote ? ' · ' + esc(b.proposedNote) : '') + '</div>' : '')
         + '<div class="v381BkActs">';
@@ -2850,8 +3073,11 @@
       h += '<div class="v381SecTtl"><b>' + esc(sec.name || '') + ' 품목</b><span>' + items.length + '개 · 금액은 인원수 기준</span></div><div class="v381ItemPick" id="v381BkItems">';
       for (var k = 0; k < items.length; k++) {
         var it = items[k];
+        var itP = it.quoteOnly ? '상담 후 견적' : (itemHasDiscount(it)
+          ? '<span class="v397DiscWrap" data-disc-applied="1"><s class="v397Orig">' + esc(money(it.price, it.currency)) + '</s> <b class="v397SaleAmt">' + esc(money(it.salePrice, it.currency)) + '</b>' + (Number(it.discountPct) > 0 ? ' <em class="v397DiscBadge">' + Math.round(Number(it.discountPct)) + '% 할인</em>' : '') + '</span>'
+          : esc(money(it.price, it.currency)));
         h += '<button type="button" class="v381ItemPickCard' + (S.itemId === it.id ? ' on' : '') + '" data-v381-bk="uItem" data-id="' + esc(it.id) + '">'
-          + '<b>' + esc(it.name) + '</b><small>' + esc(String(it.durationMin || 0)) + '분 · ' + (it.quoteOnly ? '상담 후 견적' : esc(money(it.price, it.currency))) + '</small>'
+          + '<b>' + esc(it.name) + '</b><small>' + esc(String(it.durationMin || 0)) + '분 · ' + itP + '</small>'
           + (it.description ? '<span>' + esc(it.description) + '</span>' : '') + '</button>';
       }
       h += '</div>';
@@ -2866,8 +3092,15 @@
     if (itSel) {
       if (itSel.quoteOnly) h += '<div class="v381TotalLine">금액 · <b>상담 후 견적</b></div>';
       else {
-        var subT = (Number(itSel.price) || 0) * S.party;
-        h += '<div class="v381TotalLine">' + esc(money(itSel.price, itSel.currency)) + ' × ' + S.party + '명 = <b>' + esc(money(subT, itSel.currency)) + '</b></div>';
+        var itDis0 = itemHasDiscount(itSel);
+        var effP = itemSalePrice(itSel);
+        var subT = effP * S.party;
+        if (itDis0) {
+          var origT0 = (Number(itSel.price) || 0) * S.party;
+          h += '<div class="v381TotalLine v397DiscLine" data-disc-applied="1"><s class="v397Orig">' + esc(money(itSel.price, itSel.currency)) + ' × ' + S.party + '명 = ' + esc(money(origT0, itSel.currency)) + '</s> <b class="v397SaleAmt">' + esc(money(effP, itSel.currency)) + ' × ' + S.party + '명 = ' + esc(money(subT, itSel.currency)) + '</b> <em class="v397DiscBadge">' + Math.round(Number(itSel.discountPct) || 0) + '% 할인</em></div>';
+        } else {
+          h += '<div class="v381TotalLine">' + esc(money(itSel.price, itSel.currency)) + ' × ' + S.party + '명 = <b>' + esc(money(subT, itSel.currency)) + '</b></div>';
+        }
         h += '<div class="v381TotalSub">원화 약 환산 · 약 ₩' + comma(krwApprox(subT, itSel.currency)) + ' (환율은 약값)</div>';
         var pd0 = promoDiscountOf(s);
         var pct = (pd0.on && pd0.pct > 0 && isPremium()) ? pd0.pct : 0;
@@ -2909,7 +3142,7 @@
         + '<div class="v381BkTop"><b>' + esc(b.shopName || '') + '</b><span class="v381Status st-' + esc(b.status) + '">' + esc(STATUS_LAB[b.status] || b.status) + '</span></div>'
         + '<div class="v381BkNote">' + (b.bookingNo ? esc(b.bookingNo) + ' · ' : '') + esc(b.date) + ' ' + esc(b.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + ' · ' + esc(String(b.partySize)) + '명</div>'
         + (b.sectionName || b.itemName ? '<div class="v381BkNote">' + esc(b.sectionName || '') + (b.itemName ? ' · ' + esc(b.itemName) : '') + ' · ' + esc(String(b.durationMin || 0)) + '분</div>' : '')
-        + '<div class="v381BkNote">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + esc(money(b.totalPrice, b.currency)))) + ' · 현장 결제</div>'
+        + '<div class="v381BkNote v397PriceLine" data-disc-applied="' + (discAppliedOf(b) ? '1' : '0') + '">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + discPriceHtml(b))) + ' · 현장 결제</div>'
         + (b.memo ? '<div class="v381BkNote">요청 메모: ' + esc(b.memo) + '</div>' : '')
         + (b.proposedTime ? '<div class="v381CardLine">다른 시간 제안: ' + esc(b.proposedDate) + ' ' + esc(b.proposedTime) + (b.proposedNote ? ' · ' + esc(b.proposedNote) : '') + '</div>' : '');
       if (b.status === 'approved') {
@@ -3021,7 +3254,7 @@
     if (!S.time) { S.err = '시간을 골라 주세요'; uPaint(S); return; }
     if (items.length && !it) { S.err = '품목을 골라 주세요'; uPaint(S); return; }
     var endTime = (it && it.durationMin) ? addMinutes(S.time, it.durationMin) : S.time;
-    var unitPrice = (it && !it.quoteOnly) ? (Number(it.price) || 0) : 0;
+    var unitPrice = (it && !it.quoteOnly) ? itemSalePrice(it) : 0;
     var payload = {
       shopId: s.shopId, sectionId: sec ? sec.id : (S.sectionId || ''), sectionName: sec ? (sec.name || '') : '',
       date: S.date, time: S.time, partySize: S.party,
@@ -3589,7 +3822,7 @@
     var h = '<div class="v381RoomSummary"><div class="v381BkTop"><b>' + esc(b.shopName || '') + '</b><span class="v381Status st-' + esc(b.status) + '">' + esc(STATUS_LAB[b.status] || b.status) + '</span></div>'
       + '<div class="v381BkNote">' + (b.bookingNo ? esc(b.bookingNo) + ' · ' : '') + esc(b.date) + ' ' + esc(b.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + ' · ' + esc(String(b.partySize)) + '명'
       + (b.sectionName ? ' · ' + esc(b.sectionName) : '') + (b.itemName ? ' · ' + esc(b.itemName) : '') + '</div>'
-      + '<div class="v381BkNote">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + esc(money(b.totalPrice, b.currency)))) + ' · 현장 결제 · 지금 결제 없음</div>';
+      + '<div class="v381BkNote v397PriceLine" data-disc-applied="' + (discAppliedOf(b) ? '1' : '0') + '">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + discPriceHtml(b))) + ' · 현장 결제 · 지금 결제 없음</div>';
     if (b.status === 'approved') {
       h += '<div class="v381Row3"><button type="button" class="v381BtnXs" data-v381-act="roomCopyAddr">현지어 주소 복사</button><button type="button" class="v381BtnXs" data-v381-act="roomMap">구글 지도 길찾기</button>'
         + '<button type="button" class="v381BtnXs" data-v381-act="roomGrab">택시 · 그랩</button><button type="button" class="v381BtnXs" data-v381-act="roomBolt">택시 · 볼트</button></div>';
@@ -3598,13 +3831,13 @@
     return h;
   }
   function bookingCardHtml(c, kind) {
-    var title = kind === 'booking_confirm' ? '예약 확정' : (kind === 'booking_suggest' ? '다른 시간 제안' : '예약 요청');
+    var title = kind === 'booking_confirm' ? '예약 확정' : (kind === 'booking_suggest' ? '다른 시간 제안' : (kind === 'booking_reject' ? '예약 거절' : (kind === 'booking_cancel' ? '예약 취소' : (kind === 'booking_complete' ? '방문 완료' : '예약 요청'))));
     var h = '<div class="v381CardBox ' + kind + '">';
     h += '<div class="v381CardBoxHead"><b>' + esc(title) + '</b>' + (c.bookingNo ? '<span>' + esc(c.bookingNo) + '</span>' : '') + '</div>';
     if (kind === 'booking_suggest' && c.proposedTime) h += '<div class="v381CardLine">제안 시간 · ' + esc(c.proposedDate || '') + ' ' + esc(c.proposedTime) + '</div>';
     h += '<div class="v381CardRow"><b>' + esc(c.shopName || '') + '</b>' + (c.sectionName ? ' · ' + esc(c.sectionName) : '') + (c.itemName ? ' · ' + esc(c.itemName) : '') + '</div>';
     h += '<div class="v381CardRow">' + esc(c.date || '') + ' ' + esc(c.time || '') + (c.endTime && c.endTime !== c.time ? ' ~ ' + esc(c.endTime) : '') + (c.durationMin ? ' (' + esc(String(c.durationMin)) + '분)' : '') + ' · ' + esc(String(c.partySize || 1)) + '명</div>';
-    h += '<div class="v381CardRow">' + (c.quoteOnly ? '상담 후 견적' : ('최종 금액 · ' + esc(money(c.totalPrice, c.currency)))) + ' · 현장 결제 · 지금 결제 없음</div>';
+    h += '<div class="v381CardRow v397PriceLine" data-disc-applied="' + (discAppliedOf(c) ? '1' : '0') + '">' + (c.quoteOnly ? '상담 후 견적' : ('최종 금액 · ' + discPriceHtml(c))) + ' · 현장 결제 · 지금 결제 없음</div>';
     if (c.memo) h += '<div class="v381CardRow">요청 메모 · ' + esc(c.memo) + '</div>';
     if (c.message) h += '<div class="v381CardRow v381CardMsg">"' + esc(c.message) + '"</div>';
     if (kind === 'booking_confirm') {
@@ -3649,9 +3882,10 @@
         continue;
       }
       if (m.type === 'booking_request' || m.type === 'booking_confirm' || m.type === 'booking_suggest') { h += '<div class="v393RoomCardWrap">' + bookingCardHtml(m.card || {}, m.type) + '</div>'; continue; }
-      if (m.type === 'booking_reject') { h += '<div class="v381SysMsg rej"><b>예약 거절</b><span>' + esc(m.text || '') + '</span></div>'; continue; }
-      if (m.type === 'booking_cancel') { h += '<div class="v381SysMsg"><b>예약 취소</b><span>' + esc(m.text || '') + '</span></div>'; continue; }
-      if (m.type === 'booking_complete') { h += '<div class="v381SysMsg"><b>방문 완료</b><span>' + esc(m.text || '') + '</span></div>'; continue; }
+      /* v397 85번: 확정·제안뿐 아니라 거절·취소·완료 카드에도 서버 스냅샷(5필드) 금액을 같은 규칙으로 렌더 */
+      if (m.type === 'booking_reject') { h += '<div class="v381SysMsg rej"><b>예약 거절</b><span>' + esc(m.text || '') + '</span></div>'; if (m.card && (m.card.bookingId || m.card.totalPrice != null || m.card.unitPrice != null)) h += '<div class="v393RoomCardWrap">' + bookingCardHtml(m.card, 'booking_reject') + '</div>'; continue; }
+      if (m.type === 'booking_cancel') { h += '<div class="v381SysMsg"><b>예약 취소</b><span>' + esc(m.text || '') + '</span></div>'; if (m.card && (m.card.bookingId || m.card.totalPrice != null || m.card.unitPrice != null)) h += '<div class="v393RoomCardWrap">' + bookingCardHtml(m.card, 'booking_cancel') + '</div>'; continue; }
+      if (m.type === 'booking_complete') { h += '<div class="v381SysMsg"><b>방문 완료</b><span>' + esc(m.text || '') + '</span></div>'; if (m.card && (m.card.bookingId || m.card.totalPrice != null || m.card.unitPrice != null)) h += '<div class="v393RoomCardWrap">' + bookingCardHtml(m.card, 'booking_complete') + '</div>'; continue; }
       var mine = String(m.role || '') === myRole && !!myRole;
       var tm = esc(fmtSendAt(m.at).slice(11));
       if (!mine) {
@@ -3774,7 +4008,10 @@
     if (r.status === 401 || r.error === 'unauthorized') return 'BeeChat 로그인이 필요해요';
     if (r.error === 'not_found') return '홍보 글을 찾을 수 없어요';
     if (r.error === 'forbidden') return '내가 올린 글만 관리할 수 있어요';
-    if (r.error === 'contact_not_allowed') return r.message || CONTACT_MSG;
+    if (r.error === 'contact_not_allowed') {
+      var cf = contactFieldLabel(r.field || r.detail || '');
+      return (r.message ? String(r.message) : CONTACT_MSG) + (cf ? ' · 연락처가 들어간 항목: ' + cf + ' — 그 항목의 연락처를 지우고 다시 저장해 주세요' : '');
+    }
     if (r.error === 'bad_fields') return r.message ? String(r.message) : '입력 내용을 다시 확인해 주세요';
     if (r.error === 'too_large' || r.status === 413) return apiErrText(r, '파일 용량이 커서 저장할 수 없어요');
     if (r.error === 'rate_limited') return '잠시 후 다시 시도해 주세요';
@@ -4772,6 +5009,7 @@
     renderOwner();
   }
   function ownerSecAdd() {
+    if (isStaffLocked()) return;
     syncOwnerDom();
     var nm = String((val('v381NewSecName') || '')).trim().slice(0, 40);
     if (!nm) { ownerSetNote('새 섹션 이름을 입력해 주세요', 'err'); return; }
@@ -4783,6 +5021,7 @@
   }
   function ownerSecPick(i) { syncOwnerDom(); O.secIdx = i; renderOwner(); }
   function ownerSecDel(i) {
+    if (isStaffLocked()) return;
     syncOwnerDom();
     var secs = O.form.sections || [];
     if (i < 0 || i >= secs.length) return;
@@ -4793,6 +5032,7 @@
     ownerSetNote('[섹션 · 품목 저장]을 눌러야 서버에 반영돼요', 'ok');
   }
   function ownerItemAdd() {
+    if (isStaffLocked()) return;
     syncOwnerDom();
     var sec = (O.form.sections || [])[O.secIdx]; if (!sec) return;
     if (!Array.isArray(sec.items)) sec.items = [];
@@ -4801,6 +5041,7 @@
     renderOwner();
   }
   function ownerItemDel(j) {
+    if (isStaffLocked()) return;
     syncOwnerDom();
     var sec = (O.form.sections || [])[O.secIdx]; if (!sec || !Array.isArray(sec.items)) return;
     if (j < 0 || j >= sec.items.length) return;
@@ -4808,6 +5049,7 @@
     renderOwner();
   }
   function ownerPhotoDel(i) {
+    if (isStaffLocked()) return;
     syncOwnerDom();
     if (!O.form.photos) return;
     O.form.photos.splice(i, 1);
@@ -4816,6 +5058,7 @@
   }
   /* v388 60번: 대표 사진 선택 — 예약 홈 2열 카드 썸네일 · 상세 첫 장 고정 */
   function ownerPhotoCover(i) {
+    if (isStaffLocked()) return;
     syncOwnerDom();
     if (!O.form || !Array.isArray(O.form.photos)) return;
     if (i < 0 || i >= O.form.photos.length) return;
@@ -4886,6 +5129,7 @@
     return '<b>' + (p.kind === 'shorts' ? '유튜브 쇼츠' : '유튜브 영상') + '</b> <small>· 앱 안 공식 플레이어로 바로 재생돼요 (' + esc(p.id) + ')</small>';
   }
   function openPromoLinkSheet() {
+    if (isStaffLocked()) return;
     if (!O.form) syncOwnerDom();
     var f = O.form || {};
     var cur = String(f.promoVideoLink || '');
@@ -4899,6 +5143,7 @@
     return true;
   }
   function promoLinkSaveClick() {
+    if (isStaffLocked()) return;
     try {
       var inp = el('v388PromoLinkInput'); var raw = inp ? String(inp.value || '').trim() : '';
       var u = UI386(); var n = (u && u.normalizePromoLink) ? u.normalizePromoLink(raw) : null;
@@ -4916,12 +5161,14 @@
     } catch (e) { }
   }
   function promoLinkDel() {
+    if (isStaffLocked()) return;
     if (O.form) { O.form.promoVideoLink = ''; O.form.promoVideoKind = ''; }
     closeOverlay('v388PromoLinkSheet');
     renderOwner();
     toast('붙인 링크를 지웠어요');
   }
   function promoVideoDel() {
+    if (isStaffLocked()) return;
     if (O.form) { O.form.promoVideo = ''; if (O.form.promoVideoKind === 'mp4') O.form.promoVideoKind = ''; }
     renderOwner();
     toast('짧은 영상을 지웠어요');
@@ -5245,7 +5492,7 @@
       createScheduleMsg: createScheduleMsg, listScheduleMsgs: listScheduleMsgs, listRoomScheduleMsgs: listRoomScheduleMsgs, cancelScheduleMsg: cancelScheduleMsg,
       isLive: isLive
     },
-    owner: { open: openOwner, state: function () { return O; }, preview: ownerEnterPreview, recFill: ownerRecFill },
+    owner: { open: openOwner, state: function () { return O; }, preview: ownerEnterPreview, recFill: ownerRecFill, render: renderOwner, setRole: function (r) { O.role = (String(r) === 'staff') ? 'staff' : 'owner'; try { if (O.step === 'home') renderOwner(); } catch (eRl) { } return O.role; }, isStaffLocked: isStaffLocked },
     msg: { open: openReserveMsg, state: function () { return M; } },
     book: { state: function () { return R; }, previewState: function () { return P; }, paint: paintBookTab, refresh: ensureBookData, openShop: function (id) { uOpenShop(R, id); },
       paintState: function (st) { try { return uPaint(st || R); } catch (ePS) { return false; } },
@@ -5269,7 +5516,7 @@
     promo: { open: openPromo, list: promoList, validate: promoValidate, add: promoAdd, hasContactInfo: contactScore, warnOpen: openPromoWarn, formOpen: openPromoForm, load: promoLoad, detailOpen: openPromoDetail, setStatus: promoSetStatus, del: promoDeleteConfirm, state: function () { return PR; } },
     promoOps: { pause: ownerSetStatus, delConfirm: ownerDelConfirm, delAsk: openOwnerDelConfirm },
     card: { mine: myUserCard },
-    util: { ymd: ymd, todayStr: todayStr, fetchShopCoverFor: fetchShopCoverFor, shopCoverOfId: shopCoverOfId, catLabelOf: catLabelOf, catOptions: catOptions, addDaysStr: addDaysStr, validDate: validDate, validTime: validTime, addMinutes: addMinutes, krwApprox: krwApprox, taxiUrlGrab: taxiUrlGrab, taxiUrlBolt: taxiUrlBolt, googleMapUrl: googleMapUrl, googleMapDirUrl: googleMapDirUrl, mapCoordsOf: mapCoordsOf, distanceKm: distanceKm, taxiOptionsFor: taxiOptionsFor, taxiLinksFor: taxiLinksFor, shopCountryOf: shopCountryOf, openTaxi: openTaxi, openTaxiSheet: openTaxiSheet, isClosedToday: isClosedToday, bizBadgeLabel: bizBadgeLabel, ownerSwitchShop: ownerSwitchShop, overlay: overlay, closeOverlay: closeOverlay, toast: toast, copyText: copyText, esc: esc, money: money, comma: comma, fmtSlotDate: fmtSlotDate, parseYmd: parseYmd, pad2: pad2, tzForCity: tzForCity, cancelRuleOf: cancelRuleOf, promoDiscountOf: promoDiscountOf, isPremium: isPremium, hiddenBookingMap: hiddenBookingMap, STATUS_LAB: STATUS_LAB },
+    util: { ymd: ymd, todayStr: todayStr, discSnap: discSnap, discAppliedOf: discAppliedOf, origTotalOf: origTotalOf, discPriceHtml: discPriceHtml, discUnitHtml: discUnitHtml, discPriceText: discPriceText, itemHasDiscount: itemHasDiscount, itemSalePrice: itemSalePrice, HERO_FX: HERO_FX, HERO_SPD: HERO_SPD, normHeroFx: normHeroFx, normHeroSpeed: normHeroSpeed, contactFieldLabel: contactFieldLabel, isStaffLocked: isStaffLocked, fetchShopCoverFor: fetchShopCoverFor, shopCoverOfId: shopCoverOfId, catLabelOf: catLabelOf, catOptions: catOptions, addDaysStr: addDaysStr, validDate: validDate, validTime: validTime, addMinutes: addMinutes, krwApprox: krwApprox, taxiUrlGrab: taxiUrlGrab, taxiUrlBolt: taxiUrlBolt, googleMapUrl: googleMapUrl, googleMapDirUrl: googleMapDirUrl, mapCoordsOf: mapCoordsOf, distanceKm: distanceKm, taxiOptionsFor: taxiOptionsFor, taxiLinksFor: taxiLinksFor, shopCountryOf: shopCountryOf, openTaxi: openTaxi, openTaxiSheet: openTaxiSheet, isClosedToday: isClosedToday, bizBadgeLabel: bizBadgeLabel, ownerSwitchShop: ownerSwitchShop, overlay: overlay, closeOverlay: closeOverlay, toast: toast, copyText: copyText, esc: esc, money: money, comma: comma, fmtSlotDate: fmtSlotDate, parseYmd: parseYmd, pad2: pad2, tzForCity: tzForCity, cancelRuleOf: cancelRuleOf, promoDiscountOf: promoDiscountOf, isPremium: isPremium, hiddenBookingMap: hiddenBookingMap, STATUS_LAB: STATUS_LAB },
     afterRender: afterRender381, tick: tick
   };
 

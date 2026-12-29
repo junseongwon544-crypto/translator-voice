@@ -46,17 +46,17 @@ GRADLE_TXT = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='
 # ============================================================
 print('\n[⓪ 버전 1.0.191 / 391 · 미러 · esprima · 공지 · links.html · 정적]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" · useLegacyPackaging = false (v396 기준 갱신)',
-      re.search(r'versionCode\s*=\s*396\b', GRADLE_TXT) is not None and 'versionName = "1.0.196"' in GRADLE_TXT
+check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" · useLegacyPackaging = false (v397 기준 갱신)',
+      re.search(r'versionCode\s*=\s*397\b', GRADLE_TXT) is not None and 'versionName = "1.0.197"' in GRADLE_TXT
       and 'useLegacyPackaging = false' in GRADLE_TXT)
 idx_bytes = os.path.getsize(INDEX)
 check('⓪-2 index.html 버전 — 1.0.195 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.192 0 · 용량 ≤ 4,300,000 B (%d B) · v391 인라인 코드 없음' % idx_bytes,
-      html.count('June bee Version 1.0.196') == 2 and "var V265_VERSION = '1.0.' + '196', V265_VERSION_CODE = 396;" in html
-      and "if(!ver) ver = '1.0.' + '196';" in html and '1.0.192' not in html and idx_bytes <= 4300000
+      html.count('June bee Version 1.0.197') == 2 and "var V265_VERSION = '1.0.' + '197', V265_VERSION_CODE = 397;" in html
+      and "if(!ver) ver = '1.0.' + '197';" in html and '1.0.192' not in html and idx_bytes <= 4300000
       and 'v391HeroTrack' not in html and 'v391KenIn' not in html)
-check('⓪-3 v160 appVersion 1.0.195 (7개) · v349 verFallback 1.0.195 (7개) · v342 오류보고 1.0.195/395 (v396 기준 갱신)',
-      V160.count('June bee Version 1.0.196') == 7 and V349.count('June bee Version 1.0.196') == 7
-      and "var VERSION = '1.0.196', VERSION_CODE = 396;" in V342)
+check('⓪-3 v160 appVersion 1.0.195 (7개) · v349 verFallback 1.0.195 (7개) · v342 오류보고 1.0.195/395 (v397 기준 갱신)',
+      V160.count('June bee Version 1.0.197') == 7 and V349.count('June bee Version 1.0.197') == 7
+      and "var VERSION = '1.0.197', VERSION_CODE = 397;" in V342)
 mism = []
 for f in ['index.html'] + ['modules/' + x for x in sorted(os.listdir(ASSETS + '/modules')) if x.endswith('.js')]:
     rp = os.path.join(ROOT, f); ap = os.path.join(ASSETS, f)
@@ -75,8 +75,8 @@ except Exception as e:
 
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", NOTICES, re.S)
 ok7 = True; det7 = []
-ttls = [('ko', 'June bee v396 업데이트'), ('en', 'June bee v396 Update'), ('ja', 'June bee v396 アップデート'),
-        ('zh', 'June bee v396 更新'), ('th', 'June bee v396 อัปเดต'), ('vi', 'June bee v396 cập nhật'), ('es', 'June bee v396 actualización')]
+ttls = [('ko', 'June bee v397 업데이트'), ('en', 'June bee v397 Update'), ('ja', 'June bee v397 アップデート'),
+        ('zh', 'June bee v397 更新'), ('th', 'June bee v397 อัปเดต'), ('vi', 'June bee v397 cập nhật'), ('es', 'June bee v397 actualización')]
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
     if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'):
@@ -86,9 +86,9 @@ for lg, ttl in ttls:
     if EMOJI.search(head): ok7 = False; det7.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok7 = False; det7.append(lg + ':hangul')
     if lg != 'ko' and HANGUL.search(body_first): ok7 = False; det7.append(lg + ':body-hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v395'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v396'):
         ok7 = False; det7.append(lg + ':2nd')
-check('⓪-6 notices.js 최상단 v396 공지 7개 국어 · 이모지 0 · 비한국어 한글 0(제목·본문) · 바로 아래 v395 카드 (v396 기준 갱신)', ok7, det7)
+check('⓪-6 notices.js 최상단 v397 공지 7개 국어 · 이모지 0 · 비한국어 한글 0(제목·본문) · 바로 아래 v396 카드 (v397 기준 갱신)', ok7, det7)
 mko = re.search(r"(?<![\w])ko:'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
 nb_all = mko.group(1) if mko else ''
 _m392 = re.search(r'June bee v392.*?(?=<div class="ncard">|$)', nb_all, re.S) if nb_all else None

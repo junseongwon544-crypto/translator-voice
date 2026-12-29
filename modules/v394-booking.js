@@ -283,14 +283,17 @@
     var opt = [b.sectionName || '', b.itemName || ''].filter(function (x) { return !!x; }).join(' · ');
     var dur = Number(b.durationMin) > 0 ? (' · ' + Number(b.durationMin) + '분') : '';
     var dateTxt = dateShort(b.date) + ' ' + String(b.time || '') + (b.endTime && b.endTime !== b.time ? ' ~ ' + String(b.endTime) : '');
-    var priceTxt = b.quoteOnly ? '상담 후 견적' : money(b.totalPrice, b.currency);
-    var h = '<div class="v394BkCard' + (muted ? ' muted' : '') + ' st-' + esc(st) + '" data-bk="' + esc(b.bookingId) + '" data-status="' + esc(st) + '">';
+    /* v397 85번: 서버 스냅샷 discountApplied === true 일 때만 originalPrice 취소선 + totalPrice 강조 */
+    var discApplied = false, discPriceIn = esc(money(b.totalPrice, b.currency));
+    try { var DU = window.jb381 && jb381.util; if (DU && DU.discAppliedOf) { discApplied = DU.discAppliedOf(b); discPriceIn = DU.discPriceHtml(b); } } catch (eDU) { }
+    var priceTxt = b.quoteOnly ? '상담 후 견적' : discPriceIn;
+    var h = '<div class="v394BkCard' + (muted ? ' muted' : '') + (discApplied ? ' v397DiscCard' : '') + ' st-' + esc(st) + '" data-bk="' + esc(b.bookingId) + '" data-status="' + esc(st) + '" data-disc-applied="' + (discApplied ? '1' : '0') + '">';
     h += '<button type="button" class="v394BkMain" data-v394="openDetail" data-id="' + esc(b.bookingId) + '">';
     h += '<span class="v394BkLeft">';
     h += '<span class="v394BkTop"><span class="v394CatIco" data-cat="' + esc(cat) + '" aria-hidden="true">' + catSvg(cat) + '</span><b class="v394ShopName">' + esc(shopName) + '</b><span class="v394St ' + si.cls + '">' + esc(si.lab) + '</span></span>';
     if (opt) h += '<span class="v394BkLine">' + esc(opt) + esc(dur) + '</span>';
     h += '<span class="v394BkLine">' + esc(dateTxt) + ' · ' + esc(String(b.partySize || 1)) + '명</span>';
-    h += '<span class="v394BkPrice">' + esc(priceTxt) + (b.quoteOnly ? '' : '<em>현장 결제</em>') + '</span>';
+    h += '<span class="v394BkPrice' + (discApplied ? ' v397DiscPrice' : '') + '">' + priceTxt + (b.quoteOnly ? '' : '<em>현장 결제</em>') + '</span>';
     if (b.proposedTime && st === 'counter_proposed') h += '<span class="v394BkLine sub">제안 시간 · ' + esc(b.proposedDate || '') + ' ' + esc(b.proposedTime) + '</span>';
     h += '</span>';
     h += '<span class="v394BkThumb">' + (thumb ? '<img src="' + esc(thumb) + '" alt="" loading="lazy">' : '<em>' + esc(String(shopName || '가').charAt(0)) + '</em>') + '</span>';
@@ -396,7 +399,13 @@
     /* ② 상태 카드 */
     h += '<div class="v394StatusCard ' + si.cls + '" id="v394StatusCard" data-status="' + esc(st) + '">';
     h += '<div class="v394StRow"><b class="v394StBig">' + esc(si.big) + '</b><span class="v394StSub">예약 일자 · ' + esc(msDateTime(b.createdAt) || dateFull(b.date)) + '</span></div>';
-    h += '<div class="v394Amount"><small>총 금액</small><b>' + esc(b.quoteOnly ? '상담 후 견적' : money(b.totalPrice, b.currency)) + '</b><em>' + (b.quoteOnly ? '현장에서 안내' : '현장 결제 · 지금 결제 없음') + '</em></div>';
+    /* v397 85번: 서버가 계산한 discountApplied === true 일 때만 원래 금액(originalPrice × 인원) 취소선 + 할인된 총액 강조 */
+    var dU397 = null; try { var DUd = window.jb381 && jb381.util; if (DUd && DUd.discSnap) dU397 = DUd.discSnap(b); } catch (eDUd) { }
+    var dShow397 = !!(dU397 && dU397.show);
+    var amtB397 = b.quoteOnly ? '상담 후 견적' : (dShow397
+      ? '<span class="v397DiscWrap" data-disc-applied="1"><s class="v397Orig">' + esc(money(dU397.origTotal, b.currency)) + '</s> <b class="v397SaleAmt">' + esc(money(dU397.totalPrice, b.currency)) + '</b>' + (dU397.discountPct > 0 ? ' <em class="v397DiscBadge">' + dU397.discountPct + '% 할인</em>' : '') + '</span>'
+      : esc(money(b.totalPrice, b.currency)));
+    h += '<div class="v394Amount' + (dShow397 ? ' v397DiscAmount' : '') + '" id="v397DetailAmount" data-disc-applied="' + (dShow397 ? '1' : '0') + '"><small>총 금액</small><b>' + amtB397 + '</b><em>' + (b.quoteOnly ? '현장에서 안내' : '현장 결제 · 지금 결제 없음') + '</em></div>';
     if (pd.on && pd.pct > 0 && !b.quoteOnly) {
       var t0 = Number(b.totalPrice) || 0;
       if (t0 > 0) h += '<div class="v394Amount v394AmountDisc"><small>PREMIUM -' + pd.pct + '%</small><b class="v394Final">' + esc(money(Math.round(t0 * (100 - pd.pct) / 100), b.currency)) + '</b><em><s class="v394Orig">' + esc(money(t0, b.currency)) + '</s></em></div>';
@@ -414,8 +423,11 @@
     h += '<div class="v394Receipt" id="v394Receipt"' + (S.v394Receipt ? '' : ' hidden') + '>';
     if (b.quoteOnly) h += '<div class="v394RecLine"><span>금액</span><b>상담 후 견적 · 현장 결제</b></div>';
     else {
-      if (Number(b.unitPrice) > 0 && Number(b.partySize) > 1) h += '<div class="v394RecLine"><span>옵션 금액</span><b>' + esc(money(b.unitPrice, b.currency)) + ' × ' + esc(String(b.partySize || 1)) + '명</b></div>';
-      h += '<div class="v394RecLine"><span>총 금액</span><b>' + esc(money(b.totalPrice, b.currency)) + '</b></div>';
+      var unitH397 = esc(money(b.unitPrice, b.currency)); try { var DUu = window.jb381 && jb381.util; if (dShow397 && DUu && DUu.discUnitHtml) unitH397 = DUu.discUnitHtml(b); } catch (eDUu) { }
+      if (Number(b.unitPrice) > 0 && Number(b.partySize) > 1) h += '<div class="v394RecLine v397RecUnit"><span>옵션 금액</span><b>' + unitH397 + ' × ' + esc(String(b.partySize || 1)) + '명</b></div>';
+      if (dShow397 && dU397.origTotal > dU397.totalPrice) h += '<div class="v394RecLine v397RecOrig"><span>원래 금액</span><b><s class="v397Orig">' + esc(money(dU397.origTotal, b.currency)) + '</s></b></div>';
+      h += '<div class="v394RecLine v397RecTotal"><span>총 금액</span><b>' + (dShow397 ? '<span class="v397DiscWrap" data-disc-applied="1"><b class="v397SaleAmt">' + esc(money(dU397.totalPrice, b.currency)) + '</b></span>' : esc(money(b.totalPrice, b.currency))) + '</b></div>';
+      if (dShow397) h += '<div class="v394RecLine v397RecDisc"><span>할인</span><b>' + (dU397.discountPct > 0 ? ('-' + dU397.discountPct + '% · ') : '') + '품목 할인가 적용</b></div>';
       h += discountLineHtml(b, meta);
       h += '<div class="v394RecLine"><span>결제</span><b>현장 결제 · 지금 결제 없음</b></div>';
     }

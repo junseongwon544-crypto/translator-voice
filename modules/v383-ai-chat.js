@@ -564,6 +564,7 @@
   function successHtml(res) {
     var b = res.booking || {};
     var price = (b.quoteOnly ? '상담 후 견적' : ((Number(b.totalPrice) || 0).toLocaleString('ko-KR') + ' ' + String(b.currency || 'THB')));
+    try { var DU383 = window.jb381 && jb381.util; if (DU383 && DU383.discAppliedOf && DU383.discAppliedOf(b)) { var ds383 = DU383.discSnap(b); price = String(Number(ds383.origTotal) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' ' + String(b.currency || 'THB') + ' → ' + String(Number(ds383.totalPrice) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' ' + String(b.currency || 'THB') + (ds383.discountPct > 0 ? ' (' + ds383.discountPct + '% 할인)' : ''); } } catch (eD383) { }
     var badge = [];
     if (b.itemName) badge.push(b.itemName);
     if (b.durationMin) badge.push(b.durationMin + '분');

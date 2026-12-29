@@ -26,6 +26,7 @@
   var LS_RECENT_MAX = 8;
 
   /* 글씨만 있는 카테고리 탭 — 클룩처럼 아이콘을 쓰지 않는다 */
+  /* v397 91번: 오너 모드(v381 CATS) ↔ 유저 모드 카테고리 1:1 통일 — 9종 + 전체 */
   var CATS = [
     { k: 'all', label: '전체' },
     { k: 'massage', label: '마사지/스파' },
@@ -33,6 +34,7 @@
     { k: 'tour', label: '투어/티켓' },
     { k: 'food', label: '맛집/카페' },
     { k: 'beauty', label: '뷰티/네일' },
+    { k: 'tattoo', label: '타투' },
     { k: 'suit', label: '맞춤정장' },
     { k: 'activity', label: '액티비티' },
     { k: 'etc', label: '기타' }
@@ -64,7 +66,9 @@
     if (/hotel|hostel|resort|stay|lodging|숙박|호텔|리조트/.test(c)) return 'hotel';
     if (/tour|ticket|투어|티켓/.test(c)) return 'tour';
     if (/food|restaurant|cafe|맛집|카페/.test(c)) return 'food';
-    if (/beauty|nail|tattoo|뷰티|네일|타투/.test(c)) return 'beauty';
+    /* v397 91번: 타투는 뷰티와 분리된 독립 카테고리(오너 모드와 1:1) */
+    if (/tattoo|타투/.test(c)) return 'tattoo';
+    if (/beauty|nail|뷰티|네일/.test(c)) return 'beauty';
     if (/suit|tailor|custom|맞춤|정장/.test(c)) return 'suit';
     if (/activ|sport|water|show|액티비티/.test(c)) return 'activity';
     return 'etc';
@@ -219,11 +223,11 @@
     var p = parsePromoLink(s && s.promoVideoLink);
     if (!p) return '';
     var h = '<div class="v388PromoVid" id="v388PromoVid" data-v388-promo-kind="' + esc(p.kind) + '">';
-    h += '<div class="v388PromoVidHead"><b>가게 홍보 영상</b><span>' + (p.kind === 'reels' ? '인스타그램 릴스' : '공식 유튜브 플레이어') + '</span></div>';
+    /* v397 82번: 홍보 영상 제목·보조 문구 삭제 — 플레이어만 */
     if (p.kind === 'reels') {
       h += '<a class="v388ReelsBtn" id="v388ReelsBtn" href="' + esc(p.url) + '" data-v388-reels="' + esc(p.url) + '" target="_blank" rel="noopener">릴스 영상 보기</a>';
     } else {
-      h += '<div class="v388EmbedBox"><iframe id="v388PromoIframe" src="' + esc(p.embed) + '" title="가게 홍보 영상" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="border:0"></iframe></div>';
+      h += '<div class="v388EmbedBox"><iframe id="v388PromoIframe" src="' + esc(p.embed) + '" title="홍보 영상" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="border:0"></iframe></div>';
     }
     h += '</div>';
     return h;
@@ -455,23 +459,38 @@
       return [];
     }
     function str(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
-    var inc = (s.included != null) ? s.included : ((s.includes != null) ? s.includes : ((s.includedItems != null) ? s.includedItems : []));
-    var exc = (s.excluded != null) ? s.excluded : ((s.excludes != null) ? s.excludes : ((s.excludedItems != null) ? s.excludedItems : []));
-    var pc = s.precheck || s.preCheck || s.precheckInfo || {};
-    var tm = s.terms || s.termsInfo || {};
-    var ht = s.howto || s.howTo || s.usage || s.usageInfo || {};
+    /* v397(워커 v82 대조): 서버 정확 키 우선 — includedList/excludedList · preCheck{requirements,additionalInfo,restrictions,itemsToBring,accessibility}
+       · termsInfo{confirmGuide,cancelRefundGuide} · howToUse{validity,hours,voucherType,meetingInfo} (기존 별칭 폴백 유지) */
+    var inc = (s.includedList != null) ? s.includedList : ((s.included != null) ? s.included : ((s.includes != null) ? s.includes : ((s.includedItems != null) ? s.includedItems : [])));
+    var exc = (s.excludedList != null) ? s.excludedList : ((s.excluded != null) ? s.excluded : ((s.excludes != null) ? s.excludes : ((s.excludedItems != null) ? s.excludedItems : [])));
+    var pc = s.preCheck || s.precheck || s.precheckInfo || {};
+    var tm = s.termsInfo || s.terms || {};
+    var ht = s.howToUse || s.howto || s.howTo || s.usage || s.usageInfo || {};
     return {
       included: lines(inc), excluded: lines(exc),
       precheck: [
         ['이용요건', str(pc.requirements || pc.requirement || pc.conditions || pc.useRequirements)],
-        ['추가정보', str(pc.extra || pc.additionalInfo || pc.additional || pc.extraInfo)],
-        ['규정 및 제한사항', str(pc.rules || pc.restrictions || pc.limits || pc.ruleNotes)],
-        ['준비물', str(pc.prepare || pc.preparations || pc.bring || pc.items)],
-        ['편의성 · 접근성', str(pc.access || pc.accessibility || pc.accessInfo)]
+        ['추가정보', str(pc.additionalInfo || pc.extra || pc.additional || pc.extraInfo)],
+        ['규정 및 제한사항', str(pc.restrictions || pc.rules || pc.limits || pc.ruleNotes)],
+        ['준비물', str(pc.itemsToBring || pc.prepare || pc.preparations || pc.bring || pc.items)],
+        ['편의성 · 접근성', str(pc.accessibility || pc.access || pc.accessInfo)]
       ],
-      terms: { confirm: str(tm.confirm || tm.bookingConfirm || tm.confirmation || tm.confirmInfo), refund: str(tm.refund || tm.refundPolicy || tm.cancelRefund || tm.refundInfo) },
-      howto: { validity: str(ht.validity || ht.validPeriod || ht.validityPeriod || ht.valid), hoursExtra: str(ht.hoursExtra || ht.hoursNote || ht.openingHours || ht.enterDeadline), voucher: str(ht.voucher || ht.voucherType || ht.voucherInfo), meeting: str(ht.meeting || ht.meetingInfo || ht.meetingPoint) }
+      terms: { confirm: str(tm.confirmGuide || tm.confirm || tm.bookingConfirm || tm.confirmation || tm.confirmInfo), refund: str(tm.cancelRefundGuide || tm.refund || tm.refundPolicy || tm.cancelRefund || tm.refundInfo) },
+      howto: { validity: str(ht.validity || ht.validPeriod || ht.validityPeriod || ht.valid), hoursExtra: str(ht.hours || ht.hoursExtra || ht.hoursNote || ht.openingHours || ht.enterDeadline), voucher: str(ht.voucherType || ht.voucher || ht.voucherInfo), meeting: str(ht.meetingInfo || ht.meeting || ht.meetingPoint) }
     };
+  }
+  /* v397 85번: 품목 자체 할인가(discountEnabled + 0 < salePrice < price) — 유저 상세 옵션 카드 표시용 */
+  function itemDiscOf(it) {
+    it = it || {};
+    var on = (it.discountEnabled === true || it.discountEnabled === 'true');
+    var pr = Number(it.price) || 0, sp = Number(it.salePrice) || 0;
+    if (!(on && !it.quoteOnly && pr > 0 && sp > 0 && sp < pr)) return { on: false, price: pr, sale: sp, pct: Math.round(Number(it.discountPct) || 0) };
+    return { on: true, price: pr, sale: Math.round(sp), pct: Math.round(Number(it.discountPct) || 0) };
+  }
+  function itemDiscHtml(it, C) {
+    var d = itemDiscOf(it);
+    if (!d.on) return '';
+    return '<span class="v397DiscWrap" data-disc-applied="1"><s class="v397Orig">' + esc(C.money(d.price, it.currency)) + '</s> <b class="v397SaleAmt">' + esc(C.money(d.sale, it.currency)) + '</b>' + (d.pct > 0 ? ' <em class="v397DiscBadge">' + d.pct + '% 할인</em>' : '') + '</span>';
   }
   function discMoney(C, amount, cur, pct) {
     var n = Math.round((Number(amount) || 0) * (100 - Math.max(0, Math.min(90, Number(pct) || 0))) / 100);
@@ -524,7 +543,9 @@
 
     var h = '<div class="v386Detail" id="v386Detail">';
     /* ---- 풀와이드 사진 슬라이더 (v391: 크로스페이드 · 사진마다 줌인↔줌아웃 교대 · 5→1 순환 · 사진 위 표시 없음) ---- */
-    h += '<div class="v386Hero v388Hero' + (photos.length || promoVid ? '' : ' v386HeroEmpty') + '" id="v381BkPhotos" data-v388-slides="' + photosN + '" data-v388-idx="' + idx + '" data-no-swipe="1">';
+    var hfx0 = String(s.heroEffect || ''); if (['fade_zoom','fade','slide_x','slide_y','zoom_cut','pan_kb','card_stack','blur_fade','wipe','flip','random','none'].indexOf(hfx0) < 0) hfx0 = 'fade_zoom';
+    var hspd0 = String(s.heroSpeed || ''); if (['slow','normal','fast'].indexOf(hspd0) < 0) hspd0 = 'normal';
+    h += '<div class="v386Hero v388Hero v397Hero' + (photos.length || promoVid ? '' : ' v386HeroEmpty') + '" id="v381BkPhotos" data-v388-slides="' + photosN + '" data-v388-idx="' + idx + '" data-no-swipe="1" data-fx="' + hfx0 + '" data-fx-base="' + hfx0 + '" data-spd="' + hspd0 + '">';
     h += '<div class="v386HeroTrack v388HeroTrack v391HeroTrack" id="v386HeroTrack">';
     for (var i = 0; i < slides.length; i++) {
       var sl = slides[i];
@@ -616,13 +637,14 @@
         var firstT = '';
         var dslots = (S.days && S.days[S.date]) || [];
         for (var z = 0; z < dslots.length; z++) { if (dslots[z] && dslots[z].open !== false && !dslots[z].full && (Number(dslots[z].remaining) || 0) >= (S.party || 1)) { firstT = dslots[z].time; break; } }
-        var optPriceHtml = it.quoteOnly ? '상담 후 견적' : (pd.on && pd.pct > 0
+        var optDisc = itemDiscOf(it);
+        var optPriceHtml = it.quoteOnly ? '상담 후 견적' : (optDisc.on ? itemDiscHtml(it, C) : (pd.on && pd.pct > 0
           ? '<s class="v394Orig">' + esc(C.money(it.price, it.currency)) + '</s> <b class="v394Final">' + esc(discMoney(C, it.price, it.currency, pd.pct)) + '</b>'
-          : esc(C.money(it.price, it.currency)));
-        h += '<button type="button" class="v386OptCard' + (sel && sel.it.id === it.id ? ' on' : '') + (pd.on && pd.pct > 0 && !it.quoteOnly ? ' v394DiscOpt' : '') + '" data-v381-bk="optPick" data-id="' + esc(it.id) + '" data-sec="' + esc(o.sec.id || '') + '">' +
+          : esc(C.money(it.price, it.currency))));
+        h += '<button type="button" class="v386OptCard' + (sel && sel.it.id === it.id ? ' on' : '') + (optDisc.on ? ' v397DiscOpt' : '') + (pd.on && pd.pct > 0 && !it.quoteOnly && !optDisc.on ? ' v394DiscOpt' : '') + '" data-v381-bk="optPick" data-id="' + esc(it.id) + '" data-sec="' + esc(o.sec.id || '') + '" data-disc-enabled="' + (optDisc.on ? '1' : '0') + '">' +
           '<span class="v386OptSec">' + esc(o.sec.name || '옵션') + '</span>' +
           '<b>' + esc(it.name || '') + '</b>' +
-          '<small>' + esc(String(it.durationMin || 0)) + '분 · ' + optPriceHtml + (pd.on && pd.pct > 0 && !it.quoteOnly ? ' <em class="v394PctChip">PREMIUM -' + pd.pct + '%</em>' : '') + '</small>' +
+          '<small>' + esc(String(it.durationMin || 0)) + '분 · ' + optPriceHtml + (!optDisc.on && pd.on && pd.pct > 0 && !it.quoteOnly ? ' <em class="v394PctChip">PREMIUM -' + pd.pct + '%</em>' : '') + '</small>' +
           (firstT ? '<em>' + esc(firstT) + '~ 가능</em>' : '<em class="off">이 날은 시간 없음</em>') +
           '</button>';
       }
@@ -630,9 +652,10 @@
       if (sel) {
         var it2 = sel.it;
         h += '<div class="v386OptDetail" id="v386OptDetail">';
-        var it2Price = it2.quoteOnly ? '상담 후 견적' : (pd.on && pd.pct > 0
+        var it2Disc = itemDiscOf(it2);
+        var it2Price = it2.quoteOnly ? '상담 후 견적' : (it2Disc.on ? itemDiscHtml(it2, C) : (pd.on && pd.pct > 0
           ? '<s class="v394Orig">' + esc(C.money(it2.price, it2.currency)) + '</s> <b class="v394Final">' + esc(discMoney(C, it2.price, it2.currency, pd.pct)) + '</b> <em class="v394PctChip">PREMIUM -' + pd.pct + '%</em>'
-          : esc(C.money(it2.price, it2.currency)));
+          : esc(C.money(it2.price, it2.currency))));
         h += '<div class="v386OptName"><b>' + esc(it2.name || '') + '</b><span>' + esc(String(it2.durationMin || 0)) + '분 · ' + it2Price + '</span></div>';
         if (it2.description) h += '<p class="v386OptDesc">' + esc(it2.description) + '</p>';
         var ci5 = shopCustomInfo(s);
@@ -744,12 +767,14 @@
     var priceMain = '가격 문의', priceSub = '최저가', priceMainHtml = '', priceSubHtml = '';
     if (sel) {
       priceSub = '선택 옵션';
-      var selDisc = (pd.on && pd.pct > 0 && !sel.it.quoteOnly);
+      var selItemDisc = itemDiscOf(sel.it);
+      var selDisc = (pd.on && pd.pct > 0 && !sel.it.quoteOnly && !selItemDisc.on);
       if (sel.it.quoteOnly) priceMainHtml = esc('상담 후 견적');
+      else if (selItemDisc.on) priceMainHtml = itemDiscHtml(sel.it, C);
       else if (selDisc) priceMainHtml = '<s class="v394Orig">' + esc(C.money(sel.it.price, sel.it.currency)) + '</s> ' + esc(discMoney(C, sel.it.price, sel.it.currency, pd.pct));
       else priceMainHtml = esc(C.money(sel.it.price, sel.it.currency));
-      priceSubHtml = esc(priceSub) + (selDisc ? ' <em class="v394PctChip">PREMIUM -' + pd.pct + '%</em>' : '');
-      priceMain = sel.it.quoteOnly ? '상담 후 견적' : C.money(sel.it.price, sel.it.currency);
+      priceSubHtml = esc(priceSub) + (selItemDisc.on ? ' <em class="v397DiscBadge">품목 할인</em>' : '') + (selDisc ? ' <em class="v394PctChip">PREMIUM -' + pd.pct + '%</em>' : '');
+      priceMain = sel.it.quoteOnly ? '상담 후 견적' : (selItemDisc.on ? C.money(selItemDisc.sale, sel.it.currency) : C.money(sel.it.price, sel.it.currency));
     } else if (mp) {
       priceMain = C.money(mp.amount, mp.currency) + '~';
       var mpDisc = pd.on && pd.pct > 0;

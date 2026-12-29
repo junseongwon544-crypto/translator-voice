@@ -64,14 +64,14 @@ V393 = rd(os.path.join(ROOT, 'modules/v393-booking.js'))
 V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 CH3 = rd(os.path.join(ROOT, 'modules/ch3-messenger.js'))
 
-check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" (v396 기준 갱신)',
-      re.search(r'versionCode\s*=\s*396\b', gradle) is not None and 'versionName = "1.0.196"' in gradle)
+check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" (v397 기준 갱신)',
+      re.search(r'versionCode\s*=\s*397\b', gradle) is not None and 'versionName = "1.0.197"' in gradle)
 check('⓪-2 index.html 1.0.195 — 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.192 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.196') == 2 and "var V265_VERSION = '1.0.' + '196', V265_VERSION_CODE = 396;" in html
-      and "if(!ver) ver = '1.0.' + '196';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
-check('⓪-3 v160 1.0.195 (7) · v349 1.0.195 (7) · v342 1.0.195/395 (v396 기준 갱신)',
-      v160.count('June bee Version 1.0.196') == 7 and v349.count('June bee Version 1.0.196') == 7
-      and "var VERSION = '1.0.196', VERSION_CODE = 396;" in v342)
+      html.count('June bee Version 1.0.197') == 2 and "var V265_VERSION = '1.0.' + '197', V265_VERSION_CODE = 397;" in html
+      and "if(!ver) ver = '1.0.' + '197';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
+check('⓪-3 v160 1.0.195 (7) · v349 1.0.195 (7) · v342 1.0.195/395 (v397 기준 갱신)',
+      v160.count('June bee Version 1.0.197') == 7 and v349.count('June bee Version 1.0.197') == 7
+      and "var VERSION = '1.0.197', VERSION_CODE = 397;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -91,8 +91,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v393-booking.js
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v396 업데이트'), ('en', 'June bee v396 Update'), ('ja', 'June bee v396 アップデート'),
-        ('zh', 'June bee v396 更新'), ('th', 'June bee v396 อัปเดต'), ('vi', 'June bee v396 cập nhật'), ('es', 'June bee v396 actualización')]
+ttls = [('ko', 'June bee v397 업데이트'), ('en', 'June bee v397 Update'), ('ja', 'June bee v397 アップデート'),
+        ('zh', 'June bee v397 更新'), ('th', 'June bee v397 อัปเดต'), ('vi', 'June bee v397 cập nhật'), ('es', 'June bee v397 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -102,9 +102,9 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v395'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v396'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[1]
-check('⓪-6 notices.js 최상단 v396 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v395 카드 (v396 기준 갱신)', ok_n, det_n[:5])
+check('⓪-6 notices.js 최상단 v397 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v396 카드 (v397 기준 갱신)', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (74번 11건 키워드)',
       all(x in nb_ko for x in ['취소·노쇼', '3버튼', '택시 부르기', 'Grab', 'Bolt', 'Xanh SM', '카카오 T', 'GO', '핀', '단축 링크', '지점 탭', '새 가게', '내 가게 관리', '예약 현황 창', '1번 가게', '2번 가게', '3번 가게', '빨강', '파랑', '기본 정보', '시간표', '섹션·품목', '영업 중', '휴무', '이날 휴무', '10:00', '디지털 명함', '1:1 예약 대화방', '수락·거절', 'BeeChat', '읽음 숫자 1']))
 try:
@@ -747,7 +747,7 @@ with sync_playwright() as p:
     # ========================================================================
     print('\n[⑦ 추가 범위 — 호텔·숙박 카테고리 · 기타 업종 직접 입력 · 홍보 게시판 업종]')
     check('⑦-1 정적 — v386 CATS 에 hotel(호텔 · 숙박) · catGroup hotel 분류 · v381 catOptions hotel · v160 7개 국어 호텔 라벨',
-          "{ k: 'hotel', label: '호텔 · 숙박' }" in V386B and "return 'hotel';" in V386B and "'hotel', 'tattoo'" in VB
+          "{ k: 'hotel', label: '호텔 · 숙박' }" in V386B and "return 'hotel';" in V386B and "CAT_KEYS = ['massage', 'hotel', 'tour', 'food', 'beauty', 'tattoo', 'suit', 'activity', 'etc']" in VB
           and all(x in v160 for x in ["'호텔 · 숙박':{ko:'호텔 · 숙박', en:'Hotel · stay', ja:'ホテル・宿泊', zh:'酒店 · 住宿', th:'โรงแรม · ที่พัก', vi:'Khách sạn · lưu trú', es:'Hotel · alojamiento'}", "'업종'"])
           and "function promoCatOf" in VB and 'categoryLabel' in VB and 'categoryLabel' in V385)
     c7 = new_ctx(br, 390, 844)
