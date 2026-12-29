@@ -421,7 +421,7 @@
         var t = ev.touches[0];
         var tg = ev.target;
         /* 친구 탭 메인(목록)에서만 — 대화방·입력칸·시트에서는 무시 */
-        if (tg && tg.closest && tg.closest('.ch3-room,.ch3-composer,.ch3-sheet-wrap,.ch3-sheet,input,textarea,.ch3-msgs')) { st = null; return; }
+        if (tg && tg.closest && tg.closest('.ch3-room,.ch3-composer,.ch3-sheet-wrap,.ch3-sheet,input,textarea,.ch3-msgs,[data-no-swipe]')) { st = null; return; }
         var body = app.querySelector('.ch3-main'); var inMain = body && tg && body.contains(tg);
         if (!inMain) { st = null; return; }
         st = { x: Number(t.clientX) || 0, y: Number(t.clientY) || 0, at: Date.now(), tg: tg };

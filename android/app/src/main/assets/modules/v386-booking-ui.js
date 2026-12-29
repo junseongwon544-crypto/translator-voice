@@ -400,14 +400,17 @@
     var mp = C.minPrice(s);
 
     var h = '<div class="v386Detail" id="v386Detail">';
-    /* ---- 풀와이드 사진 슬라이더 (v388: 쇼츠식 자동 넘김 · Ken Burns 확대 · 진행 바·점) ---- */
-    h += '<div class="v386Hero v388Hero' + (photos.length || promoVid ? '' : ' v386HeroEmpty') + '" id="v381BkPhotos" data-v388-slides="' + photosN + '" data-v388-idx="' + idx + '">';
-    h += '<div class="v386HeroTrack v388HeroTrack" id="v386HeroTrack">';
+    /* ---- 풀와이드 사진 슬라이더 (v391: 크로스페이드 · 사진마다 줌인↔줌아웃 교대 · 5→1 순환 · 사진 위 표시 없음) ---- */
+    h += '<div class="v386Hero v388Hero' + (photos.length || promoVid ? '' : ' v386HeroEmpty') + '" id="v381BkPhotos" data-v388-slides="' + photosN + '" data-v388-idx="' + idx + '" data-no-swipe="1">';
+    h += '<div class="v386HeroTrack v388HeroTrack v391HeroTrack" id="v386HeroTrack">';
     for (var i = 0; i < slides.length; i++) {
       var sl = slides[i];
-      if (sl.k === 'vid') h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + '" data-v388-kind="video"><video class="v388HeroVid" src="' + esc(sl.src) + '" autoplay loop muted playsinline webkit-playsinline preload="metadata"></video></div>';
-      else if (sl.k === 'img') h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + '" data-v388-kind="img"><img class="v388Ken" src="' + esc(sl.src) + '" alt="' + esc((s.name || '') + ' 사진 ' + (i + 1)) + '"' + (i === 0 ? ' onerror="this.style.visibility=\'hidden\'"' : '') + '></div>';
-      else h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + '"><span class="v386HeroPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span></div>';
+      /* v391: index 짝수(1·3·5번째)는 줌인 1.00→1.08, index 홀수(2·4번째)는 줌아웃 1.08→1.00 */
+      var zc = (i % 2 === 0) ? ' v391ZoomIn' : ' v391ZoomOut';
+      var za = (i % 2 === 0) ? 'in' : 'out';
+      if (sl.k === 'vid') h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + zc + '" data-v388-kind="video" data-v391-zoom="' + za + '"><video class="v388HeroVid" src="' + esc(sl.src) + '" autoplay loop muted playsinline webkit-playsinline preload="metadata"></video></div>';
+      else if (sl.k === 'img') h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + zc + '" data-v388-kind="img" data-v391-zoom="' + za + '"><img class="v388Ken" src="' + esc(sl.src) + '" alt="' + esc((s.name || '') + ' 사진 ' + (i + 1)) + '"' + (i === 0 ? ' onerror="this.style.visibility=\'hidden\'"' : '') + '></div>';
+      else h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + zc + '" data-v391-zoom="' + za + '"><span class="v386HeroPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span></div>';
     }
     h += '</div>';
     h += '<button type="button" class="v386HeroBtn v386HeroBack" id="v386BackBtn" data-v381-bk="backShops" aria-label="뒤로가기">' + SVG.back + '</button>';
@@ -415,13 +418,7 @@
       '<button type="button" class="v386HeroBtn' + (fav ? ' on' : '') + '" id="v386FavBtn" data-v381-bk="favToggle" aria-label="찜" aria-pressed="' + (fav ? 'true' : 'false') + '">' + (fav ? SVG.heartFill : SVG.heart) + '</button>' +
       '<button type="button" class="v386HeroBtn" id="v386ShareBtn" data-v381-bk="shareShop" aria-label="공유">' + SVG.share + '</button>' +
       '</div>';
-    h += '<span class="v386GalBadge" id="v386GalBadge">갤러리 ' + (idx + 1) + '/' + photosN + '</span>';
-    if (photosN > 1) {
-      h += '<div class="v388HeroDots" id="v388HeroDots">';
-      for (var di = 0; di < slides.length; di++) h += '<button type="button" class="v388HeroDot' + (di === idx ? ' on' : '') + '" data-v388-dot="' + di + '" aria-label="사진 ' + (di + 1) + '"></button>';
-      h += '</div>';
-    }
-    h += '<div class="v388HeroProg" id="v388HeroProg"><span class="v388HeroProgFill" id="v388HeroProgFill"></span></div>';
+    /* v391: 갤러리 배지 · 점 · 진행 바는 사진 위에 표시하지 않는다(요소 제거) */
     h += '</div>';
 
     /* ---- 제목 · 평점 · 태그 · 위치 · 한 줄 소개 ---- */
@@ -504,36 +501,21 @@
           if (chk) h += '<div class="v385FairLine' + (chk.level === 'high' ? ' high' : '') + '" id="v381BkFair" data-level="' + chk.level + '">' + esc(chk.text) + '</div>';
         }
         h += '</div>';
-        /* 아코디언: 예약 전 확인사항 · 이용약관 · 사용방법 */
-        var accs = [
-          ['pre', '예약 전 확인사항', [
-            s.cancelPolicy ? ('취소 · ' + s.cancelPolicy) : '취소 규정은 사장님과 1:1 대화방에서 확인해요',
-            s.noShowNotice ? ('노쇼 · ' + s.noShowNotice) : '15분 이상 늦으면 예약이 취소될 수 있어요',
-            s.hours ? ('영업시간 · ' + s.hours) : '',
-            Number(s.avgReplyMinutes) > 0 ? ('평균 답장 · 보통 ' + s.avgReplyMinutes + '분 내') : ''
-          ]],
-          ['terms', '이용약관', [
-            '예약은 신청 후 사장님이 승낙하면 확정돼요 · 결제는 매장에서 현장 결제예요',
-            '정원이 찬 시간은 승낙되지 않을 수 있고, 다른 시간을 제안받을 수 있어요',
-            '예약 취소는 1:1 예약 대화방이나 내 예약에서 할 수 있어요'
-          ]],
-          ['how', '사용방법', [
-            '1. 날짜와 옵션을 고르고 [바로 예약]을 눌러 주세요',
-            '2. 내 디지털 명함과 예약 요청 카드가 사장님께 자동으로 전달돼요',
-            '3. 확정 카드가 오면 방문할 때 현지어 주소와 지도, 택시 버튼을 써요'
-          ]]
-        ];
+        /* 아코디언(v391): 예약 전 확인사항만 제자리에 — 이용약관 · 사용방법은 상세 맨 아래로 이동 */
+        var accPre = ['pre', '예약 전 확인사항', [
+          s.cancelPolicy ? ('취소 · ' + s.cancelPolicy) : '취소 규정은 사장님과 1:1 대화방에서 확인해요',
+          s.noShowNotice ? ('노쇼 · ' + s.noShowNotice) : '15분 이상 늦으면 예약이 취소될 수 있어요',
+          s.hours ? ('영업시간 · ' + s.hours) : '',
+          Number(s.avgReplyMinutes) > 0 ? ('평균 답장 · 보통 ' + s.avgReplyMinutes + '분 내') : ''
+        ]];
+        var openPre = !!(S.acc && S.acc[accPre[0]]);
         h += '<div class="v386Acc" id="v386Acc">';
-        for (var a = 0; a < accs.length; a++) {
-          var open = !!(S.acc && S.acc[accs[a][0]]);
-          h += '<div class="v386AccItem' + (open ? ' open' : '') + '" data-acc="' + accs[a][0] + '">';
-          h += '<button type="button" class="v386AccHead" data-v381-bk="accToggle" data-acc="' + accs[a][0] + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span>' + accs[a][1] + '</span><i aria-hidden="true">' + (open ? '⌃' : '⌄') + '</i></button>';
-          h += '<div class="v386AccBody"' + (open ? '' : ' hidden') + '>';
-          var lines = accs[a][2].filter(function (x) { return !!x; });
-          for (var l = 0; l < lines.length; l++) h += '<div class="v386AccLine">' + esc(lines[l]) + '</div>';
-          h += '</div></div>';
-        }
-        h += '</div>';
+        h += '<div class="v386AccItem' + (openPre ? ' open' : '') + '" data-acc="' + accPre[0] + '">';
+        h += '<button type="button" class="v386AccHead" data-v381-bk="accToggle" data-acc="' + accPre[0] + '" aria-expanded="' + (openPre ? 'true' : 'false') + '"><span>' + accPre[1] + '</span><i aria-hidden="true">' + (openPre ? '⌃' : '⌄') + '</i></button>';
+        h += '<div class="v386AccBody"' + (openPre ? '' : ' hidden') + '>';
+        var linesPre = accPre[2].filter(function (x) { return !!x; });
+        for (var l = 0; l < linesPre.length; l++) h += '<div class="v386AccLine">' + esc(linesPre[l]) + '</div>';
+        h += '</div></div>';
       }
     }
     h += '</section>';
@@ -590,6 +572,34 @@
         '</div>';
     }
     h += '</section>';
+
+    /* ================= 이용약관 · 사용방법 아코디언 (v391: 맨 아래로 이동) ================= */
+    if (sel) {
+      var accsMore = [
+        ['terms', '이용약관', [
+          '예약은 신청 후 사장님이 승낙하면 확정돼요 · 결제는 매장에서 현장 결제예요',
+          '정원이 찬 시간은 승낙되지 않을 수 있고, 다른 시간을 제안받을 수 있어요',
+          '예약 취소는 1:1 예약 대화방이나 내 예약에서 할 수 있어요'
+        ]],
+        ['how', '사용방법', [
+          '1. 날짜와 옵션을 고르고 [바로 예약]을 눌러 주세요',
+          '2. 내 디지털 명함과 예약 요청 카드가 사장님께 자동으로 전달돼요',
+          '3. 확정 카드가 오면 방문할 때 현지어 주소와 지도, 택시 버튼을 써요'
+        ]]
+      ];
+      h += '<section class="v386Sec v391TermsSec" id="v386SecTerms" data-v386-sec="terms">';
+      h += '<div class="v386Acc" id="v386AccMore">';
+      for (var a2 = 0; a2 < accsMore.length; a2++) {
+        var open2 = !!(S.acc && S.acc[accsMore[a2][0]]);
+        h += '<div class="v386AccItem' + (open2 ? ' open' : '') + '" data-acc="' + accsMore[a2][0] + '">';
+        h += '<button type="button" class="v386AccHead" data-v381-bk="accToggle" data-acc="' + accsMore[a2][0] + '" aria-expanded="' + (open2 ? 'true' : 'false') + '"><span>' + accsMore[a2][1] + '</span><i aria-hidden="true">' + (open2 ? '⌃' : '⌄') + '</i></button>';
+        h += '<div class="v386AccBody"' + (open2 ? '' : ' hidden') + '>';
+        var lines2 = accsMore[a2][2].filter(function (x) { return !!x; });
+        for (var l2 = 0; l2 < lines2.length; l2++) h += '<div class="v386AccLine">' + esc(lines2[l2]) + '</div>';
+        h += '</div></div>';
+      }
+      h += '</div></section>';
+    }
 
     h += '</div>'; /* /v386Detail */
 
@@ -868,8 +878,15 @@
         /* v388 60번: 상세 슬라이더 자동 넘김 · Ken Burns · 점 · 진행 바 */
         '.v388HeroTrack{position:relative}' +
         '.v388Ken{transform-origin:50% 50%;will-change:transform}' +
-        '.v388Slide.on .v388Ken{animation:v388Ken 4.2s linear both}' +
-        '@keyframes v388Ken{0%{transform:scale(1)}100%{transform:scale(1.09)}}' +
+        /* v391: 사진 크로스페이드(1.05초) · 슬라이드마다 줌인/줌아웃 교대(4.2초 linear) */
+        '.v391HeroTrack{display:block;position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;scroll-snap-type:none}' +
+        '.v391HeroTrack .v386HeroSlide{position:absolute;inset:0;flex:none;width:100%;height:100%;aspect-ratio:auto;opacity:0;z-index:1;transition:opacity 1.05s ease;pointer-events:none}' +
+        '.v391HeroTrack .v386HeroSlide.on{opacity:1;z-index:2}' +
+        '.v391HeroTrack .v391ZoomIn .v388Ken{animation:v391KenIn 4.2s linear both}' +
+        '.v391HeroTrack .v391ZoomOut .v388Ken{animation:v391KenOut 4.2s linear both}' +
+        '@keyframes v391KenIn{0%{transform:scale(1)}100%{transform:scale(1.08)}}' +
+        '@keyframes v391KenOut{0%{transform:scale(1.08)}100%{transform:scale(1)}}' +
+        '.v386GalBadge,.v388HeroDots,.v388HeroProg{display:none!important}' +
         '.v388HeroVid{width:100%;height:100%;object-fit:cover;display:block;background:#000}' +
         '.v388HeroDots{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:flex;gap:5px;padding:4px 7px;border-radius:999px;background:rgba(17,19,24,.36);align-items:center}' +
         '.v388HeroDot{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}' +

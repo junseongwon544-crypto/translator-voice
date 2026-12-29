@@ -2089,9 +2089,12 @@
     try {
       var sc2 = sc || el('v381BkPhotos'); if (!sc2) return;
       var track = qs('#v386HeroTrack', sc2); if (!track) return;
-      var w = sc2.clientWidth || 1;
-      var idx = Math.round(track.scrollLeft / w);
-      var n = qsa('.v386HeroSlide', track).length || 1;
+      /* v391: 크로스페이드 슬라이더 — 가로 스크롤 대신 지금 .on 인 슬라이드를 현재 사진으로 읽는다 */
+      var slides = qsa('.v386HeroSlide', track);
+      var n = slides.length || 1;
+      var idx = 0;
+      for (var hi = 0; hi < slides.length; hi++) { if (slides[hi].classList && slides[hi].classList.contains('on')) { idx = hi; break; } }
+      if (!slides.length || !slides[idx] || !slides[idx].classList.contains('on')) idx = Number(sc2.getAttribute('data-v388-idx')) || 0;
       idx = Math.max(0, Math.min(n - 1, idx));
       var S = activeUState(); S.photoIdx = idx;
       var badge = el('v386GalBadge'); if (badge) badge.textContent = '갤러리 ' + (idx + 1) + '/' + n;
