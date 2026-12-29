@@ -845,3 +845,36 @@
     }
   }catch(e){}
 })();
+
+/* ==== v396-loader — index.html 스크립트 줄을 늘리지 않고 v396 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v396-ux.js : 공통 UI(글씨 크기 3단계 · 카테고리 탭 스크롤 · 플로팅 2버튼 · 지점 칩/배지 · 4단 폼/면책 · 사진 썸네일 CSS) */
+(function v396Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v396-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v396-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
+
+/* ==== v397-loader — index.html 스크립트 줄을 늘리지 않고 v397 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v397-ux.js : 85번 할인가 CSS · 89번 [지도 검색](OSM Nominatim 무료 시트 + 구글 지도 열기) · 90번 오너 시트 위 "저장되었습니다" 토스트
+                   · 92번 [가게명 ▾] 드롭다운/직원|사장/PIN 잠금 · 82번 hero 효과 12종 CSS · 설정 개인정보처리방침/회원 탈퇴 */
+(function v397Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v397-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v397-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

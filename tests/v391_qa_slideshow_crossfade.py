@@ -46,17 +46,17 @@ GRADLE_TXT = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='
 # ============================================================
 print('\n[⓪ 버전 1.0.191 / 391 · 미러 · esprima · 공지 · links.html · 정적]')
 # ============================================================
-check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" · useLegacyPackaging = false (v395 기준 갱신)',
-      re.search(r'versionCode\s*=\s*395\b', GRADLE_TXT) is not None and 'versionName = "1.0.195"' in GRADLE_TXT
+check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" · useLegacyPackaging = false (v397 기준 갱신)',
+      re.search(r'versionCode\s*=\s*397\b', GRADLE_TXT) is not None and 'versionName = "1.0.197"' in GRADLE_TXT
       and 'useLegacyPackaging = false' in GRADLE_TXT)
 idx_bytes = os.path.getsize(INDEX)
 check('⓪-2 index.html 버전 — 1.0.195 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.192 0 · 용량 ≤ 4,300,000 B (%d B) · v391 인라인 코드 없음' % idx_bytes,
-      html.count('June bee Version 1.0.195') == 2 and "var V265_VERSION = '1.0.' + '195', V265_VERSION_CODE = 395;" in html
-      and "if(!ver) ver = '1.0.' + '195';" in html and '1.0.192' not in html and idx_bytes <= 4300000
+      html.count('June bee Version 1.0.197') == 2 and "var V265_VERSION = '1.0.' + '197', V265_VERSION_CODE = 397;" in html
+      and "if(!ver) ver = '1.0.' + '197';" in html and '1.0.192' not in html and idx_bytes <= 4300000
       and 'v391HeroTrack' not in html and 'v391KenIn' not in html)
-check('⓪-3 v160 appVersion 1.0.195 (7개) · v349 verFallback 1.0.195 (7개) · v342 오류보고 1.0.195/395 (v395 기준 갱신)',
-      V160.count('June bee Version 1.0.195') == 7 and V349.count('June bee Version 1.0.195') == 7
-      and "var VERSION = '1.0.195', VERSION_CODE = 395;" in V342)
+check('⓪-3 v160 appVersion 1.0.195 (7개) · v349 verFallback 1.0.195 (7개) · v342 오류보고 1.0.195/395 (v397 기준 갱신)',
+      V160.count('June bee Version 1.0.197') == 7 and V349.count('June bee Version 1.0.197') == 7
+      and "var VERSION = '1.0.197', VERSION_CODE = 397;" in V342)
 mism = []
 for f in ['index.html'] + ['modules/' + x for x in sorted(os.listdir(ASSETS + '/modules')) if x.endswith('.js')]:
     rp = os.path.join(ROOT, f); ap = os.path.join(ASSETS, f)
@@ -75,8 +75,8 @@ except Exception as e:
 
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", NOTICES, re.S)
 ok7 = True; det7 = []
-ttls = [('ko', 'June bee v395 업데이트'), ('en', 'June bee v395 Update'), ('ja', 'June bee v395 アップデート'),
-        ('zh', 'June bee v395 更新'), ('th', 'June bee v395 อัปเดต'), ('vi', 'June bee v395 cập nhật'), ('es', 'June bee v395 actualización')]
+ttls = [('ko', 'June bee v397 업데이트'), ('en', 'June bee v397 Update'), ('ja', 'June bee v397 アップデート'),
+        ('zh', 'June bee v397 更新'), ('th', 'June bee v397 อัปเดต'), ('vi', 'June bee v397 cập nhật'), ('es', 'June bee v397 actualización')]
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
     if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'):
@@ -86,9 +86,9 @@ for lg, ttl in ttls:
     if EMOJI.search(head): ok7 = False; det7.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok7 = False; det7.append(lg + ':hangul')
     if lg != 'ko' and HANGUL.search(body_first): ok7 = False; det7.append(lg + ':body-hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v394'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v396'):
         ok7 = False; det7.append(lg + ':2nd')
-check('⓪-6 notices.js 최상단 v395 공지 7개 국어 · 이모지 0 · 비한국어 한글 0(제목·본문) · 바로 아래 v394 카드 (v395 기준 갱신)', ok7, det7)
+check('⓪-6 notices.js 최상단 v397 공지 7개 국어 · 이모지 0 · 비한국어 한글 0(제목·본문) · 바로 아래 v396 카드 (v397 기준 갱신)', ok7, det7)
 mko = re.search(r"(?<![\w])ko:'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
 nb_all = mko.group(1) if mko else ''
 _m392 = re.search(r'June bee v392.*?(?=<div class="ncard">|$)', nb_all, re.S) if nb_all else None
@@ -342,7 +342,7 @@ with sync_playwright() as p:
         secs: Array.from(document.getElementById('v386Detail').querySelectorAll('section.v386Sec')).map(x=>x.id) }); }""")
     check('②-4 [이용약관] 토글 → 열림(S.acc.terms=true · body 표시 · aria-expanded=true · open 클래스) · 다른 항목은 그대로 닫힘 · 맨 아래 위치 유지',
           t1['acc'].get('terms') is True and t1['hidden'] is False and t1['exp'] == 'true' and t1['openCls']
-          and '예약은 신청 후' in t1['text'] and t1['howHidden'] is True and t1['preHidden'] is True
+          and '취소 규정' in t1['text'] and '예약은 신청 후' not in t1['text'] and t1['howHidden'] is True and t1['preHidden'] is True
           and t1['secs'] == ['v386SecOptions', 'v386SecIntro', 'v386SecGuide', 'v386SecTerms'], t1)
     ev(pg, "() => { document.querySelector('#v386AccMore .v386AccHead[data-acc=\"terms\"]').click(); }"); pg.wait_for_timeout(450)
     t2 = J(pg, r"""() => { const it = document.querySelector('#v386AccMore .v386AccItem[data-acc="terms"]'); return JSON.stringify({ terms: jb381.book.state().acc.terms, hidden: it.querySelector('.v386AccBody').hidden, exp: it.querySelector('.v386AccHead').getAttribute('aria-expanded') }); }""")
@@ -350,7 +350,7 @@ with sync_playwright() as p:
     ev(pg, "() => { document.querySelector('#v386AccMore .v386AccHead[data-acc=\"how\"]').click(); }"); pg.wait_for_timeout(450)
     h1 = J(pg, r"""() => { const it = document.querySelector('#v386AccMore .v386AccItem[data-acc="how"]'); const b = it.querySelector('.v386AccBody');
       return JSON.stringify({ how: jb381.book.state().acc.how, hidden: b.hidden, text: b.innerText, termsHidden: document.querySelector('#v386AccMore .v386AccItem[data-acc="terms"] .v386AccBody').hidden }); }""")
-    check('②-6 [사용방법] 토글 → 열림(S.acc.how=true · 단계 안내 표시) · 이용약관은 닫힌 상태 유지', h1['how'] is True and h1['hidden'] is False and '날짜와 옵션을 고르고' in h1['text'] and h1['termsHidden'] is True, h1)
+    check('②-6 [사용방법] 토글 → 열림(S.acc.how=true · 운영시간·주소 자동 안내 표시 · v396 빈 칸 숨김) · 이용약관은 닫힌 상태 유지', h1['how'] is True and h1['hidden'] is False and '운영시간' in h1['text'] and '날짜와 옵션을 고르고' not in h1['text'] and h1['termsHidden'] is True, h1)
     ev(pg, "() => { document.querySelector('#v386SecOptions .v386AccHead[data-acc=\"pre\"]').click(); }"); pg.wait_for_timeout(450)
     pr = J(pg, r"""() => { const it = document.querySelector('#v386SecOptions .v386AccItem[data-acc="pre"]'); const b = it.querySelector('.v386AccBody');
       return JSON.stringify({ pre: jb381.book.state().acc.pre, hidden: b.hidden, text: b.innerText, inOpt: it.closest('#v386SecOptions') ? true : false, secs: Array.from(document.getElementById('v386Detail').querySelectorAll('section.v386Sec')).map(x=>x.id) }); }""")

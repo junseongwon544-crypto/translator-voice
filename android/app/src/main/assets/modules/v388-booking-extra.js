@@ -51,9 +51,18 @@
     } catch (e0) { }
     return false;
   }
+  /* v397 82번: hero 전환 효과 12종 · 속도 3종(slow 1.5x · normal 1x · fast 0.62x) */
+  var FX_RAND = ['fade_zoom', 'fade', 'slide_x', 'slide_y', 'zoom_cut', 'pan_kb', 'card_stack', 'blur_fade', 'wipe', 'flip'];
   function heroMs() {
-    try { if (window.jb386Booking && Number(window.jb386Booking.V388_ADVANCE_MS) > 0) return Number(window.jb386Booking.V388_ADVANCE_MS); } catch (e) { }
-    return HERO_MS;
+    var base = HERO_MS;
+    try { if (window.jb386Booking && Number(window.jb386Booking.V388_ADVANCE_MS) > 0) base = Number(window.jb386Booking.V388_ADVANCE_MS); } catch (e) { }
+    var spd = ''; try { spd = HS.hero ? String(HS.hero.getAttribute('data-spd') || '') : ''; } catch (eS) { }
+    var mul = (spd === 'slow') ? 1.5 : (spd === 'fast' ? 0.62 : 1);
+    return Math.round(base * mul);
+  }
+  function fxBaseOf(hero) {
+    var fx = ''; try { fx = String(hero.getAttribute('data-fx-base') || hero.getAttribute('data-fx') || 'fade_zoom'); } catch (e0) { }
+    return fx || 'fade_zoom';
   }
   function clearHeroTimer() { if (HS.timer) { try { clearTimeout(HS.timer); } catch (e) { } HS.timer = 0; } }
   function armHero() {
@@ -81,10 +90,13 @@
     if (!HS.slides || !HS.slides.length) return;
     i = ((i % HS.n) + HS.n) % HS.n;
     HS.idx = i;
+    /* v397 82번: data-fx 효과 적용 — random 이면 전환마다 10종 중 무작위 · zoom 은 fade_zoom/pan_kb 에서만 */
+    var fxNow = ''; try { if (HS.hero) { var fxb = fxBaseOf(HS.hero); fxNow = (fxb === 'random') ? FX_RAND[Math.floor(Math.random() * FX_RAND.length)] : fxb; HS.hero.setAttribute('data-fx', fxNow); HS.hero.setAttribute('data-fx-active', fxNow); } } catch (eFx) { }
+    var zoomOk = (fxNow === 'fade_zoom' || fxNow === 'pan_kb' || fxNow === '');
     for (var k = 0; k < HS.slides.length; k++) {
       var sl = HS.slides[k]; var on = (k === i);
       try { sl.classList.toggle('on', on); } catch (e0) { }
-      if (on) applyZoom(sl, k, true);
+      if (on) { if (zoomOk) applyZoom(sl, k, true); else { try { sl.classList.remove('v391ZoomIn'); sl.classList.remove('v391ZoomOut'); } catch (eZ0) { } } }
       var v = sl.querySelector('video');
       if (v) { try { if (on) { v.muted = true; v.play(); } else { v.pause(); } } catch (e1) { } }
     }
@@ -324,7 +336,7 @@
       window.jb388Extra = {
         version: VERSION, HERO_MS: HERO_MS, AD_MS: AD_MS,
         advanceHero: advanceHero, goHero: goHero, adNext: adNext, adOpenCta: adOpenCta, openUrl: openUrl,
-        heroState: function () { return HS; }, paintAd: paintAd, tick: tick,
+        heroState: function () { return HS; }, paintAd: paintAd, tick: tick, fxBaseOf: fxBaseOf, FX_RAND: FX_RAND,
         heroPause: heroPause, heroResumeSoon: heroResumeSoon, editingPausedNow: editingPausedNow
       };
     }
