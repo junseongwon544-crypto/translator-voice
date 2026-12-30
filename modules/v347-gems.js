@@ -914,6 +914,23 @@
   }catch(e){}
 })();
 
+/* ==== v402-loader — index.html 스크립트 줄을 늘리지 않고 v402 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v402-tablet-desktop.js : 태블릿/PC 하단 작업 표시줄 · 창 3버튼(—/□·❐/✕) 통일 · 모서리 드래그 리사이즈
+                              · bringToFront(z-index) · v400 겹침 보정(AI 렌즈 배너 · 예약 현황 알약 · 가게 칩) */
+(function v402Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v402-tablet-desktop.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v402-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
+
 /* ==== v400-loader — index.html 스크립트 줄을 늘리지 않고 v400 모듈을 불러온다 (async=false 로 순서 보장) ====
    · v400-owner-pip.js : 105번 오너·직원 전용 HoneyWay + 예약 대화방 분리 윈도우 창(작게/중간/전체화면 · 알약 최소화/복원)
                           · PIN 통과 시 오너 모드 기본 ON(일반 모드로 언제든 OFF) */
