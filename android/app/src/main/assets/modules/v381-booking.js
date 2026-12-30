@@ -1125,6 +1125,8 @@
       /* v397 82번: hero 슬라이드쇼 전환 효과 12종 + 속도 */
       heroEffect: normHeroFx((s.heroEffect != null && s.heroEffect !== '') ? s.heroEffect : lc.heroEffect),
       heroSpeed: normHeroSpeed((s.heroSpeed != null && s.heroSpeed !== '') ? s.heroSpeed : lc.heroSpeed),
+      heroEffectV2: normHeroFxV2(s.heroEffectV2 != null && s.heroEffectV2 !== '' ? s.heroEffectV2 : (lc.heroEffectV2 != null && lc.heroEffectV2 !== '' ? lc.heroEffectV2 : ((s.heroEffect != null && s.heroEffect !== '') ? s.heroEffect : lc.heroEffect))),
+      heroMood: normHeroMood(s.heroMood != null && s.heroMood !== '' ? s.heroMood : lc.heroMood),
       /* v398 94번: 하루 종일 · 시간/인원 제한 없음 (가게 전체) */
       allDayUnlimited: (s.allDayUnlimited === true || s.allDayUnlimited === 'true'),
       /* v399 103번-4: 반려 메타 — GET /owner/shops status === 'rejected' 배너·사유 표시 */
@@ -1138,8 +1140,17 @@
   /* v397 82번: hero 전환 효과 12종 · 속도 3종 정규화 */
   var HERO_FX = ['fade_zoom', 'fade', 'slide_x', 'slide_y', 'zoom_cut', 'pan_kb', 'card_stack', 'blur_fade', 'wipe', 'flip', 'random', 'none'];
   var HERO_SPD = ['slow', 'normal', 'fast'];
+  /* v408: 전환 효과 확장 5종(커튼 분할 · 원형 아이리스 · 대각선 와이프 · 회전 줌 · 수직 슬라이드) + 밝기·분위기 9종.
+     워커 v91 은 heroEffect 로 기존 12종만 허용하므로 서버 heroEffect 에는 호환값(fade_zoom)을 보내고,
+     확장 효과는 heroEffectV2 · 분위기는 heroMood 로 폼·로컬에 보관한다. */
+  var HERO_FX_EXT = ['curtain', 'iris', 'diag_wipe', 'rot_zoom', 'vslide'];
+  var HERO_FX_V2 = HERO_FX.concat(HERO_FX_EXT);
+  var HERO_MOOD = ['default', 'bright', 'flash', 'blackfade', 'glow', 'warm', 'cool', 'dark', 'mono'];
   function normHeroFx(v) { v = String(v == null ? '' : v); return HERO_FX.indexOf(v) >= 0 ? v : 'fade_zoom'; }
   function normHeroSpeed(v) { v = String(v == null ? '' : v); return HERO_SPD.indexOf(v) >= 0 ? v : 'normal'; }
+  function normHeroMood(v) { v = String(v == null ? '' : v); return HERO_MOOD.indexOf(v) >= 0 ? v : 'default'; }
+  function extBaseFx(v) { v = String(v == null ? '' : v); return HERO_FX.indexOf(v) >= 0 ? v : 'fade_zoom'; }
+  function normHeroFxV2(v) { v = String(v == null ? '' : v); return HERO_FX_V2.indexOf(v) >= 0 ? v : 'fade_zoom'; }
   function closedDatesOf(obj) {
     var a = obj && obj.closedDates;
     if (!Array.isArray(a)) return [];
@@ -1825,13 +1836,18 @@
     h += '<div class="v381PhotoGrid" id="v381PhotoGrid">' + ownerPhotoGridHtml() + '</div>';
     /* v397 82번: hero 슬라이드쇼 전환 효과 12종 + 속도 3종 */
     var hFx = normHeroFx(f.heroEffect), hSpd = normHeroSpeed(f.heroSpeed);
-    var FX_LAB = [['fade_zoom', '페이드 + 줌'], ['fade', '페이드'], ['slide_x', '가로 슬라이드'], ['slide_y', '세로 슬라이드'], ['zoom_cut', '줌 컷'], ['pan_kb', '패닝'], ['card_stack', '카드 스택'], ['blur_fade', '블러 페이드'], ['wipe', '와이프'], ['flip', '플립'], ['random', '랜덤'], ['none', '효과 없음']];
+    /* v408: [전환 효과 ▾] | [속도 ▾] | [밝기·분위기 ▾] 3칸 조합 드롭다운 — 기존 12종 + 커튼 · 아이리스 · 대각선 와이프 · 회전 줌 · 수직 슬라이드 */
+    var hFxV2 = normHeroFxV2(f.heroEffectV2 || f.heroEffect), hMood = normHeroMood(f.heroMood);
+    var FX_LAB = [['fade_zoom', '페이드 + 줌'], ['fade', '페이드'], ['slide_x', '가로 슬라이드'], ['slide_y', '세로 슬라이드'], ['zoom_cut', '줌 컷'], ['pan_kb', '패닝'], ['card_stack', '카드 스택'], ['blur_fade', '블러 페이드'], ['wipe', '와이프'], ['flip', '플립'], ['curtain', '커튼 분할'], ['iris', '원형 아이리스'], ['diag_wipe', '대각선 와이프'], ['rot_zoom', '회전 줌'], ['vslide', '수직 슬라이드'], ['random', '랜덤'], ['none', '효과 없음']];
     var SPD_LAB = [['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게']];
-    h += '<div class="v381SecTtl"><b>사진 전환 효과</b><span>가게 상세 맨 위 사진 슬라이드쇼</span></div>';
-    h += '<div class="v397HeroSel" id="v397HeroSel"><div class="v381Row2"><label class="v381Fld"><span>전환 효과 (12종)</span><select id="v397HeroEffect">';
-    for (var fxi = 0; fxi < FX_LAB.length; fxi++) h += '<option value="' + FX_LAB[fxi][0] + '"' + (FX_LAB[fxi][0] === hFx ? ' selected' : '') + '>' + FX_LAB[fxi][1] + '</option>';
-    h += '</select></label><label class="v381Fld"><span>속도</span><select id="v397HeroSpeed">';
+    var MOOD_LAB = [['default', '기본'], ['bright', '화사하게'], ['flash', '화이트 플래시'], ['blackfade', '블랙 페이드'], ['glow', '은은한 글로우'], ['warm', '웜 톤'], ['cool', '쿨 시네마'], ['dark', '어둡게'], ['mono', '흑백']];
+    h += '<div class="v381SecTtl"><b>사진 전환 효과</b><span>가게 상세 맨 위 사진 슬라이드쇼 · 효과 · 속도 · 밝기 조합</span></div>';
+    h += '<div class="v397HeroSel" id="v397HeroSel"><div class="v381Row3 v408HeroRow"><label class="v381Fld"><span>전환 효과 ▾</span><select id="v397HeroEffect">';
+    for (var fxi = 0; fxi < FX_LAB.length; fxi++) h += '<option value="' + FX_LAB[fxi][0] + '"' + (FX_LAB[fxi][0] === hFxV2 ? ' selected' : '') + '>' + FX_LAB[fxi][1] + '</option>';
+    h += '</select></label><label class="v381Fld"><span>속도 ▾</span><select id="v397HeroSpeed">';
     for (var spi = 0; spi < SPD_LAB.length; spi++) h += '<option value="' + SPD_LAB[spi][0] + '"' + (SPD_LAB[spi][0] === hSpd ? ' selected' : '') + '>' + SPD_LAB[spi][1] + '</option>';
+    h += '</select></label><label class="v381Fld"><span>밝기·분위기 ▾</span><select id="v397HeroMood">';
+    for (var mdi = 0; mdi < MOOD_LAB.length; mdi++) h += '<option value="' + MOOD_LAB[mdi][0] + '"' + (MOOD_LAB[mdi][0] === hMood ? ' selected' : '') + '>' + MOOD_LAB[mdi][1] + '</option>';
     h += '</select></label></div></div>';
     /* v397 82#8: 짧은 영상·GIF 직접 업로드 버튼과 5줄 안내 삭제 — [홍보 영상 링크 붙이기] 1개만 유지 */
     h += '<div class="v381SecTtl"><b>가게 홍보 영상</b><span>유튜브 · 쇼츠 · 인스타 릴스 링크</span></div>';
@@ -1938,7 +1954,7 @@
     h += '<label class="v381Fld"><span>바우처 종류</span><input id="v396HowVoucher" maxlength="500" value="' + esc(ci0.howto.voucher) + '" placeholder="예: 모바일 바우처 · QR 제시"></label>';
     h += '<label class="v381Fld"><span>미팅 정보</span><input id="v396HowMeeting" maxlength="500" value="' + esc(ci0.howto.meeting) + '" placeholder="예: 1층 로비에서 10분 전 집결"></label>';
     h += '</div>';
-    h += '<button type="button" class="v381BtnPri" id="v381OBBasicSave" data-v381-act="ownerBasicSave">가게 정보 저장</button>';
+    h += '<button type="button" class="v381BtnPri" id="v381OBBasicSave" data-v381-act="ownerBasicSave">정보 저장 · 다음 단계</button>';
     return h;
   }
   function val(id) { var e = el(id); return e ? String(e.value || '') : null; }
@@ -1964,8 +1980,9 @@
       var hrs = val('v381OBHours'); if (hrs !== null) f.hours = hrs;
       /* v394: 취소 규정 · PREMIUM 할인권 ON/OFF·할인율 · 현지 시간대(tz) */
       var chEl = el('v381OBCancelHours'); if (chEl && Number(f.cancelCutoffHours) > 0) { var chv = Math.floor(Number(chEl.value) || 0); if (chv >= 1 && chv <= 720) f.cancelCutoffHours = chv; }
-      var hfxEl = el('v397HeroEffect'); if (hfxEl) f.heroEffect = normHeroFx(hfxEl.value);
+      var hfxEl = el('v397HeroEffect'); if (hfxEl) { f.heroEffectV2 = normHeroFxV2(hfxEl.value); f.heroEffect = normHeroFx(extBaseFx(f.heroEffectV2)); }
       var hspEl = el('v397HeroSpeed'); if (hspEl) f.heroSpeed = normHeroSpeed(hspEl.value);
+      var hmEl = el('v397HeroMood'); if (hmEl) f.heroMood = normHeroMood(hmEl.value);
       var peEl = el('v381OBPromoEnabled'); if (peEl) f.promoBenefitEnabled = !!peEl.checked;
       var psEl = el('v381OBPromoPct');
       if (psEl) {
@@ -2057,8 +2074,9 @@
       preCheck: { requirements: v396Str(ciB.precheck.requirements, 500), additionalInfo: v396Str(ciB.precheck.extra, 500), restrictions: v396Str(ciB.precheck.rules, 500), itemsToBring: v396Str(ciB.precheck.prepare, 500), accessibility: v396Str(ciB.precheck.access, 500) },
       termsInfo: { confirmGuide: v396Str(ciB.terms.confirm, 500), cancelRefundGuide: v396Str(ciB.terms.refund, 500) },
       howToUse: { validity: v396Str(ciB.howto.validity, 500), hours: v396Str(ciB.howto.hoursExtra, 500), voucherType: v396Str(ciB.howto.voucher, 500), meetingInfo: v396Str(ciB.howto.meeting, 500) },
-      /* v397 82번: hero 전환 효과 · 속도 */
-      heroEffect: normHeroFx(f.heroEffect), heroSpeed: normHeroSpeed(f.heroSpeed),
+      /* v397 82번: hero 전환 효과 · 속도 (v408: 확장 효과는 서버 호환 heroEffect=호환값 + heroEffectV2 · heroMood) */
+      heroEffect: normHeroFx(extBaseFx(f.heroEffectV2 || f.heroEffect)), heroSpeed: normHeroSpeed(f.heroSpeed),
+      heroEffectV2: normHeroFxV2(f.heroEffectV2 || f.heroEffect), heroMood: normHeroMood(f.heroMood),
       /* v398 94번: 하루 종일 · 시간/인원 제한 없음 */
       allDayUnlimited: (f.allDayUnlimited === true)
     };
@@ -2148,6 +2166,8 @@
           if (shopR.howToUse == null) shopR.howToUse = { validity: ciKeep.howto.validity, hours: ciKeep.howto.hoursExtra, voucherType: ciKeep.howto.voucher, meetingInfo: ciKeep.howto.meeting };
           if (shopR.heroEffect == null || HERO_FX.indexOf(String(shopR.heroEffect)) < 0) shopR.heroEffect = normHeroFx(O.form.heroEffect);
           if (shopR.heroSpeed == null || HERO_SPD.indexOf(String(shopR.heroSpeed)) < 0) shopR.heroSpeed = normHeroSpeed(O.form.heroSpeed);
+          if (shopR.heroEffectV2 == null || HERO_FX_V2.indexOf(String(shopR.heroEffectV2)) < 0) shopR.heroEffectV2 = normHeroFxV2(O.form.heroEffectV2 || O.form.heroEffect);
+          if (shopR.heroMood == null) shopR.heroMood = normHeroMood(O.form.heroMood);
           /* v398 94번: 서버가 새 필드를 비워 돌려줘도 하루 종일 설정 유지 */
           if (shopR.allDayUnlimited == null) shopR.allDayUnlimited = (O.form.allDayUnlimited === true);
           if (shopR.shopId == null) shopR.shopId = O.form.shopId || '';
@@ -2525,7 +2545,7 @@
       h += '<button type="button" class="v381BtnSm" id="v381ItemAddBtn" data-v381-act="ownerItemAdd">＋ 품목 추가</button>';
       h += '</div>';
     }
-    h += '<div class="v381Row2" style="margin-top:8px"><button type="button" class="v381BtnSm" id="v381RecFillBtn" data-v381-act="ownerRecFill">추천 섹션 1탭 채우기</button><button type="button" class="v381BtnPri" id="v381OSecSave" data-v381-act="ownerSectionsSave">섹션 · 품목 저장</button></div>';
+    h += '<div class="v381Row2" style="margin-top:8px"><button type="button" class="v381BtnSm" id="v381RecFillBtn" data-v381-act="ownerRecFill">추천 섹션 1탭 채우기</button><button type="button" class="v381BtnPri" id="v381OSecSave" data-v381-act="ownerSectionsSave">저장 · 다음 단계</button></div>';
     return h;
   }
   function ownerRecFill() {
@@ -2656,7 +2676,7 @@
       h += '<div class="v394BreakHead"><b>브레이크 타임</b><span>선택 · 자동 생성할 때 이 구간은 시간대를 만들지 않아요</span></div>';
       h += '<div class="v394BreakIn"><input type="time" id="v394BreakStart" value="' + esc(O.form.breakStart || '') + '" aria-label="브레이크 타임 시작"><em>~</em><input type="time" id="v394BreakEnd" value="' + esc(O.form.breakEnd || '') + '" aria-label="브레이크 타임 끝"><label class="v394AutoCapIn">정원 <input type="number" id="v394AutoCap" min="1" max="100" value="' + esc(String(O.form._autoCap || 2)) + '"></label></div>';
       h += '<div class="v394BreakBtns"><button type="button" class="v381BtnSm" id="v381OwnerAddSlot" data-v381-act="ownerSlotAdd">＋ 시간대 추가</button><button type="button" class="v381BtnSm v394AutoBtn" id="v394AutoGenBtn" data-v381-act="ownerSlotAuto">브레이크 제외 · 10~19시 자동 생성</button></div></div>';
-      h += '<div class="v381Row3 v394SaveRow"><button type="button" class="v381BtnSm" data-v381-act="ownerSlotFill">10~19시 1시간 간격 채우기</button><button type="button" class="v381BtnPri sm" id="v381OwnerSave" data-v381-act="ownerSave">시간표 저장</button></div>';
+      h += '<div class="v381Row3 v394SaveRow"><button type="button" class="v381BtnSm" data-v381-act="ownerSlotFill">10~19시 1시간 간격 채우기</button><button type="button" class="v381BtnPri sm" id="v381OwnerSave" data-v381-act="ownerSave">저장 · 미리 보기</button></div>';
     }
     return h;
   }
@@ -3800,11 +3820,27 @@
       }
     } catch (e0) { done = false; }
     if (!done) { toast('BeeChat 연결을 열 수 없어요'); return; }
-    /* 문의하기 1:1 방에도 유저 디지털 명함을 자동으로 붙여 보낸다 */
+    /* 문의하기 1:1 방에도 첫 인사 문구 + 유저 디지털 명함을 함께 보낸다 (v408) — 인사 먼저, 0.65초 뒤 명함 카드 */
     setTimeout(function () {
+      var sentGreet = false;
       try {
-        if (window.jb373Card && typeof window.jb373Card.sendMyCardToRoom === 'function') window.jb373Card.sendMyCardToRoom();
-      } catch (e1) { }
+        var gTxt = '';
+        try { if (window.jb408Ux && typeof window.jb408Ux.inquiryGreeting === 'function') gTxt = String(window.jb408Ux.inquiryGreeting(s) || ''); } catch (eG0) { }
+        if (gTxt) {
+          var inpG = el('ch3Input');
+          if (inpG) {
+            inpG.value = gTxt;
+            try { inpG.dispatchEvent(new Event('input', { bubbles: true })); } catch (eG1) { }
+            var sbG = qs('#ch3App .ch3-send');
+            if (sbG) { sbG.click(); sentGreet = true; }
+          }
+        }
+      } catch (eG2) { }
+      setTimeout(function () {
+        try {
+          if (window.jb373Card && typeof window.jb373Card.sendMyCardToRoom === 'function') window.jb373Card.sendMyCardToRoom();
+        } catch (e1) { }
+      }, sentGreet ? 650 : 0);
     }, 900);
     b385Haptic(15);
   }
@@ -5793,7 +5829,7 @@
     promo: { open: openPromo, list: promoList, validate: promoValidate, add: promoAdd, hasContactInfo: contactScore, warnOpen: openPromoWarn, formOpen: openPromoForm, load: promoLoad, detailOpen: openPromoDetail, setStatus: promoSetStatus, del: promoDeleteConfirm, state: function () { return PR; } },
     promoOps: { pause: ownerSetStatus, delConfirm: ownerDelConfirm, delAsk: openOwnerDelConfirm },
     card: { mine: myUserCard },
-    util: { ymd: ymd, todayStr: todayStr, discSnap: discSnap, discAppliedOf: discAppliedOf, origTotalOf: origTotalOf, discPriceHtml: discPriceHtml, discUnitHtml: discUnitHtml, discPriceText: discPriceText, itemHasDiscount: itemHasDiscount, itemSalePrice: itemSalePrice, HERO_FX: HERO_FX, HERO_SPD: HERO_SPD, normHeroFx: normHeroFx, normHeroSpeed: normHeroSpeed, contactFieldLabel: contactFieldLabel, isStaffLocked: isStaffLocked, fetchShopCoverFor: fetchShopCoverFor, shopCoverOfId: shopCoverOfId, catLabelOf: catLabelOf, catOptions: catOptions, addDaysStr: addDaysStr, validDate: validDate, validTime: validTime, addMinutes: addMinutes, krwApprox: krwApprox, taxiUrlGrab: taxiUrlGrab, taxiUrlBolt: taxiUrlBolt, googleMapUrl: googleMapUrl, googleMapDirUrl: googleMapDirUrl, mapCoordsOf: mapCoordsOf, distanceKm: distanceKm, taxiOptionsFor: taxiOptionsFor, taxiLinksFor: taxiLinksFor, shopCountryOf: shopCountryOf, openTaxi: openTaxi, openTaxiSheet: openTaxiSheet, isClosedToday: isClosedToday, bizBadgeLabel: bizBadgeLabel, ownerSwitchShop: ownerSwitchShop, overlay: overlay, closeOverlay: closeOverlay, toast: toast, copyText: copyText, esc: esc, money: money, comma: comma, fmtSlotDate: fmtSlotDate, parseYmd: parseYmd, pad2: pad2, tzForCity: tzForCity, cancelRuleOf: cancelRuleOf, promoDiscountOf: promoDiscountOf, isPremium: isPremium, hiddenBookingMap: hiddenBookingMap, STATUS_LAB: STATUS_LAB },
+    util: { ymd: ymd, todayStr: todayStr, discSnap: discSnap, discAppliedOf: discAppliedOf, origTotalOf: origTotalOf, discPriceHtml: discPriceHtml, discUnitHtml: discUnitHtml, discPriceText: discPriceText, itemHasDiscount: itemHasDiscount, itemSalePrice: itemSalePrice, HERO_FX: HERO_FX, HERO_SPD: HERO_SPD, HERO_FX_V2: HERO_FX_V2, HERO_MOOD: HERO_MOOD, normHeroFx: normHeroFx, normHeroSpeed: normHeroSpeed, normHeroMood: normHeroMood, normHeroFxV2: normHeroFxV2, contactFieldLabel: contactFieldLabel, isStaffLocked: isStaffLocked, fetchShopCoverFor: fetchShopCoverFor, shopCoverOfId: shopCoverOfId, catLabelOf: catLabelOf, catOptions: catOptions, addDaysStr: addDaysStr, validDate: validDate, validTime: validTime, addMinutes: addMinutes, krwApprox: krwApprox, taxiUrlGrab: taxiUrlGrab, taxiUrlBolt: taxiUrlBolt, googleMapUrl: googleMapUrl, googleMapDirUrl: googleMapDirUrl, mapCoordsOf: mapCoordsOf, distanceKm: distanceKm, taxiOptionsFor: taxiOptionsFor, taxiLinksFor: taxiLinksFor, shopCountryOf: shopCountryOf, openTaxi: openTaxi, openTaxiSheet: openTaxiSheet, isClosedToday: isClosedToday, bizBadgeLabel: bizBadgeLabel, ownerSwitchShop: ownerSwitchShop, overlay: overlay, closeOverlay: closeOverlay, toast: toast, copyText: copyText, esc: esc, money: money, comma: comma, fmtSlotDate: fmtSlotDate, parseYmd: parseYmd, pad2: pad2, tzForCity: tzForCity, cancelRuleOf: cancelRuleOf, promoDiscountOf: promoDiscountOf, isPremium: isPremium, hiddenBookingMap: hiddenBookingMap, STATUS_LAB: STATUS_LAB },
     afterRender: afterRender381, tick: tick
   };
 

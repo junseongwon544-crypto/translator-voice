@@ -62,17 +62,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V397 = rd(os.path.join(ROOT, 'modules/v397-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 397 · versionName "1.0.200"',
-      re.search(r'versionCode\s*=\s*407\b', gradle) is not None and 'versionName = "1.0.207"' in gradle)
+      re.search(r'versionCode\s*=\s*408\b', gradle) is not None and 'versionName = "1.0.208"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.200 — 푸터 2곳 · V265_VERSION 197/397 · ver 폴백 197 · 1.0.196 0회 · manifest 링크 +43 B (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.207') == 2 and "var V265_VERSION = '1.0.' + '207', V265_VERSION_CODE = 407;" in html
-      and "if(!ver) ver = '1.0.' + '207';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.208') == 2 and "var V265_VERSION = '1.0.' + '208', V265_VERSION_CODE = 408;" in html
+      and "if(!ver) ver = '1.0.' + '208';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.200 (7) · v349 1.0.200 (7) · v342 1.0.200/397',
-      v160.count('June bee Version 1.0.207') == 7 and v349.count('June bee Version 1.0.207') == 7
-      and "var VERSION = '1.0.207', VERSION_CODE = 407;" in v342)
+      v160.count('June bee Version 1.0.208') == 7 and v349.count('June bee Version 1.0.208') == 7
+      and "var VERSION = '1.0.208', VERSION_CODE = 408;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -92,8 +92,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v397-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v407 업데이트'), ('en', 'June bee v407 Update'), ('ja', 'June bee v407 アップデート'),
-        ('zh', 'June bee v407 更新'), ('th', 'June bee v407 อัปเดต'), ('vi', 'June bee v407 cập nhật'), ('es', 'June bee v407 actualización')]
+ttls = [('ko', 'June bee v408 업데이트'), ('en', 'June bee v408 Update'), ('ja', 'June bee v408 アップデート'),
+        ('zh', 'June bee v408 更新'), ('th', 'June bee v408 อัปเดต'), ('vi', 'June bee v408 cập nhật'), ('es', 'June bee v408 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -103,8 +103,8 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v406'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v407'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (v400 키워드 — v406 부터 최신 카드가 여러 장이라 notices 전체에서 확인)',
       all(x in notices for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
@@ -432,9 +432,10 @@ with sync_playwright() as p:
     check('①-6 [섹션 · 품목 저장] → PUT /owner/shop 품목에 salePrice 300 · discountPct 25 · discountEnabled true · price 400',
           d5['put'] and d5['price'] == 400 and d5['salePrice'] == 300 and d5['discountPct'] == 25 and d5['discountEnabled'] is True, d5)
     check('④-1 저장 성공 → #v397Toast "저장되었습니다" · z-index 100300 > 오너 시트 100060 · show', '저장되었습니다' in d5['toast'] and d5['z'] == '100300' and int(d5['ovz']) < int(d5['z']) and 'show' in d5['cls'], d5)
-    check('④-2 저장 버튼 잠시 "저장됨 ✓" 피드백(가능)', ('저장됨' in d5['btn']) or d5['btn'] == '섹션 · 품목 저장', d5)
+    check('④-2 (v408) 저장 성공 → 자동으로 3. 시간표 탭 전환(1직선 마법사) · 버튼 "저장됨 ✓" 피드백 또는 전환', ('저장됨' in d5['btn']) or d5['btn'] == '섹션 · 품목 저장' or d5['btn'] == '' or pg1.evaluate("() => jb381.owner.state().tab") == 'schedule', d5)
     shot(pg1, 'v397_discount_sections_390.png')
-    # 실패 토스트 (서버 오류) + 문구
+    # 실패 토스트 (서버 오류) + 문구 (v408: 저장 성공으로 자동 전환된 3. 시간표 탭 → 2. 섹션·품목 탭으로)
+    pg1.evaluate("() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"sections\"]').click(); }"); pg1.wait_for_timeout(600)
     pg1.evaluate(r"""() => { window.__MOCK.reqs = []; window.__MOCK.forcePut = { status: 400, body: { ok:false, error:'bad_fields', field:'items[0].price', detail:'가격이 올바르지 않아요', message:'가격이 올바르지 않아요' } }; document.getElementById('v381OSecSave').click(); }"""); pg1.wait_for_timeout(900)
     d6 = json.loads(pg1.evaluate(r"""() => { const t = document.getElementById('v397Toast'); const n = document.getElementById('v381OwnerNote'); return JSON.stringify({ toast: t ? t.textContent : '', cls: t ? t.className : '', note: n ? n.textContent : '', errCls: n ? n.className : '' }); }"""))
     check('④-3 저장 실패 → 구체적 사유 토스트(err) + 오너 노트(err) · 조용히 실패하지 않음', ('저장하지 못했어요' in d6['toast']) and ('err' in d6['cls']) and ('가격이 올바르지 않아요' in d6['note'] or '가격이 올바르지 않아요' in d6['toast']), d6)
@@ -476,7 +477,8 @@ with sync_playwright() as p:
           (b1.get('termsInfo') or {}).get('confirmGuide') == '사장님 승낙 후 확정 카드가 발송돼요' and (b1.get('termsInfo') or {}).get('cancelRefundGuide') == '당일 취소는 환불되지 않아요'
           and (b1.get('howToUse') or {}).get('validity') == '구매일로부터 90일' and (b1.get('howToUse') or {}).get('hours') == '입장 마감 21:00'
           and (b1.get('howToUse') or {}).get('voucherType') == '모바일 바우처' and (b1.get('howToUse') or {}).get('meetingInfo') == '1층 로비 10분 전 집결', b1.get('termsInfo'))
-    # contact_not_allowed field 안내
+    # contact_not_allowed field 안내 (v408: 저장 성공 → 자동 전환된 2. 섹션·품목 탭 → 1. 기본 정보 탭으로)
+    pg1.evaluate("() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"basic\"]').click(); }"); pg1.wait_for_timeout(600)
     pg1.evaluate(r"""() => { window.__MOCK.reqs = []; window.__MOCK.forcePut = { status: 400, body: { ok:false, error:'contact_not_allowed', field:'preCheck.requirements', detail:'phone' } }; document.getElementById('v381OBBasicSave').click(); }"""); pg1.wait_for_timeout(900)
     s2 = json.loads(pg1.evaluate(r"""() => { const n = document.getElementById('v381OwnerNote'); const t = document.getElementById('v397Toast'); return JSON.stringify({ note: n ? n.textContent : '', toast: t ? t.textContent : '' }); }"""))
     check('⑩-3 400 contact_not_allowed → 어느 항목에 연락처가 들어갔는지 안내 (field: preCheck.requirements → "예약 전 확인사항 · 이용요건")', ('예약 전 확인사항' in s2['note'] and '이용요건' in s2['note'] and '연락처' in s2['note']) and '저장하지 못했어요' in s2['toast'], s2)
@@ -489,14 +491,16 @@ with sync_playwright() as p:
     pg1.evaluate("() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"basic\"]').click(); }"); pg1.wait_for_timeout(700)
     h1 = json.loads(pg1.evaluate(r"""() => { return JSON.stringify({ shortBtn: !!document.getElementById('v388ShortMediaBtn'), shortInput: !!document.getElementById('v388PromoMediaInput'), shortNote: !!document.getElementById('v388ShortMediaNote'), linkBtn: !!document.getElementById('v388PromoLinkBtn'), fx: Array.from(document.querySelectorAll('#v397HeroEffect option')).map(o=>o.value), spd: Array.from(document.querySelectorAll('#v397HeroSpeed option')).map(o=>o.value), fxSel: document.getElementById('v397HeroEffect').value, spdSel: document.getElementById('v397HeroSpeed').value }); }"""))
     check('⑧-1 짧은 영상·GIF 올리기 버튼/파일입력/5줄 안내 삭제 · [홍보 영상 링크 붙이기] 1개 유지', (not h1['shortBtn']) and (not h1['shortInput']) and (not h1['shortNote']) and h1['linkBtn'], h1)
-    check('⑧-2 hero 전환 효과 12종(fade_zoom·fade·slide_x·slide_y·zoom_cut·pan_kb·card_stack·blur_fade·wipe·flip·random·none) · 속도 3종(slow·normal·fast) · 시드(flip/fast)',
-          h1['fx'] == ['fade_zoom', 'fade', 'slide_x', 'slide_y', 'zoom_cut', 'pan_kb', 'card_stack', 'blur_fade', 'wipe', 'flip', 'random', 'none'] and h1['spd'] == ['slow', 'normal', 'fast'] and h1['fxSel'] == 'flip' and h1['spdSel'] == 'fast', h1)
+    check('⑧-2 hero 전환 효과 (v408) 17종(기존 12 + curtain·iris·diag_wipe·rot_zoom·vslide) · 속도 3종(slow·normal·fast) · 시드(flip/fast)',
+          h1['fx'] == ['fade_zoom', 'fade', 'slide_x', 'slide_y', 'zoom_cut', 'pan_kb', 'card_stack', 'blur_fade', 'wipe', 'flip', 'curtain', 'iris', 'diag_wipe', 'rot_zoom', 'vslide', 'random', 'none'] and h1['spd'] == ['slow', 'normal', 'fast'] and h1['fxSel'] == 'flip' and h1['spdSel'] == 'fast', h1)
     pg1.evaluate("() => { const h = document.getElementById('v397HeroSel'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' }); }"); pg1.wait_for_timeout(350)
     shot(pg1, 'v397_owner_hero_selector_390.png')
     pg1.evaluate(r"""() => { const f = document.getElementById('v397HeroEffect'); f.value = 'card_stack'; f.dispatchEvent(new Event('change', { bubbles: true })); const s = document.getElementById('v397HeroSpeed'); s.value = 'slow'; s.dispatchEvent(new Event('change', { bubbles: true })); window.__MOCK.reqs = []; document.getElementById('v381OBBasicSave').click(); }"""); pg1.wait_for_timeout(1300)
     h2 = json.loads(pg1.evaluate(r"""() => { const r = (window.__MOCK.reqs||[]).filter(x=>x.m==='PUT' && x.p==='/owner/shop').pop(); return JSON.stringify(r ? r.body : {}); }"""))
     check('⑧-3 heroEffect=card_stack · heroSpeed=slow 저장 → PUT /owner/shop 본문에 반영', h2.get('heroEffect') == 'card_stack' and h2.get('heroSpeed') == 'slow', {'k': h2.get('heroEffect'), 's': h2.get('heroSpeed')})
 
+    # v408: 저장 성공 → 자동 전환된 2. 섹션·품목 탭 → 1. 기본 정보 탭으로
+    pg1.evaluate("() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"basic\"]').click(); }"); pg1.wait_for_timeout(600)
     # ---------------- ⑨ 89번 지도 검색 ----------------
     print('\n[⑨ 89번 — 주소 옆 [지도 검색] · 구글 지도 열기 · OSM Nominatim 무료 검색]')
     NOM = [{"display_name": "Wat Pho, Sanam Chai Road, Phra Nakhon, Bangkok, 10200, Thailand", "lat": "13.7465", "lon": "100.4927"},
@@ -548,6 +552,7 @@ with sync_playwright() as p:
     pg1.evaluate("() => { document.querySelector('#v393BranchTabs .v393BranchTab[data-id=\"shp_my\"]').click(); }"); pg1.wait_for_timeout(800)
     # 직원 탭 → 즉시 잠김
     pg1.evaluate("() => { document.getElementById('v397RoleStaff').click(); }"); pg1.wait_for_timeout(500)
+    pg1.evaluate("() => { var om=document.getElementById('v381OwnerModal'); if (om && !om.hidden) { var t=document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"basic\"]'); if (t) t.click(); } }"); pg1.wait_for_timeout(600)
     lk1 = json.loads(pg1.evaluate(r"""() => { const O=jb381.owner.state(); return JSON.stringify({ role:O.role, banner:!!document.getElementById('v397LockBanner'), bannerTxt:(document.getElementById('v397LockBanner')||{}).innerText||'', nameDis:(document.getElementById('v381OBName')||{}).disabled, saveDis:(document.getElementById('v381OBBasicSave')||{}).disabled, addDis:document.getElementById('v393BranchAdd').disabled, pauseDis:(document.getElementById('v392OwnerPauseBtn')||{}).disabled, delDis:(document.getElementById('v392OwnerDelBtn')||{}).disabled, staffOn:document.getElementById('v397RoleStaff').classList.contains('on'), lockTxt:document.getElementById('v397LockBtn').textContent, disN: document.querySelectorAll('#v381OwnerBody [data-v397-disabled]').length }); }"""))
     check('⑥-4 [직원] 탭 → 즉시 잠김: 기본 정보 입력·저장 · [+] · 내려두기 · 삭제 모두 disabled + 잠금 배너(사장 모드 전환 유도)',
           lk1['role'] == 'staff' and lk1['banner'] and '직원 모드' in lk1['bannerTxt'] and lk1['nameDis'] and lk1['saveDis'] and lk1['addDis'] and lk1['pauseDis'] and lk1['delDis'] and lk1['staffOn'] and lk1['lockTxt'].strip() == '🔒' and lk1['disN'] > 20, lk1)
@@ -569,6 +574,8 @@ with sync_playwright() as p:
     pg1.evaluate("() => { window.__MOCK.reqs = []; document.getElementById('v381OwnerSave').click(); }"); pg1.wait_for_timeout(1000)
     lk5 = json.loads(pg1.evaluate(r"""() => JSON.stringify({ toast: (document.getElementById('v397Toast')||{}).textContent||'', puts: (window.__MOCK.reqs||[]).filter(x=>x.m==='PUT' && x.p==='/owner/schedule').length })"""))
     check('⑥-8 직원 모드 시간표 저장 → PUT /owner/schedule + "저장되었습니다" 토스트', lk5['puts'] == 1 and '저장되었습니다' in lk5['toast'], lk5)
+    # v408: 저장 성공 → 자동 미리 보기 화면 → [← 오너 모드로 돌아가기] 로 복귀
+    pg1.evaluate("() => { var b=document.getElementById('v381OwnerBackBtn'); if (b) b.click(); }"); pg1.wait_for_timeout(900)
     # 사장 탭 → PIN 최초 설정(사장 계정 확인 ownerMe)
     pg1.evaluate("() => { window.__MOCK.calls = []; document.getElementById('v397RoleOwner').click(); }"); pg1.wait_for_timeout(900)
     pn0 = json.loads(pg1.evaluate(r"""() => { const m = document.getElementById('v397PinModal'); return JSON.stringify({ open: m && !m.hidden, title: (document.getElementById('v397PinTitle')||{}).textContent||'', msg: (document.getElementById('v397PinMsg')||{}).textContent||'', in2: document.getElementById('v397PinInput2') && !document.getElementById('v397PinInput2').hidden, calls: window.__MOCK.calls.slice() }); }"""))

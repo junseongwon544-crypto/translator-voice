@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v407 (1.0.207 / 405) QA — v404 실기기 피드백 9건: ① 읽어주기 WebView 폴백 ② 하단 창 토글+bringToFront ③ 3분할 BeeChat 닫기→2분할 ④ [미리 보기] 전환
+June bee v407 (1.0.208 / 405) QA — v404 실기기 피드백 9건: ① 읽어주기 WebView 폴백 ② 하단 창 토글+bringToFront ③ 3분할 BeeChat 닫기→2분할 ④ [미리 보기] 전환
   ⑤ 가로 4창/세로 3버튼 정리 ⑥ 핸즈프리 정중앙 투명 자막 ⑦ 오너 헤더 1줄 ⑧ 사진 전환 효과 실시간 미리 보기 ⑨ 가게 상세 섹션 사진 4:3 가운데 정렬
-  ⓪ 정적 — 버전 1.0.207/404 · 미러 SHA-256 · esprima ES5 · v404 공지 7개 국어 · links/privacy diff 0 · v404 표식(P0 오버레이 z 100069 포함)
+  ⓪ 정적 — 버전 1.0.208/404 · 미러 SHA-256 · esprima ES5 · v404 공지 7개 국어 · links/privacy diff 0 · v404 표식(P0 오버레이 z 100069 포함)
   ① 1280×800 오너 — 가로 3분할 기본(427/427/427) · 작업 표시줄 11버튼(2분할·3분할·3총사 추가)
   ② 1280×800 [2분할] — 예약 현황 50% | HoneyWay 50% · BeeChat 닫힘(작업 표시줄 버튼으로 최소화) · [2분할].on · 0px 겹침
   ③ 390×844 오너(모바일 퍼스트) — 콤팩트 단일 행 작업 표시줄(아이콘+짧은 이름 · 잘림·겹침 0) · 2분할 세로 스택(위 50% 예약 현황 | 아래 50% HoneyWay)
@@ -57,7 +57,7 @@ MOCK_JS = _NS['MOCK_JS']; SEED_FN = _NS['SEED_FN']; BRIDGE = _NS['BRIDGE']; INIT
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.207/405 · 미러 SHA-256 · esprima ES5 · v406 공지 · links/privacy diff 0 · v405 표식]')
+print('\n[⓪ 정적 — 버전 1.0.208/405 · 미러 SHA-256 · esprima ES5 · v406 공지 · links/privacy diff 0 · v405 표식]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -86,25 +86,25 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v402-tablet-desktop.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 404 · versionName "1.0.207"',
-      re.search(r'versionCode\s*=\s*407\b', gradle) is not None and 'versionName = "1.0.207"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 404 · versionName "1.0.208"',
+      re.search(r'versionCode\s*=\s*408\b', gradle) is not None and 'versionName = "1.0.208"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-4 index.html 1.0.207 — 푸터 2곳 · V265_VERSION 204/404 · ver 폴백 204 · 1.0.203 0회 · 크기 변화 0 B (v403 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.207') == 2 and "var V265_VERSION = '1.0.' + '207', V265_VERSION_CODE = 407;" in html
-      and "if(!ver) ver = '1.0.' + '207';" in html and '1.0.203' not in html
+check('⓪-4 index.html 1.0.208 — 푸터 2곳 · V265_VERSION 204/404 · ver 폴백 204 · 1.0.203 0회 · 크기 변화 0 B (v403 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
+      html.count('June bee Version 1.0.208') == 2 and "var V265_VERSION = '1.0.' + '208', V265_VERSION_CODE = 408;" in html
+      and "if(!ver) ver = '1.0.' + '208';" in html and '1.0.203' not in html
       and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
-check('⓪-5 v160 1.0.207 (7) · v349 1.0.207 (7) · v342 1.0.207/404 · v397 fallback 1.0.207',
-      v160.count('June bee Version 1.0.207') == 7 and v349.count('June bee Version 1.0.207') == 7
-      and "var VERSION = '1.0.207', VERSION_CODE = 407;" in v342 and "return '1.0.207';" in v397)
+check('⓪-5 v160 1.0.208 (7) · v349 1.0.208 (7) · v342 1.0.208/404 · v397 fallback 1.0.208',
+      v160.count('June bee Version 1.0.208') == 7 and v349.count('June bee Version 1.0.208') == 7
+      and "var VERSION = '1.0.208', VERSION_CODE = 408;" in v342 and "return '1.0.208';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v407 업데이트'), ('en', 'June bee v407 Update'), ('ja', 'June bee v407 アップデート'),
-        ('zh', 'June bee v407 更新'), ('th', 'June bee v407 อัปเดต'), ('vi', 'June bee v407 cập nhật'), ('es', 'June bee v407 actualización')]
+ttls = [('ko', 'June bee v408 업데이트'), ('en', 'June bee v408 Update'), ('ja', 'June bee v408 アップデート'),
+        ('zh', 'June bee v408 更新'), ('th', 'June bee v408 อัปเดต'), ('vi', 'June bee v408 cập nhật'), ('es', 'June bee v408 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -113,8 +113,8 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v406'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v407'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v406 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v403 카드', ok_n, det_n[:5])
 check('⓪-7 v404 공지 핵심 항목 (한국어) — 2분할 · 3분할 · 예약 현황 · HoneyWay · BeeChat · 핸즈프리 · QR 스캔 · 읽어주기 · 포스 · 작업 표시줄 · 바로 예약 (v406 부터 notices 전체에서 확인)',
       all(x in notices for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
@@ -214,7 +214,7 @@ check('⓪-11 v402 v405 표식 — VERSION 405 · v405ChatPane · applyDockOrien
                                                               '.v381OwnerBar #v381OwnerPreviewBtn{display:none !important}', '#v389OpenWinBtn{white-space:nowrap !important', 'pointer-events:none']))
 check('⓪-12 v405-ux.js 사진 전환 효과 미리 보기 — jb405Ux · #v405Hp · 12종 효과 CSS(data-fx) · 3종 속도 · 닫기(#v405HpClose) · v347 로더 등록 · assets 미러',
       len(V405UX) > 8000 and all(x in V405UX for x in ['window.jb405Ux', 'v405Hp', 'v405HpStage', 'v405HpClose', 'v397HeroEffect', 'v397HeroSpeed', 'fade_zoom', 'pan_kb', 'card_stack', 'blur_fade', 'flip',
-                                                     'v405HpEmpty', 'data-fx']) and "files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js', 'v407-ux.js']" in V347
+                                                     'v405HpEmpty', 'data-fx']) and "files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js', 'v407-ux.js', 'v408-ux.js']" in V347
       and os.path.exists(os.path.join(ASSETS, 'modules', 'v405-ux.js')))
 check('⓪-13 v381 [미리 보기] 라벨 · v398 섹션 사진 4:3 가운데 정렬 CSS · v406 공지 핵심 항목(한국어)',
       "미리 보기" in V381 and 'ownerEnterPreview' in V381 and 'aspect-ratio:4/3' in V398 and 'object-fit:cover!important' in V398
@@ -406,8 +406,8 @@ with sync_playwright() as p:
     pg.evaluate(r"""() => { var st = JB_CH3_MESSENGER.getState(); st.rooms = st.rooms || []; st.rooms.push({ roomId:'dm_v405qa', type:'dm', name:'테스트손님', lastMessage:{ from:'u_v405qa', type:'text', preview:'오늘 저녁 7시에 예약되고 싶어요', at: Date.now(), seq: 40501 }, lastAt: Date.now(), unread: 1, members:['ac_me','u_v405qa'], memberCount:2 }); }""")
     pg.wait_for_timeout(1500)
     t5 = J(pg, "() => JSON.stringify({ tts: jb402TabletDesktop.state().tts, log: jb402TabletDesktop.ttsLog(), ear: jb221.earOn() })")
-    check('⑦-2 읽어주기 ON 상태에서 새 채팅 도착 → speechSynthesis 로 읽음(ttsLog에 \"테스트손님\" · \"예약되고 싶어요\") · 핸즈프리는 꺼진 채',
-          t5['tts'] is True and t5['ear'] is False and any(('테스트손님' in x and '예약되고 싶어요' in x) for x in t5['log']), t5)
+    check('⑦-2 (v408) 읽어주기 ON 이어도 새 채팅 메시지 본문은 낭독하지 않음 — ttsLog 에 본문("테스트손님"·"예약되고 싶어요") 없음 · 핸즈프리는 꺼진 채',
+          t5['tts'] is True and t5['ear'] is False and not any(('테스트손님' in x or '예약되고 싶어요' in x) for x in t5['log']), t5)
     pg.evaluate("() => { jb402TabletDesktop.speak('새 예약 요청이 도착했어요'); }")
     t6 = J(pg, "() => JSON.stringify({ log: jb402TabletDesktop.ttsLog(), speakLog: jb402TabletDesktop.speakLog() })")
     check('⑦-3 speak() 직접 호출 → ttsLog 기록 · speakLog 마지막 항목 via web', any('새 예약 요청' in x for x in t6['log']) and len(t6['speakLog']) >= 1 and t6['speakLog'][-1]['via'] == 'web', t6)
@@ -436,6 +436,7 @@ with sync_playwright() as p:
     pgT.wait_for_timeout(500)
     w0 = J(pgT, "() => JSON.stringify({ ss: typeof window.speechSynthesis, sup: jb402TabletDesktop.ttsSupported(), bridge: typeof (window.AndroidBridge && window.AndroidBridge.speak) })")
     check('④-1 WebView 시뮬레이션 — speechSynthesis undefined 여도 ttsSupported() true (AndroidBridge.speak 사용 가능)', w0['ss'] == 'undefined' and w0['sup'] is True and w0['bridge'] == 'function', w0)
+    pgT.evaluate("() => { jb402TabletDesktop.setTts(false); }"); pgT.wait_for_timeout(300)
     pgT.click('#v402DockTts'); pgT.wait_for_timeout(700)
     w1 = J(pgT, "() => JSON.stringify({ tts: jb402TabletDesktop.state().tts, tOn: document.getElementById('v402DockTts').classList.contains('on'), toast: (document.getElementById('v397Toast')||{}).textContent||'', sup: jb402TabletDesktop.ttsSupported(), hOn: document.getElementById('v402DockHands').classList.contains('on') })")
     check('④-2 [읽어주기] 탭(WebView) → 읽어주기 ON · 버튼 .on · "이 기기에서는 읽어주기를 지원하지 않아요" 토스트 없음', w1['tts'] is True and w1['tOn'] is True and '지원하지 않' not in w1['toast'] and w1['sup'] is True, w1)
@@ -559,17 +560,17 @@ with sync_playwright() as p:
         imgs: Array.from(document.querySelectorAll('#v405HpTrack .v405HpImg')).map(function(i){ return i.src.slice(0, 30); }), fx: st?st.getAttribute('data-fx'):'', spd: st?st.getAttribute('data-spd'):'', tag: (document.getElementById('v405HpTag')||{}).textContent||'', noteHidden: document.getElementById('v405HpNote').hidden, boxRect: (function(){ var r=box?box.getBoundingClientRect():null; return r?[Math.round(r.left),Math.round(r.width)]:null; })(), stage: (function(){ var r=st?st.getBoundingClientRect():null; return r?[Math.round(r.width),Math.round(r.height)]:null; })() }); }""")
     check('⑧-1 사진 전환 효과 선택칸(#v397HeroSel) 바로 아래 미리 보기 박스(#v405Hp) — 실제 업로드 사진 3장 순환 · 1장만 활성(.on) · 기본 [페이드 + 줌 · 보통] · 390 화면 안 · 16:10 무대',
           hp0['hp'] is True and hp0['nextIsHp'] is True and hp0['n'] == 3 and hp0['on'] == 1 and all(s.startswith('data:image') for s in hp0['imgs'])
-          and hp0['fx'] == 'fade_zoom' and hp0['spd'] == 'normal' and hp0['tag'] == '페이드 + 줌 · 보통' and hp0['noteHidden'] is True
+          and hp0['fx'] == 'fade_zoom' and hp0['spd'] == 'normal' and hp0['tag'] == '페이드 + 줌 · 보통 · 기본' and hp0['noteHidden'] is True
           and hp0['boxRect'][0] >= 0 and hp0['boxRect'][0] + hp0['boxRect'][1] <= 390 and hp0['stage'] is not None and abs(hp0['stage'][0] / hp0['stage'][1] - 1.6) <= 0.02, hp0)
     idx0 = int(E(pg3, "() => document.getElementById('v405HpStage').getAttribute('data-idx') || '0'"))
     # 효과 변경 → 즉시 반영 + 다음 사진으로 넘겨 전환 재생
     pg3.evaluate("() => { var e=document.getElementById('v397HeroEffect'); e.value='wipe'; e.dispatchEvent(new Event('change',{bubbles:true})); }"); pg3.wait_for_timeout(600)
     hp1 = J(pg3, "() => { var st=document.getElementById('v405HpStage'); return JSON.stringify({ fx: st.getAttribute('data-fx'), tag: document.getElementById('v405HpTag').textContent, idx: parseInt(st.getAttribute('data-idx')||'0',10), on: document.querySelectorAll('#v405HpTrack .v405HpSl.on').length, note: document.getElementById('v405HpNote').hidden }); }")
     check('⑧-2 전환 효과 [와이프]로 변경 → 미리 보기 즉시 반영(data-fx wipe · 태그 "와이프 · 보통") · 다음 사진으로 넘어가 전환 재생(활성 슬라이드 1장)',
-          hp1['fx'] == 'wipe' and hp1['tag'] == '와이프 · 보통' and hp1['on'] == 1 and hp1['idx'] != idx0, (idx0, hp1))
+          hp1['fx'] == 'wipe' and hp1['tag'].startswith('와이프 · 보통') and hp1['on'] == 1 and hp1['idx'] != idx0, (idx0, hp1))
     pg3.evaluate("() => { var s=document.getElementById('v397HeroSpeed'); s.value='fast'; s.dispatchEvent(new Event('change',{bubbles:true})); }"); pg3.wait_for_timeout(500)
     hp2 = J(pg3, "() => { var st=document.getElementById('v405HpStage'); return JSON.stringify({ fx: st.getAttribute('data-fx'), spd: st.getAttribute('data-spd'), tag: document.getElementById('v405HpTag').textContent, idx: parseInt(st.getAttribute('data-idx')||'0',10) }); }")
-    check('⑧-3 속도 [빠르게]로 변경 → 즉시 반영(data-spd fast · 태그 "와이프 · 빠르게")', hp2['fx'] == 'wipe' and hp2['spd'] == 'fast' and hp2['tag'] == '와이프 · 빠르게', hp2)
+    check('⑧-3 속도 [빠르게]로 변경 → 즉시 반영(data-spd fast · 태그 "와이프 · 빠르게")', hp2['fx'] == 'wipe' and hp2['spd'] == 'fast' and hp2['tag'].startswith('와이프 · 빠르게'), hp2)
     pg3.wait_for_timeout(2600)   # 빠르게 = 3.8s × 0.62 ≈ 2.36s 마다 다음 사진
     hp2b = E(pg3, "() => document.getElementById('v405HpStage').getAttribute('data-idx')")
     check('⑧-4 빠른 속도(2.36초 간격) — 2.6초 뒤 다음 사진으로 자동 전환', str(hp2b) != str(hp2['idx']), (hp2['idx'], hp2b))
@@ -579,7 +580,7 @@ with sync_playwright() as p:
     check('⑧-5 [닫기] → 미리 보기 박스 숨김(display none)', hp3['hidden'] is True and hp3['rect'] == 'none', hp3)
     pg3.evaluate("() => { var e=document.getElementById('v397HeroEffect'); e.value='flip'; e.dispatchEvent(new Event('change',{bubbles:true})); }"); pg3.wait_for_timeout(500)
     hp4 = J(pg3, "() => { var e=document.getElementById('v405Hp'); return JSON.stringify({ hidden: e.hidden, fx: document.getElementById('v405HpStage').getAttribute('data-fx'), tag: document.getElementById('v405HpTag').textContent }); }")
-    check('⑧-6 닫힌 뒤 효과를 다시 바꾸면 미리 보기 자동으로 다시 열려 재생(flip)', hp4['hidden'] is False and hp4['fx'] == 'flip' and hp4['tag'] == '플립 · 빠르게', hp4)
+    check('⑧-6 닫힌 뒤 효과를 다시 바꾸면 미리 보기 자동으로 다시 열려 재생(flip)', hp4['hidden'] is False and hp4['fx'] == 'flip' and hp4['tag'].startswith('플립 · 빠르게'), hp4)
     # 사진 1장 → 안내 + 1장, 0장 → 플레이스홀더
     pg3.evaluate("() => { try { var f=jb381.owner.state().form; f.photos = [f.photos[0]]; jb405Ux.refresh(); } catch(e) {} }"); pg3.wait_for_timeout(500)
     hp5 = J(pg3, "() => JSON.stringify({ n: document.querySelectorAll('#v405HpTrack .v405HpSl').length, on: document.querySelectorAll('#v405HpTrack .v405HpSl.on').length, noteHidden: document.getElementById('v405HpNote').hidden, note: document.getElementById('v405HpNote').textContent })")

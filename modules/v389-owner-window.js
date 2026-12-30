@@ -607,7 +607,7 @@
         fresh.sort(function (x, y) { return (Number(y.createdAt) || 0) - (Number(x.createdAt) || 0); });
         var top = fresh[0];
         var body = bookingName(top) + ' 님이 예약을 요청했어요 · ' + String(top.date || '') + ' ' + t398(top.time) + ' · ' + String(top.partySize || 1) + '명' + (top.sectionName ? ' · ' + top.sectionName : '');
-        alertOwner('새 예약 요청 · ' + (top.shopName || (W.shop && W.shop.name) || '내 가게'), body, { roomId: top.roomId || '', bookingId: top.bookingId || '', kind: 'booking' });
+        alertOwner('새 예약 요청 · ' + (top.shopName || (W.shop && W.shop.name) || '내 가게'), body, { roomId: top.roomId || '', bookingId: top.bookingId || '', kind: 'booking', shopName: String(top.shopName || (W.shop && W.shop.name) || ''), shopId: String(top.shopId || '') });
       }
     }
     pollRoomMessages(items, allowAlert);
@@ -653,7 +653,7 @@
               var rmEl = el('v381RoomModal'); var viewing = !!(rmEl && !rmEl.hidden && oRoom === rid);
               if (!viewing) {
                 W.msgUnseen[rid] = { bookingId: b.bookingId || '', name: bookingName(b), text: String(lastTxt || '').slice(0, 80), at: Date.now(), shopId: String(b.shopId || '') };
-                alertOwner(bookingName(b) + ' 님의 새 메시지', lastTxt || '새 메시지가 도착했어요', { roomId: rid, bookingId: b.bookingId || '', kind: lastKind398 || 'message' });
+                alertOwner(bookingName(b) + ' 님의 새 메시지', lastTxt || '새 메시지가 도착했어요', { roomId: rid, bookingId: b.bookingId || '', kind: lastKind398 || 'message', shopName: String(b.shopName || (W.shop && W.shop.name) || ''), shopId: String(b.shopId || '') });
               }
             }
           }
@@ -760,9 +760,38 @@
     } catch (e0) { }
     openFull();
   }
-  /* v398 96번: 오너 알림 음성 안내 — 부드러운 차임 직후 기기 무료 내장 TTS로 한 줄 읽어 주기
-     · 새 예약 요청 / 취소 요청 / 취소 불가 시간(cancel_blocked) 3종만 · 무음(silent)·진동(vibrate) 모드에서는 미재생 · 같은 방·종류 6초 쿨다운 */
-  var OWNER_SPEECH_398 = { booking: '예약 요청이 들어왔습니다.', cancel_request: '취소 요청이 들어왔습니다.', cancel_blocked: '취소 불가 시간에 취소 요청이 들어왔습니다.' };
+  /* v398 96번 → v408: 오너 알림 음성 안내 — 부드러운 차임 직후 기기 TTS로 한 줄 읽어 주기
+     · v408 가게 전용 알림 음성 4종 고정 멘트(가게 이름 포함) · 하단 바 [읽어주기] 기본 ON 일 때만 재생
+     · 채팅 메시지 본문은 읽지 않는다(카운터 프라이버시) — 문의 / 예약 / 취소 요청 / 취소 불가 4종만
+     · B 목소리 ko-kr-storyteller-9 (차분한 여성 톤) — 브리지 speakVoice 가 있으면 그 목소리, 웹은 여성 한국어 음성 + 낮은 톤 */
+  var OWNER_VOICE_B = 'ko-kr-storyteller-9';
+  var OWNER_SPEECH_398 = { booking: 1, cancel_request: 1, cancel_blocked: 1, inquiry: 1 };
+  function ownerTtsOn408() {
+    try { var t = window.jb402TabletDesktop; var st = (t && typeof t.state === 'function') ? t.state() : null; return !!(st && st.tts); } catch (e0) { }
+    return false;
+  }
+  function shopNameForSpeech408(ctx) {
+    ctx = ctx || {};
+    try { if (ctx.shopName) return String(ctx.shopName); } catch (e0) { }
+    try {
+      var bid = String(ctx.bookingId || '');
+      if (bid) { for (var i = 0; i < (W.bookings || []).length; i++) { var b = W.bookings[i]; if (b && String(b.bookingId) === bid) return String(b.shopName || (W.shop && W.shop.name) || ''); } }
+      var sid = String(ctx.shopId || '');
+      if (sid) { for (var j = 0; j < (W.bookings || []).length; j++) { var b2 = W.bookings[j]; if (b2 && String(b2.shopId) === sid && b2.shopName) return String(b2.shopName); } }
+      if (W.shop && W.shop.name) return String(W.shop.name);
+      for (var k = 0; k < (W.bookings || []).length; k++) { if (W.bookings[k] && W.bookings[k].shopName) return String(W.bookings[k].shopName); }
+    } catch (e1) { }
+    return '가게';
+  }
+  function ownerSpeechText408(kind, ctx) {
+    kind = String(kind || '');
+    var shop = shopNameForSpeech408(ctx || {});
+    if (kind === 'booking') return shop + '에 새로운 예약 요청이 도착했습니다.';
+    if (kind === 'cancel_request') return shop + '에 예약 취소 요청이 도착했습니다.';
+    if (kind === 'cancel_blocked') return shop + ' 손님께 취소 불가 안내 메시지가 발송되었습니다.';
+    if (kind === 'inquiry') return '사장님, ' + shop + '에 손님 문의가 왔습니다.';
+    return '';
+  }
   function notifyMode398() {
     try { if (window.jb342 && typeof window.jb342.notifMode === 'function') { var m = window.jb342.notifMode(); if (m === 'sound' || m === 'vibrate' || m === 'silent') return m; } } catch (e0) { }
     try { var m2 = localStorage.getItem('jb_ch3_notify_mode'); if (m2 === 'sound' || m2 === 'vibrate' || m2 === 'silent') return m2; } catch (e1) { }
@@ -775,9 +804,28 @@
     if (W.ttsLog.length > 30) W.ttsLog.shift();
     try { window.__v389OwnerTtsLog = W.ttsLog; } catch (e0) { }
   }
+  function pickVoiceB408() {
+    try {
+      if (!window.speechSynthesis || typeof window.speechSynthesis.getVoices !== 'function') return null;
+      var vs = window.speechSynthesis.getVoices() || [];
+      var best = null, bestScore = -1;
+      for (var i = 0; i < vs.length; i++) {
+        var v = vs[i]; if (!v) continue;
+        var nm = String(v.name || '') + ' ' + String(v.voiceURI || '');
+        if (!/^ko/i.test(String(v.lang || '')) && !/korean|한국/i.test(nm)) continue;
+        var sc = 1;
+        if (/storyteller/i.test(nm)) sc += 10;
+        if (/female|여성|yuna|sunhi|heami|sora/i.test(nm)) sc += 5;
+        if (/google/i.test(nm)) sc += 2;
+        if (sc > bestScore) { bestScore = sc; best = v; }
+      }
+      return best;
+    } catch (e) { return null; }
+  }
   function speakOwner398(kind, ctx) {
     try {
-      var text = OWNER_SPEECH_398[String(kind || '')]; if (!text) return false;
+      var text = ownerSpeechText408(kind, ctx); if (!text) return false;
+      if (!ownerTtsOn408()) { ttsLog398(kind, text, false, 'tts_off'); return false; }
       var mode = notifyMode398();
       if (mode === 'silent' || mode === 'vibrate') { ttsLog398(kind, text, false, 'skipped_mode_' + mode); return false; }
       var key = String(kind) + '|' + String((ctx && (ctx.roomId || ctx.bookingId)) || '');
@@ -788,7 +836,11 @@
       var done = false, why = '';
       try {
         var B = window.AndroidBridge;
-        if (B && typeof B.speak === 'function') {
+        if (B && typeof B.speakVoice === 'function') {
+          var rv = ''; try { rv = B.speakVoice(text, 'ko-KR', OWNER_VOICE_B, true); } catch (eBV) { rv = ''; }
+          if (rv !== '' && rv !== undefined && rv !== null) { done = true; why = 'bridge_voice_B'; }
+        }
+        if (!done && B && typeof B.speak === 'function') {
           var r = ''; try { r = B.speak(text, 'ko-KR', true); } catch (eB1) { try { r = B.speak(text, 'ko-KR'); } catch (eB2) { r = ''; } }
           if (r !== '' && r !== undefined && r !== null) { done = true; why = 'bridge'; }
         }
@@ -796,8 +848,12 @@
       if (!done) {
         try {
           if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined') {
-            var u = new window.SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 1.0; u.pitch = 1.0;
-            window.speechSynthesis.speak(u); done = true; why = 'web';
+            var u = new window.SpeechSynthesisUtterance(text); u.lang = 'ko-KR';
+            /* B 톤 — 차분한 여성 한국어 음성 + 조금 낮은 톤 · 여유 있는 속도 */
+            u.rate = 0.94; u.pitch = 1.06;
+            var vv = pickVoiceB408(); if (vv) { try { u.voice = vv; } catch (eV) { } }
+            try { if (typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (eC) { }
+            window.speechSynthesis.speak(u); done = true; why = 'web_voice_B';
           }
         } catch (eWeb) { }
       }
@@ -810,7 +866,8 @@
     var cOk = chime();
     var vOk = vibrateAlert();
     showBanner(title, body, ctx);
-    var spKind = String((ctx && ctx.kind) || 'booking');
+    var rawKind = String((ctx && ctx.kind) || 'booking');
+    var spKind = (rawKind === 'message') ? 'inquiry' : rawKind;
     if (OWNER_SPEECH_398[spKind]) { try { setTimeout(function () { speakOwner398(spKind, ctx || {}); }, 360); } catch (eSp) { } }
     var rec = { title: title, body: body, roomId: (ctx && ctx.roomId) || '', kind: (ctx && ctx.kind) || 'booking', chime: cOk, vibrated: vOk, at: Date.now() };
     W.alertLog.push(rec); if (W.alertLog.length > 30) W.alertLog.shift();

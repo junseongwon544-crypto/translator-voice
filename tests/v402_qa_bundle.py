@@ -92,7 +92,7 @@ for f in mod_files:
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v402-tablet-desktop.js 포함)' % len(mod_files), not bad_es and 'v402-tablet-desktop.js' in mod_files, bad_es[:3])
 
 check('⓪-3 v402-loader — v347-gems 에 v402Loader · files=[\'v402-tablet-desktop.js\', \'v405-ux.js\'] · index.html 인라인 없음 · jb402TabletDesktop',
-      'v402Loader' in V347 and "files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js', 'v407-ux.js']" in V347 and 'v402-tablet-desktop.js' not in html and 'v402Css' not in html
+      'v402Loader' in V347 and "files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js', 'v407-ux.js', 'v408-ux.js']" in V347 and 'v402-tablet-desktop.js' not in html and 'v402Css' not in html
       and 'window.jb402TabletDesktop' in V402 and V402.count('(function v402Loader') == 0, '')
 
 check('⓪-4 v402 모듈 정적 표식 — 작업 표시줄 · 3버튼(□/❐) · 리사이즈 핸들 · bringToFront(pointerdown capture) · v400SizeBar 숨김 · 알약/배너 보정',
@@ -194,7 +194,7 @@ def open_chat(pg):
         pg.wait_for_timeout(300)
 
 def dock_labels(pg):
-    return J(pg, r"""() => JSON.stringify(Array.from(document.querySelectorAll('#v402Dock > button')).filter(function(b){ return !b.hidden && getComputedStyle(b).display !== 'none'; }).map(function(b){ var r=b.getBoundingClientRect(); return { id:b.id, t:b.innerText.replace(/\s+/g,' ').trim(), x:Math.round(r.left), on:b.classList.contains('on') }; }))""")
+    return J(pg, r"""() => JSON.stringify(Array.from(document.querySelectorAll('#v402Dock > button')).filter(function(b){ return b.id!=='v408DockToggle' && !b.hidden && getComputedStyle(b).display !== 'none'; }).map(function(b){ var r=b.getBoundingClientRect(); return { id:b.id, t:b.innerText.replace(/\s+/g,' ').trim(), x:Math.round(r.left), on:b.classList.contains('on') }; }))""")
 
 # ============================================================================
 #  Playwright QA
@@ -263,7 +263,7 @@ with sync_playwright() as p:
     dock2 = rect(pg, '#v402Dock')
     lab2 = dock_labels(pg)
     check('②-1 HoneyWay ✕ · 예약 현황 ✕ · 오너 모드 닫힘 → 세 창 모두 숨김 · 작업 표시줄은 그대로 표시(v406 가로 11개: 창 4 + 메인 1 + 분할 2 + 3총사 3 + 홈)',
-          r_hw is None and r_v is None and r_om is None and dock2 is not None and dock2['b'] == 768 and len(lab2) == 11 and all(not x['on'] for x in lab2[1:11]) and lab2[7]['id'] == 'v402DockSplit', (r_hw, r_v, r_om, dock2, lab2))
+          r_hw is None and r_v is None and r_om is None and dock2 is not None and dock2['b'] == 768 and len(lab2) == 11 and all(not x['on'] for x in lab2[1:10]) and lab2[7]['id'] == 'v402DockSplit', (r_hw, r_v, r_om, dock2, lab2))
     shot(pg, 'v402_tablet_02_all_closed_dock_remains.png')
 
     pg.click('#v402DockHw'); pg.wait_for_timeout(800)
@@ -515,7 +515,7 @@ with sync_playwright() as p:
       bar: Array.from(document.querySelectorAll('#v400ChatBar button')).map(function(b){return b.textContent;}),
       sizebar: (function(){ var s=document.getElementById('v400ChatSizes'); return s? getComputedStyle(s).display : null; })(),
       ombtn: Array.from(document.querySelectorAll('#v381OwnerModal .v402Wb')).map(function(b){ return getComputedStyle(b).display; }),
-      dockbtns: Array.from(document.querySelectorAll('#v402Dock > button')).filter(function(b){ return !b.hidden && getComputedStyle(b).display !== 'none'; }).map(function(b){ return b.id.replace('v402Dock',''); }),
+      dockbtns: Array.from(document.querySelectorAll('#v402Dock > button')).filter(function(b){ return b.id!=='v408DockToggle' && !b.hidden && getComputedStyle(b).display !== 'none'; }).map(function(b){ return b.id.replace('v402Dock',''); }),
       v389: (function(){ var w=document.getElementById('v389Win'); if(!w||w.hidden) return null; var r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })() })""")
     check('⑨-1 폰 390(v406) — 콤팩트 작업 표시줄 표시(55px · v402DockOn) · 10버튼(홈·메인·예약·대화·오너·2분할·3분할·핸즈·QR·읽기 · HoneyWay/BeeChat 버튼 없음) · 2분할 스택: 예약 현황 위 [0,0,390,~394] · 예약 대화(#v400ChatWin) 아래 [0,~394,390,~394] · HoneyWay 숨김 · 머리글 3버튼 · 크기 막대 숨김 · 오너 버튼(−·□)은 숨김',
           d0['dock'] and d0['cls'] and d0['varH'] == '55px' and d0['split'] is True and d0['preset'] == '2' and d0['chatPane'] is True

@@ -790,25 +790,13 @@
   }
   function toggleTts() { return setTts(!S.tts); }
   function ttsPoll() {
+    /* v408: 채팅 메시지 본문 낭독 OFF (카운터 프라이버시 · 소음 방지) — 읽어주기는 v389 알림 4종 고정 멘트만 재생 */
     if (!S.tts) return;
     try { if (document.hidden) return; } catch (eH) { }
     var now = Date.now();
     if (now - S.ttsAt < 700) return;
     S.ttsAt = now;
-    var items = chatIncomingItems();
-    var fresh = [];
-    for (var i = 0; i < items.length; i++) {
-      if (!S.ttsSeen[items[i].key]) { S.ttsSeen[items[i].key] = 1; fresh.push(items[i]); }
-    }
-    var pend = badgeNum('pending');
-    if (S.lastPending < 0) S.lastPending = pend;
-    else if (pend > S.lastPending) speak('새 예약 요청이 ' + (pend - S.lastPending) + '건 도착했어요');
-    S.lastPending = pend;
-    if (fresh.length) {
-      fresh.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
-      var f = fresh[fresh.length - 1];
-      speak((f.name ? f.name + '님: ' : '') + f.text);
-    }
+    try { markTtsSeen(); } catch (eM) { }
   }
   function qrScanOpen() {
     try {
@@ -1269,11 +1257,20 @@
       if (b2.getAttribute('aria-pressed') !== ap2) b2.setAttribute('aria-pressed', ap2);
     }
   }
+  /* v408: [2분할]·[3분할] 전환 시 3창 플로팅 잔여 스타일 강제 리셋 — BeeChat ❐ 단독 창(v406Ch3Small · 인라인 좌표/크기)이 분할을 덮지 않게 */
+  function resetFloatForSplit() {
+    try { var c = el('ch3App'); if (c) { removeClass(c, 'v406Ch3Small'); removeClass(c, 'v408Ch3Float'); c.style.left = ''; c.style.top = ''; c.style.width = ''; c.style.height = ''; c.style.right = ''; c.style.bottom = ''; } } catch (eR0) { }
+    try { var w = el('v389Win'); if (w) { w.style.left = ''; w.style.top = ''; w.style.width = ''; w.style.height = ''; w.style.right = ''; w.style.bottom = ''; } } catch (eR1) { }
+    try { var h = el('v400HwWin'); if (h) { h.style.left = ''; h.style.top = ''; h.style.width = ''; h.style.height = ''; h.style.right = ''; h.style.bottom = ''; } } catch (eR2) { }
+    try { var ch = el('v400ChatWin'); if (ch) { ch.style.left = ''; ch.style.top = ''; ch.style.width = ''; ch.style.height = ''; ch.style.right = ''; ch.style.bottom = ''; } } catch (eR3) { }
+    try { if (window.jb408Ux && typeof window.jb408Ux.clearCh3Float === 'function') window.jb408Ux.clearCh3Float(); } catch (eR4) { }
+  }
   function setPreset(p) {
     if (p !== '2' && p !== '3') return false;
     var changed = (S.preset !== p);
     S.preset = p; savePreset(p);
     if (S.split) {
+      try { resetFloatForSplit(); } catch (eRF0) { }
       applySplitClasses();
       if (p === '3') { openCh3ForSplit(); try { ensureCh3SplitChrome(); } catch (e0) { } }
       else if (changed) closeCh3ForSplit();
@@ -1288,6 +1285,7 @@
     if (!splitEligible()) return false;
     if (manual) setSplitOptOut(false);
     S.preset = (preset === '2' || preset === '3') ? preset : loadPreset();
+    try { resetFloatForSplit(); } catch (eRF1) { }
     S.split = true; S.splitAt = Date.now(); S.posHome = false; S.chatPane = false;
     /* 오너 모드 모달이 화면을 덮고 있으면 접는다 — 포스 창이 기본 화면이다 */
     try { var om = el('v381OwnerModal'); if (om && !om.hidden) om.hidden = true; } catch (eM) { }
@@ -1461,7 +1459,8 @@
   function init() {
     if (S.started) return; S.started = true;
     try { injectCss(); } catch (e0) { }
-    try { S.tts = localStorage.getItem(LS_TTS) === '1'; } catch (eT0) { }
+    /* v408: [읽어주기] 기본값 ON (저장값이 '0' 일 때만 OFF) */
+    try { var ttsSaved408 = localStorage.getItem(LS_TTS); S.tts = (ttsSaved408 === null || ttsSaved408 === '') ? true : (ttsSaved408 === '1'); } catch (eT0) { S.tts = true; }
     try { S.preset = loadPreset(); } catch (eP0) { }
     try { hookEarTts(); } catch (eHT) { }
     try { document.addEventListener('pointerdown', onPointerDown, true); } catch (e1) { }
@@ -1496,7 +1495,7 @@
     ttsLog: function () { return S.ttsLog.slice(); }, speakLog: function () { return S.speakLog.slice(); },
     caption: captionShow, captionHide: captionHide, captionText: function () { return S.capText || ''; },
     winVis: winVis, frontKind: frontKind,
-    sync: tick, _tick: tick
+    sync: tick, _tick: tick, resetFloatForSplit: resetFloatForSplit
   };
 
   try {

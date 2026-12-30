@@ -292,6 +292,8 @@
       }
       paintScaleBtns();
       sh.hidden = false;
+      /* v408: [가] 빠른 시트를 열 때 글씨체 34종 드롭다운(#v398SheetFontBox)을 지연 없이 즉시 표시 */
+      try { if (window.jb398Ux && typeof window.jb398Ux.ensureSheetFontBox === 'function') window.jb398Ux.ensureSheetFontBox(); } catch (eF408) { }
     } catch (e) { }
   }
 

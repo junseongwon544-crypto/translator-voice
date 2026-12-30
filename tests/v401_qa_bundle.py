@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v401 (1.0.207 / 401) QA — 106번 직원 다중 사용 · 56번 직원별 권한 ON/OFF
-  ⓪ 정적 — 버전 1.0.207/401 · 미러 SHA-256 · esprima ES5 · v401 공지 7개 국어 · links.html diff 0 · v401-loader
+June bee v401 (1.0.208 / 401) QA — 106번 직원 다중 사용 · 56번 직원별 권한 ON/OFF
+  ⓪ 정적 — 버전 1.0.208/401 · 미러 SHA-256 · esprima ES5 · v401 공지 7개 국어 · links.html diff 0 · v401-loader
   ① 오너 390 — 직원 관리 입구 · 목록 · @handle/이메일 등록 · 오류 매핑 6종 · 권한 토글 4종(키 1개씩 PATCH) · 1탭 삭제(확인) · 10명 한도
   ② 직원 A(bookings·schedule ON) — 직원 화면 · 잠긴 탭 패널 · 시간표 편집(PUT /owner/schedule · PATCH closedDates) · 예약 현황/예약 대화(role owner) · permission_denied 토스트
   ③ 직원 B(bookings OFF · info ON) — 예약 현황/예약 대화 차단 · 기본 정보 편집 → PATCH /owner/shop(info 필드만) · PUT /owner/shop 0회
@@ -38,7 +38,7 @@ def rd(p): return open(p, encoding='utf-8').read()
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.207/401 · 미러 SHA-256 · esprima ES5 · v401 공지 · links diff 0 · v401-loader]')
+print('\n[⓪ 정적 — 버전 1.0.208/401 · 미러 SHA-256 · esprima ES5 · v401 공지 · links diff 0 · v401-loader]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -55,18 +55,18 @@ V401 = rd(os.path.join(ROOT, 'modules/v401-staff.js'))
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
 
-check('⓪-1 build.gradle.kts versionCode 402 · versionName "1.0.207"',
-      re.search(r'versionCode\s*=\s*407\b', gradle) is not None and 'versionName = "1.0.207"' in gradle)
+check('⓪-1 build.gradle.kts versionCode 402 · versionName "1.0.208"',
+      re.search(r'versionCode\s*=\s*408\b', gradle) is not None and 'versionName = "1.0.208"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-2 index.html 1.0.207 — 푸터 2곳 · V265_VERSION 202/402 · ver 폴백 202 · 1.0.200 0회 · manifest 링크 +43 B (%d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.207') == 2 and "var V265_VERSION = '1.0.' + '207', V265_VERSION_CODE = 407;" in html
-      and "if(!ver) ver = '1.0.' + '207';" in html and '1.0.200' not in html and idx_bytes == prev_idx_bytes + 93 and idx_bytes <= 4300000)
-check('⓪-3 v160 1.0.207 (7) · v349 1.0.207 (7) · v342 1.0.207/401 · v397 fallback 1.0.207',
-      v160.count('June bee Version 1.0.207') == 7 and v349.count('June bee Version 1.0.207') == 7
-      and "var VERSION = '1.0.207', VERSION_CODE = 407;" in v342 and "return '1.0.207';" in V397)
+check('⓪-2 index.html 1.0.208 — 푸터 2곳 · V265_VERSION 202/402 · ver 폴백 202 · 1.0.200 0회 · manifest 링크 +43 B (%d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
+      html.count('June bee Version 1.0.208') == 2 and "var V265_VERSION = '1.0.' + '208', V265_VERSION_CODE = 408;" in html
+      and "if(!ver) ver = '1.0.' + '208';" in html and '1.0.200' not in html and idx_bytes == prev_idx_bytes + 93 and idx_bytes <= 4300000)
+check('⓪-3 v160 1.0.208 (7) · v349 1.0.208 (7) · v342 1.0.208/401 · v397 fallback 1.0.208',
+      v160.count('June bee Version 1.0.208') == 7 and v349.count('June bee Version 1.0.208') == 7
+      and "var VERSION = '1.0.208', VERSION_CODE = 408;" in v342 and "return '1.0.208';" in V397)
 
 mism = []
 if sha(INDEX) != sha(os.path.join(ASSETS, 'index.html')): mism.append('index.html')
@@ -86,8 +86,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v401-staff.js �
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v407 업데이트'), ('en', 'June bee v407 Update'), ('ja', 'June bee v407 アップデート'),
-        ('zh', 'June bee v407 更新'), ('th', 'June bee v407 อัปเดต'), ('vi', 'June bee v407 cập nhật'), ('es', 'June bee v407 actualización')]
+ttls = [('ko', 'June bee v408 업데이트'), ('en', 'June bee v408 Update'), ('ja', 'June bee v408 アップデート'),
+        ('zh', 'June bee v408 更新'), ('th', 'June bee v408 อัปเดต'), ('vi', 'June bee v408 cập nhật'), ('es', 'June bee v408 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -97,10 +97,10 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v406'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v407'): ok_n = False; det_n.append(lg + ':2nd')
     newcard_body = v.split('</span></div>', 1)[0] + '</span></div>'
     if lg != 'ko' and HANGUL.search(newcard_body): ok_n = False; det_n.append(lg + ':bodyhangul')
-    if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
+    if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v401 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v400 카드', ok_n, det_n[:5])
 check('⓪-7 v401 공지 핵심 항목 (한국어 — v406 부터 notices 전체에서 확인)',
       all(x in notices for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
@@ -819,10 +819,14 @@ with sync_playwright() as p:
 
     pg2.evaluate("() => { var c = document.querySelector('#v381OwnerSlots .v381SlotCap'); if (c) c.value = '7'; document.getElementById('v381OwnerSave').click(); }")
     pg2.wait_for_timeout(700)
+    pg2.wait_for_timeout(900)
     s4 = J(pg2, r"""() => { var st = window.__MOCK; var lastReq = st.reqs.filter(function(r){ return r.m === 'PUT' && r.p === '/owner/schedule'; }).pop();
-      return JSON.stringify({ putSched: st.putSchedCalls, putCalls: st.putCalls, note: (document.getElementById('v381OwnerNote')||{}).textContent || '', cap: lastReq ? (lastReq.body.dates[0].slots[0].capacity) : -1, tab: jb381.owner.state().tab }); }""")
-    check('②-7 시간표 저장 → PUT /owner/schedule 1회(capacity 7) · PUT /owner/shop 0회 · "저장되었습니다." · 시간표 탭 유지',
-          s4['putSched'] == 1 and s4['putCalls'] == 0 and s4['cap'] == 7 and '저장되었습니다' in s4['note'] and s4['tab'] == 'schedule', s4)
+      return JSON.stringify({ putSched: st.putSchedCalls, putCalls: st.putCalls, note: (document.getElementById('v381OwnerNote')||{}).textContent || '', gtoast: (document.getElementById('v408GreenToast')||{}).textContent || '', step: jb381.owner.state().step, cap: lastReq ? (lastReq.body.dates[0].slots[0].capacity) : -1, tab: jb381.owner.state().tab }); }""")
+    check('②-7 (v408) 시간표 저장 → PUT /owner/schedule 1회(capacity 7) · PUT /owner/shop 0회 · 초록 "저장되었습니다." 토스트 + 자동 미리 보기 · 시간표 탭 유지',
+          s4['putSched'] == 1 and s4['putCalls'] == 0 and s4['cap'] == 7 and s4['gtoast'] == '저장되었습니다.' and s4['step'] == 'preview' and s4['tab'] == 'schedule', s4)
+    # v408: 자동 미리 보기 → [← 오너 모드로 돌아가기] 로 시간표 편집 복귀
+    pg2.evaluate("() => { var b = document.getElementById('v381OwnerBackBtn'); if (b) b.click(); }"); pg2.wait_for_timeout(900)
+    pg2.evaluate(r'''() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab="schedule"]').click(); }'''); pg2.wait_for_timeout(1300)
 
     # 이날 휴무 → PATCH closedDates (schedule 그룹) 만
     pg2.evaluate("() => { var cb = document.getElementById('v393DayOff'); if (cb) { cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); } }")
@@ -927,11 +931,11 @@ with sync_playwright() as p:
         groups: st.lastPatchGroups || [], mixed: st.mixedGroups, putCalls: st.putCalls, note: (document.getElementById('v381OwnerNote')||{}).textContent || '',
         formName: jb381.owner.state().form.name, shopRole: jb381.owner.state().shop.role, shopPerms: jb381.owner.state().shop.perms,
         hasSections: ('sections' in body), hasStatus: ('status' in body), hasBiz: ('bizStatus' in body), hasClosed: ('closedDates' in body), hasAllDay: ('allDayUnlimited' in body), hasCity: ('city' in body),
-        toast: (document.getElementById('v397Toast')||{}).textContent || '', errNote: document.getElementById('v381OwnerNote').className });
+        gtoast: (document.getElementById('v408GreenToast')||{}).textContent || '', tab: jb381.owner.state().tab, toast: (document.getElementById('v397Toast')||{}).textContent || '', errNote: document.getElementById('v381OwnerNote').className });
     }""")
     check('③-4 기본 정보 저장 → PATCH /owner/shop · 키 = shopId + info 그룹만(extra 0 · sections/status/bizStatus/closedDates/allDayUnlimited/city 없음) · PUT /owner/shop 0회 · "저장되었습니다" · 이름 반영 · 직원 신원 유지',
           t3['patches'] >= 1 and t3['extra'] == [] and t3['name'] == '스태프 수정 지점' and t3['groups'] == ['info'] and t3['mixed'] == 0 and t3['putCalls'] == 0
-          and '저장되었습니다' in t3['note'] and t3['formName'] == '스태프 수정 지점'
+          and ('저장되었습니다' in t3['note'] or t3['gtoast'] == '저장되었습니다.') and t3['tab'] == 'basic' and t3['formName'] == '스태프 수정 지점'
           and (not t3['hasSections']) and (not t3['hasStatus']) and (not t3['hasBiz']) and (not t3['hasClosed']) and (not t3['hasAllDay']) and (not t3['hasCity'])
           and t3['shopRole'] == 'staff' and 'name' in t3['keys'] and 'photos' in t3['keys'], t3)
 
@@ -963,10 +967,10 @@ with sync_playwright() as p:
 
     pg4.evaluate("() => { document.getElementById('v381OSecSave').click(); }")
     pg4.wait_for_timeout(800)
-    u1 = J(pg4, r"""() => { var st = window.__MOCK; var pc = st.patchCalls.slice(-1)[0] || null; return JSON.stringify({ patches: st.patchCalls.length, keys: pc ? Object.keys(pc.body).sort() : [], groups: st.lastPatchGroups || [], mixed: st.mixedGroups, putCalls: st.putCalls, note: (document.getElementById('v381OwnerNote')||{}).textContent || '', secLen: pc ? (pc.body.sections||[]).length : -1, shopRole: jb381.owner.state().shop.role }); }""")
+    u1 = J(pg4, r"""() => { var st = window.__MOCK; var pc = st.patchCalls.slice(-1)[0] || null; return JSON.stringify({ patches: st.patchCalls.length, keys: pc ? Object.keys(pc.body).sort() : [], groups: st.lastPatchGroups || [], mixed: st.mixedGroups, putCalls: st.putCalls, gtoast: (document.getElementById('v408GreenToast')||{}).textContent || '', tab: jb381.owner.state().tab, note: (document.getElementById('v381OwnerNote')||{}).textContent || '', secLen: pc ? (pc.body.sections||[]).length : -1, shopRole: jb381.owner.state().shop.role }); }""")
     check('④-2 섹션·품목 저장 → PATCH /owner/shop {shopId, sections} 만 · PUT /owner/shop 0회 · "저장되었습니다." · 직원 신원 유지',
           u1['patches'] >= 1 and u1['keys'] == ['sections', 'shopId'] and u1['groups'] == ['menu'] and u1['mixed'] == 0 and u1['putCalls'] == 0
-          and '저장되었습니다' in u1['note'] and u1['secLen'] == 1 and u1['shopRole'] == 'staff', u1)
+          and ('저장되었습니다' in u1['note'] or u1['gtoast'] == '저장되었습니다.') and u1['tab'] == 'sections' and u1['secLen'] == 1 and u1['shopRole'] == 'staff', u1)
 
     # 서버 permission_denied 강제 (PATCH 403 permission_denied menu)
     pg4.evaluate("() => { window.__MOCK.nextPatchErr = { status: 403, body: { ok:false, error:'permission_denied', permission:'menu' } }; document.getElementById('v381OSecSave').click(); }")

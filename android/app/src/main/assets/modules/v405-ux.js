@@ -17,9 +17,11 @@
 
   var VERSION = 405;
   var BASE_MS = 3800;
-  var FX_RAND = ['fade_zoom', 'fade', 'slide_x', 'slide_y', 'zoom_cut', 'pan_kb', 'card_stack', 'blur_fade', 'wipe', 'flip'];
-  var FX_LAB = { fade_zoom: '페이드 + 줌', fade: '페이드', slide_x: '가로 슬라이드', slide_y: '세로 슬라이드', zoom_cut: '줌 컷', pan_kb: '패닝', card_stack: '카드 스택', blur_fade: '블러 페이드', wipe: '와이프', flip: '플립', random: '랜덤', none: '효과 없음' };
+  var FX_RAND = ['fade_zoom', 'fade', 'slide_x', 'slide_y', 'zoom_cut', 'pan_kb', 'card_stack', 'blur_fade', 'wipe', 'flip', 'curtain', 'iris', 'diag_wipe', 'rot_zoom', 'vslide'];
+  var FX_LAB = { fade_zoom: '페이드 + 줌', fade: '페이드', slide_x: '가로 슬라이드', slide_y: '세로 슬라이드', zoom_cut: '줌 컷', pan_kb: '패닝', card_stack: '카드 스택', blur_fade: '블러 페이드', wipe: '와이프', flip: '플립', curtain: '커튼 분할', iris: '원형 아이리스', diag_wipe: '대각선 와이프', rot_zoom: '회전 줌', vslide: '수직 슬라이드', random: '랜덤', none: '효과 없음' };
   var SPD_LAB = { slow: '느리게', normal: '보통', fast: '빠르게' };
+  var MOOD_LAB = { 'default': '기본', bright: '화사하게', flash: '화이트 플래시', blackfade: '블랙 페이드', glow: '은은한 글로우', warm: '웜 톤', cool: '쿨 시네마', dark: '어둡게', mono: '흑백' };
+  function normMood(v) { v = String(v == null ? '' : v); return MOOD_LAB[v] ? v : 'default'; }
 
   function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function qs(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
@@ -34,7 +36,7 @@
     try { var om = el('v381OwnerModal'); return !!(om && !om.hidden && el('v397HeroSel')); } catch (e) { return false; }
   }
 
-  var S = { box: null, sel: null, stage: null, note: null, tag: null, slides: [], n: 0, idx: 0, timer: 0, fx: '', fxBase: '', spd: '', closed: false, playing: false, sig: '', mounted: false };
+  var S = { box: null, sel: null, stage: null, note: null, tag: null, slides: [], n: 0, idx: 0, timer: 0, fx: '', fxBase: '', spd: '', mood: 'default', closed: false, playing: false, sig: '', mounted: false };
 
   /* ------------------------------------------------------------------ *
    *  CSS — v397 hero 효과 CSS 를 미리 보기 박스용 선택자(.v405HpStage)로 복제
@@ -86,6 +88,32 @@
       P + '[data-fx="flip"] .v405HpTrack .v405HpSl{opacity:0;transform:rotateY(82deg);backface-visibility:hidden;transition:transform .7s cubic-bezier(.25,.8,.25,1),opacity .35s ease;z-index:1}',
       P + '[data-fx="flip"] .v405HpTrack .v405HpSl.on{opacity:1;transform:rotateY(0deg);z-index:2}',
       P + '[data-fx="flip"] .v405HpSl .v405HpImg{animation:none !important}',
+      P + '[data-fx="curtain"] .v405HpTrack .v405HpSl{opacity:1;clip-path:inset(0 0 0 50%);transition:clip-path .8s cubic-bezier(.65,0,.35,1);z-index:1}',
+      P + '[data-fx="curtain"] .v405HpTrack .v405HpSl.on{clip-path:inset(0 0 0 0);z-index:2}',
+      P + '[data-fx="curtain"] .v405HpSl .v405HpImg{animation:none !important}',
+      P + '[data-fx="iris"] .v405HpTrack .v405HpSl{opacity:1;clip-path:circle(0% at 50% 50%);transition:clip-path .85s cubic-bezier(.4,0,.2,1);z-index:1}',
+      P + '[data-fx="iris"] .v405HpTrack .v405HpSl.on{clip-path:circle(75% at 50% 50%);z-index:2}',
+      P + '[data-fx="iris"] .v405HpSl .v405HpImg{animation:none !important}',
+      P + '[data-fx="diag_wipe"] .v405HpTrack .v405HpSl{opacity:1;clip-path:polygon(0 0,0 0,0 100%,0 100%);transition:clip-path .8s cubic-bezier(.3,.7,.2,1);z-index:1}',
+      P + '[data-fx="diag_wipe"] .v405HpTrack .v405HpSl.on{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);z-index:2}',
+      P + '[data-fx="diag_wipe"] .v405HpSl .v405HpImg{animation:none !important}',
+      P + '[data-fx="rot_zoom"] .v405HpTrack .v405HpSl{opacity:0;transform:rotate(-8deg) scale(1.22);transition:transform .7s cubic-bezier(.2,.75,.2,1),opacity .5s ease;z-index:1}',
+      P + '[data-fx="rot_zoom"] .v405HpTrack .v405HpSl.on{opacity:1;transform:rotate(0deg) scale(1);z-index:2}',
+      P + '[data-fx="rot_zoom"] .v405HpSl .v405HpImg{animation:none !important}',
+      P + '[data-fx="vslide"] .v405HpTrack .v405HpSl{opacity:1;transform:translateY(-100%);transition:transform .7s cubic-bezier(.22,.75,.25,1),opacity .35s ease;z-index:1}',
+      P + '[data-fx="vslide"] .v405HpTrack .v405HpSl.on{transform:translateY(0);z-index:2;opacity:1}',
+      P + '[data-fx="vslide"] .v405HpSl .v405HpImg{animation:none !important}',
+      /* v408 밝기·분위기 9종 — 전환 효과와 자유롭게 조합 */
+      P + '[data-mood="bright"] .v405HpImg{filter:brightness(1.18) contrast(1.04) saturate(1.08)}',
+      P + '[data-mood="warm"] .v405HpImg{filter:sepia(.28) saturate(1.2) brightness(1.04)}',
+      P + '[data-mood="cool"] .v405HpImg{filter:saturate(.82) hue-rotate(-12deg) contrast(1.06)}',
+      P + '[data-mood="dark"] .v405HpImg{filter:brightness(.62) contrast(1.08)}',
+      P + '[data-mood="mono"] .v405HpImg{filter:grayscale(1) contrast(1.08)}',
+      P + '[data-mood="glow"]::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.32),rgba(255,255,255,0) 62%)}',
+      P + '[data-mood="flash"]::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:#fff;animation:v408Flash 2.6s ease-out infinite}',
+      P + '[data-mood="blackfade"]::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:#000;animation:v408BlackFade 2.6s ease-in-out infinite}',
+      '@keyframes v408Flash{0%{opacity:0}8%{opacity:.82}26%{opacity:0}100%{opacity:0}}',
+      '@keyframes v408BlackFade{0%{opacity:0}50%{opacity:.42}100%{opacity:0}}',
       P + '[data-fx="none"] .v405HpTrack .v405HpSl{transition:none !important;transform:none}',
       P + '[data-fx="none"] .v405HpSl .v405HpImg{animation:none !important}',
       '.v405HpNote{margin:0;font-size:11.5px;font-weight:800;line-height:1.45;color:#6B7280;word-break:keep-all}',
@@ -143,32 +171,35 @@
   }
   function bindSelects() {
     try {
-      var fx = el('v397HeroEffect'), sp = el('v397HeroSpeed');
+      var fx = el('v397HeroEffect'), sp = el('v397HeroSpeed'), md = el('v397HeroMood');
       if (fx && !fx.__v405b) { fx.__v405b = true; fx.addEventListener('change', onChange, false); }
       if (sp && !sp.__v405b) { sp.__v405b = true; sp.addEventListener('change', onChange, false); }
+      if (md && !md.__v405b) { md.__v405b = true; md.addEventListener('change', onChange, false); }
     } catch (e) { }
   }
   function readSel() {
-    var fx = '', sp = '';
+    var fx = '', sp = '', md = '';
     try { var a = el('v397HeroEffect'); if (a) fx = a.value; } catch (e0) { }
     try { var b = el('v397HeroSpeed'); if (b) sp = b.value; } catch (e1) { }
-    if (!fx) { try { var f = ownerForm(); if (f) fx = f.heroEffect || ''; } catch (e2) { } }
+    try { var c = el('v397HeroMood'); if (c) md = c.value; } catch (eM0) { }
+    if (!fx) { try { var f = ownerForm(); if (f) fx = f.heroEffectV2 || f.heroEffect || ''; } catch (e2) { } }
     if (!sp) { try { var f2 = ownerForm(); if (f2) sp = f2.heroSpeed || ''; } catch (e3) { } }
-    return { fx: normFx(fx), spd: normSpd(sp) };
+    if (!md) { try { var f3 = ownerForm(); if (f3) md = f3.heroMood || ''; } catch (e4) { } }
+    return { fx: normFx(fx), spd: normSpd(sp), mood: normMood(md) };
   }
   function onChange() {
-    /* 효과·속도를 바꾸면 닫혀 있어도 다시 열어 그 자리에서 바로 재생 */
+    /* 효과·속도·분위기를 바꾸면 닫혀 있어도 다시 열어 그 자리에서 바로 재생 */
     S.closed = false;
     if (S.box) S.box.hidden = false;
-    try { var f = ownerForm(); var r = readSel(); if (f) { f.heroEffect = r.fx; f.heroSpeed = r.spd; } } catch (e0) { }
+    try { var f = ownerForm(); var r = readSel(); if (f) { f.heroEffectV2 = r.fx; f.heroEffect = (['fade_zoom','fade','slide_x','slide_y','zoom_cut','pan_kb','card_stack','blur_fade','wipe','flip','random','none'].indexOf(r.fx) >= 0 ? r.fx : 'fade_zoom'); f.heroSpeed = r.spd; f.heroMood = r.mood; } } catch (e0) { }
     S.sig = '';
     mount(true);
   }
 
-  function tagText(fxNow, spd) {
+  function tagText(fxNow, spd, mood) {
     var fb = FX_LAB[fxNow] || '페이드 + 줌';
     var fl = (fxNow === 'random') ? ('랜덤 → ' + (FX_LAB[S.fx] || '페이드 + 줌')) : fb;
-    return fl + ' · ' + (SPD_LAB[spd] || '보통');
+    return fl + ' · ' + (SPD_LAB[spd] || '보통') + ' · ' + (MOOD_LAB[mood] || '기본');
   }
   function clearTimer() { if (S.timer) { try { clearTimeout(S.timer); } catch (e) { } S.timer = 0; } }
   function intervalMs() { return Math.round(BASE_MS * speedMul(S.spd)); }
@@ -202,7 +233,7 @@
     var fxBase = S.fxBase || 'fade_zoom';
     var fxNow = (fxBase === 'random') ? FX_RAND[Math.floor(Math.random() * FX_RAND.length)] : fxBase;
     S.fx = fxNow;
-    try { if (S.stage) { S.stage.setAttribute('data-fx', fxNow); S.stage.setAttribute('data-spd', S.spd); S.stage.setAttribute('data-fx-base', fxBase); } } catch (e0) { }
+    try { if (S.stage) { S.stage.setAttribute('data-fx', fxNow); S.stage.setAttribute('data-spd', S.spd); S.stage.setAttribute('data-fx-base', fxBase); S.stage.setAttribute('data-mood', S.mood || 'default'); } } catch (e0) { }
     for (var k = 0; k < S.slides.length; k++) {
       var sl = S.slides[k]; var on = (k === S.idx);
       try { sl.classList.toggle('on', on); } catch (e1) { }
@@ -211,7 +242,7 @@
         try { sl.classList.remove('v405In'); sl.classList.remove('v405Out'); void sl.offsetWidth; sl.classList.add((k % 2 === 0) ? 'v405In' : 'v405Out'); } catch (e2) { }
       }
     }
-    if (S.tag) S.tag.textContent = tagText(fxBase, S.spd);
+    if (S.tag) S.tag.textContent = tagText(fxBase, S.spd, S.mood || 'default');
     try { if (S.stage) S.stage.setAttribute('data-idx', String(S.idx)); } catch (e3) { }
   }
   function arm() {
@@ -252,9 +283,9 @@
       if (S.closed) { if (S.box) S.box.hidden = true; S.playing = false; clearTimer(); return true; }
       if (S.box) S.box.hidden = false;
       var r = readSel();
-      var sig = r.fx + '|' + r.spd;
+      var sig = r.fx + '|' + r.spd + '|' + r.mood;
       var changed = (sig !== S.sig);
-      S.fxBase = r.fx; S.spd = r.spd; S.sig = sig;
+      S.fxBase = r.fx; S.spd = r.spd; S.mood = r.mood; S.sig = sig;
       var slidesChanged = renderSlides(changed || force);
       if (changed || force) {
         S.playing = true;

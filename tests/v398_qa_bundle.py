@@ -62,17 +62,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V397 = rd(os.path.join(ROOT, 'modules/v397-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 397 · versionName "1.0.200"',
-      re.search(r'versionCode\s*=\s*407\b', gradle) is not None and 'versionName = "1.0.207"' in gradle)
+      re.search(r'versionCode\s*=\s*408\b', gradle) is not None and 'versionName = "1.0.208"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.200 — 푸터 2곳 · V265_VERSION 197/397 · ver 폴백 197 · 1.0.196 0회 · manifest 링크 +43 B (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.207') == 2 and "var V265_VERSION = '1.0.' + '207', V265_VERSION_CODE = 407;" in html
-      and "if(!ver) ver = '1.0.' + '207';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.208') == 2 and "var V265_VERSION = '1.0.' + '208', V265_VERSION_CODE = 408;" in html
+      and "if(!ver) ver = '1.0.' + '208';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.200 (7) · v349 1.0.200 (7) · v342 1.0.200/397',
-      v160.count('June bee Version 1.0.207') == 7 and v349.count('June bee Version 1.0.207') == 7
-      and "var VERSION = '1.0.207', VERSION_CODE = 407;" in v342)
+      v160.count('June bee Version 1.0.208') == 7 and v349.count('June bee Version 1.0.208') == 7
+      and "var VERSION = '1.0.208', VERSION_CODE = 408;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -92,8 +92,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v397-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v407 업데이트'), ('en', 'June bee v407 Update'), ('ja', 'June bee v407 アップデート'),
-        ('zh', 'June bee v407 更新'), ('th', 'June bee v407 อัปเดต'), ('vi', 'June bee v407 cập nhật'), ('es', 'June bee v407 actualización')]
+ttls = [('ko', 'June bee v408 업데이트'), ('en', 'June bee v408 Update'), ('ja', 'June bee v408 アップデート'),
+        ('zh', 'June bee v408 更新'), ('th', 'June bee v408 อัปเดต'), ('vi', 'June bee v408 cập nhật'), ('es', 'June bee v408 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -103,8 +103,8 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v406'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v407'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (v400 키워드 — v406 부터 최신 카드가 여러 장이라 notices 전체에서 확인)',
       all(x in notices for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
@@ -149,7 +149,7 @@ check('⓪-13 v398-ux 정적 — 93 글씨체 드롭다운(무료 33종+기본) 
 segchime = V389S[V389S.find('function chime()'):V389S.find('function vibrateAlert()')]
 check('⓪-14 96번 정적 — v389 부드러운 차임(523.25→659.25 · linearRamp 0.02s · exponentialRamp 0.35s · gain 0.045 · 880/1320 없음) + 오너 TTS 3종(예약/취소/취소 불가)·무음·진동 차단·쿨다운',
       all(x in segchime for x in ['523.25', '659.25', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime', '0.045', '0.02', '0.35']) and ('880' not in segchime) and ('1320' not in segchime) and ('0.09' not in segchime)
-      and all(x in V389S for x in ['예약 요청이 들어왔습니다.', '취소 요청이 들어왔습니다.', '취소 불가 시간에 취소 요청이 들어왔습니다.', 'skipped_mode_', 'cooldown', 'speakOwner398', 'notifyMode398', 'cancelKind398', 'cancel_blocked'])
+      and all(x in V389S for x in ['새로운 예약 요청이 도착했습니다.', '예약 취소 요청이 도착했습니다.', '취소 불가 안내 메시지가 발송되었습니다.', '손님 문의가 왔습니다.', 'skipped_mode_', 'cooldown', 'speakOwner398', 'notifyMode398', 'cancelKind398', 'cancel_blocked', 'ownerTtsOn408', 'ownerSpeechText408', 'ko-kr-storyteller-9', 'pickVoiceB408', 'tts_off'])
       and all(x in CH3S for x in ['523.25', '659.25', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime', '0.045']) and ('880' not in CH3S[CH3S.find('v398 96번'):CH3S.find('v398 96번')+1800]))
 check('⓪-15 94/95/99 정적 — v381 allDayUnlimited/ALL_DAY·정원 100·인원 50·encode createImageBitmap/photoErr398 · v386 v398AllDayNote/v398SecShowHtml · v394 ALL_DAY/50 · v383 50',
       all(x in V381 for x in ['allDayUnlimited', "S.time = 'ALL_DAY'", "endTime = allDay398 ? 'ALL_DAY'", 'max="100"', '정원은 1~100', 'Math.min(50, S.party + 1)', '최대 50명', '1~50명까지',
@@ -508,6 +508,9 @@ with sync_playwright() as p:
     pg1.evaluate(r"""() => { window.__MOCK.reqs = []; const c = document.querySelector('#v381OwnerSlots .v381SlotCap'); c.value = '100'; document.getElementById('v381OwnerSave').click(); }"""); pg1.wait_for_timeout(1300)
     ad2 = json.loads(pg1.evaluate(r"""() => { const r = (window.__MOCK.reqs || []).filter(x => x.m === 'PUT' && x.p === '/owner/schedule').pop(); const b = r ? r.body : {}; const sl = (b.dates && b.dates[0] && b.dates[0].slots) || []; return JSON.stringify({ put: !!r, cap: sl[0] ? sl[0].capacity : 0, toast: (document.getElementById('v397Toast') || {}).textContent || '' }); }"""))
     check('⑨④-3 정원 100 저장 → PUT /owner/schedule slots[0].capacity 100 접수 · 저장되었습니다 토스트', ad2['put'] and ad2['cap'] == 100 and '저장되었습니다' in ad2['toast'], ad2)
+    # v408: 저장 성공 → 자동 미리 보기 화면 → [← 오너 모드로 돌아가기] 로 시간표 편집 복귀
+    pg1.evaluate("() => { var b=document.getElementById('v381OwnerBackBtn'); if (b) b.click(); }"); pg1.wait_for_timeout(900)
+    pg1.evaluate("() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"schedule\"]').click(); }"); pg1.wait_for_timeout(1200)
     # 토글 ON
     pg1.evaluate(r"""() => { window.__MOCK.reqs = []; const tg = document.getElementById('v398AllDayToggle'); tg.checked = true; tg.dispatchEvent(new Event('change', { bubbles: true })); }"""); pg1.wait_for_timeout(1600)
     ad3 = json.loads(pg1.evaluate(r"""() => { const r = (window.__MOCK.reqs || []).filter(x => x.m === 'PUT' && x.p === '/owner/shop').pop(); const b = r ? r.body : {}; const tg = document.getElementById('v398AllDayToggle'); return JSON.stringify({ put: !!r, val: b.allDayUnlimited, formOn: jb381.owner.state().form.allDayUnlimited, checked: tg ? tg.checked : null, toast: (document.getElementById('v397Toast') || {}).textContent || '' }); }"""))
@@ -851,19 +854,19 @@ with sync_playwright() as p:
     check('⑨⑨⑥-1 새 예약 요청 알림 → 부드러운 차임 2음(523.25Hz·659.25Hz · gain ramp 0.045 · linear 0.02s · exponential 0.35s · 880/1320 없음)',
           t1['oscs'] == [523.25, 659.25] and len(t1['gains']) == 2 and all(any(e[0] == 'lin' and abs(e[1] - 0.045) < 1e-9 for e in g) and any(e[0] == 'exp' and e[1] < 0.001 for e in g) for g in t1['gains']) and t1['alerts'] and t1['alerts'][-1]['chime'] is True, t1)
     check('⑨⑨⑥-2 차임 직후 TTS — "예약 요청이 들어왔습니다." · AndroidBridge.speak(text, "ko-KR", true) · ttsLog kind booking ok',
-          any(s[0] == '예약 요청이 들어왔습니다.' and s[1] == 'ko-KR' and s[2] is True for s in t1['speaks']) and any(x['kind'] == 'booking' and x['ok'] for x in t1['log']), t1['log'])
+          any(s[0] == '방콕 지겹소에 새로운 예약 요청이 도착했습니다.' and s[1] == 'ko-KR' and s[2] is True for s in t1['speaks']) and any(x['kind'] == 'booking' and x['ok'] for x in t1['log']), t1['log'])
     # 취소 요청 (사용자 메시지)
     pg4.evaluate(r"""() => { const r = window.__MOCK.broom['br_req1']; r.seq = 3; r.messages.push({ id: 'bm_c1', seq: 3, at: Date.now(), role: 'user', type: 'text', text: '예약 취소 요청드려요' }); window.__speakCalls = []; window.jb389OwnerWin.pollNow(); }""")
     pg4.wait_for_timeout(1200)
     t2 = json.loads(pg4.evaluate("() => JSON.stringify({ speaks: window.__speakCalls.slice(), log: (window.__v389OwnerTtsLog || []).slice(-2) })"))
     check('⑨⑨⑥-3 손님 취소 요청 메시지 → TTS "취소 요청이 들어왔습니다." · kind cancel_request',
-          any(s[0] == '취소 요청이 들어왔습니다.' for s in t2['speaks']) and any(x['kind'] == 'cancel_request' and x['ok'] for x in t2['log']), t2)
+          any(s[0] == '방콕 지겹소에 예약 취소 요청이 도착했습니다.' for s in t2['speaks']) and any(x['kind'] == 'cancel_request' and x['ok'] for x in t2['log']), t2)
     # cancel_blocked 시스템 안내
     pg4.evaluate(r"""() => { const r = window.__MOCK.broom['br_req1']; r.seq = 4; r.messages.push({ id: 'bm_c2', seq: 4, at: Date.now(), role: 'system', type: 'notice', audience: 'owner', text: '취소 불가 시간에 취소 요청이 들어왔으나 취소 불가 메시지가 발송되었습니다. 고객 노쇼를 대비하세요.' }); window.__speakCalls = []; window.jb389OwnerWin.pollNow(); }""")
     pg4.wait_for_timeout(1200)
     t3 = json.loads(pg4.evaluate("() => JSON.stringify({ speaks: window.__speakCalls.slice(), log: (window.__v389OwnerTtsLog || []).slice(-2) })"))
     check('⑨⑨⑥-4 cancel_blocked 오너 시스템 안내 → TTS "취소 불가 시간에 취소 요청이 들어왔습니다." · kind cancel_blocked',
-          any(s[0] == '취소 불가 시간에 취소 요청이 들어왔습니다.' for s in t3['speaks']) and any(x['kind'] == 'cancel_blocked' and x['ok'] for x in t3['log']), t3)
+          any(s[0] == '방콕 지겹소 손님께 취소 불가 안내 메시지가 발송되었습니다.' for s in t3['speaks']) and any(x['kind'] == 'cancel_blocked' and x['ok'] for x in t3['log']), t3)
     # 쿨다운 (같은 방·같은 종류 6초 내 중복)
     pg4.evaluate(r"""() => { const r = window.__MOCK.broom['br_req1']; r.seq = 5; r.messages.push({ id: 'bm_c3', seq: 5, at: Date.now(), role: 'user', type: 'text', text: '취소 요청합니다' }); window.__speakCalls = []; window.jb389OwnerWin.pollNow(); }""")
     pg4.wait_for_timeout(1000)

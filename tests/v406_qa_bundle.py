@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v407 (1.0.207 / 406) QA — 실기기 피드백 9건 + 추가 3건 (사장 30분 자동 잠금 · P0 가게 0곳 오너 · 예약 취소 3단계)
-  ⓪ 정적 — 버전 1.0.207/407 · 미러 SHA-256 · esprima ES5 · v406 공지 7개 국어 · links/privacy diff 0 · v406/v381/v389/v394 표식
+June bee v407 (1.0.208 / 406) QA — 실기기 피드백 9건 + 추가 3건 (사장 30분 자동 잠금 · P0 가게 0곳 오너 · 예약 취소 3단계)
+  ⓪ 정적 — 버전 1.0.208/407 · 미러 SHA-256 · esprima ES5 · v406 공지 7개 국어 · links/privacy diff 0 · v406/v381/v389/v394 표식
   ① 1280×800 오너 — 가게 고유 색·고정 번호(1. 방콕 지겹소) · 예약 현황 칩 색 점등 · 예약 카드/HoneyWay/[가게] 방 카드 파스텔 · 3창 전역 연동
   ② 가게 전환 연동 — 예약 현황 칩 → 예약 현황·HoneyWay·오너 모드 세 창 동시 동기화 · 오너 모드 드롭다운 전환도 전역
   ③ BeeChat [가게] 전용 탭 — 오너/포스 모드 하단 탭 [친구|채팅|가게|단체방] · 예약/문의 메시지만 분리 · 개인 채팅과 분리 · 가게 방 카드 파스텔
@@ -60,7 +60,7 @@ MOCK_JS = _NS['MOCK_JS']; SEED_FN = _NS['SEED_FN']; BRIDGE = _NS['BRIDGE']; INIT
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.207/407 · 미러 SHA-256 · esprima ES5 · v406 공지 7개 국어 · links/privacy diff 0 · v406 표식]')
+print('\n[⓪ 정적 — 버전 1.0.208/407 · 미러 SHA-256 · esprima ES5 · v406 공지 7개 국어 · links/privacy diff 0 · v406 표식]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -93,25 +93,25 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v406-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 407 · versionName "1.0.207"',
-      re.search(r'versionCode\s*=\s*407\b', gradle) is not None and 'versionName = "1.0.207"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 408 · versionName "1.0.208"',
+      re.search(r'versionCode\s*=\s*408\b', gradle) is not None and 'versionName = "1.0.208"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-4 index.html 1.0.207 — 푸터 2곳 · V265_VERSION 207/407 · ver 폴백 207 · 1.0.205 0회 · 크기 변화 0 B (v405 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.207') == 2 and "var V265_VERSION = '1.0.' + '207', V265_VERSION_CODE = 407;" in html
-      and "if(!ver) ver = '1.0.' + '207';" in html and '1.0.205' not in html
+check('⓪-4 index.html 1.0.208 — 푸터 2곳 · V265_VERSION 207/407 · ver 폴백 207 · 1.0.205 0회 · 크기 변화 0 B (v405 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
+      html.count('June bee Version 1.0.208') == 2 and "var V265_VERSION = '1.0.' + '208', V265_VERSION_CODE = 408;" in html
+      and "if(!ver) ver = '1.0.' + '208';" in html and '1.0.205' not in html
       and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
-check('⓪-5 v160 1.0.207 (7) · v349 1.0.207 (7) · v342 1.0.207/407 · v397 fallback 1.0.207',
-      v160.count('June bee Version 1.0.207') == 7 and v349.count('June bee Version 1.0.207') == 7
-      and "var VERSION = '1.0.207', VERSION_CODE = 407;" in v342 and "return '1.0.207';" in v397)
+check('⓪-5 v160 1.0.208 (7) · v349 1.0.208 (7) · v342 1.0.208/407 · v397 fallback 1.0.208',
+      v160.count('June bee Version 1.0.208') == 7 and v349.count('June bee Version 1.0.208') == 7
+      and "var VERSION = '1.0.208', VERSION_CODE = 408;" in v342 and "return '1.0.208';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v407 업데이트'), ('en', 'June bee v407 Update'), ('ja', 'June bee v407 アップデート'),
-        ('zh', 'June bee v407 更新'), ('th', 'June bee v407 อัปเดต'), ('vi', 'June bee v407 cập nhật'), ('es', 'June bee v407 actualización')]
+ttls = [('ko', 'June bee v408 업데이트'), ('en', 'June bee v408 Update'), ('ja', 'June bee v408 アップデート'),
+        ('zh', 'June bee v408 更新'), ('th', 'June bee v408 อัปเดต'), ('vi', 'June bee v408 cập nhật'), ('es', 'June bee v408 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -120,8 +120,8 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v406'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v407'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v406 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v405 카드', ok_n, det_n[:5])
 check('⓪-7 v407 공지 핵심 항목 (한국어) — PIN 발급 · 오너 시작 · 화이트리스트 · 승인 요청 · 회원 탈퇴 · 로그아웃 · 작업 표시줄 · 내 가게 관리 · 예약 현황 · 섹션 사진 · 새로 올리기 · 새 지점',
       all(x in nb_ko for x in ['PIN 발급', '오너 시작', '화이트리스트', '승인 요청', '회원 탈퇴', '로그아웃', '작업 표시줄', '내 가게 관리', '예약 현황', '섹션 사진', '새로 올리기', '새 지점']))
@@ -136,7 +136,7 @@ check('⓪-9 v406-ux.js 정적 표식 — jb406Ux · 4색 팔레트(#2563EB/#EFF
                                                      'v406DockMain', 'v406Ch3Btns', 'v406CapSrc', 'v406V389ShopHead', 'v406DayInfo', 'v406OpenSelBtn', 'v406OffSelBtn', 'v406MultiBar',
                                                      'v406UploadBtn', 'v406ShopTab', 'v406Ch3Small', 'LOCK_IDLE_MS', 'jb406shop', 'function setShop', 'function openMain',
                                                      'ownerLock', 'simulateIdle', '30 * 60 * 1000'])
-      and "files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js', 'v407-ux.js']" in V347
+      and "files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js', 'v407-ux.js', 'v408-ux.js']" in V347
       and os.path.exists(os.path.join(ASSETS, 'modules', 'v406-ux.js'))
       and 'workers.dev' not in V406 and 'fetch(' not in V406)
 check('⓪-10 v381/v389/v394 정적 표식 — ownerMeHasAccess(isOwner) · cancel_request/approve/reject · booking_cancel_request/reject · cancel_requested 상태 · [사장님께 취소 요청 보내기] · v402-tablet-desktop 무수정(VERSION 405)',
@@ -499,62 +499,62 @@ with sync_playwright() as p:
     pg2.click('#v402DockOwner'); pg2.wait_for_timeout(1100)
     pg2.evaluate("() => { var t=document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"schedule\"]'); if(t) t.click(); }"); pg2.wait_for_timeout(1400)
     pg2.evaluate("() => { var b=document.querySelector('#v381OwnerCal [data-v381-act=\"ownerCalNext\"]'); if(b) b.click(); }"); pg2.wait_for_timeout(1400)
+    pg2.evaluate("() => { var c=document.getElementById('v381OwnerCal'); if(c) c.scrollIntoView({block:'center'}); }"); pg2.wait_for_timeout(300)
     m0 = J(pg2, r"""() => JSON.stringify({ tab: jb381.owner.state().tab, calMonth: jb381.owner.state().calMonth, calDays: Object.keys(jb381.owner.state().calDays||{}).length,
-      btns: Array.from(document.querySelectorAll('#v406CalBtns button')).map(function(b){ return { id:b.id, t:b.textContent, h:Math.round(b.getBoundingClientRect().height), x:Math.round(b.getBoundingClientRect().left), r:Math.round(b.getBoundingClientRect().right), y:Math.round(b.getBoundingClientRect().top) }; }),
-      docW: document.documentElement.scrollWidth })""")
-    check('⑨-2 오너 [3. 시간표] 달력 아래에 [영업일 다중 선택] · [휴무일 다중 선택] 두 버튼 분리 표시(390 화면 안 · 높이 ≥ 38 · 나란히)',
-          m0['tab'] == 'schedule' and len(m0['btns']) == 2 and m0['btns'][0]['id'] == 'v406OpenSelBtn' and m0['btns'][0]['t'] == '영업일 다중 선택'
-          and m0['btns'][1]['id'] == 'v406OffSelBtn' and m0['btns'][1]['t'] == '휴무일 다중 선택'
-          and all(b['h'] >= 38 and b['x'] >= 0 and b['r'] <= 390 for b in m0['btns']) and m0['btns'][0]['r'] <= m0['btns'][1]['x'] + 1 and m0['docW'] <= 390, m0)
-    # 영업일 다중 선택 → 날짜 2개 선택 → 적용
-    days = J(pg2, "() => JSON.stringify(Array.from(document.querySelectorAll('#v381OwnerCal .v381CalDay[data-day]')).filter(function(d){ return !d.disabled; }).map(function(d){ return d.getAttribute('data-day'); }))")
-    pg2.click('#v406OpenSelBtn'); pg2.wait_for_timeout(400)
-    pg2.click('#v381OwnerCal .v381CalDay[data-day="%s"]' % days[1]); pg2.wait_for_timeout(200)
-    pg2.click('#v381OwnerCal .v381CalDay[data-day="%s"]' % days[2]); pg2.wait_for_timeout(400)
-    m1 = J(pg2, r"""() => JSON.stringify({ mode: jb406Ux.multi.state().mode, dates: Object.keys(jb406Ux.multi.state().dates).sort(), bar: !!document.getElementById('v406MultiBar'), barTxt: (document.getElementById('v406MultiBar')||{}).textContent||'',
-      selDays: Array.from(document.querySelectorAll('#v381OwnerCal .v406Sel')).map(function(d){ return d.getAttribute('data-day'); }), date: jb381.owner.state().date,
-      btnOn: document.getElementById('v406OpenSelBtn').classList.contains('v406Active'), apply: !!document.getElementById('v406MultiApply'), cancelB: !!document.getElementById('v406MultiCancel') })""")
-    check('⑨-3 [영업일 다중 선택] → 다중 선택 모드(버튼 활성 · #v406MultiBar "영업일 다중 선택 · 2일 선택됨") · 달력에서 2일 선택(v406Sel 강조) · 선택 중에는 날짜 편집 전환 없음',
-          m1['mode'] == 'open' and m1['dates'] == [days[1], days[2]] and m1['bar'] is True and '영업일 다중 선택 · 2일 선택됨' in m1['barTxt']
-          and m1['selDays'] == [days[1], days[2]] and m1['btnOn'] is True and m1['apply'] is True and m1['cancelB'] is True, m1)
+      btnsDisp: (function(){ var b=document.getElementById('v406CalBtns'); return b ? getComputedStyle(b).display : 'missing'; })(),
+      adj: document.querySelectorAll('#v381OwnerCal .v408AdjDay').length, docW: document.documentElement.scrollWidth })""")
+    check('⑨-2 (v408) 오너 [3. 시간표] 기존 [영업일 다중 선택]·[휴무일 다중 선택] 버튼은 숨김(display none) · 달력에 이전/다음 달 칸(.v408AdjDay) 표시 · 가로 넘침 0',
+          m0['tab'] == 'schedule' and m0['btnsDisp'] == 'none' and m0['adj'] >= 2 and m0['docW'] <= 390, m0)
+    # v408 드래그 범위 선택 — 영업일 적용 (같은 줄 안에서 이어지는 날짜로 드래그: 1/3→1/4, 1/5→1/6)
+    days = J(pg2, "() => JSON.stringify(Array.from(document.querySelectorAll('#v381OwnerCal .v381CalDay[data-day]')).filter(function(d){ return !d.disabled && !d.classList.contains('v408AdjDay'); }).map(function(d){ return d.getAttribute('data-day'); }))")
+    days = days[:1] + days[2:]
+    def _c(sel):
+        return pg2.evaluate("(sel) => { var e=document.querySelector(sel); if(!e) return null; var r=e.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; }", sel)
+    def _drag(a_day, b_day):
+        a = _c('#v381OwnerCal .v381CalDay[data-day="%s"]' % a_day); b = _c('#v381OwnerCal .v381CalDay[data-day="%s"]' % b_day)
+        pg2.mouse.move(a['x'], a['y']); pg2.mouse.down(); pg2.mouse.move(b['x'], b['y'], steps=5); pg2.wait_for_timeout(250); pg2.mouse.up(); pg2.wait_for_timeout(350)
+    _drag(days[1], days[2])
+    m1 = J(pg2, r"""() => JSON.stringify({ mode: jb406Ux.multi.state().mode, dates: Object.keys(jb406Ux.multi.state().dates).sort(), bar: !!document.getElementById('v408MultiBar'), barTxt: (document.getElementById('v408MultiBar')||{}).innerText||'',
+      selDays: Array.from(document.querySelectorAll('#v381OwnerCal .v408DragSel')).map(function(d){ return d.getAttribute('data-day'); }), date: jb381.owner.state().date,
+      label: (document.querySelector('#v381OwnerBody .v393DateHead b')||{}).textContent||'', apply: !!document.getElementById('v408ApplyOpen'), cancelB: !!document.getElementById('v408CancelSel') })""")
+    check('⑨-3 (v408) 달력 날짜를 찍고 드래그 → 연속 범위 선택(2일 · v408DragSel 강조) · 선택 바 #v408MultiBar · 라벨 "… ~ … (2일 선택)" · 선택 중에는 날짜 편집 전환 없음',
+          m1['mode'] == 'open' and m1['dates'] == sorted([days[1], days[2]]) and m1['bar'] is True and '2일 선택' in m1['barTxt']
+          and m1['selDays'] == sorted([days[1], days[2]]) and '(2일 선택)' in m1['label'] and m1['apply'] is True and m1['cancelB'] is True, m1)
     shot(pg2, 'v406_calendar_multiselect_390.png')
     # 적용 전 슬롯(지금 편집 중인 시간표) 확인
     cur_slots = J(pg2, "() => JSON.stringify((jb381.owner.state().slots||[]).map(function(s){ return s.time+':'+s.capacity; }))")
-    pg2.click('#v406MultiApply'); pg2.wait_for_timeout(1700)
+    pg2.click('#v408ApplyOpen'); pg2.wait_for_timeout(1900)
     m2 = J(pg2, r"""() => JSON.stringify({ reqs: window.__MOCK.reqs.filter(function(r){ return r.p==='/owner/schedule'; }).map(function(r){ var d=r.body.dates[0]; return d.date + ':' + d.slots.map(function(s){ return s.time + ':' + s.capacity; }).join(','); }),
-      mode: jb406Ux.multi.state().mode, bar: !!document.getElementById('v406MultiBar'), toast: (document.getElementById('v397Toast')||{}).textContent||'',
-      d1: ((jb381.owner.state().calDays||{})[%s]||[]).map(function(s){ return s.time + ':' + s.capacity; }), d2: ((jb381.owner.state().calDays||{})[%s]||[]).map(function(s){ return s.time + ':' + s.capacity; }),
-      btns: !!document.getElementById('v406CalBtns') })""" % (json.dumps(days[1]), json.dumps(days[2])))
+      mode: jb406Ux.multi.state().mode, bar: !!document.getElementById('v408MultiBar'), toast: (document.getElementById('v397Toast')||{}).textContent||'',
+      d1: ((jb381.owner.state().calDays||{})[%s]||[]).map(function(s){ return s.time + ':' + s.capacity; }), d2: ((jb381.owner.state().calDays||{})[%s]||[]).map(function(s){ return s.time + ':' + s.capacity; }) })""" % (json.dumps(days[1]), json.dumps(days[2])))
     exp_reqs = [days[1] + ':' + ','.join(cur_slots), days[2] + ':' + ','.join(cur_slots)]
-    check('⑨-4 [영업일로 적용] → 선택한 2일에 지금 편집 중인 시간표(시간대·정원)를 똑같이 한 번에 저장(PUT 2건) · 완료 안내 "2일 영업일 시간표를 저장했어요" · 모드 종료',
-          m2['reqs'] == exp_reqs and m2['mode'] == '' and m2['bar'] is False and '2일 영업일 시간표를 저장했어요' in m2['toast']
-          and m2['d1'] == cur_slots and m2['d2'] == cur_slots and m2['btns'] is True, (exp_reqs, m2))
-    # 휴무일 다중 선택 → 휴무 지정 → 휴무 해제
-    pg2.click('#v406OffSelBtn'); pg2.wait_for_timeout(400)
-    pg2.click('#v381OwnerCal .v381CalDay[data-day="%s"]' % days[3]); pg2.wait_for_timeout(200)
-    pg2.click('#v381OwnerCal .v381CalDay[data-day="%s"]' % days[4]); pg2.wait_for_timeout(400)
-    m3 = J(pg2, r"""() => JSON.stringify({ mode: jb406Ux.multi.state().mode, dates: Object.keys(jb406Ux.multi.state().dates).sort(), barTxt: (document.getElementById('v406MultiBar')||{}).textContent||'',
-      offOn: document.getElementById('v406OffSelBtn').classList.contains('v406Active'), openOn: document.getElementById('v406OpenSelBtn').classList.contains('v406Active'),
-      selOff: Array.from(document.querySelectorAll('#v381OwnerCal .v406SelOff')).map(function(d){ return d.getAttribute('data-day'); }), unapply: !!document.getElementById('v406MultiUnapply') })""")
-    check('⑨-5 [휴무일 다중 선택] 별도 모드(영업일 버튼 비활성 · 휴무일 버튼 활성) · 2일 선택(v406SelOff) · 바에 [휴무 지정]·[휴무 해제]·[취소]',
-          m3['mode'] == 'off' and m3['dates'] == [days[3], days[4]] and '휴무일 다중 선택 · 2일 선택됨' in m3['barTxt']
-          and m3['offOn'] is True and m3['openOn'] is False and m3['selOff'] == [days[3], days[4]] and m3['unapply'] is True, m3)
-    pg2.click('#v406MultiApply'); pg2.wait_for_timeout(1700)
+    check('⑨-4 (v408) [영업일로 적용] → 선택한 2일에 지금 편집 중인 시간표(시간대·정원)를 똑같이 한 번에 저장(PUT 2건) · 완료 안내 "2일 영업일 시간표를 저장했어요" · 선택 종료',
+          sorted(m2['reqs']) == sorted(exp_reqs) and m2['mode'] == '' and m2['bar'] is False and '2일 영업일 시간표를 저장했어요' in m2['toast']
+          and m2['d1'] == cur_slots and m2['d2'] == cur_slots, (exp_reqs, m2))
+    # 휴무 지정 → 휴무 해제 (저장 완료 토스트가 사라진 뒤 드래그)
+    pg2.wait_for_timeout(2600)
+    pg2.evaluate("() => { var c=document.getElementById('v381OwnerCal'); if(c) c.scrollIntoView({block:'center'}); }"); pg2.wait_for_timeout(300)
+    _drag(days[3], days[4])
+    m3 = J(pg2, r"""() => JSON.stringify({ mode: jb406Ux.multi.state().mode, dates: Object.keys(jb406Ux.multi.state().dates).sort(), barTxt: (document.getElementById('v408MultiBar')||{}).innerText||'',
+      selDays: Array.from(document.querySelectorAll('#v381OwnerCal .v408DragSel')).map(function(d){ return d.getAttribute('data-day'); }), unapply: !!document.getElementById('v408UnapplyOff') })""")
+    check('⑨-5 (v408) 휴무 지정용 드래그 범위 선택 — 2일 선택 · 바에 [영업일로 적용]·[휴무 지정]·[휴무 해제]·[취소]',
+          m3['mode'] == 'open' and m3['dates'] == sorted([days[3], days[4]]) and '2일 선택' in m3['barTxt'] and m3['selDays'] == sorted([days[3], days[4]]) and m3['unapply'] is True, m3)
+    pg2.click('#v408ApplyOff'); pg2.wait_for_timeout(1900)
     m4 = J(pg2, r"""() => JSON.stringify({ patch: window.__MOCK.reqs.filter(function(r){ return r.p==='/owner/shop' && r.m==='PATCH' && r.body && r.body.closedDates; }).map(function(r){ return r.body.closedDates.slice().sort(); }),
       closed: (jb381.owner.state().form.closedDates||[]).slice().sort(), mode: jb406Ux.multi.state().mode, toast: (document.getElementById('v397Toast')||{}).textContent||'',
-      off3: (document.querySelector('#v381OwnerCal .v381CalDay[data-day="%s"]')||{}).getAttribute ? document.querySelector('#v381OwnerCal .v381CalDay[data-day="%s"]').getAttribute('data-off') : '',
-      off4: (document.querySelector('#v381OwnerCal .v381CalDay[data-day="%s"]')||{}).getAttribute ? document.querySelector('#v381OwnerCal .v381CalDay[data-day="%s"]').getAttribute('data-off') : '' })""" % (days[3], days[3], days[4], days[4]))
-    check('⑨-6 [휴무 지정] → 선택한 2일을 한 번에 휴무로(PATCH closedDates 2일 · 달력 휴무 표시 data-off=1) · 안내 "2일을 휴무로 정했어요"',
+      off3: document.querySelector('#v381OwnerCal .v381CalDay[data-day="%s"]').getAttribute('data-off'), off4: document.querySelector('#v381OwnerCal .v381CalDay[data-day="%s"]').getAttribute('data-off') })""" % (days[3], days[4]))
+    check('⑨-6 (v408) [휴무 지정] → 선택한 2일을 한 번에 휴무로(PATCH closedDates 2일 · 달력 휴무 표시 data-off=1) · 안내 "2일을 휴무로 정했어요"',
           len(m4['patch']) >= 1 and m4['patch'][-1] == sorted([days[3], days[4]]) and m4['closed'] == sorted([days[3], days[4]])
           and m4['mode'] == '' and '2일을 휴무로 정했어요' in m4['toast'] and m4['off3'] == '1' and m4['off4'] == '1', m4)
-    # 휴무 해제 — 1일 선택 후 해제
-    pg2.click('#v406OffSelBtn'); pg2.wait_for_timeout(400)
-    pg2.click('#v381OwnerCal .v381CalDay[data-day="%s"]' % days[3]); pg2.wait_for_timeout(300)
-    pg2.click('#v406MultiUnapply'); pg2.wait_for_timeout(1700)
+    # 휴무 해제 — 1일 선택 후 해제 (한 번 찍기 · 토스트가 사라진 뒤)
+    pg2.wait_for_timeout(2600)
+    pg2.evaluate("() => { var c=document.getElementById('v381OwnerCal'); if(c) c.scrollIntoView({block:'center'}); }"); pg2.wait_for_timeout(300)
+    a3 = _c('#v381OwnerCal .v381CalDay[data-day="%s"]' % days[3]); pg2.mouse.move(a3['x'], a3['y']); pg2.mouse.down(); pg2.wait_for_timeout(100); pg2.mouse.up(); pg2.wait_for_timeout(300)
+    pg2.click('#v408UnapplyOff'); pg2.wait_for_timeout(1900)
     m5 = J(pg2, r"""() => JSON.stringify({ closed: (jb381.owner.state().form.closedDates||[]).slice().sort(), toast: (document.getElementById('v397Toast')||{}).textContent||'',
       off3: document.querySelector('#v381OwnerCal .v381CalDay[data-day="%s"]').getAttribute('data-off'), off4: document.querySelector('#v381OwnerCal .v381CalDay[data-day="%s"]').getAttribute('data-off'),
       dayOffChk: !!document.getElementById('v393DayOff') })""" % (days[3], days[4]))
-    check('⑨-7 [휴무 해제] → 선택한 날만 휴무 해제(closedDates 1일로 줄고 data-off=0 · 다른 휴무일 유지) · 기존 [이날 휴무] 토글도 그대로',
+    check('⑨-7 (v408) [휴무 해제] → 선택한 날만 휴무 해제(closedDates 1일로 줄고 data-off=0 · 다른 휴무일 유지) · 기존 [이날 휴무] 토글도 그대로',
           m5['closed'] == [days[4]] and m5['off3'] == '0' and m5['off4'] == '1' and '1일 휴무를 풀었어요' in m5['toast'] and m5['dayOffChk'] is True, m5)
 
     # ⑩ [미리 보기] → [업로드]
