@@ -69,6 +69,11 @@
         /* 일반 유저 예약 탭 — 프로필 헤더 · 모드 토글 바 숨김 */
         '#ch3App.v395BookUser .ch3-header{display:none!important}' +
         '#ch3App.v395BookUser .v385SectorBar{display:none!important}' +
+        /* v398 97번: HoneyWay 홈 — 여행자 커뮤니티 플로팅 버튼 숨김 · 모드 토글 줄은 별도 행 */
+        '#ch3App.v395BookHome #v366CommBtn{display:none!important}' +
+        '#ch3App.v395BookOwner .v385SectorBar{position:relative!important;top:auto!important;margin:0 0 6px!important;width:100%!important;flex:none!important}' +
+        '#ch3App.v395BookOwner .v385SectorBar+.v381BookRoot .v392HomeHead{margin-top:0!important}' +
+        '#ch3App.v395BookOwner .v385SectorBar+.v381BookRoot .v386Top{position:relative;z-index:1}' +
         /* 홈: HoneyWay 타이틀 줄 오른쪽에 닫기 ✕ 자리 확보 */
         '#ch3App.v395BookUser .v392HomeHead{padding-right:56px!important}' +
         /* 예약 신청 · 내 예약 · 예약 상세: 위쪽 50px 투명 밴드에 플로팅 버튼 */
@@ -233,7 +238,8 @@
       }
     } catch (eMS) { }
     var c = el('v395Chrome');
-    var sig = (active ? 1 : 0) + '|' + (owner ? 1 : 0) + '|' + (user ? 1 : 0) + '|' + view + '|' + (flat ? 1 : 0) + '|' + (padTop ? 1 : 0) + '|' + (showBack ? 1 : 0) + '|' + (mineShop ? 1 : 0);
+    var bookHome = !!(active && view === 'shops');
+    var sig = (active ? 1 : 0) + '|' + (owner ? 1 : 0) + '|' + (user ? 1 : 0) + '|' + view + '|' + (flat ? 1 : 0) + '|' + (padTop ? 1 : 0) + '|' + (showBack ? 1 : 0) + '|' + (mineShop ? 1 : 0) + '|' + (bookHome ? 1 : 0);
     var domOk = user ? !!(c && c.parentNode === app) : !c;
     if (sig === lastSig && domOk) return;
     lastSig = sig;
@@ -242,6 +248,8 @@
     setCls(app, 'v395Flat', flat);
     setCls(app, 'v395PadTop', padTop);
     setCls(app, 'v395MineShop', mineShop);
+    /* v398 97번: HoneyWay 홈 — 여행자 커뮤니티 플로팅 버튼 숨김 + 모드 토글 줄 분리 */
+    setCls(app, 'v395BookHome', bookHome);
     /* 내 가게 상세에선 [예약 현황 창] 이 이미 있으니 최소화 알약 #v389Pill 숨김 · 벗어나면 복원 */
     try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin.refreshPill === 'function') window.jb389OwnerWin.refreshPill(); } catch (ePill) { }
     if (!user) {

@@ -56,6 +56,7 @@
   function loadJson(k, def) { try { var raw = localStorage.getItem(k); if (raw == null) return def; var o = JSON.parse(raw); return o == null ? def : o; } catch (e) { return def; } }
   function saveJson(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); return true; } catch (e) { return false; } }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function rmu398(u) { try { if (typeof window.v398ResolveMediaUrl === 'function') return window.v398ResolveMediaUrl(u); } catch (e398r) { } return String(u == null ? '' : u); }
 
   /* ------------------------------------------------------------------ *
    *  카테고리 분류 — 서버 category 문자열을 8개 탭으로 묶는다
@@ -253,7 +254,7 @@
     var city = String(s.region || s.city || '');
     var ar = V388_ASPECTS[(Number(idx) || 0) % V388_ASPECTS.length];
     var h = '<div class="v386Card v388Card' + (favMode ? ' v392FavCard' : '') + '" data-v381-bk="pickShop" data-shop="' + esc(s.shopId) + '" data-v388-ar="' + ar + '" role="button" tabindex="0">';
-    h += '<div class="v386CardImg" style="aspect-ratio:1/' + ar + '">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : '<span class="v386CardPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span>');
+    h += '<div class="v386CardImg" style="aspect-ratio:1/' + ar + '">' + (th ? '<img src="' + esc(rmu398(th)) + '" alt="" loading="lazy" onerror="try{window.v398ImgErr(this)}catch(e){}">' : '<span class="v386CardPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span>');
     /* v393 74번-8: 가게 카드 상단 배지 — 오늘이 휴무일 때만 휴무(회색), 평소 영업 중(초록) */
     var closedNow = shopClosedToday(s);
     h += '<span class="v393CardBizBadge ' + (closedNow ? 'closed' : 'open') + '" data-biz="' + (closedNow ? 'closed' : 'open') + '">' + (closedNow ? '휴무' : '영업 중') + '</span>';
@@ -349,7 +350,7 @@
         } catch (eRS) { rThumb = ''; }
         if (!rThumb) rThumb = it.thumb || it.cover || '';
         h += '<button type="button" class="v386RecentCard" data-v381-bk="pickShop" data-shop="' + escF(it.shopId) + '">' +
-          '<span class="v386RecentThumb">' + (rThumb ? '<img src="' + escF(rThumb) + '" alt="" loading="lazy">' : '<em>' + escF(String(it.name || '가').charAt(0)) + '</em>') + '</span>' +
+          '<span class="v386RecentThumb">' + (rThumb ? '<img src="' + escF(rmu398(rThumb)) + '" alt="" loading="lazy" onerror="try{window.v398ImgErr(this)}catch(e){}">' : '<em>' + escF(String(it.name || '가').charAt(0)) + '</em>') + '</span>' +
           '<span class="v386RecentName">' + escF(it.name || '') + '</span>' +
           (it.rating > 0 ? '<small>★ ' + (Math.round(Number(it.rating) * 10) / 10) + '</small>' : '') +
           '</button>';
@@ -540,6 +541,11 @@
     var photosN = slides.length;
     var idx = Math.max(0, Math.min(photosN - 1, Number(S.photoIdx) || 0));
     var mp = C.minPrice(s);
+    /* v398 94번: 현재 섹션의 하루 종일 · 시간/인원 제한 없음 여부 + 휴무일 */
+    var secNow398 = null; for (var sn398 = 0; sn398 < secs.length; sn398++) if (String(secs[sn398].id || '') === dSecId) { secNow398 = secs[sn398]; break; }
+    if (!secNow398 && secs.length) secNow398 = secs[0];
+    var allDay398 = false; try { if (typeof window.v398AllDayOn === 'function') allDay398 = !!window.v398AllDayOn(s, secNow398); } catch (eAD386) { }
+    var allDayClosed398 = false; try { if (allDay398 && typeof window.v398IsClosedDate === 'function') allDayClosed398 = !!window.v398IsClosedDate(s, S.date); } catch (eAD386b) { }
 
     var h = '<div class="v386Detail" id="v386Detail">';
     /* ---- 풀와이드 사진 슬라이더 (v391: 크로스페이드 · 사진마다 줌인↔줌아웃 교대 · 5→1 순환 · 사진 위 표시 없음) ---- */
@@ -553,7 +559,7 @@
       var zc = (i % 2 === 0) ? ' v391ZoomIn' : ' v391ZoomOut';
       var za = (i % 2 === 0) ? 'in' : 'out';
       if (sl.k === 'vid') h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + zc + '" data-v388-kind="video" data-v391-zoom="' + za + '"><video class="v388HeroVid" src="' + esc(sl.src) + '" autoplay loop muted playsinline webkit-playsinline preload="metadata"></video></div>';
-      else if (sl.k === 'img') h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + zc + '" data-v388-kind="img" data-v391-zoom="' + za + '"><img class="v388Ken" src="' + esc(sl.src) + '" alt="' + esc((s.name || '') + ' 사진 ' + (i + 1)) + '"' + (i === 0 ? ' onerror="this.style.visibility=\'hidden\'"' : '') + '></div>';
+      else if (sl.k === 'img') h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + zc + '" data-v388-kind="img" data-v391-zoom="' + za + '"><img class="v388Ken" src="' + esc(rmu398(sl.src)) + '" alt="' + esc((s.name || '') + ' 사진 ' + (i + 1)) + '" onerror="try{window.v398ImgErr(this)}catch(e){}"></div>';
       else h += '<div class="v386HeroSlide v388Slide' + (i === idx ? ' on' : '') + zc + '" data-v391-zoom="' + za + '"><span class="v386HeroPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span></div>';
     }
     h += '</div>';
@@ -625,12 +631,17 @@
         }
         h += '</div>';
       }
+      /* v398 95번: 섹션 전용 사진 + 한줄 설명 쇼케이스 (사진이 없으면 기존 레이아웃 그대로) */
+      var show398 = ''; try { if (typeof window.v398SecShowHtml === 'function') show398 = window.v398SecShowHtml(s, dSecId); } catch (eSH386) { }
+      h += show398;
       h += '<div class="v386DateChips" id="v386DateChips">' +
         '<button type="button" class="v386DateChip' + (isToday ? ' on' : '') + '" data-v381-bk="dateChip" data-d="today">오늘 ' + ymdShort(today) + '</button>' +
         '<button type="button" class="v386DateChip' + (isTom ? ' on' : '') + '" data-v381-bk="dateChip" data-d="tomorrow">내일 ' + ymdShort(tomorrow) + '</button>' +
         '<button type="button" class="v386DateChip' + (S.calOpen || (S.date && !isToday && !isTom) ? ' on' : '') + '" data-v381-bk="dateChip" data-d="pick">' + esc(pickLabel) + '</button>' +
         '</div>';
       if (S.calOpen) h += calendarHtml(S);
+      /* v398 94번: 하루 종일이면 시간 칩 없이 안내 표시 · 휴무일이면 예약 불가 안내 */
+      if (allDay398) h += allDayClosed398 ? '<div class="v398ClosedNote" id="v398ClosedNote">이 날은 휴무예요 · 다른 날짜를 선택해 주세요</div>' : '<div class="v398AllDayNote" id="v398AllDayNote">하루 종일 예약 가능 · 시간/인원 제한 없음</div>';
       h += '<div class="v386OptRow" id="v381BkItems">';
       for (var k = 0; k < opts.length; k++) {
         var o = opts[k], it = o.it;
@@ -645,7 +656,7 @@
           '<span class="v386OptSec">' + esc(o.sec.name || '옵션') + '</span>' +
           '<b>' + esc(it.name || '') + '</b>' +
           '<small>' + esc(String(it.durationMin || 0)) + '분 · ' + optPriceHtml + (!optDisc.on && pd.on && pd.pct > 0 && !it.quoteOnly ? ' <em class="v394PctChip">PREMIUM -' + pd.pct + '%</em>' : '') + '</small>' +
-          (firstT ? '<em>' + esc(firstT) + '~ 가능</em>' : '<em class="off">이 날은 시간 없음</em>') +
+          (allDay398 ? (allDayClosed398 ? '<em class="off">이 날은 휴무예요</em>' : '<em class="v398AllDayTag">하루 종일 예약 가능</em>') : (firstT ? '<em>' + esc(firstT) + '~ 가능</em>' : '<em class="off">이 날은 시간 없음</em>')) +
           '</button>';
       }
       h += '</div>';
@@ -792,7 +803,7 @@
       h += '<div class="v386CtaPrice' + (pd.on && pd.pct > 0 && sel && !sel.it.quoteOnly ? ' v394CtaDisc' : '') + '" id="v386CtaPrice"><small>' + priceSubHtml + '</small><b>' + priceMainHtml + '</b></div>';
       h += '<div class="v386CtaRight">' +
         '<button type="button" class="v386CtaChat" id="v386CtaChat" data-v381-bk="chatShop">문의하기</button>' +
-        '<button type="button" class="v386CtaBook" id="v386CtaBook" data-v381-bk="startBook">바로 예약</button>' +
+        '<button type="button" class="v386CtaBook' + (allDayClosed398 ? ' v398Disabled' : '') + '" id="v386CtaBook" data-v381-bk="startBook"' + (allDayClosed398 ? ' disabled aria-disabled="true"' : '') + '>바로 예약</button>' +
         '</div>';
     }
     h += '</div>';

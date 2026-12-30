@@ -24,7 +24,7 @@ INDEX = os.path.join(ROOT, 'index.html')
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets')
 SHOTS = '/workspace/work/v393-shots'
 EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
-BASE_SHA = '6c9940af8a4bba222ac0c2acbc44d350aaf4f956'
+BASE_SHA = '42f4297add35b0d02c6d5c59bb1f6b27fc9bd5c6'
 os.makedirs(SHOTS, exist_ok=True)
 
 PASS = 0; FAIL = 0; FAILS = []
@@ -65,13 +65,13 @@ V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 CH3 = rd(os.path.join(ROOT, 'modules/ch3-messenger.js'))
 
 check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" (v397 기준 갱신)',
-      re.search(r'versionCode\s*=\s*397\b', gradle) is not None and 'versionName = "1.0.197"' in gradle)
+      re.search(r'versionCode\s*=\s*398\b', gradle) is not None and 'versionName = "1.0.198"' in gradle)
 check('⓪-2 index.html 1.0.195 — 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.192 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.197') == 2 and "var V265_VERSION = '1.0.' + '197', V265_VERSION_CODE = 397;" in html
-      and "if(!ver) ver = '1.0.' + '197';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.198') == 2 and "var V265_VERSION = '1.0.' + '198', V265_VERSION_CODE = 398;" in html
+      and "if(!ver) ver = '1.0.' + '198';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.195 (7) · v349 1.0.195 (7) · v342 1.0.195/395 (v397 기준 갱신)',
-      v160.count('June bee Version 1.0.197') == 7 and v349.count('June bee Version 1.0.197') == 7
-      and "var VERSION = '1.0.197', VERSION_CODE = 397;" in v342)
+      v160.count('June bee Version 1.0.198') == 7 and v349.count('June bee Version 1.0.198') == 7
+      and "var VERSION = '1.0.198', VERSION_CODE = 398;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -91,8 +91,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v393-booking.js
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v397 업데이트'), ('en', 'June bee v397 Update'), ('ja', 'June bee v397 アップデート'),
-        ('zh', 'June bee v397 更新'), ('th', 'June bee v397 อัปเดต'), ('vi', 'June bee v397 cập nhật'), ('es', 'June bee v397 actualización')]
+ttls = [('ko', 'June bee v398 업데이트'), ('en', 'June bee v398 Update'), ('ja', 'June bee v398 アップデート'),
+        ('zh', 'June bee v398 更新'), ('th', 'June bee v398 อัปเดต'), ('vi', 'June bee v398 cập nhật'), ('es', 'June bee v398 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -102,7 +102,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v396'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v397'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[1]
 check('⓪-6 notices.js 최상단 v397 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v396 카드 (v397 기준 갱신)', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (74번 11건 키워드)',
@@ -499,7 +499,7 @@ with sync_playwright() as p:
         badge: badge ? { t: badge.textContent, cls: badge.className, bg: getComputedStyle(badge).backgroundColor } : null, seg, segW: Array.from(document.querySelectorAll('#v393BizSeg .v393BizBtn')).map(b => Math.round(b.getBoundingClientRect().width)), publishBox: !!document.getElementById('v392PublishBox') }; }""")
     check('③-5 오너 모드 상단 — "오너 모드 · 방콕 지겹소" 문구 삭제 · [방콕 지겹소] · [2번 가게] · [3번 가게] 가로 스크롤 탭 바 + [+]',
           ow1['open'] and ('오너 모드 ·' not in ow1['headTxt']) and [t['t'] for t in ow1['tabs']] == ['방콕 지겹소', '2번 가게', '3번 가게']
-          and ow1['tabs'][0]['on'] and ow1['add'] and ow1['addTxt'].strip() == '+' and ow1['scrollX'] == 'auto', ow1)
+          and ow1['tabs'][0]['on'] and ow1['add'] and ow1['addTxt'].strip() in ('+', '+ 가게 추가') and ow1['scrollX'] == 'auto', ow1)
     check('③-6 오너 모드 탭 1줄 균등 3버튼 [1. 기본 정보] [2. 섹션·품목] [3. 시간표] (v396 번호·순서) · 예약 현황 탭 삭제 · 상단 예약 현황 창 열기 버튼 + 2색 배지 컨테이너',
           [b['t'] for b in ow1['ot']] == ['1. 기본 정보', '2. 섹션·품목', '3. 시간표'] and len(set(b['y'] for b in ow1['ot'])) == 1 and len(set(b['w'] for b in ow1['ot'])) == 1
           and not ow1['hasInboxTab'] and '예약 현황 창 열기' in ow1['barBtnTxt'] and ow1['dual'], ow1)

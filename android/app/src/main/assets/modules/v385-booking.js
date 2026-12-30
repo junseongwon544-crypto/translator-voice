@@ -354,6 +354,9 @@
     u = String(u == null ? '' : u).trim();
     if (/["'<>]/.test(u)) return '';   /* v394 P2-1: URL 에 따옴표·꺾쇠가 들어가면 버린다 */
     if (/^data:image\//i.test(u) || /^https?:\/\//i.test(u)) return u;
+    /* v398 99번: 워커가 /media/shops/... 상대 경로를 돌려줘도 소개글 사진 블록이 버려지지 않게 허용(렌더 시 API_BASE 프리펜드) */
+    if (/^\/?media\/shops\//i.test(u)) return u;
+    if (/^\/\//.test(u)) return u;
     return '';
   }
   function normalizeBlocks(arr) {
@@ -397,7 +400,8 @@
     for (var i = 0; i < a.length; i++) {
       var b = a[i];
       if (b.type === 'photo') {
-        h += '<div class="v385Blk v385BlkPhoto v385Photo-' + b.size + ' v385Align-' + (b.align || 'center') + '" data-btype="photo" data-align="' + esc(b.align || 'center') + '"><img src="' + esc(b.url) + '" alt="" loading="lazy" onerror="try{this.parentNode.style.display=\'none\'}catch(e){}"></div>';
+        var rmuUrl385 = b.url; try { if (typeof window.v398ResolveMediaUrl === 'function') rmuUrl385 = window.v398ResolveMediaUrl(b.url); } catch (eRM385) { }
+        h += '<div class="v385Blk v385BlkPhoto v385Photo-' + b.size + ' v385Align-' + (b.align || 'center') + '" data-btype="photo" data-align="' + esc(b.align || 'center') + '"><img src="' + esc(rmuUrl385) + '" alt="" loading="lazy" onerror="try{window.v398ImgErr(this)}catch(e){}"></div>';
       } else if (b.type === 'quote') {
         h += '<blockquote class="v386BlkQuote v385Font-' + b.font + ' v385Size-' + b.size + '" data-btype="quote">' + esc(b.text).replace(/\n/g, '<br>') + '</blockquote>';
       } else if (b.type === 'divider') {
