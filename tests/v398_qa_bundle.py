@@ -62,17 +62,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V397 = rd(os.path.join(ROOT, 'modules/v397-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 397 · versionName "1.0.200"',
-      re.search(r'versionCode\s*=\s*403\b', gradle) is not None and 'versionName = "1.0.203"' in gradle)
+      re.search(r'versionCode\s*=\s*404\b', gradle) is not None and 'versionName = "1.0.204"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.200 — 푸터 2곳 · V265_VERSION 197/397 · ver 폴백 197 · 1.0.196 0회 · manifest 링크 +43 B (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.203') == 2 and "var V265_VERSION = '1.0.' + '203', V265_VERSION_CODE = 403;" in html
-      and "if(!ver) ver = '1.0.' + '203';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.204') == 2 and "var V265_VERSION = '1.0.' + '204', V265_VERSION_CODE = 404;" in html
+      and "if(!ver) ver = '1.0.' + '204';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.200 (7) · v349 1.0.200 (7) · v342 1.0.200/397',
-      v160.count('June bee Version 1.0.203') == 7 and v349.count('June bee Version 1.0.203') == 7
-      and "var VERSION = '1.0.203', VERSION_CODE = 403;" in v342)
+      v160.count('June bee Version 1.0.204') == 7 and v349.count('June bee Version 1.0.204') == 7
+      and "var VERSION = '1.0.204', VERSION_CODE = 404;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -92,8 +92,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v397-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v403 업데이트'), ('en', 'June bee v403 Update'), ('ja', 'June bee v403 アップデート'),
-        ('zh', 'June bee v403 更新'), ('th', 'June bee v403 อัปเดต'), ('vi', 'June bee v403 cập nhật'), ('es', 'June bee v403 actualización')]
+ttls = [('ko', 'June bee v404 업데이트'), ('en', 'June bee v404 Update'), ('ja', 'June bee v404 アップデート'),
+        ('zh', 'June bee v404 更新'), ('th', 'June bee v404 อัปเดต'), ('vi', 'June bee v404 cập nhật'), ('es', 'June bee v404 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -103,11 +103,11 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v402'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v403'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (v400 키워드)',
-      all(x in nb_ko for x in ['3분할', '예약 현황', 'HoneyWay', 'BeeChat', '작업 표시줄', '글씨체', '오너 모드']))
+      all(x in nb_ko for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
 try:
     d_links = subprocess.run(['git', '-C', ROOT, 'diff', '--numstat', BASE_SHA, '--', 'links.html'], capture_output=True, text=True, timeout=20).stdout.strip()
 except Exception:
@@ -791,7 +791,7 @@ with sync_playwright() as p:
     print('\n[오너 페이지 360 — 98 [+ 가게 추가] · 97 겹침]')
     c3 = new_ctx(br, 360, 800)
     pg3, errs3, cerrs3 = boot(c3, {'owner': True}, owner_boot=True)
-    pg3.evaluate("() => { window.jb381.owner.open('shp_my'); }"); pg3.wait_for_timeout(1600)
+    pg3.evaluate("() => { try { window.jb402TabletDesktop.exitSplit(true); } catch(e) {} window.jb381.owner.open('shp_my'); }"); pg3.wait_for_timeout(1600)
     h360 = json.loads(pg3.evaluate(r"""() => { const b = document.getElementById('v393BranchAdd'); const head = document.querySelector('#v381OwnerModal .v397OwnerHead'); const r = b.getBoundingClientRect(); return JSON.stringify({ txt: b.textContent.trim(), docW: document.documentElement.scrollWidth, innerW: window.innerWidth, headSW: head.scrollWidth, headCW: head.clientWidth, right: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height), oneLine: r.height <= 34, ddW: Math.round(document.getElementById('v397ShopDdBtn').getBoundingClientRect().width) }); }"""))
     check('⑨⑧-2 360px — [+ 가게 추가] 한 줄(높이≤34) · 헤더 넘침 0 · 문서 가로 넘침 0 · 가게명 드롭다운 폭 유지(>30)',
           h360['txt'] == '+ 가게 추가' and h360['oneLine'] and h360['headSW'] <= h360['headCW'] + 2 and h360['docW'] <= 360 and h360['right'] <= 361 and h360['ddW'] > 30, h360)

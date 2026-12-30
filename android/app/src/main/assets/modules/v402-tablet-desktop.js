@@ -34,22 +34,43 @@
         · 세로·좁은 화면(390×844 · 768×1024)에서는 3분할을 강제하지 않는다 · 직접 끄면(세션) 회전해도 다시 강제하지 않음
    · ⑦ v403 오너 모드 최대화(넓은 화면 ≥900px) — 안쪽 내용 max-width 720px 가운데 정렬 · 탭 3개 한 줄 균등 폭
    · ⑧ v403 P0 — [일반 모드] 전환 안전 처리: 3분할·최대화를 먼저 풀고 오너 모달만 닫는다
+   · ⑨ v404 가로·세로 포스 창 [2분할] ↔ [3분할] 통합 레이아웃 (모바일 퍼스트)
+        · 작업 표시줄(#v402Dock)을 오너·직원 세션이면 가로(≥900) · 세로·폰(390×844 · 768×1024) 모두 표시
+            — 폰에서는 아이콘+짧은 이름의 콤팩트 단일 행(버튼 잘림·겹침 0) · 일반 여행자에게는 절대 표시 안 함
+        · 2분할: 가로 = 왼쪽 50% 예약 현황 | 오른쪽 50% HoneyWay (BeeChat 은 작업 표시줄 버튼으로 최소화)
+                  세로 = 위 50% 예약 현황 | 아래 50% HoneyWay
+        · 3분할: 가로 = 33.33% 예약 현황 | 33.33% HoneyWay | 33.34% BeeChat
+                  세로 = 위 33.33% 예약 현황 | 가운데 33.33% HoneyWay | 아래 33.34% BeeChat
+        · 여백 0 · 1px 구분선 · border-radius 0 · 작업 표시줄 위 전체 · 각 창 독립 스크롤 · 머리글 버튼(— □·❐ ✕) 유지
+        · 작업 표시줄 [2분할] [3분할] 버튼 — 한 번 더 누르면 자유 창 모드 · 프리셋 localStorage(jb404_pos_preset_v1)
+   · ⑩ v404 [← 홈] ↔ [포스] 토글
+        · [← 홈] → 포스 창(예약 현황 · HoneyWay · 예약 대화 · BeeChat · 오너 모드 · 떠 있는 모달) 모두 접고 분할 해제 → 번역기 홈
+          작업 표시줄 버튼은 [포스] 로 바뀜 · [포스] 를 누르면 보던 분할(2분할 or 3분할) 그대로 복귀
+   · ⑪ v404 하단 3총사 (상호 배타)
+        · [핸즈프리] ON/OFF — 기존 번역기 핸즈프리 모드(window.jb221 earStart/earStop) 를 그대로 토글 · 포스 창 유지
+        · [QR 스캔] — 기존 QR 스캐너(jb347Ch3.scanInviteQr) 1탭 호출 · 없으면 토스트 폴백(예외 0)
+        · [읽어주기] ON/OFF — 새 채팅·예약 요청을 speechSynthesis 로 읽어 줌 · localStorage(jb404_tts_read_v1)
+            — 핸즈프리를 켜면 읽어주기 자동 OFF, 읽어주기를 켜면 핸즈프리 자동 OFF (토스트 안내 · 동시에 켜질 수 없음)
+   · ⑫ v404 P0 — .v381Overlay(예약 확인·규정·오너 모드 등 모든 시트) z-index 를 100069 로 올려
+        BeeChat(bringToFront 100061) · 분할 창(100062~) · 작업 표시줄(100068) 위에 항상 표시 ([바로 예약] → 예약 확인 모달 가림 해결)
    ---------------------------------------------------------------------
    · ES5 · index.html 무증가 — v347-gems v402-loader 가 불러온다.
-   · 신규 API: window.jb402TabletDesktop (v403: isSplit · enterSplit · exitSplit · toggleSplit · splitEligible)
+   · 신규 API: window.jb402TabletDesktop (v404: isSplit · enterSplit · exitSplit · toggleSplit · toggleSplit2 · setPreset · sync · isStacked · preset · posHome · toggleHands · toggleTts · qrScanOpen · speak · ttsLog)
    ===================================================================== */
 (function () {
   'use strict';
   if (typeof window === 'undefined') return;
   if (window.jb402TabletDesktop) return;
 
-  var VERSION = 403;
+  var VERSION = 404;
   var Z_BASE = 100061;          /* 맨 앞으로 올린 창들: 100061 ~ 100065 (작업 표시줄 100068 아래) */
-  var Z_DOCK = 100068;          /* 기본 창 z(100050~100060)보다 위 · 100070+ 전체 모달보다 아래 */
+  var Z_DOCK = 100068;          /* 기본 창 z(100050~100060)보다 위 · .v381Overlay(100069) · 100070+ 전체 모달보다 아래 */
   var MIN_W = 280, MIN_H = 240;
   var WIDE_PX = 600;
   var SPLIT_MIN_W = 900;        /* v403 가로 3분할 픽스 최소 폭(가로 방향) */
   var SS_SPLIT_OPTOUT = 'jb403_split_optout_v1';
+  var LS_PRESET = 'jb404_pos_preset_v1';    /* v404: 포스 분할 프리셋 '2' | '3' */
+  var LS_TTS = 'jb404_tts_read_v1';         /* v404: 읽어주기 ON/OFF */
   var LAYER_KINDS = ['hw', 'chat', 'v389', 'owner'];
   var LAYER_IDS = { hw: 'v400HwWin', chat: 'v400ChatWin', v389: 'v389Win', owner: 'v381OwnerModal', ch3: 'ch3App' };
 
@@ -89,7 +110,15 @@
   function wideLandscape() {
     try { var w = window.innerWidth || 0, h = window.innerHeight || 0; return w >= SPLIT_MIN_W && w > h; } catch (e) { return false; }
   }
-  function splitEligible() { return !!(isAuthed() && wideLandscape()); }
+  /* v404: 좁은 폭(≤949px) — 콤팩트 단일 행 작업 표시줄(아이콘+짧은 이름). 950px 이상은 전체 이름 */
+  var COMPACT_PX = 950;
+  function isPhoneWidth() { try { return (window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0) < COMPACT_PX; } catch (e) { return false; } }
+  function isStacked() { try { var w = window.innerWidth || 0, h = window.innerHeight || 0; return w < WIDE_PX || h > w; } catch (e) { return false; } }
+  function defaultPreset() { return wideLandscape() ? '3' : '2'; }
+  function loadPreset() { try { var v = localStorage.getItem(LS_PRESET); if (v === '2' || v === '3') return v; } catch (e) { } return defaultPreset(); }
+  function savePreset(p) { try { localStorage.setItem(LS_PRESET, String(p)); } catch (e) { } }
+  /* v404: 오너·직원 세션이면 화면 폭과 상관없이 포스 창(가로 ≥900 · 세로·폰 390×844 · 768×1024) */
+  function splitEligible() { return !!isAuthed(); }
   function splitOptOut() { try { return sessionStorage.getItem(SS_SPLIT_OPTOUT) === '1'; } catch (e) { return false; } }
   function setSplitOptOut(on) { try { if (on) sessionStorage.setItem(SS_SPLIT_OPTOUT, '1'); else sessionStorage.removeItem(SS_SPLIT_OPTOUT); } catch (e) { } }
   function isSplit() { return !!S.split; }
@@ -102,7 +131,9 @@
     ownerMax: false,
     dockSig: '', badgeSig: '',
     glassAttached: {}, obsOwner: false,
-    split: false, splitAt: 0, splitChatMin: false, ch3Auto: false
+    split: false, splitAt: 0, splitChatMin: false, ch3Auto: false,
+    preset: '', stack: false, posHome: false,
+    hands: false, tts: false, ttsSeen: {}, ttsAt: 0, ttsLog: [], lastPending: -1, compact: null
   };
 
   /* =====================================================================
@@ -200,7 +231,34 @@
       '@media (min-width:900px){#v381OwnerModal.v402OwnerMax .v381Sheet > #v393OwnerTabs{display:flex !important;flex-wrap:nowrap !important;gap:8px !important;margin:8px auto !important}}',
       '@media (min-width:900px){#v381OwnerModal.v402OwnerMax .v381Sheet > #v393OwnerTabs > .v381Tab{flex:1 1 0 !important;width:auto !important;min-width:0 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}}',
       '@media (min-width:900px){#v381OwnerModal.v402OwnerMax .v381Sheet > #v396OwnerContactBtn{display:block !important;width:100% !important;max-width:720px !important;margin:14px auto 4px !important}}',
-      '@media (min-width:900px){#v381OwnerModal.v402OwnerMax .v381Sheet > #v381OwnerBody #v381OBBasicSave{max-width:720px;margin-left:auto;margin-right:auto}'
+      '@media (min-width:900px){#v381OwnerModal.v402OwnerMax .v381Sheet > #v381OwnerBody #v381OBBasicSave{max-width:720px;margin-left:auto;margin-right:auto}}',
+      /* ---------- ⑧ v404 상호작용 시트는 항상 창·작업 표시줄 위 (P0: [바로 예약] 확인 모달이 BeeChat·분할 창 뒤로 가리던 문제) ---------- */
+      '.v381Overlay{z-index:100069 !important}',
+      '#v357QrScan{z-index:100069 !important}',
+      /* ---------- ⑨ v404 2분할(가로) — 예약 현황 50% | HoneyWay 50% ---------- */
+      'html.v403Split.v404Split2 #v389Win{width:50% !important;border-right:1px solid #CDB25C !important}',
+      'html.v403Split.v404Split2 #v400HwWin{left:50% !important;width:50% !important;border-left:1px solid #CDB25C !important;border-right:0 !important}',
+      /* ---------- ⑩ v404 세로(폰·세로 태블릿) 2·3분할 스택 — 위에서 아래로 꽉 찬 분할 ---------- */
+      'html.v403Split.v404Stack{--v404Unit:calc((100dvh - var(--v402DockH,0px)) / 3)}',
+      'html.v403Split.v404Stack.v404Split2{--v404Unit:calc((100dvh - var(--v402DockH,0px)) / 2)}',
+      'html.v403Split.v404Stack #v389Win{left:0 !important;right:0 !important;top:0 !important;width:auto !important;height:var(--v404Unit) !important;border:0 !important;border-bottom:1px solid #CDB25C !important;border-radius:0 !important}',
+      'html.v403Split.v404Stack #v400HwWin{left:0 !important;right:0 !important;top:var(--v404Unit) !important;width:auto !important;height:var(--v404Unit) !important;border:0 !important;border-bottom:1px solid #CDB25C !important;border-radius:0 !important}',
+      'html.v403Split.v404Stack #ch3App{left:0 !important;right:0 !important;top:calc(var(--v404Unit) * 2) !important;bottom:var(--v402DockH,0px) !important;width:auto !important;height:auto !important;border:0 !important;border-radius:0 !important}',
+      'html.v403Split.v404Stack #ch3App .v396OwnerFab{width:auto !important;left:auto !important;right:12px !important}',
+      'html.v403Split.v404Stack #ch3App #v385AutoFab{bottom:calc(24px + env(safe-area-inset-bottom,0px)) !important}',
+      /* v404 2분할에서는 BeeChat 이 분할 칸에 끼지 않게 제 박스(전체 화면 기본 · z 99990)로 둔다 — 2분할 분할 창(z 100062)이 위를 덮는다 */
+      'html.v403Split.v404Split2 #ch3App{left:0 !important;right:0 !important;top:0 !important;bottom:0 !important;width:auto !important;height:auto !important;border:0 !important;border-radius:0 !important;z-index:99990 !important}',
+      /* ---------- ⑪ v404 폰 콤팩트 단일 행 작업 표시줄 (≤599px) ---------- */
+      '@media (max-width:949px){#v402Dock{gap:2px;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));min-height:0;align-items:stretch}}',
+      '@media (max-width:949px){#v402Dock .v402DockBtn{flex:1 1 0 !important;min-width:0;flex-direction:column;justify-content:center;gap:1px;padding:0 1px;min-height:46px;border-radius:9px;font-size:8px;font-weight:800;line-height:1.05;letter-spacing:-.3px;overflow:visible;position:relative}}',
+      '@media (max-width:949px){#v402Dock .v402DockBtn::before{content:attr(data-ic);display:block;font-size:15px;line-height:1;font-weight:400;letter-spacing:0}}',
+      '@media (max-width:949px){#v402Dock .v402DockSep,#v402Dock .v402DockSp{display:none}}',
+      '@media (max-width:949px){#v402Dock .v402DockRoom{display:none !important}}',
+      '@media (max-width:949px){#v402Dock .v402DockBadge{position:absolute;top:1px;right:1px;min-width:14px;height:14px;padding:0 3px;font-size:8.5px}}',
+      '@media (min-width:950px){#v402Dock .v402DockBtn::before{display:none}}',
+      '#v402Dock .v404Lb{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '#v402Dock .v404DockAct.on{background:linear-gradient(135deg,#FFB347,#F97316);color:#2B1200;border-color:#7C2D12}',
+      'html[data-theme="dark"] #v402Dock .v404DockAct.on{background:linear-gradient(135deg,#FDBA74,#F97316);color:#1F0F00;border-color:#FDBA74}'
     ].join('\n');
   }
   function injectCss() {
@@ -282,13 +340,20 @@
     d.id = 'v402Dock'; d.className = 'v402Dock'; d.hidden = true;
     d.setAttribute('role', 'toolbar'); d.setAttribute('aria-label', '작업 표시줄');
     d.innerHTML =
-      '<button type="button" class="v402DockBtn v402DockHome" id="v402DockHome" data-v402-dock="home" aria-label="홈으로"><span aria-hidden="true">←</span> 홈</button>' +
+      '<button type="button" class="v402DockBtn v402DockHome" id="v402DockHome" data-v402-dock="home" aria-label="홈으로" data-ic="←" data-full="← 홈" data-short="홈"><span class="v404Lb">← 홈</span></button>' +
       '<span class="v402DockSep" aria-hidden="true"></span>' +
-      '<button type="button" class="v402DockBtn" id="v402DockHw" data-v402-dock="hw">HoneyWay<em class="v402DockBadge" id="v402DockHwBadge" hidden>0</em></button>' +
-      '<button type="button" class="v402DockBtn" id="v402DockV389" data-v402-dock="v389">예약 현황<em class="v402DockBadge amber" id="v402DockV389Badge" hidden>0</em></button>' +
-      '<button type="button" class="v402DockBtn" id="v402DockChat" data-v402-dock="chat">예약 대화<em class="v402DockBadge" id="v402DockChatBadge" hidden>0</em></button>' +
-      '<button type="button" class="v402DockBtn" id="v402DockOwner" data-v402-dock="owner">오너 모드</button>' +
-      '<button type="button" class="v402DockBtn v403DockSplit" id="v402DockSplit" data-v402-dock="split" aria-pressed="false" hidden>3분할</button>' +
+      '<button type="button" class="v402DockBtn" id="v402DockHw" data-v402-dock="hw" data-ic="◈" data-full="HoneyWay" data-short="허니"><span class="v404Lb">HoneyWay</span><em class="v402DockBadge" id="v402DockHwBadge" hidden>0</em></button>' +
+      '<button type="button" class="v402DockBtn" id="v402DockV389" data-v402-dock="v389" data-ic="▦" data-full="예약 현황" data-short="예약"><span class="v404Lb">예약 현황</span><em class="v402DockBadge amber" id="v402DockV389Badge" hidden>0</em></button>' +
+      '<button type="button" class="v402DockBtn" id="v402DockChat" data-v402-dock="chat" data-ic="▭" data-full="예약 대화" data-short="대화"><span class="v404Lb">예약 대화</span><em class="v402DockBadge" id="v402DockChatBadge" hidden>0</em></button>' +
+      '<button type="button" class="v402DockBtn" id="v402DockCh3" data-v402-dock="ch3" data-ic="◉" data-full="BeeChat" data-short="비챗"><span class="v404Lb">BeeChat</span></button>' +
+      '<button type="button" class="v402DockBtn" id="v402DockOwner" data-v402-dock="owner" data-ic="◎" data-full="오너 모드" data-short="오너"><span class="v404Lb">오너 모드</span></button>' +
+      '<span class="v402DockSep" aria-hidden="true"></span>' +
+      '<button type="button" class="v402DockBtn v403DockSplit v404DockSplit2" id="v402DockSplit2" data-v402-dock="split2" data-ic="◫" data-full="2분할" data-short="2분할" aria-pressed="false" hidden><span class="v404Lb">2분할</span></button>' +
+      '<button type="button" class="v402DockBtn v403DockSplit" id="v402DockSplit" data-v402-dock="split" data-ic="▥" data-full="3분할" data-short="3분할" aria-pressed="false" hidden><span class="v404Lb">3분할</span></button>' +
+      '<span class="v402DockSep" aria-hidden="true"></span>' +
+      '<button type="button" class="v402DockBtn v404DockAct" id="v402DockHands" data-v402-dock="hands" data-ic="♬" data-full="핸즈프리" data-short="핸즈" aria-pressed="false"><span class="v404Lb">핸즈프리</span></button>' +
+      '<button type="button" class="v402DockBtn v404DockAct" id="v402DockQr" data-v402-dock="qr" data-ic="▩" data-full="QR 스캔" data-short="QR"><span class="v404Lb">QR 스캔</span></button>' +
+      '<button type="button" class="v402DockBtn v404DockAct" id="v402DockTts" data-v402-dock="tts" data-ic="♪" data-full="읽어주기" data-short="읽기" aria-pressed="false"><span class="v404Lb">읽어주기</span></button>' +
       '<button type="button" class="v402DockBtn v402DockRoom" id="v402DockRoom" data-v402-dock="chatRoom" hidden></button>' +
       '<span class="v402DockSp" aria-hidden="true"></span>';
     (document.body || document.documentElement).appendChild(d);
@@ -343,7 +408,8 @@
     return true;
   }
   function syncDock() {
-    var show = isWide() && isAuthed();
+    /* v404: 오너·직원 세션이면 화면 폭과 상관없이 작업 표시줄 표시 (가로 ≥900 · 세로·폰 390×844 · 768×1024) */
+    var show = isAuthed();
     return setDockVisible(show);
   }
   function badgeNum(which) {
@@ -360,22 +426,59 @@
     else { if (!b.hidden) b.hidden = true; }
   }
   function setOn(id, on) { var b = el(id); if (!b) return; if (on) addClass(b, 'on'); else removeClass(b, 'on'); }
+  function setPressed(id, on) { var b = el(id); if (!b) return; var v = on ? 'true' : 'false'; if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); }
+
+  /* v404: 폰(≤599px) 콤팩트 작업 표시줄 — 버튼 이름을 짧은 이름으로 바꾼다 (넓은 화면은 원래 이름) */
+  function applyDockLabels() {
+    try {
+      var compact = isPhoneWidth();
+      S.compact = compact;
+      var ids = ['v402DockHw', 'v402DockV389', 'v402DockChat', 'v402DockCh3', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts'];
+      for (var i = 0; i < ids.length; i++) {
+        var b = el(ids[i]); if (!b) continue;
+        var lb = qs('.v404Lb', b); if (!lb) continue;
+        var t = compact ? (b.getAttribute('data-short') || '') : (b.getAttribute('data-full') || '');
+        if (lb.textContent !== t) lb.textContent = t;
+      }
+      updateHomeBtn();
+    } catch (e) { }
+  }
+  /* v404: [← 홈] ↔ [포스] 버튼 이름·아이콘 */
+  function updateHomeBtn() {
+    var b = el('v402DockHome'); if (!b) return;
+    if (S.posHome) { b.setAttribute('data-full', '포스'); b.setAttribute('data-short', '포스'); b.setAttribute('data-ic', '▣'); b.setAttribute('aria-label', '포스로 돌아가기'); }
+    else { b.setAttribute('data-full', '← 홈'); b.setAttribute('data-short', '홈'); b.setAttribute('data-ic', '←'); b.setAttribute('aria-label', '홈으로'); }
+    var lb = qs('.v404Lb', b);
+    if (lb) { var t = isPhoneWidth() ? b.getAttribute('data-short') : b.getAttribute('data-full'); if (lb.textContent !== t) lb.textContent = t; }
+    if (S.posHome) addClass(b, 'pos'); else removeClass(b, 'pos');
+  }
+  function H221() { try { return window.jb221 || null; } catch (e) { return null; } }
+  function handsOn() { try { var h = H221(); return !!(h && typeof h.earOn === 'function' && h.earOn()); } catch (e) { return false; } }
+  function ttsSupported() { try { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined'; } catch (e) { return false; } }
+
   function renderDock() {
     if (!S.dockVisible) return;
-    var p = P400(); var w = W389(); var j = J381();
+    var p = P400(); var w = W389();
     var hwOpen = false, chatOpen = false, chatMin = false, chatName = '';
     try { var ps = p && p.state ? p.state() : null; hwOpen = !!(ps && ps.hw && ps.hw.state === 'open'); chatOpen = !!(ps && ps.chat && ps.chat.state === 'open'); chatMin = !!(ps && ps.chat && ps.chat.state === 'min'); } catch (e0) { }
     try { var sub = el('v400ChatSub'); if (sub) chatName = String(sub.textContent || '').trim(); } catch (e1) { }
     var v389State = ''; try { v389State = String((w && w.state ? w.state().win : '') || ''); } catch (e2) { }
     var ownerOpen = false; try { var om = el('v381OwnerModal'); ownerOpen = !!(om && !om.hidden); } catch (e3) { }
+    var ch3Open = false; try { var m = window.JB_CH3_MESSENGER; ch3Open = !!(m && typeof m.getState === 'function' && m.getState().open); } catch (e3b) { }
     var pending = badgeNum('pending'), unseen = badgeNum('unseen'), total = badgeNum('total');
     if (!total && (pending || unseen)) total = pending + unseen;
     var roomOn = (chatOpen || chatMin) && !!chatName;
-    var sig = [hwOpen ? 1 : 0, v389State, chatOpen ? 1 : 0, chatMin ? 1 : 0, chatName, ownerOpen ? 1 : 0, pending, unseen, total].join('|');
+    var sig = [hwOpen ? 1 : 0, v389State, chatOpen ? 1 : 0, chatMin ? 1 : 0, chatName, ownerOpen ? 1 : 0, ch3Open ? 1 : 0, pending, unseen, total,
+      S.split ? 1 : 0, S.preset, S.posHome ? 1 : 0, handsOn() ? 1 : 0, S.tts ? 1 : 0, isPhoneWidth() ? 1 : 0].join('|');
     setOn('v402DockHw', hwOpen);
     setOn('v402DockV389', v389State === 'open' || v389State === 'max');
     setOn('v402DockChat', chatOpen);
     setOn('v402DockOwner', ownerOpen);
+    setOn('v402DockCh3', ch3Open || (S.split && S.preset === '3'));
+    setOn('v402DockHands', handsOn());
+    setOn('v402DockTts', !!S.tts);
+    setPressed('v402DockHands', handsOn());
+    setPressed('v402DockTts', !!S.tts);
     setDockBadge('v402DockHwBadge', total);
     setDockBadge('v402DockV389Badge', pending);
     setDockBadge('v402DockChatBadge', unseen);
@@ -388,6 +491,7 @@
         if (chatOpen) addClass(room, 'on'); else removeClass(room, 'on');
       } else if (!room.hidden) room.hidden = true;
     }
+    applyDockLabels();
     S.dockSig = sig;
     updateSplitBtn();
   }
@@ -399,35 +503,206 @@
     try { var j = J381(); if (j && j.owner && typeof j.owner.open === 'function') j.owner.open(); } catch (e1) { }
     try { ensureOwnerChrome(); } catch (e2) { }
   }
-  function goHome() {
+  /* v404: 떠 있는 포스 창(예약 현황 · HoneyWay · 예약 대화 · BeeChat · 오너 모드)을 모두 접는다 */
+  function posWinHideAll() {
     var did = false;
-    if (S.split) { exitSplit(true); did = true; }
-    closeDialerIfOpen();
     try {
-      var rm = el('v381RoomModal');
-      if (rm && !rm.hidden) { var j = J381(); if (j && j.room && typeof j.room.close === 'function') j.room.close(); else rm.hidden = true; did = true; }
+      var p = P400(); var st = (p && p.state) ? p.state() : null;
+      if (st && st.chat && st.chat.state === 'open' && typeof p.minimize === 'function') { p.minimize('chat'); did = true; }
+      if (st && st.hw && st.hw.state === 'open' && typeof p.minimize === 'function') { p.minimize('hw'); did = true; }
     } catch (e0) { }
+    try {
+      var w = W389(); var ws = (w && w.state) ? w.state() : null;
+      if (ws && (ws.win === 'open' || ws.win === 'max') && typeof w.minimize === 'function') { w.minimize(); did = true; }
+    } catch (e1) { }
     try {
       var om = el('v381OwnerModal');
       if (om && !om.hidden) {
-        var j2 = J381();
-        if (j2 && j2.sector && typeof j2.sector.switchTo === 'function') j2.sector.switchTo('user'); else om.hidden = true;
+        var j = J381();
+        if (j && j.sector && typeof j.sector.switchTo === 'function') j.sector.switchTo('user'); else om.hidden = true;
         did = true;
       }
-    } catch (e1) { }
-    try { var ovs = qsa('.v381Overlay'); for (var i = 0; i < ovs.length; i++) { if (ovs[i] && !ovs[i].hidden) { ovs[i].hidden = true; did = true; } } } catch (e2) { }
+    } catch (e2) { }
+    try {
+      var rm = el('v381RoomModal');
+      if (rm && !rm.hidden) { var j2 = J381(); if (j2 && j2.room && typeof j2.room.close === 'function') j2.room.close(); else rm.hidden = true; did = true; }
+    } catch (e3) { }
     try {
       var m = window.JB_CH3_MESSENGER;
       if (m && typeof m.getState === 'function' && m.getState().open && typeof window.jbCloseMessenger === 'function') { window.jbCloseMessenger(); did = true; }
-    } catch (e3) { }
-    try { window.scrollTo(0, 0); } catch (e4) { }
+    } catch (e4) { }
+    try { var ovs = qsa('.v381Overlay'); for (var i = 0; i < ovs.length; i++) { if (ovs[i] && !ovs[i].hidden) { ovs[i].hidden = true; did = true; } } } catch (e5) { }
     return did;
   }
+  /* v404: [← 홈] — 포스 창을 전부 접고 분할을 풀어 번역기 홈 화면을 가림 없이 보여 준다. 버튼은 [포스] 로. */
+  function goHome() {
+    var did = false;
+    try { closeDialerIfOpen(); } catch (eD) { }
+    try { S.splitChatMin = false; } catch (eSC) { }
+    if (S.split) { exitSplit(true, false); did = true; }
+    if (posWinHideAll()) did = true;
+    S.posHome = true;
+    S.ownerMax = false;
+    try { removeClass(el('v381OwnerModal'), 'v402OwnerMax'); } catch (eM) { }
+    try { reapplyLayouts(); } catch (e1) { }
+    try { window.scrollTo(0, 0); } catch (e4) { }
+    updateHomeBtn();
+    updateSplitBtn();
+    return did;
+  }
+  /* v404: [포스] — 보던 분할(2분할 or 3분할) 그대로 포스 창 복귀 */
+  function enterPos() {
+    S.posHome = false;
+    var pr = (S.preset === '2' || S.preset === '3') ? S.preset : loadPreset();
+    var ok = enterSplit(true, pr);
+    updateHomeBtn();
+    return ok;
+  }
+
+  /* =====================================================================
+     ⑪ v404 하단 3총사 — 핸즈프리 · QR 스캔 · 읽어주기 (핸즈프리 ↔ 읽어주기 상호 배타)
+     ===================================================================== */
+  function toggleHands() {
+    var h = H221();
+    if (!h || typeof h.earToggle !== 'function') { toast('핸즈프리는 지원되지 않는 기기예요'); return false; }
+    var was = handsOn();
+    try { h.earToggle(); } catch (e0) { }
+    var now = handsOn();
+    S.hands = now;
+    if (now && S.tts) { setTts(false); toast('읽어주기를 껐어요 · 핸즈프리와 함께 켤 수 없어요'); }
+    setOn('v402DockHands', now); setPressed('v402DockHands', now);
+    setOn('v402DockTts', !!S.tts); setPressed('v402DockTts', !!S.tts);
+    try { if (was && !now) toast('핸즈프리 모드를 껐어요'); } catch (e1) { }
+    return now;
+  }
+  function speak(text) {
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    S.ttsLog.push(t.length > 140 ? t.slice(0, 140) : t);
+    if (S.ttsLog.length > 20) S.ttsLog.shift();
+    try {
+      if (typeof window.SpeechSynthesisUtterance === 'undefined' || !window.speechSynthesis) return false;
+      var u = new window.SpeechSynthesisUtterance(t);
+      u.lang = 'ko-KR'; u.rate = 1;
+      try { if (typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (eC) { }
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { S.ttsLog.pop(); return false; }
+  }
+  function chatIncomingItems() {
+    var out = [];
+    try {
+      var m = window.JB_CH3_MESSENGER;
+      var st = m && typeof m.getState === 'function' ? m.getState() : null;
+      if (st && st.rooms) {
+        for (var i = 0; i < st.rooms.length; i++) {
+          var r = st.rooms[i]; if (!r) continue;
+          var lm = r.lastMessage || null; if (!lm) continue;
+          var from = String(lm.from || '');
+          if (from === 'me' || from === 'ac_me') continue;
+          out.push({ key: 'c:' + String(r.roomId || '') + ':' + String(lm.at || 0) + ':' + String(lm.seq || 0) + ':' + String(lm.preview || '').slice(0, 30), name: String(r.name || ''), text: String(lm.preview || ''), at: Number(lm.at) || 0 });
+        }
+      }
+    } catch (e) { }
+    return out;
+  }
+  function markTtsSeen() {
+    var items = chatIncomingItems();
+    for (var i = 0; i < items.length; i++) S.ttsSeen[items[i].key] = 1;
+    S.lastPending = badgeNum('pending');
+  }
+  function setTts(on, quiet) {
+    on = !!on;
+    if (on) {
+      if (!ttsSupported()) { toast('이 기기에서는 읽어주기를 지원하지 않아요'); return false; }
+      if (handsOn()) {
+        try { var h = H221(); if (h && typeof h.earStop === 'function') h.earStop(); else if (h && typeof h.earToggle === 'function') h.earToggle(); } catch (e0) { }
+        if (!quiet) toast('핸즈프리를 껐어요 · 읽어주기와 함께 켤 수 없어요');
+      }
+      S.tts = true;
+      markTtsSeen();
+      try { localStorage.setItem(LS_TTS, '1'); } catch (e2) { }
+    } else {
+      S.tts = false;
+      try { localStorage.setItem(LS_TTS, '0'); } catch (e3) { }
+      try { if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (e4) { }
+    }
+    setOn('v402DockHands', handsOn()); setPressed('v402DockHands', handsOn());
+    setOn('v402DockTts', !!S.tts); setPressed('v402DockTts', !!S.tts);
+    return S.tts;
+  }
+  function toggleTts() { return setTts(!S.tts); }
+  function ttsPoll() {
+    if (!S.tts) return;
+    try { if (document.hidden) return; } catch (eH) { }
+    var now = Date.now();
+    if (now - S.ttsAt < 700) return;
+    S.ttsAt = now;
+    var items = chatIncomingItems();
+    var fresh = [];
+    for (var i = 0; i < items.length; i++) {
+      if (!S.ttsSeen[items[i].key]) { S.ttsSeen[items[i].key] = 1; fresh.push(items[i]); }
+    }
+    var pend = badgeNum('pending');
+    if (S.lastPending < 0) S.lastPending = pend;
+    else if (pend > S.lastPending) speak('새 예약 요청이 ' + (pend - S.lastPending) + '건 도착했어요');
+    S.lastPending = pend;
+    if (fresh.length) {
+      fresh.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+      var f = fresh[fresh.length - 1];
+      speak((f.name ? f.name + '님: ' : '') + f.text);
+    }
+  }
+  function qrScanOpen() {
+    try {
+      var c = window.jb347Ch3;
+      if (c && typeof c.scanInviteQr === 'function') {
+        var ok = false;
+        try { ok = !!c.scanInviteQr(); } catch (e0) { ok = false; }
+        if (ok) { try { var ov = el('v357QrScan'); if (ov) ov.style.zIndex = '100069'; } catch (eZ) { } return true; }
+      }
+      var alt = window.jbVoucherQrScan || window.jb392VoucherQr || window.jb389VoucherQr;
+      if (typeof alt === 'function') { if (alt()) return true; }
+    } catch (e1) { }
+    toast('QR 스캔을 열 수 없어요 · 카메라가 있는 기기에서 열려요');
+    return false;
+  }
+  /* 핸즈프리가 켜지면 읽어주기는 자동으로 꺼진다 (동시에 켜질 수 없음) */
+  function syncActionState() {
+    if (handsOn() && S.tts) {
+      S.tts = false;
+      try { localStorage.setItem(LS_TTS, '0'); } catch (e0) { }
+      try { if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (e1) { }
+      toast('핸즈프리가 켜져서 읽어주기를 껐어요');
+    }
+  }
+
   function dockAction(act) {
-    if (act === 'home') { goHome(); return; }
+    if (act === 'home') { if (S.posHome) { enterPos(); } else { goHome(); } return; }
     if (act === 'split') { toggleSplit(true); return; }
-    if (act === 'owner') { closeDialerIfOpen(); openOwnerFromDock(); return; }
+    if (act === 'split2') { toggleSplit2(true); return; }
+    if (act === 'hands') { toggleHands(); return; }
+    if (act === 'qr') { qrScanOpen(); return; }
+    if (act === 'tts') { toggleTts(); return; }
+    if (act === 'owner') { closeDialerIfOpen(); S.posHome = false; openOwnerFromDock(); updateHomeBtn(); return; }
+    if (act === 'ch3') {
+      closeDialerIfOpen();
+      if (S.split) {
+        if (S.preset === '2') { setPreset('3'); return; }
+        bringToFront('ch3'); return;
+      }
+      S.posHome = false;
+      var mm = window.JB_CH3_MESSENGER;
+      var mst = mm && typeof mm.getState === 'function' ? mm.getState() : null;
+      try {
+        if (mst && mst.open) { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); }
+        else { if (typeof window.jbOpenMessenger === 'function') window.jbOpenMessenger({ tab: 'chats' }); }
+      } catch (eM) { }
+      updateHomeBtn();
+      return;
+    }
     closeDialerIfOpen();
+    S.posHome = false;
     if (act === 'hw') {
       var p = P400(); if (!p) return;
       try {
@@ -435,6 +710,7 @@
         if (st && st.hw && st.hw.state === 'open') bringToFront('hw');
         else if (typeof p.restore === 'function') { p.restore('hw'); bringToFront('hw'); }
       } catch (e0) { }
+      updateHomeBtn();
       return;
     }
     if (act === 'v389') {
@@ -445,27 +721,28 @@
         else if (s.win === 'min') { w.restore(); bringToFront('v389'); }
         else { w.openMini(); bringToFront('v389'); }
       } catch (e1) { }
+      updateHomeBtn();
       return;
     }
     if (act === 'chat' || act === 'chatRoom') {
-      /* 예약 대화방 분리 창은 3분할 위에 겹치므로, 열기 전에 3분할을 풀어 자유 창 모드로 보여 준다 */
+      /* 예약 대화방 분리 창은 분할 위에 겹치므로, 열기 전에 분할을 풀어 자유 창 모드로 보여 준다 */
       if (S.split) exitSplit(true);
       var p2 = P400(); if (!p2) return;
       try {
         var s2 = p2.state();
         var st2 = (s2 && s2.chat) ? s2.chat.state : 'closed';
-        if (st2 === 'open') { bringToFront('chat'); return; }
+        if (st2 === 'open') { bringToFront('chat'); updateHomeBtn(); return; }
         if (st2 === 'min') {
           var ok = false; try { ok = p2.restore('chat'); } catch (e2) { }
-          if (ok) { bringToFront('chat'); return; }
+          if (ok) { bringToFront('chat'); updateHomeBtn(); return; }
         }
         try { if (typeof p2.openLatestChat === 'function') p2.openLatestChat(); } catch (e3) { }
         bringToFront('chat');
       } catch (e4) { }
+      updateHomeBtn();
       return;
     }
   }
-
   /* =====================================================================
      ② 오너 모드 머리글 — / □·❐ / ✕
      ===================================================================== */
@@ -698,21 +975,59 @@
       }
     } catch (e) { }
   }
-  function updateSplitBtn() {
-    var b = el('v402DockSplit'); if (!b) return;
-    var show = splitEligible();
-    if (b.hidden === show) b.hidden = !show;
-    if (S.split) addClass(b, 'on'); else removeClass(b, 'on');
-    var ap = S.split ? 'true' : 'false';
-    if (b.getAttribute('aria-pressed') !== ap) b.setAttribute('aria-pressed', ap);
+  function applySplitClasses() {
+    var root = document.documentElement;
+    if (!S.split) { removeClass(root, 'v403Split'); removeClass(root, 'v404Stack'); removeClass(root, 'v404Split2'); return; }
+    S.stack = isStacked();
+    addClass(root, 'v403Split');
+    if (S.stack) addClass(root, 'v404Stack'); else removeClass(root, 'v404Stack');
+    if (S.preset === '2') addClass(root, 'v404Split2'); else removeClass(root, 'v404Split2');
   }
-  function enterSplit(manual) {
-    if (S.split) return true;
+  function closeCh3ForSplit() {
+    try {
+      var m = window.JB_CH3_MESSENGER;
+      if (m && typeof m.getState === 'function' && m.getState().open && typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger();
+    } catch (e) { }
+  }
+  function updateSplitBtn() {
+    var show = splitEligible();
+    var b3 = el('v402DockSplit'), b2 = el('v402DockSplit2');
+    var on3 = !!(S.split && S.preset === '3'), on2 = !!(S.split && S.preset === '2');
+    if (b3) {
+      if (b3.hidden === show) b3.hidden = !show;
+      if (on3) addClass(b3, 'on'); else removeClass(b3, 'on');
+      var ap3 = on3 ? 'true' : 'false';
+      if (b3.getAttribute('aria-pressed') !== ap3) b3.setAttribute('aria-pressed', ap3);
+    }
+    if (b2) {
+      if (b2.hidden === show) b2.hidden = !show;
+      if (on2) addClass(b2, 'on'); else removeClass(b2, 'on');
+      var ap2 = on2 ? 'true' : 'false';
+      if (b2.getAttribute('aria-pressed') !== ap2) b2.setAttribute('aria-pressed', ap2);
+    }
+  }
+  function setPreset(p) {
+    if (p !== '2' && p !== '3') return false;
+    var changed = (S.preset !== p);
+    S.preset = p; savePreset(p);
+    if (S.split) {
+      applySplitClasses();
+      if (p === '3') { openCh3ForSplit(); try { ensureCh3SplitChrome(); } catch (e0) { } }
+      else if (changed) closeCh3ForSplit();
+      S.splitAt = Date.now();
+      try { reapplyLayouts(); } catch (e1) { }
+    }
+    updateSplitBtn();
+    return true;
+  }
+  function enterSplit(manual, preset) {
+    if (S.split) { if (preset === '2' || preset === '3') setPreset(preset); return true; }
     if (!splitEligible()) return false;
     if (manual) setSplitOptOut(false);
-    S.split = true; S.splitAt = Date.now();
-    addClass(document.documentElement, 'v403Split');
-    /* 오너 모드 모달이 화면을 덮고 있으면 접는다 — 3분할이 기본 화면이다 */
+    S.preset = (preset === '2' || preset === '3') ? preset : loadPreset();
+    S.split = true; S.splitAt = Date.now(); S.posHome = false;
+    applySplitClasses();
+    /* 오너 모드 모달이 화면을 덮고 있으면 접는다 — 포스 창이 기본 화면이다 */
     try { var om = el('v381OwnerModal'); if (om && !om.hidden) om.hidden = true; } catch (eM) { }
     try { var p0 = P400(); if (p0 && p0.ownerMode && p0.ownerMode.setOptOut) p0.ownerMode.setOptOut(true); } catch (eM2) { }
     /* 예약 대화방 분리 창은 접어 둔다 (오른쪽 BeeChat 열이 대화를 맡는다) */
@@ -732,18 +1047,19 @@
         else if (ws.win === 'min' || ws.win === 'closed') { if (typeof w.openMini === 'function') w.openMini(); else { ws.win = 'open'; if (w.applyWinLayout) w.applyWinLayout(); } }
       }
     } catch (e1) { }
-    /* BeeChat — 닫혀 있으면 대화 목록 탭으로 연다 · 이미 열려 있으면 보던 화면 유지 */
-    openCh3ForSplit();
+    /* 3분할 = BeeChat 열까지 / 2분할 = BeeChat 은 작업 표시줄 버튼으로 최소화 */
+    if (S.preset === '3') openCh3ForSplit(); else closeCh3ForSplit();
     try { ensureCh3SplitChrome(); } catch (e2) { }
     updateSplitBtn();
+    try { updateHomeBtn(); } catch (eH) { }
     return true;
   }
   function exitSplit(optOut, keepCh3) {
     if (!S.split) return false;
     S.split = false;
-    removeClass(document.documentElement, 'v403Split');
+    applySplitClasses();
     if (optOut) setSplitOptOut(true);
-    /* 3분할이 자동으로 열어 둔 BeeChat 은 3분할을 끌 때 함께 닫아 원래 화면으로 돌린다 (창 버튼으로 빠져나올 때는 유지) */
+    /* 3분할이 자동으로 열어 둔 BeeChat 은 분할을 끌 때 함께 닫아 원래 화면으로 돌린다 (창 버튼으로 빠져나올 때는 유지) */
     if (!keepCh3 && S.ch3Auto) { try { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); } catch (eC) { } }
     S.ch3Auto = false;
     try {
@@ -752,24 +1068,41 @@
     try { reapplyLayouts(); } catch (e1) { }
     try { removeCh3SplitChrome(); } catch (e2) { }
     updateSplitBtn();
+    try { updateHomeBtn(); } catch (eH) { }
     return true;
   }
-  function toggleSplit(manual) { if (S.split) return exitSplit(true); return enterSplit(manual !== false); }
+  /* [3분할] 버튼 — 3분할이면 자유 창 모드로 · 2분할이면 3분할로 · 아니면 3분할 진입 */
+  function toggleSplit(manual) {
+    if (S.split && S.preset === '3') return exitSplit(true);
+    if (S.split) return setPreset('3');
+    return enterSplit(manual !== false, '3');
+  }
+  /* [2분할] 버튼 — 2분할이면 자유 창 모드로 · 3분할이면 2분할로 · 아니면 2분할 진입 */
+  function toggleSplit2(manual) {
+    if (S.split && S.preset === '2') return exitSplit(true);
+    if (S.split) return setPreset('2');
+    return enterSplit(manual !== false, '2');
+  }
   function tickSplit() {
     var elig = splitEligible();
-    if (!elig) { if (S.split) exitSplit(false); return; }
+    if (!elig) { if (S.split) exitSplit(false); if (S.posHome) { S.posHome = false; updateHomeBtn(); } return; }
+    if (S.posHome) { updateSplitBtn(); return; }
     if (!S.split) { if (!splitOptOut()) enterSplit(false); return; }
-    /* 전환 직후 잠시(자동으로 열리는 오너 모드 모달·창 로딩)는 그대로 둔다 */
+    /* 화면 회전 · 폭 변경 → 가로 3·2열 ↔ 세로 스택 전환 */
+    if (isStacked() !== S.stack) { applySplitClasses(); try { reapplyLayouts(); } catch (eRot) { } }
+    /* 전환 직후 잠시(자동으로 열리는 오너 모드 모달·창 로딩)는 그대로 둔다 — 자동으로 열린 오너 모드 모달은 접는다 */
     if (Date.now() - S.splitAt < 2400) {
       try { var om0 = el('v381OwnerModal'); if (om0 && !om0.hidden) om0.hidden = true; } catch (e0) { }
       return;
     }
-    /* 사용자가 창을 닫거나 최대화해서 3분할이 깨지면 → 자유 창 모드로 풀어 준다(세션 동안 다시 강제하지 않음) */
+    /* 사용자가 창을 닫거나 최대화해서 분할이 깨지면 → 자유 창 모드로 풀어 준다(세션 동안 다시 강제하지 않음) */
     var om = el('v381OwnerModal');
     if (om && !om.hidden) { exitSplit(true, true); return; }
     var v = el('v389Win'), h = el('v400HwWin'), c = el('ch3App');
-    if (!isShown(v) || !isShown(h) || !isShown(c) || hasClass(v, 'v389Max') || hasClass(h, 'v400Full')) { exitSplit(true, true); return; }
-    ensureCh3SplitChrome();
+    var bad = !isShown(v) || !isShown(h) || hasClass(v, 'v389Max') || hasClass(h, 'v400Full');
+    if (S.preset === '3') bad = bad || !isShown(c);
+    if (bad) { exitSplit(true, true); return; }
+    if (S.preset === '3') ensureCh3SplitChrome();
   }
 
   /* =====================================================================
@@ -780,6 +1113,8 @@
     try { syncDock(); } catch (e0) { }
     try { tickSplit(); } catch (eS) { }
     if (S.dockVisible) { try { renderDock(); } catch (e1) { } try { syncDockZ(); } catch (e1z) { } }
+    try { syncActionState(); } catch (eA) { }
+    try { if (S.dockVisible) ttsPoll(); } catch (eT) { }
     try { ensureResizeHandles(); } catch (e2) { }
     try { ensureOwnerChrome(); } catch (e3) { }
     try { checkVis(); } catch (e4) { }
@@ -791,6 +1126,8 @@
   function init() {
     if (S.started) return; S.started = true;
     try { injectCss(); } catch (e0) { }
+    try { S.tts = localStorage.getItem(LS_TTS) === '1'; } catch (eT0) { }
+    try { S.preset = loadPreset(); } catch (eP0) { }
     try { document.addEventListener('pointerdown', onPointerDown, true); } catch (e1) { }
     try { document.addEventListener('click', onDocClick, true); } catch (e2) { }
     try { window.addEventListener('resize', onWinResize, false); } catch (e3) { }
@@ -804,16 +1141,21 @@
   window.jb402TabletDesktop = {
     version: VERSION,
     Z_BASE: Z_BASE, Z_DOCK: Z_DOCK, WIDE_PX: WIDE_PX, MIN_W: MIN_W, MIN_H: MIN_H, SPLIT_MIN_W: SPLIT_MIN_W,
+    LS_PRESET: LS_PRESET, LS_TTS: LS_TTS,
     state: function () { return S; },
     dockHeight: function () { return S.dockVisible ? S.dockH : 0; },
     isDockVisible: function () { return !!S.dockVisible; },
     isWide: isWide,
     isAuthed: isAuthed,
+    isStacked: isStacked,
     bringToFront: bringToFront,
     topLayer: topLayer, layerZ: layerZ,
-    dockAction: dockAction, goHome: goHome,
+    dockAction: dockAction, goHome: goHome, enterPos: enterPos,
     toggleOwnerMax: toggleOwnerMax,
-    splitEligible: splitEligible, isSplit: isSplit, enterSplit: enterSplit, exitSplit: exitSplit, toggleSplit: toggleSplit,
+    splitEligible: splitEligible, isSplit: isSplit, enterSplit: enterSplit, exitSplit: exitSplit, toggleSplit: toggleSplit, toggleSplit2: toggleSplit2,
+    setPreset: setPreset, preset: function () { return S.preset; }, posHome: function () { return !!S.posHome; },
+    handsOn: handsOn, toggleHands: toggleHands, toggleTts: toggleTts, setTts: setTts, speak: speak, qrScanOpen: qrScanOpen,
+    ttsLog: function () { return S.ttsLog.slice(); },
     sync: tick, _tick: tick
   };
 

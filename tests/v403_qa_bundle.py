@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v403 (1.0.203 / 403) QA — 가로 3분할 픽스 · 113번 글씨체 드롭다운 · apple-touch-icon · 오너 모드 최대화 720 정렬 · [일반 모드] P0
-  ⓪ 정적 — 버전 1.0.203/403 · 미러 SHA-256 · esprima ES5 · v403 공지 7개 국어 · links/privacy diff 0
+June bee v403 (1.0.204 / 403) QA — 가로 3분할 픽스 · 113번 글씨체 드롭다운 · apple-touch-icon · 오너 모드 최대화 720 정렬 · [일반 모드] P0
+  ⓪ 정적 — 버전 1.0.204/403 · 미러 SHA-256 · esprima ES5 · v403 공지 7개 국어 · links/privacy diff 0
               · apple-touch-icon 링크(icons/ 중복 폴더 없음) · v403 3분할 표식 · 113번 글씨체 34종 드롭다운 표식
   ① 1280×800 오너 — 가로 3분할 픽스가 기본: 예약 현황(33.3%) | HoneyWay(33.3%) | BeeChat(33.4%)
               여백 0 · 1px 구분선 · 모서리 0 · 작업 표시줄 위 전체 높이 · 0px 겹침 · 각 열 독립 스크롤 · [3분할] 버튼 활성
@@ -58,7 +58,7 @@ MOCK_JS = _NS['MOCK_JS']; SEED_FN = _NS['SEED_FN']; BRIDGE = _NS['BRIDGE']; INIT
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.203/403 · 미러 SHA-256 · esprima ES5 · v403 공지 · apple-touch-icon · 3분할 표식 · 113번]')
+print('\n[⓪ 정적 — 버전 1.0.204/403 · 미러 SHA-256 · esprima ES5 · v403 공지 · apple-touch-icon · 3분할 표식 · 113번]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -88,25 +88,25 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v402-tablet-desktop.js · v398-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 403 · versionName "1.0.203"',
-      re.search(r'versionCode\s*=\s*403\b', gradle) is not None and 'versionName = "1.0.203"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 403 · versionName "1.0.204"',
+      re.search(r'versionCode\s*=\s*404\b', gradle) is not None and 'versionName = "1.0.204"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-4 index.html 1.0.203 — 푸터 2곳 · V265_VERSION 203/403 · ver 폴백 203 · 1.0.202 0회 · apple-touch-icon +47 B (이전 %d B → %d B · +50 B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.203') == 2 and "var V265_VERSION = '1.0.' + '203', V265_VERSION_CODE = 403;" in html
-      and "if(!ver) ver = '1.0.' + '203';" in html and '1.0.202' not in html
+check('⓪-4 index.html 1.0.204 — 푸터 2곳 · V265_VERSION 203/403 · ver 폴백 203 · 1.0.202 0회 · apple-touch-icon +47 B (이전 %d B → %d B · +50 B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
+      html.count('June bee Version 1.0.204') == 2 and "var V265_VERSION = '1.0.' + '204', V265_VERSION_CODE = 404;" in html
+      and "if(!ver) ver = '1.0.' + '204';" in html and '1.0.202' not in html
       and idx_bytes == prev_idx_bytes + 50 and idx_bytes <= 4300000)
-check('⓪-5 v160 1.0.203 (7) · v349 1.0.203 (7) · v342 1.0.203/403 · v397 fallback 1.0.203',
-      v160.count('June bee Version 1.0.203') == 7 and v349.count('June bee Version 1.0.203') == 7
-      and "var VERSION = '1.0.203', VERSION_CODE = 403;" in v342 and "return '1.0.203';" in v397)
+check('⓪-5 v160 1.0.204 (7) · v349 1.0.204 (7) · v342 1.0.204/403 · v397 fallback 1.0.204',
+      v160.count('June bee Version 1.0.204') == 7 and v349.count('June bee Version 1.0.204') == 7
+      and "var VERSION = '1.0.204', VERSION_CODE = 404;" in v342 and "return '1.0.204';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v403 업데이트'), ('en', 'June bee v403 Update'), ('ja', 'June bee v403 アップデート'),
-        ('zh', 'June bee v403 更新'), ('th', 'June bee v403 อัปเดต'), ('vi', 'June bee v403 cập nhật'), ('es', 'June bee v403 actualización')]
+ttls = [('ko', 'June bee v404 업데이트'), ('en', 'June bee v404 Update'), ('ja', 'June bee v404 アップデート'),
+        ('zh', 'June bee v404 更新'), ('th', 'June bee v404 อัปเดต'), ('vi', 'June bee v404 cập nhật'), ('es', 'June bee v404 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -115,11 +115,11 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v402'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v403'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v403 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v402 카드', ok_n, det_n[:5])
 check('⓪-7 v403 공지 핵심 항목 (한국어) — 3분할 · 예약 현황 · HoneyWay · BeeChat · 작업 표시줄 · 글씨체 · 오너 모드',
-      all(x in nb_ko for x in ['3분할', '예약 현황', 'HoneyWay', 'BeeChat', '작업 표시줄', '글씨체', '오너 모드']))
+      all(x in nb_ko for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
 
 check('⓪-8 index.html — <link rel="manifest" href="manifest.json"> 1개 + <link rel="apple-touch-icon" href="icon-192.png"> 1개 · icons/ 중복 폴더 없음 · icon-192.png 실재',
       html.count('<link rel="manifest" href="manifest.json">') == 1
@@ -236,30 +236,39 @@ with sync_playwright() as p:
     # ========================================================================
     #  ② 1024×640 — 작은 가로 태블릿 + 세로→가로 회전 자동 3분할
     # ========================================================================
-    print('\n[② 768×1024 세로(3분할 아님) → 1024×640 가로 회전 자동 3분할 → 세로 복귀 → 다시 가로]')
+    print('\n[② v404 768×1024 세로(2분할 스택) → 1024×640 가로(2열) → [3분할](3열) → 세로(3단 스택) → 가로(3열)]')
     c2 = new_ctx(br, 768, 1024)
     pg2, errs2, cerrs2 = boot(c2, owner=True)
     sB0 = split_state(pg2)
     dk2 = rect(pg2, '#v402Dock')
-    check('②-1 768×1024 세로 태블릿 오너 — 3분할 아님 · [3분할] 버튼 숨김 · 작업 표시줄은 v402 그대로 표시 · 예약 현황 332×470 · HoneyWay 272×244 (기존 그대로)',
-          sB0['split'] is False and sB0['cls'] is False and sB0['btnHidden'] is True and dk2 is not None
-          and rect(pg2, '#v389Win') is not None and rect(pg2, '#v389Win')['w'] == 332 and rect(pg2, '#v400HwWin') is not None and rect(pg2, '#v400HwWin')['w'] == 272, (sB0, dk2))
+    v0 = rect(pg2, '#v389Win'); h0 = rect(pg2, '#v400HwWin')
+    check('②-1 768×1024 세로 태블릿 오너(v404) — 2분할 스택 기본 · [3분할] 버튼 보이고 비활성 · 작업 표시줄 표시 · 예약 현황 위 768×485 · HoneyWay 아래 768×485 · BeeChat 닫힘',
+          sB0['split'] is True and sB0['cls'] is True and sB0['btnHidden'] is False and sB0['btnOn'] is False and dk2 is not None
+          and v0 is not None and h0 is not None and v0['x'] == 0 and v0['w'] == 768 and abs(v0['h'] - 485) <= 1 and v0['y'] == 0
+          and h0['x'] == 0 and h0['w'] == 768 and abs(h0['h'] - 485) <= 1 and h0['y'] == v0['b'] and sB0['ch3'] is False, (sB0, v0, h0, dk2))
     pg2.set_viewport_size({'width': 1024, 'height': 640}); pg2.wait_for_timeout(900)
     sB1 = split_state(pg2)
     v1 = rect(pg2, '#v389Win'); h1 = rect(pg2, '#v400HwWin'); x1 = rect(pg2, '#ch3App'); dk1 = rect(pg2, '#v402Dock')
-    check('②-2 가로로 회전(1024×640) → 자동으로 3분할 픽스 · 341/341/342 폭 · 높이 584(640-56) · 0px 겹침 · [3분할] 버튼 활성',
-          sB1['split'] is True and sB1['btnHidden'] is False and sB1['btnOn'] is True
-          and v1 is not None and h1 is not None and x1 is not None and dk1 is not None
-          and v1['x'] == 0 and v1['w'] == 341 and v1['h'] == 584 and h1['x'] == 341 and h1['w'] == 341 and x1['x'] in (682, 683) and abs(x1['w'] - 342) <= 1 and x1['r'] == 1024
-          and (not overlap(v1, h1)) and (not overlap(h1, x1)) and (not overlap(v1, x1)) and x1['b'] == dk1['y'], (sB1, v1, h1, x1, dk1))
+    check('②-2 가로로 회전(1024×640) → 같은 2분할이 가로 2열(512/512 · 높이 584)로 재배치 · 0px 겹침 · BeeChat 닫힘',
+          sB1['split'] is True and sB1['btnOn'] is False and v1 is not None and h1 is not None and dk1 is not None and x1 is None
+          and v1['x'] == 0 and v1['w'] == 512 and v1['h'] == 584 and h1['x'] == 512 and h1['w'] == 512 and h1['r'] == 1024
+          and (not overlap(v1, h1)) and v1['b'] == dk1['y'] and h1['b'] == dk1['y'], (sB1, v1, h1, dk1))
+    pg2.click('#v402DockSplit'); pg2.wait_for_timeout(800)
+    sB1b = split_state(pg2)
+    v1b = rect(pg2, '#v389Win'); h1b = rect(pg2, '#v400HwWin'); x1b = rect(pg2, '#ch3App')
+    check('②-3 가로에서 [3분할] → 3분할 픽스 341/341/342 · 높이 584 · 0px 겹침 · 버튼 활성 · BeeChat 열림',
+          sB1b['split'] is True and sB1b['btnOn'] is True and x1b is not None
+          and v1b['x'] == 0 and v1b['w'] == 341 and v1b['h'] == 584 and h1b['x'] == 341 and h1b['w'] == 341 and x1b['x'] in (682, 683) and abs(x1b['w'] - 342) <= 1 and x1b['r'] == 1024
+          and (not overlap(v1b, h1b)) and (not overlap(h1b, x1b)) and x1b['b'] == dk1['y'], (sB1b, v1b, h1b, x1b))
     shot(pg2, 'v403_split_1024x640.png')
     pg2.set_viewport_size({'width': 768, 'height': 1024}); pg2.wait_for_timeout(900)
     sB2 = split_state(pg2)
-    check('②-3 세로로 되돌리면 3분할 해제 — cls 제거 · 버튼 숨김 · BeeChat 자동 닫힘 → 원래 창 모드 복귀',
-          sB2['split'] is False and sB2['cls'] is False and sB2['btnHidden'] is True and sB2['ch3'] is False, sB2)
+    v2 = rect(pg2, '#v389Win'); h2 = rect(pg2, '#v400HwWin'); x2 = rect(pg2, '#ch3App')
+    check('②-4 세로로 되돌리면 3분할이 위·가운데·아래 3단 스택으로 (각 768×~323) · BeeChat 유지',
+          sB2['split'] is True and sB2['ch3'] is True and x2 is not None and v2['y'] == 0 and h2['y'] == v2['b'] and x2['y'] == h2['b'] and abs(v2['h'] - 323) <= 1, (sB2, v2, h2, x2))
     pg2.set_viewport_size({'width': 1024, 'height': 640}); pg2.wait_for_timeout(900)
     sB3 = split_state(pg2)
-    check('②-4 다시 가로 1024×640 → 또 자동 3분할', sB3['split'] is True and sB3['ch3'] is True, sB3)
+    check('②-5 다시 가로 1024×640 → 3분할 가로 3열 그대로', sB3['split'] is True and sB3['ch3'] is True, sB3)
     pg2.set_viewport_size({'width': 1024, 'height': 640})
     check('② 회전 시나리오 pageerror 0 · console error 0', len(errs2) == 0 and len(cerrs2) == 0, (errs2[:3], cerrs2[:3]))
     c2.close()
@@ -390,19 +399,21 @@ with sync_playwright() as p:
     c1.close()
 
     # ========================================================================
-    #  ⑤ 폰 390×844 오너 — 3분할 없음 · 작업 표시줄 없음 (v400 그대로)
+    #  ⑤ 폰 390×844 오너(v404) — 콤팩트 작업 표시줄 · 2분할 스택 기본
     # ========================================================================
-    print('\n[⑤ 폰 390×844 오너 — 작업 표시줄 없음 · 3분할 없음 · 기존 v400 창 그대로]')
+    print('\n[⑤ 폰 390×844 오너(v404) — 콤팩트 단일 행 작업 표시줄 · 2분할 스택 기본]')
     c3 = new_ctx(br, 390, 844)
     pg3, errs3, cerrs3 = boot(c3, owner=True)
-    d0 = J(pg3, r"""() => JSON.stringify({ dock: !!document.getElementById('v402Dock'), cls: document.documentElement.classList.contains('v402DockOn'), splitCls: document.documentElement.classList.contains('v403Split'), split: jb402TabletDesktop.isSplit(),
+    d0 = J(pg3, r"""() => JSON.stringify({ dock: !!document.getElementById('v402Dock'), cls: document.documentElement.classList.contains('v402DockOn'), splitCls: document.documentElement.classList.contains('v403Split'), split: jb402TabletDesktop.isSplit(), preset: jb402TabletDesktop.preset(),
+      stack: document.documentElement.classList.contains('v404Stack'), split2: document.documentElement.classList.contains('v404Split2'),
       hw: (function(){ var w=document.getElementById('v400HwWin'); if(!w||w.hidden) return null; var r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })(),
       v389: (function(){ var w=document.getElementById('v389Win'); if(!w||w.hidden) return null; var r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })(),
       ch3: (function(){ var a=document.getElementById('ch3App'); return a ? !a.hidden : null; })() })""")
-    check('⑤-1 폰 390 — 작업 표시줄 없음 · 3분할 없음(v403Split 없음) · HoneyWay 272×244 · 예약 현황 332×470 · BeeChat 자동으로 열리지 않음',
-          (not d0['dock']) and (not d0['cls']) and (not d0['splitCls']) and d0['split'] is False
-          and d0['hw'] == [108, 64, 272, 244] and d0['v389'] == [12, 64, 332, 470] and d0['ch3'] is False, d0)
-    shot(pg3, 'v403_phone_390_no_split.png')
+    check('⑤-1 폰 390(v404) — 작업 표시줄 표시 · 2분할 스택 기본(v404Stack · v404Split2) · 예약 현황 위 [0,0,390,~394] · HoneyWay 아래 [0,~394,390,~394] · BeeChat 닫힘',
+          d0['dock'] and d0['cls'] and d0['splitCls'] and d0['split'] is True and d0['preset'] == '2' and d0['stack'] and d0['split2']
+          and d0['v389'] is not None and d0['v389'][0] == 0 and d0['v389'][1] == 0 and d0['v389'][2] == 390 and abs(d0['v389'][3] - 394) <= 1
+          and d0['hw'] is not None and d0['hw'][0] == 0 and d0['hw'][1] == d0['v389'][3] and d0['hw'][2] == 390 and abs(d0['hw'][3] - 394) <= 1 and d0['ch3'] is False, d0)
+    shot(pg3, 'v403_phone_390_split2.png')
 
     # ========================================================================
     #  ⑥ 113번 — 글씨체 드롭다운 (무료 33종 + 기본 = 34개)

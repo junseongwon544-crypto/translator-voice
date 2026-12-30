@@ -51,17 +51,17 @@ V399 = rd(os.path.join(ROOT, 'modules/v399-ux.js'))
 PRIV = rd(os.path.join(ROOT, 'privacy.html')); PRIV_A = rd(os.path.join(ASSETS, 'privacy.html'))
 
 check('⓪-1 build.gradle.kts versionCode 399 · versionName "1.0.200"',
-      re.search(r'versionCode\s*=\s*403\b', gradle) is not None and 'versionName = "1.0.203"' in gradle)
+      re.search(r'versionCode\s*=\s*404\b', gradle) is not None and 'versionName = "1.0.204"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.200 — 푸터 2곳 · V265_VERSION 199/399 · ver 폴백 199 · 1.0.198 0회 · manifest 링크 +43 B (%d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.203') == 2 and "var V265_VERSION = '1.0.' + '203', V265_VERSION_CODE = 403;" in html
-      and "if(!ver) ver = '1.0.' + '203';" in html and '1.0.198' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.204') == 2 and "var V265_VERSION = '1.0.' + '204', V265_VERSION_CODE = 404;" in html
+      and "if(!ver) ver = '1.0.' + '204';" in html and '1.0.198' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.200 (7) · v349 1.0.200 (7) · v342 1.0.200/399 · v397 fallback 1.0.200',
-      v160.count('June bee Version 1.0.203') == 7 and v349.count('June bee Version 1.0.203') == 7
-      and "var VERSION = '1.0.203', VERSION_CODE = 403;" in v342 and "return '1.0.203';" in V397)
+      v160.count('June bee Version 1.0.204') == 7 and v349.count('June bee Version 1.0.204') == 7
+      and "var VERSION = '1.0.204', VERSION_CODE = 404;" in v342 and "return '1.0.204';" in V397)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -82,8 +82,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v399-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v403 업데이트'), ('en', 'June bee v403 Update'), ('ja', 'June bee v403 アップデート'),
-        ('zh', 'June bee v403 更新'), ('th', 'June bee v403 อัปเดต'), ('vi', 'June bee v403 cập nhật'), ('es', 'June bee v403 actualización')]
+ttls = [('ko', 'June bee v404 업데이트'), ('en', 'June bee v404 Update'), ('ja', 'June bee v404 アップデート'),
+        ('zh', 'June bee v404 更新'), ('th', 'June bee v404 อัปเดต'), ('vi', 'June bee v404 cập nhật'), ('es', 'June bee v404 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -93,13 +93,13 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v402'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v403'): ok_n = False; det_n.append(lg + ':2nd')
     newcard_body = v.split('</span></div>', 1)[0] + '</span></div>'
     if lg != 'ko' and HANGUL.search(newcard_body): ok_n = False; det_n.append(lg + ':bodyhangul')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
 check('⓪-7 v400 공지 핵심 항목 (한국어)',
-      all(x in nb_ko for x in ['3분할', '예약 현황', 'HoneyWay', 'BeeChat', '작업 표시줄', '글씨체', '오너 모드']))
+      all(x in nb_ko for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
 try:
     d_links = subprocess.run(['git', '-C', ROOT, 'diff', '--numstat', BASE_SHA, '--', 'links.html'], capture_output=True, text=True, timeout=20).stdout.strip()
 except Exception:
@@ -475,17 +475,17 @@ V382 = rd(os.path.join(ROOT, 'modules/v382-byok.js'))
 PRIV = rd(os.path.join(ROOT, 'privacy.html')); PRIV_A = rd(os.path.join(ASSETS, 'privacy.html'))
 
 check('⓪-1 build.gradle.kts versionCode 400 · versionName "1.0.200"',
-      re.search(r'versionCode\s*=\s*403\b', gradle) is not None and 'versionName = "1.0.203"' in gradle)
+      re.search(r'versionCode\s*=\s*404\b', gradle) is not None and 'versionName = "1.0.204"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.200 — 푸터 2곳 · V265_VERSION 200/400 · ver 폴백 200 · 1.0.199 0회 · manifest 링크 +43 B (%d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.203') == 2 and "var V265_VERSION = '1.0.' + '203', V265_VERSION_CODE = 403;" in html
-      and "if(!ver) ver = '1.0.' + '203';" in html and '1.0.200' not in html and idx_bytes == prev_idx_bytes + 93 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.204') == 2 and "var V265_VERSION = '1.0.' + '204', V265_VERSION_CODE = 404;" in html
+      and "if(!ver) ver = '1.0.' + '204';" in html and '1.0.200' not in html and idx_bytes == prev_idx_bytes + 93 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.200 (7) · v349 1.0.200 (7) · v342 1.0.200/400 · v397 fallback 1.0.200',
-      v160.count('June bee Version 1.0.203') == 7 and v349.count('June bee Version 1.0.203') == 7
-      and "var VERSION = '1.0.203', VERSION_CODE = 403;" in v342 and "return '1.0.203';" in V397 and PRIV == PRIV_A)
+      v160.count('June bee Version 1.0.204') == 7 and v349.count('June bee Version 1.0.204') == 7
+      and "var VERSION = '1.0.204', VERSION_CODE = 404;" in v342 and "return '1.0.204';" in V397 and PRIV == PRIV_A)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -506,8 +506,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v400-owner-pip.
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v403 업데이트'), ('en', 'June bee v403 Update'), ('ja', 'June bee v403 アップデート'),
-        ('zh', 'June bee v403 更新'), ('th', 'June bee v403 อัปเดต'), ('vi', 'June bee v403 cập nhật'), ('es', 'June bee v403 actualización')]
+ttls = [('ko', 'June bee v404 업데이트'), ('en', 'June bee v404 Update'), ('ja', 'June bee v404 アップデート'),
+        ('zh', 'June bee v404 更新'), ('th', 'June bee v404 อัปเดต'), ('vi', 'June bee v404 cập nhật'), ('es', 'June bee v404 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -517,13 +517,13 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v402'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v403'): ok_n = False; det_n.append(lg + ':2nd')
     newcard_body = v.split('</span></div>', 1)[0] + '</span></div>'
     if lg != 'ko' and HANGUL.search(newcard_body): ok_n = False; det_n.append(lg + ':bodyhangul')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
 check('⓪-7 v400 공지 핵심 항목 (한국어)',
-      all(x in nb_ko for x in ['3분할', '예약 현황', 'HoneyWay', 'BeeChat', '작업 표시줄', '글씨체', '오너 모드']))
+      all(x in nb_ko for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
 try:
     d_links = subprocess.run(['git', '-C', ROOT, 'diff', '--numstat', BASE_SHA, '--', 'links.html'], capture_output=True, text=True, timeout=20).stdout.strip()
 except Exception:
@@ -609,6 +609,9 @@ with sync_playwright() as p:
     # v389 예약 현황 창은 알약으로 접어 두고 105 창을 본다
     pg1.evaluate("() => { try { window.jb389OwnerWin.minimize(); } catch(e) {} }")
     pg1.wait_for_timeout(300)
+    # v404: 폰에서도 포스 창(작업 표시줄)이 먼저 뜬다 → 자유 창 모드로 내리고 작업 표시줄 [오너 모드]로 오너 모달을 다시 연다
+    pg1.evaluate("() => { try { if (document.getElementById('v381OwnerModal').hidden) window.jb402TabletDesktop.dockAction('owner'); } catch(e) {} }")
+    pg1.wait_for_timeout(500)
 
     a0 = J(pg1, r"""() => {
       var w = document.getElementById('v400HwWin'); var om = document.getElementById('v381OwnerModal');
@@ -668,7 +671,7 @@ with sync_playwright() as p:
     check('①-10 [중간] → 350×440 · 활성 버튼 mid', a7['w'] == 350 and a7['h'] == 440 and a7['size'] == 'mid' and a7['on'] == 'mid' and (not a7['full']), a7)
     pg1.evaluate("() => { document.querySelector('#v400HwSizes button[data-v400-size=\"full\"]').click(); }"); pg1.wait_for_timeout(250)
     a8 = J(pg1, r"""() => { var w=document.getElementById('v400HwWin'); var r=w.getBoundingClientRect(); return JSON.stringify({ w:Math.round(r.width), h:Math.round(r.height), x:Math.round(r.left), y:Math.round(r.top), size:jb400OwnerPip.state().hw.size, full:w.classList.contains('v400Full') }); }""")
-    check('①-11 [전체화면] → v400Full · 390×844 전체 덮음', a8['full'] and a8['w'] == 390 and a8['h'] == 844 and a8['x'] == 0 and a8['y'] == 0 and a8['size'] == 'full', a8)
+    check('①-11 [전체화면] → v400Full · 390×789 (v404: 작업 표시줄 55 위까지) 전체 덮음', a8['full'] and a8['w'] == 390 and a8['h'] == 789 and a8['x'] == 0 and a8['y'] == 0 and a8['size'] == 'full', a8)
     pg1.evaluate("() => { document.querySelector('#v400HwSizes button[data-v400-size=\"small\"]').click(); }"); pg1.wait_for_timeout(250)
     a9 = J(pg1, r"""() => { var w=document.getElementById('v400HwWin'); var r=w.getBoundingClientRect(); return JSON.stringify({ w:Math.round(r.width), h:Math.round(r.height), size:jb400OwnerPip.state().hw.size, full:w.classList.contains('v400Full') }); }""")
     check('①-12 [작게] → 272×244 복귀(큰 창이 작아져도 안 막힘)', a9['w'] == 272 and a9['h'] == 244 and a9['size'] == 'small' and (not a9['full']), a9)
@@ -708,7 +711,7 @@ with sync_playwright() as p:
     check('①-17 채팅 창 [작게] → 272×300', b5['w'] == 272 and b5['h'] == 300 and b5['size'] == 'small', b5)
     pg1.evaluate("() => { document.querySelector('#v400ChatSizes button[data-v400-size=\"full\"]').click(); }"); pg1.wait_for_timeout(250)
     b6 = J(pg1, r"""() => { var cw=document.getElementById('v400ChatWin'); var r=cw.getBoundingClientRect(); return JSON.stringify({ w:Math.round(r.width), h:Math.round(r.height), full:cw.classList.contains('v400Full'), size:jb400OwnerPip.state().chat.size }); }""")
-    check('①-18 채팅 창 [전체화면] → 390×844 · v400Full', b6['full'] and b6['w'] == 390 and b6['h'] == 844 and b6['size'] == 'full', b6)
+    check('①-18 채팅 창 [전체화면] → 390×789 (v404: 작업 표시줄 55 위) · v400Full', b6['full'] and b6['w'] == 390 and b6['h'] == 789 and b6['size'] == 'full', b6)
     pg1.evaluate("() => { document.querySelector('#v400ChatSizes button[data-v400-size=\"mid\"]').click(); }"); pg1.wait_for_timeout(250)
 
     # 대화방 자체 닫기(✕) → 창 정리 · 모달 원위치
@@ -734,9 +737,9 @@ with sync_playwright() as p:
       function R(sel){ var e=document.querySelector(sel); if(!e) return null; var cs=getComputedStyle(e); if(e.hidden||cs.display==='none'||cs.visibility==='hidden') return null; var r=e.getBoundingClientRect(); if(!r.width||!r.height) return null; return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom),r:Math.round(r.right)}; }
       return JSON.stringify({ pill:R('#v400HwPill'), tabs:R('#ch3Tabs5'), fab:R('#v396OwnerFab'), auto:R('#v385AutoFab'), p389:R('#v389Pill'), docW: document.documentElement.scrollWidth, pillTxt:(document.getElementById('v400HwPill')||{}).innerText||'' });
     }""")
-    check('①-22 390px — HoneyWay 알약이 하단 탭·오너 FAB·자동예약 FAB·예약현황 알약 어느 것도 가리지 않음 · 가로 넘침 0',
-          rects['pill'] is not None and rects['pill']['w'] <= 150 and rects['pill']['h'] <= 40 and rects['docW'] <= 390
-          and (not overlap(rects['pill'], rects['tabs'])) and (not overlap(rects['pill'], rects['fab'])) and (not overlap(rects['pill'], rects['auto'])) and (not overlap(rects['pill'], rects['p389'])), rects)
+    dok1 = J(pg1, "() => JSON.stringify((function(){ var d=document.getElementById('v402Dock'); if(!d||d.hidden) return null; var r=d.getBoundingClientRect(); return {y:Math.round(r.top), b:Math.round(r.bottom)}; })())")
+    check('①-22 390px(v404) — 알약 대신 하단 작업 표시줄: HoneyWay 알약 숨김 · 하단 탭은 작업 표시줄 위에서 끝남(겹침 0) · 가로 넘침 0',
+          rects['pill'] is None and dok1 is not None and rects['tabs'] is not None and rects['tabs']['b'] <= dok1['y'] and rects['docW'] <= 390, (rects, dok1))
     # 채팅 알약까지 함께 떠 있을 때 세로로 쌓여 겹치지 않음
     pg1.evaluate("() => { jb400OwnerPip.openChat('br_req1'); }"); pg1.wait_for_timeout(700)
     pg1.evaluate("() => { document.getElementById('v400ChatCloseBtn').click(); }"); pg1.wait_for_timeout(300)
@@ -744,9 +747,8 @@ with sync_playwright() as p:
       function R(sel){ var e=document.querySelector(sel); if(!e) return null; var cs=getComputedStyle(e); if(e.hidden||cs.display==='none'||cs.visibility==='hidden') return null; var r=e.getBoundingClientRect(); if(!r.width||!r.height) return null; return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom),r:Math.round(r.right)}; }
       return JSON.stringify({ hw:R('#v400HwPill'), chat:R('#v400ChatPill'), tabs:R('#ch3Tabs5'), fab:R('#v396OwnerFab'), auto:R('#v385AutoFab'), docW: document.documentElement.scrollWidth });
     }""")
-    check('①-23 390px — HoneyWay 알약 + 예약 대화 알약이 세로로 쌓여 서로·필수 버튼과 겹치지 않음',
-          rects2['hw'] is not None and rects2['chat'] is not None and (not overlap(rects2['hw'], rects2['chat']))
-          and (not overlap(rects2['chat'], rects2['tabs'])) and (not overlap(rects2['chat'], rects2['fab'])) and (not overlap(rects2['chat'], rects2['auto'])) and rects2['docW'] <= 390, rects2)
+    check('①-23 390px(v404) — HoneyWay·예약 대화 알약은 작업 표시줄이 있어 숨김 · 가로 넘침 0',
+          rects2['hw'] is None and rects2['chat'] is None and rects2['docW'] <= 390, rects2)
     shot(pg1, 'v400_owner_two_pills_390.png')
     check('오너 페이지 pageerror 0 · console error 0', len(errs1) == 0 and len(cerrs1) == 0, (errs1[:3], cerrs1[:3]))
     c1.close()
@@ -775,9 +777,9 @@ with sync_playwright() as p:
     p3 = J(pg2, r"""() => { var om=document.getElementById('v381OwnerModal'); var onBtn=om?om.querySelector('#v385SectorOwner'):null; var w=document.getElementById('v400HwWin'); var r=w?w.getBoundingClientRect():null;
       return JSON.stringify({ claim: (window.__MOCK.calls||[]).filter(function(c){ return c === 'POST /owner/claim'; }).length, authed: jb381.sector.isAuthed(), modalOpen: !!om && !om.hidden, step: jb381.owner.state().step, ownerOn: !!(onBtn && onBtn.classList.contains('on')),
         v400authed: jb400OwnerPip.state().authed, win: !!w && !w.hidden, w: r?Math.round(r.width):0, h: r?Math.round(r.height):0, optOut: jb400OwnerPip.ownerMode.optOut(), body: (document.getElementById('v400HwBody')||{}).innerText||'' }); }""")
-    check('②-4 PIN 통과 → POST /owner/claim 성공 · 오너 모드 즉시 ON(모달 열림·step home·[오너 모드] 활성) · 분리된 HoneyWay 창 자동 오픈',
-          p3['claim'] == 1 and p3['authed'] and p3['modalOpen'] and p3['step'] == 'home' and p3['ownerOn'] and p3['v400authed'] and p3['win']
-          and p3['w'] == 272 and p3['h'] == 244 and (p3['optOut'] is False) and '방콕 지겹소' in p3['body'], p3)
+    check('②-4 PIN 통과 → POST /owner/claim 성공 · 오너 모드 즉시 ON(step home·[오너 모드] 활성) · v404 폰: 포스 2분할(예약 현황 | HoneyWay 390×395) 자동 진입 · 오너 모달은 접힘',
+          p3['claim'] == 1 and p3['authed'] and p3['step'] == 'home' and p3['ownerOn'] and p3['v400authed'] and p3['win']
+          and p3['w'] == 390 and p3['h'] == 395 and (p3['optOut'] is False) and '방콕 지겹소' in p3['body'], p3)
 
     # 끄기 → 일반 모드 유지
     pg2.evaluate("() => { document.querySelector('#v381OwnerModal [data-v385-sector=\"user\"]').click(); }"); pg2.wait_for_timeout(1200)

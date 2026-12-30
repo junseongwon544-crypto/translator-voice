@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v401 (1.0.203 / 401) QA — 106번 직원 다중 사용 · 56번 직원별 권한 ON/OFF
-  ⓪ 정적 — 버전 1.0.203/401 · 미러 SHA-256 · esprima ES5 · v401 공지 7개 국어 · links.html diff 0 · v401-loader
+June bee v401 (1.0.204 / 401) QA — 106번 직원 다중 사용 · 56번 직원별 권한 ON/OFF
+  ⓪ 정적 — 버전 1.0.204/401 · 미러 SHA-256 · esprima ES5 · v401 공지 7개 국어 · links.html diff 0 · v401-loader
   ① 오너 390 — 직원 관리 입구 · 목록 · @handle/이메일 등록 · 오류 매핑 6종 · 권한 토글 4종(키 1개씩 PATCH) · 1탭 삭제(확인) · 10명 한도
   ② 직원 A(bookings·schedule ON) — 직원 화면 · 잠긴 탭 패널 · 시간표 편집(PUT /owner/schedule · PATCH closedDates) · 예약 현황/예약 대화(role owner) · permission_denied 토스트
   ③ 직원 B(bookings OFF · info ON) — 예약 현황/예약 대화 차단 · 기본 정보 편집 → PATCH /owner/shop(info 필드만) · PUT /owner/shop 0회
@@ -38,7 +38,7 @@ def rd(p): return open(p, encoding='utf-8').read()
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.203/401 · 미러 SHA-256 · esprima ES5 · v401 공지 · links diff 0 · v401-loader]')
+print('\n[⓪ 정적 — 버전 1.0.204/401 · 미러 SHA-256 · esprima ES5 · v401 공지 · links diff 0 · v401-loader]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -55,18 +55,18 @@ V401 = rd(os.path.join(ROOT, 'modules/v401-staff.js'))
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
 
-check('⓪-1 build.gradle.kts versionCode 402 · versionName "1.0.203"',
-      re.search(r'versionCode\s*=\s*403\b', gradle) is not None and 'versionName = "1.0.203"' in gradle)
+check('⓪-1 build.gradle.kts versionCode 402 · versionName "1.0.204"',
+      re.search(r'versionCode\s*=\s*404\b', gradle) is not None and 'versionName = "1.0.204"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-2 index.html 1.0.203 — 푸터 2곳 · V265_VERSION 202/402 · ver 폴백 202 · 1.0.200 0회 · manifest 링크 +43 B (%d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.203') == 2 and "var V265_VERSION = '1.0.' + '203', V265_VERSION_CODE = 403;" in html
-      and "if(!ver) ver = '1.0.' + '203';" in html and '1.0.200' not in html and idx_bytes == prev_idx_bytes + 93 and idx_bytes <= 4300000)
-check('⓪-3 v160 1.0.203 (7) · v349 1.0.203 (7) · v342 1.0.203/401 · v397 fallback 1.0.203',
-      v160.count('June bee Version 1.0.203') == 7 and v349.count('June bee Version 1.0.203') == 7
-      and "var VERSION = '1.0.203', VERSION_CODE = 403;" in v342 and "return '1.0.203';" in V397)
+check('⓪-2 index.html 1.0.204 — 푸터 2곳 · V265_VERSION 202/402 · ver 폴백 202 · 1.0.200 0회 · manifest 링크 +43 B (%d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
+      html.count('June bee Version 1.0.204') == 2 and "var V265_VERSION = '1.0.' + '204', V265_VERSION_CODE = 404;" in html
+      and "if(!ver) ver = '1.0.' + '204';" in html and '1.0.200' not in html and idx_bytes == prev_idx_bytes + 93 and idx_bytes <= 4300000)
+check('⓪-3 v160 1.0.204 (7) · v349 1.0.204 (7) · v342 1.0.204/401 · v397 fallback 1.0.204',
+      v160.count('June bee Version 1.0.204') == 7 and v349.count('June bee Version 1.0.204') == 7
+      and "var VERSION = '1.0.204', VERSION_CODE = 404;" in v342 and "return '1.0.204';" in V397)
 
 mism = []
 if sha(INDEX) != sha(os.path.join(ASSETS, 'index.html')): mism.append('index.html')
@@ -86,8 +86,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v401-staff.js �
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v403 업데이트'), ('en', 'June bee v403 Update'), ('ja', 'June bee v403 アップデート'),
-        ('zh', 'June bee v403 更新'), ('th', 'June bee v403 อัปเดต'), ('vi', 'June bee v403 cập nhật'), ('es', 'June bee v403 actualización')]
+ttls = [('ko', 'June bee v404 업데이트'), ('en', 'June bee v404 Update'), ('ja', 'June bee v404 アップデート'),
+        ('zh', 'June bee v404 更新'), ('th', 'June bee v404 อัปเดต'), ('vi', 'June bee v404 cập nhật'), ('es', 'June bee v404 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -97,13 +97,13 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v402'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v403'): ok_n = False; det_n.append(lg + ':2nd')
     newcard_body = v.split('</span></div>', 1)[0] + '</span></div>'
     if lg != 'ko' and HANGUL.search(newcard_body): ok_n = False; det_n.append(lg + ':bodyhangul')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v401 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v400 카드', ok_n, det_n[:5])
 check('⓪-7 v401 공지 핵심 항목 (한국어)',
-      all(x in nb_ko for x in ['3분할', '예약 현황', 'HoneyWay', 'BeeChat', '작업 표시줄', '글씨체', '오너 모드']))
+      all(x in nb_ko for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
 try:
     d_links = subprocess.run(['git', '-C', ROOT, 'diff', '--numstat', BASE_SHA, '--', 'links.html'], capture_output=True, text=True, timeout=20).stdout.strip()
 except Exception:
@@ -580,6 +580,9 @@ with sync_playwright() as p:
     c1 = new_ctx(br, 390, 844)
     pg1, errs1, cerrs1 = boot(c1, {'owner': True}, owner_boot=True)
     pg1.wait_for_timeout(1200)
+    # v404: 폰에서는 포스 2분할이 먼저 뜬다 → 분할을 풀고 작업 표시줄 [오너 모드]로 오너 모달을 연다
+    pg1.evaluate("() => { try { window.jb402TabletDesktop.exitSplit(true); if (document.getElementById('v381OwnerModal').hidden) window.jb402TabletDesktop.dockAction('owner'); } catch(e) {} }")
+    pg1.wait_for_timeout(600)
 
     a0 = J(pg1, r"""() => {
       var om = document.getElementById('v381OwnerModal');
@@ -760,6 +763,8 @@ with sync_playwright() as p:
     c2 = new_ctx(br, 390, 844)
     pg2, errs2, cerrs2 = boot(c2, {'staff': True, 'perms': {'bookings': True, 'schedule': True, 'info': False, 'menu': False}}, owner_boot=True)
     pg2.wait_for_timeout(1300)
+    pg2.evaluate("() => { try { window.jb402TabletDesktop.exitSplit(true); if (document.getElementById('v381OwnerModal').hidden) window.jb402TabletDesktop.dockAction('owner'); } catch(e) {} }")
+    pg2.wait_for_timeout(600)
 
     s0 = J(pg2, r"""() => {
       var O = jb381.owner.state(); var om = document.getElementById('v381OwnerModal');
@@ -1031,18 +1036,17 @@ with sync_playwright() as p:
       return JSON.stringify({ p389:R('#v389Pill'), fab:R('#v396OwnerFab'), auto:R('#v385AutoFab'), hw:R('#v400HwPill'), chat:R('#v400ChatPill'), tabs:R('#ch3Tabs5'), docW: document.documentElement.scrollWidth, vh: window.innerHeight, toast: (document.getElementById('v397Toast')||{}).textContent||'', lastReqs: window.__MOCK.reqs.slice(-3) });
     }"""
     p1 = J(pg6, R_JS)
-    check('⑥-1 390px — HoneyWay 홈 [예약 현황] 알약(#v389Pill)이 [내 가게 관리] | [예약 현황] 버튼(#v396OwnerFab) · 자동예약 FAB · HoneyWay 알약 · 하단 탭 어느 것도 가리지 않음',
-          p1['p389'] is not None and p1['fab'] is not None and (not overlap(p1['p389'], p1['fab'])) and (not overlap(p1['p389'], p1['auto']))
-          and (not overlap(p1['p389'], p1['hw'])) and (not overlap(p1['p389'], p1['tabs'])) and p1['docW'] <= 390, p1)
+    dok6 = J(pg6, "() => JSON.stringify((function(){ var d=document.getElementById('v402Dock'); if(!d||d.hidden) return null; var r=d.getBoundingClientRect(); return {y:Math.round(r.top), b:Math.round(r.bottom)}; })())")
+    check('⑥-1 390px(v404) — 알약 대신 하단 작업 표시줄: 예약 현황·HoneyWay 알약 숨김 · 하단 탭이 작업 표시줄 위(겹침 0) · 가로 넘침 0',
+          p1['p389'] is None and p1['hw'] is None and dok6 is not None and p1['tabs'] is not None and p1['tabs']['b'] <= dok6['y'] and p1['docW'] <= 390, (p1, dok6))
     shot(pg6, 'v401_owner_pill_no_overlap_390.png')
 
     # 예약 대화 알약까지 함께 떠 있을 때도 서로·버튼과 겹치지 않음
     pg6.evaluate("() => { try { jb400OwnerPip.openChat('br_req1'); } catch(e) {} }"); pg6.wait_for_timeout(600)
     pg6.evaluate("() => { var b=document.getElementById('v400ChatCloseBtn'); if (b) b.click(); }"); pg6.wait_for_timeout(300)
     p2 = J(pg6, R_JS)
-    check('⑥-2 390px — 예약 대화 알약이 함께 떠도 [예약 현황] 알약·HoneyWay 알약·오너 버튼·하단 탭과 겹치지 않음',
-          p2['chat'] is not None and p2['p389'] is not None and (not overlap(p2['chat'], p2['p389'])) and (not overlap(p2['chat'], p2['fab'])) and (not overlap(p2['chat'], p2['tabs']))
-          and (not overlap(p2['p389'], p2['fab'])) and (not overlap(p2['p389'], p2['hw'])), p2)
+    check('⑥-2 390px(v404) — 예약 대화 알약도 작업 표시줄이 있어 숨김 · 가로 넘침 0',
+          p2['chat'] is None and p2['p389'] is None and p2['docW'] <= 390, p2)
 
     check('⑥ 페이지 (오너) pageerror 0 · console error 0', len(errs6) == 0 and len(cerrs6) == 0, (errs6[:3], cerrs6[:3]))
     c6.close()

@@ -207,12 +207,15 @@ with sync_playwright() as p:
     check('①-1 작업 표시줄(#v402Dock) 화면 맨 아래 고정(1024×56 · bottom 768) · html.v402DockOn · --v402DockH',
           dock is not None and dock['x'] == 0 and dock['w'] == 1024 and dock['b'] == 768 and 50 <= dock['h'] <= 64
           and d1['cls'] is True and d1['v'] == ('%dpx' % dock['h']), (dock, d1))
-    ok_lab = (len(labels) >= 5 and labels[0]['id'] == 'v402DockHome' and '홈' in labels[0]['t']
+    ok_lab = (len(labels) >= 11 and labels[0]['id'] == 'v402DockHome' and '홈' in labels[0]['t']
               and labels[1]['id'] == 'v402DockHw' and labels[1]['t'].startswith('HoneyWay')
               and labels[2]['id'] == 'v402DockV389' and labels[2]['t'].startswith('예약 현황')
               and labels[3]['id'] == 'v402DockChat' and labels[3]['t'].startswith('예약 대화')
-              and labels[4]['id'] == 'v402DockOwner' and labels[4]['t'].startswith('오너 모드'))
-    check('①-2 고정 버튼 5개 — [← 홈] 맨 왼쪽 + [HoneyWay] [예약 현황] [예약 대화] [오너 모드] (왼쪽→오른쪽 순)', ok_lab, labels)
+              and labels[4]['id'] == 'v402DockCh3' and labels[4]['t'].startswith('BeeChat')
+              and labels[5]['id'] == 'v402DockOwner' and labels[5]['t'].startswith('오너 모드')
+              and labels[6]['id'] == 'v402DockSplit2' and labels[7]['id'] == 'v402DockSplit'
+              and labels[8]['id'] == 'v402DockHands' and labels[9]['id'] == 'v402DockQr' and labels[10]['id'] == 'v402DockTts')
+    check('①-2 v404 작업 표시줄 버튼 11개 — [← 홈] [HoneyWay] [예약 현황] [예약 대화] [BeeChat] [오너 모드] [2분할] [3분할] [핸즈프리] [QR 스캔] [읽어주기] (왼쪽→오른쪽 순)', ok_lab, labels)
     xs = [x['x'] for x in labels[:5]]
     check('①-3 버튼이 작업 표시줄 안에 모두 보이고 가로 순서 유지(겹침 0) · x 증가', xs == sorted(xs) and len(set(xs)) == 5 and all(x['x'] < 1024 - 70 for x in labels[:5]), xs)
 
@@ -249,8 +252,8 @@ with sync_playwright() as p:
     r_hw = rect(pg, '#v400HwWin'); r_v = rect(pg, '#v389Win'); r_om = rect(pg, '#v381OwnerModal')
     dock2 = rect(pg, '#v402Dock')
     lab2 = dock_labels(pg)
-    check('②-1 HoneyWay ✕ · 예약 현황 ✕ · 오너 모드 닫힘 → 세 창 모두 숨김 · 작업 표시줄은 그대로 표시(버튼 6개: 고정 5 + v403 [3분할])',
-          r_hw is None and r_v is None and r_om is None and dock2 is not None and dock2['b'] == 768 and len(lab2) == 6 and all(not x['on'] for x in lab2[1:6]) and lab2[5]['id'] == 'v402DockSplit', (r_hw, r_v, r_om, dock2, lab2))
+    check('②-1 HoneyWay ✕ · 예약 현황 ✕ · 오너 모드 닫힘 → 세 창 모두 숨김 · 작업 표시줄은 그대로 표시(v404 버튼 11개: 창 5 + 분할 2 + 3총사 3)',
+          r_hw is None and r_v is None and r_om is None and dock2 is not None and dock2['b'] == 768 and len(lab2) == 11 and all(not x['on'] for x in lab2[1:11]) and lab2[7]['id'] == 'v402DockSplit', (r_hw, r_v, r_om, dock2, lab2))
     shot(pg, 'v402_tablet_02_all_closed_dock_remains.png')
 
     pg.click('#v402DockHw'); pg.wait_for_timeout(800)
@@ -266,7 +269,7 @@ with sync_playwright() as p:
     check('②-5 오너 모드 머리글에 — · □ 버튼(≥600px 표시) · ✕ 는 기존 그대로', omb['min'] and omb['min']['d'] != 'none' and omb['min']['w'] >= 24 and omb['max'] and omb['max']['d'] != 'none' and omb['max']['t'] == '□', omb)
     pg.click('#v402OwnerMinBtn'); pg.wait_for_timeout(700)
     r4 = rect(pg, '#v381OwnerModal')
-    check('②-6 오너 모드 [—] 최소화 → 모달 숨김 · 작업 표시줄 [오너 모드] 비활성', r4 is None and not dock_labels(pg)[4]['on'], (r4, dock_labels(pg)))
+    check('②-6 오너 모드 [—] 최소화 → 모달 숨김 · 작업 표시줄 [오너 모드] 비활성', r4 is None and not dock_labels(pg)[5]['on'], (r4, dock_labels(pg)))
     pg.click('#v402DockOwner'); pg.wait_for_timeout(500)
     check('②-7 작업 표시줄 [오너 모드] → 다시 열림', rect(pg, '#v381OwnerModal') is not None, '')
     sector_user(pg)
@@ -487,36 +490,32 @@ with sync_playwright() as p:
     c1.close()
 
     # ========================================================================
-    #  ⑨ 폰 390×844 오너 — 작업 표시줄 없음 · 기존 그대로 · 알약/체험 배너 겹침 해소
+    #  ⑨ v404 폰 390×844 오너 — 콤팩트 작업 표시줄 · 2분할 스택 · 알약 대신 작업 표시줄 버튼
     # ========================================================================
-    print('\n[⑨ 폰 390×844 오너 — 작업 표시줄 없음 · 기존 v400 동작 유지]')
+    print('\n[⑨ v404 폰 390×844 오너 — 콤팩트 작업 표시줄 · 2분할 스택 · 알약 대신 작업 표시줄 버튼]')
     c2 = new_ctx(br, 390, 844)
     pg2, errs2, cerrs2 = boot(c2, owner=True, tablet=False)
     d0 = J(pg2, r"""() => JSON.stringify({ dock: !!document.getElementById('v402Dock'), cls: document.documentElement.classList.contains('v402DockOn'), varH: getComputedStyle(document.documentElement).getPropertyValue('--v402DockH').trim(),
+      split: jb402TabletDesktop.isSplit(), preset: jb402TabletDesktop.preset(),
       hw: (function(){ var w=document.getElementById('v400HwWin'); if(!w||w.hidden) return null; var r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })(),
       bar: Array.from(document.querySelectorAll('#v400HwBar button')).map(function(b){return b.textContent;}),
       sizebar: (function(){ var s=document.getElementById('v400HwSizes'); return s? getComputedStyle(s).display : null; })(),
       ombtn: Array.from(document.querySelectorAll('#v381OwnerModal .v402Wb')).map(function(b){ return getComputedStyle(b).display; }),
       v389: (function(){ var w=document.getElementById('v389Win'); if(!w||w.hidden) return null; var r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })() })""")
-    check('⑨-1 폰 390 — 작업 표시줄 없음(#v402Dock 미생성 · v402DockOn 없음) · HoneyWay 272×244 · 예약 현황 332×470 · 머리글 3버튼 · 크기 막대 숨김 · 오너 버튼(−·□)은 숨김',
-          (not d0['dock']) and (not d0['cls']) and d0['hw'] == [108, 64, 272, 244] and d0['v389'] == [12, 64, 332, 470]
+    check('⑨-1 폰 390(v404) — 콤팩트 작업 표시줄 표시(55px · v402DockOn) · 2분할 스택(예약 현황 위 [0,0,390,~394] · HoneyWay 아래 [0,~394,390,~394]) · 머리글 3버튼 · 크기 막대 숨김 · 오너 버튼(−·□)은 숨김',
+          d0['dock'] and d0['cls'] and d0['varH'] == '55px' and d0['split'] is True and d0['preset'] == '2'
+          and d0['v389'] is not None and d0['v389'][0] == 0 and d0['v389'][1] == 0 and d0['v389'][2] == 390 and abs(d0['v389'][3] - 394) <= 1
+          and d0['hw'] is not None and d0['hw'][0] == 0 and d0['hw'][1] == d0['v389'][3] and d0['hw'][2] == 390 and abs(d0['hw'][3] - 394) <= 1
           and d0['bar'] == ['—', '□', '✕'] and d0['sizebar'] == 'none' and d0['ombtn'] == ['none', 'none'], d0)
-    shot(pg2, 'v402_phone_01_owner_no_dock.png')
+    shot(pg2, 'v402_phone_01_owner_dock_split.png')
 
-    # 알약: 폰에서는 기존처럼 보임
-    pg2.evaluate("() => { jb400OwnerPip.minimize('hw'); }"); pg2.wait_for_timeout(300)
-    pill = rect(pg2, '#v400HwPill')
-    check('⑨-2 폰 — HoneyWay [—] 최소화 → 기존 알약(#v400HwPill) 그대로 표시(작업 표시줄 없음)', pill is not None and pill['w'] <= 150 and pill['h'] <= 40, pill)
-    pg2.evaluate("() => { jb400OwnerPip.restore('hw'); }"); pg2.wait_for_timeout(250)
-
-    # 폰 HoneyWay 홈 사장님 바 위로 예약 현황 알약
-    pg2.evaluate("() => { var b=document.querySelector('#v381OwnerModal [data-v385-sector=\"user\"]'); if (b) b.click(); }"); pg2.wait_for_timeout(500)
-    pg2.evaluate("() => { window.jbOpenMessenger({ tab:'autoreserve' }); }"); pg2.wait_for_timeout(1500)
-    pg2.evaluate("() => { try { jb389OwnerWin.minimize(); } catch(e){} }"); pg2.wait_for_timeout(500)
-    fab = rect(pg2, '#v396OwnerFab'); p389 = rect(pg2, '#v389Pill')
-    check('⑨-3 폰 HoneyWay 홈 — 최소화 [예약 현황] 알약이 [내 가게 관리]|[예약 현황] 사장님 바와 겹침 0 (바 위로 이동 .v402PillUp)',
-          fab is not None and p389 is not None and (not overlap(fab, p389)) and p389['b'] <= fab['y'] and E(pg2, "() => document.getElementById('v389Pill').classList.contains('v402PillUp')"), (fab, p389))
-    shot(pg2, 'v402_phone_02_v389_pill_above_ownerbar.png')
+    # HoneyWay [—] → 분할이 풀리고 HW 최소화 · 알약 대신 작업 표시줄 버튼으로 복원 (v404 폰은 작업 표시줄이 항상 있음)
+    pg2.click('#v400HwMinBtn'); pg2.wait_for_timeout(600)
+    st1 = J(pg2, "() => JSON.stringify({ split: jb402TabletDesktop.isSplit(), hw: jb400OwnerPip.state().hw.state, pill: (function(){ var p=document.getElementById('v400HwPill'); if(!p) return null; var cs=getComputedStyle(p); return cs.display; })() })")
+    check('⑨-2 폰(v404) — HoneyWay [—] 최소화 → 분할 풀고 자유 창 모드 · HoneyWay min · 알약(#v400HwPill)은 작업 표시줄이 있어 숨김(display none)',
+          st1['split'] is False and st1['hw'] == 'min' and st1['pill'] == 'none', st1)
+    pg2.click('#v402DockHw'); pg2.wait_for_timeout(500)
+    check('⑨-3 작업 표시줄 [HoneyWay] 버튼으로 다시 열기 — HoneyWay open 창 표시', E(pg2, "() => jb400OwnerPip.state().hw.state") == 'open' and rect(pg2, '#v400HwWin') is not None)
     check('폰 오너 pageerror 0 · console error 0', len(errs2) == 0 and len(cerrs2) == 0, (errs2[:3], cerrs2[:3]))
     c2.close()
 
