@@ -78,12 +78,43 @@
      93번 — 글씨체 5종
      ===================================================================== */
   var LS_FONT_FAMILY = 'jb398_font_family_v1';
+  var GG = 'https://fonts.googleapis.com/css2?family=';
+  /* 93번 — 무료 글씨체 전체(Google Fonts 무료 33종 + 기본 Pretendard). 고른 것만 링크를 불러온다 */
   var FF = [
-    { k: 'default', label: '기본', css: 'Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif', link: '' },
-    { k: 'gowun', label: '고운돋움', css: "'Gowun Dodum',Pretendard,system-ui,sans-serif", link: 'https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap' },
-    { k: 'ibm', label: 'IBM Plex Sans KR', css: "'IBM Plex Sans KR',Pretendard,system-ui,sans-serif", link: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap' },
-    { k: 'noto', label: 'Noto Sans KR', css: "'Noto Sans KR',Pretendard,system-ui,sans-serif", link: 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap' },
-    { k: 'nanum', label: '나눔고딕', css: "'Nanum Gothic',Pretendard,system-ui,sans-serif", link: 'https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&display=swap' }
+    { k: 'default', label: '기본 (Pretendard)', css: 'Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif', link: '' },
+    { k: 'gowun', label: '고운돋움', css: "'Gowun Dodum',Pretendard,system-ui,sans-serif", link: GG + 'Gowun+Dodum&display=swap' },
+    { k: 'gowunbatang', label: '고운바탕', css: "'Gowun Batang',Pretendard,serif", link: GG + 'Gowun+Batang:wght@400;700&display=swap' },
+    { k: 'ibm', label: 'IBM Plex Sans KR', css: "'IBM Plex Sans KR',Pretendard,system-ui,sans-serif", link: GG + 'IBM+Plex+Sans+KR:wght@400;500;700&display=swap' },
+    { k: 'noto', label: 'Noto Sans KR', css: "'Noto Sans KR',Pretendard,system-ui,sans-serif", link: GG + 'Noto+Sans+KR:wght@400;500;700&display=swap' },
+    { k: 'notoserif', label: 'Noto Serif KR', css: "'Noto Serif KR',Pretendard,serif", link: GG + 'Noto+Serif+KR:wght@400;700&display=swap' },
+    { k: 'nanum', label: '나눔고딕', css: "'Nanum Gothic',Pretendard,system-ui,sans-serif", link: GG + 'Nanum+Gothic:wght@400;700&display=swap' },
+    { k: 'nanummyeongjo', label: '나눔명조', css: "'Nanum Myeongjo',Pretendard,serif", link: GG + 'Nanum+Myeongjo&display=swap' },
+    { k: 'nanumpen', label: '나눔손글씨', css: "'Nanum Pen Script',Pretendard,cursive", link: GG + 'Nanum+Pen+Script&display=swap' },
+    { k: 'nanumbrush', label: '나눔붓글씨', css: "'Nanum Brush Script',Pretendard,cursive", link: GG + 'Nanum+Brush+Script&display=swap' },
+    { k: 'blackhan', label: '검은고딕', css: "'Black Han Sans',Pretendard,sans-serif", link: GG + 'Black+Han+Sans&display=swap' },
+    { k: 'dohyeon', label: '도현', css: "'Do Hyeon',Pretendard,sans-serif", link: GG + 'Do+Hyeon&display=swap' },
+    { k: 'jua', label: '주아', css: "'Jua',Pretendard,sans-serif", link: GG + 'Jua&display=swap' },
+    { k: 'gaegu', label: '개구', css: "'Gaegu',Pretendard,cursive", link: GG + 'Gaegu&display=swap' },
+    { k: 'gothica1', label: '고딕 A1', css: "'Gothic A1',Pretendard,sans-serif", link: GG + 'Gothic+A1&display=swap' },
+    { k: 'songmyung', label: '송명', css: "'Song Myung',Pretendard,serif", link: GG + 'Song+Myung&display=swap' },
+    { k: 'yeonsung', label: '연성', css: "'Yeon Sung',Pretendard,serif", link: GG + 'Yeon+Sung&display=swap' },
+    { k: 'sunflower', label: '해바라기', css: "'Sunflower',Pretendard,sans-serif", link: GG + 'Sunflower:wght@300;500;700&display=swap' },
+    { k: 'dongle', label: '동글', css: "'Dongle',Pretendard,sans-serif", link: GG + 'Dongle:wght@300;400;700&display=swap' },
+    { k: 'gamja', label: '감자꽃', css: "'Gamja Flower',Pretendard,cursive", link: GG + 'Gamja+Flower&display=swap' },
+    { k: 'cutefont', label: '귀여운 글씨', css: "'Cute Font',Pretendard,cursive", link: GG + 'Cute+Font&display=swap' },
+    { k: 'dokdo', label: '독도', css: "'Dokdo',Pretendard,cursive", link: GG + 'Dokdo&display=swap' },
+    { k: 'esdokdo', label: '동해독도', css: "'East Sea Dokdo',Pretendard,cursive", link: GG + 'East+Sea+Dokdo&display=swap' },
+    { k: 'hahmlet', label: '햄릿', css: "'Hahmlet',Pretendard,serif", link: GG + 'Hahmlet&display=swap' },
+    { k: 'bagelfat', label: '베이글 팻 원', css: "'Bagel Fat One',Pretendard,sans-serif", link: GG + 'Bagel+Fat+One&display=swap' },
+    { k: 'moirai', label: '모이라이 원', css: "'Moirai One',Pretendard,sans-serif", link: GG + 'Moirai+One&display=swap' },
+    { k: 'diphylleia', label: '디필리아', css: "'Diphylleia',Pretendard,serif", link: GG + 'Diphylleia&display=swap' },
+    { k: 'gasoek', label: '가쇄원', css: "'Gasoek One',Pretendard,sans-serif", link: GG + 'Gasoek+One&display=swap' },
+    { k: 'poorstory', label: '푸어 스토리', css: "'Poor Story',Pretendard,sans-serif", link: GG + 'Poor+Story&display=swap' },
+    { k: 'stylish', label: '스타일리시', css: "'Stylish',Pretendard,sans-serif", link: GG + 'Stylish&display=swap' },
+    { k: 'himelody', label: '하이 멜로디', css: "'Hi Melody',Pretendard,cursive", link: GG + 'Hi+Melody&display=swap' },
+    { k: 'singleday', label: '싱글 데이', css: "'Single Day',Pretendard,sans-serif", link: GG + 'Single+Day&display=swap' },
+    { k: 'kirang', label: '기랑해랑', css: "'Kirang Haerang',Pretendard,sans-serif", link: GG + 'Kirang+Haerang&display=swap' },
+    { k: 'gugi', label: '구기', css: "'Gugi',Pretendard,sans-serif", link: GG + 'Gugi&display=swap' }
   ];
   function ffByKey(k) { k = String(k || ''); for (var i = 0; i < FF.length; i++) if (FF[i].k === k) return FF[i]; return FF[0]; }
   function ffCss() {
@@ -126,18 +157,50 @@
         bs[i].classList.toggle('on', on);
         bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
       }
+      var f = ffByKey(k);
+      var pvs = qsa('[data-v398-ffpick]');
+      for (var j = 0; j < pvs.length; j++) {
+        var vv = pvs[j].querySelector ? pvs[j].querySelector('.v398FontPickV') : null;
+        if (vv) { vv.textContent = f.label; try { vv.style.fontFamily = f.css; } catch (eF) { } }
+      }
     } catch (e) { }
   }
+  function fontBoxHtml() {
+    var cur = ffByKey(currentFontFamily());
+    var h = '<b>글씨체 <small class="v398FontCount">무료 ' + (FF.length - 1) + '종</small></b>' +
+      '<button type="button" class="v398FontPick" data-v398-ffpick="1" aria-expanded="false"><span class="v398FontPickV" style="font-family:' + cur.css.replace(/"/g, '&quot;') + '">' + esc(cur.label) + '</span><i aria-hidden="true">▾</i></button>' +
+      '<div class="v398FontList" hidden>';
+    for (var i = 0; i < FF.length; i++) h += '<button type="button" class="v398FontOpt" data-v398-ff="' + FF[i].k + '">' + esc(FF[i].label) + '<span class="v398FontOptOn" aria-hidden="true">✓</span></button>';
+    h += '</div>';
+    return h;
+  }
+  function closeFontLists() {
+    try {
+      var ls = qsa('.v398FontList'); for (var i = 0; i < ls.length; i++) ls[i].hidden = true;
+      var ps = qsa('[data-v398-ffpick]'); for (var j = 0; j < ps.length; j++) ps[j].setAttribute('aria-expanded', 'false');
+    } catch (e) { }
+  }
+  function ensureSheetFontBox() {
+    try {
+      var card = qs('#v396FontSheet .v396FontSheetCard'); if (!card) return false;
+      if (el('v398SheetFontBox')) { paintFontFamilyBtns(); return true; }
+      var box = document.createElement('div');
+      box.id = 'v398SheetFontBox'; box.className = 'v398FontBox v398SheetFontBox'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '글씨체');
+      box.innerHTML = fontBoxHtml();
+      var seg = qs('#v396FontSheet .v396FontSeg');
+      if (seg && seg.parentNode === card) card.insertBefore(box, seg.nextSibling); else card.appendChild(box);
+      paintFontFamilyBtns();
+      return true;
+    } catch (eS) { return false; }
+  }
   function ensureFontBox() {
+    try { ensureSheetFontBox(); } catch (eS0) { }
     try {
       var card = qs('#setModal .procard'); if (!card) return false;
       if (el('v398FontBox')) { paintFontFamilyBtns(); return true; }
       var box = document.createElement('div');
       box.id = 'v398FontBox'; box.className = 'v398FontBox'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '글씨체');
-      var h = '<b>글씨체</b><div class="v398FontSeg">';
-      for (var i = 0; i < FF.length; i++) h += '<button type="button" class="v398FontBtn" data-v398-ff="' + FF[i].k + '" style="font-family:' + FF[i].css.replace(/"/g, '&quot;') + '">' + esc(FF[i].label) + '</button>';
-      h += '</div>';
-      box.innerHTML = h;
+      box.innerHTML = fontBoxHtml();
       var fs = el('v396FontBox');
       if (fs && fs.parentNode === card) card.insertBefore(box, fs.nextSibling);
       else {
@@ -526,6 +589,18 @@
         '.v398FontBox{margin:0 0 12px;padding:10px 11px;border:1.5px solid var(--line,#D1D5DB);border-radius:14px;background:var(--bg,#F8FAFC)}' +
         '.v398FontBox>b{display:block;margin:0 0 7px;font-size:13px;font-weight:900;color:var(--ink,#111318)}' +
         '.v398FontSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}' +
+        '.v398SheetFontBox{margin:0}' +
+        '.v398FontCount{margin-left:6px;font-size:11px;font-weight:800;color:#B45309}' +
+        '.v398FontPick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line,#D1D5DB);background:var(--bg,#fff);color:inherit;font-size:15px;font-weight:800;cursor:pointer;box-sizing:border-box}' +
+        '.v398FontPick i{font-style:normal;font-size:13px;opacity:.7}' +
+        '.v398FontPick[aria-expanded="true"]{border-color:#F59E0B}' +
+        '.v398FontList{margin-top:8px;max-height:288px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;border:1.5px solid var(--line,#D1D5DB);background:var(--bg,#fff)}' +
+        '.v398FontList[hidden]{display:none!important}' +
+        '.v398FontOpt{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:0 12px;border-radius:9px;border:1.5px solid transparent;background:transparent;color:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}' +
+        '.v398FontOpt.on{border-color:#F59E0B;background:#FFF7D6;color:#7C4A03;font-weight:900}' +
+        'html[data-theme="dark"] .v398FontOpt.on{background:#4a3506;color:#fde68a}' +
+        '.v398FontOptOn{opacity:0;font-size:13px}' +
+        '.v398FontOpt.on .v398FontOptOn{opacity:1}' +
         '.v398FontBtn{min-height:42px;padding:0 4px;border-radius:11px;border:1.5px solid rgba(128,128,128,.35);background:transparent;color:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
         '.v398FontBtn.on{border-color:#F59E0B;background:#FFF7D6;color:#7C4A03;font-weight:900}' +
         'html[data-theme="dark"] .v398FontBtn.on{background:#4a3506;color:#fde68a}' +
@@ -626,8 +701,15 @@
   function onDocClick(ev) {
     try {
       var tg = ev && ev.target; if (!tg || !tg.closest) return;
+      var fpk = tg.closest('[data-v398-ffpick]');
+      if (fpk) {
+        ev.preventDefault(); ev.stopPropagation();
+        var flst = fpk.parentNode ? fpk.parentNode.querySelector('.v398FontList') : null;
+        if (flst) { var wasOpen = !flst.hidden; closeFontLists(); if (wasOpen) return; flst.hidden = false; fpk.setAttribute('aria-expanded', 'true'); }
+        return;
+      }
       var ff = tg.closest('[data-v398-ff]');
-      if (ff) { ev.preventDefault(); ev.stopPropagation(); applyFontFamily(ff.getAttribute('data-v398-ff'), true, false); return; }
+      if (ff) { ev.preventDefault(); ev.stopPropagation(); applyFontFamily(ff.getAttribute('data-v398-ff'), true, false); closeFontLists(); return; }
       if (tg.closest('#v398SecPhotoUpload')) { ev.preventDefault(); ev.stopPropagation(); var fi = el('v398SecPhotoFile'); if (fi) { try { fi.value = ''; } catch (e0) { } fi.click(); } return; }
       if (tg.closest('#v398SecPhotoPick')) { ev.preventDefault(); ev.stopPropagation(); openPickModal(); return; }
       if (tg.closest('#v398PickClose') || tg.closest('#v398PickDone')) { ev.preventDefault(); ev.stopPropagation(); var pm = el('v398PickModal'); if (pm) pm.hidden = true; return; }
@@ -701,7 +783,7 @@
 
   window.jb398Ux = {
     version: VERSION, LS_FONT_FAMILY: LS_FONT_FAMILY,
-    applyFontFamily: applyFontFamily, currentFontFamily: currentFontFamily, ensureFontBox: ensureFontBox, ensureFontLink: ensureFontLink,
+    applyFontFamily: applyFontFamily, currentFontFamily: currentFontFamily, ensureFontBox: ensureFontBox, ensureSheetFontBox: ensureSheetFontBox, ensureFontLink: ensureFontLink,
     resolveMediaUrl: resolveMediaUrl, imgErr: imgErr,
     allDayOn: allDayOn, isClosedDate: isClosedDate, timeText: timeText,
     openPickModal: openPickModal, paintPickModal: paintPickModal, collectShopMedia: collectShopMedia, paintSecThumbs: paintSecThumbs,

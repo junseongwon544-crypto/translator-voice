@@ -140,8 +140,8 @@ V395S = rd(os.path.join(ROOT, 'modules/v395-booking-chrome.js'))
 PRIV = rd(os.path.join(ROOT, 'privacy.html')); PRIV_A = rd(os.path.join(ASSETS, 'privacy.html'))
 check('⓪-12 v398 모듈 로더 — v347-gems 에 v398Loader · v398-ux.js 로드 · index.html 인라인 코드 0',
       'v398Loader' in V347 and "files = ['v398-ux.js']" in V347 and 'v398-ux.js' not in html and 'v398UxCss' not in html)
-check('⓪-13 v398-ux 정적 — 93 글씨체 5종(고운돋움·IBM Plex Sans KR·Noto Sans KR·나눔고딕) · 94 ALL_DAY/allDayUnlimited · 95 섹션 사진 10장/고르기/독립 스크롤/접힘 · 99 resolveMediaUrl/onerror',
-      all(x in V398 for x in ['v398FontBox', '고운돋움', 'IBM Plex Sans KR', 'Noto Sans KR', '나눔고딕', 'jb398_font_family_v1', 'fonts.googleapis.com/css2?family=Gowun+Dodum', 'data-font-family',
+check('⓪-13 v398-ux 정적 — 93 글씨체 드롭다운(무료 33종+기본) · 94 ALL_DAY/allDayUnlimited · 95 섹션 사진 10장/고르기/독립 스크롤/접힘 · 99 resolveMediaUrl/onerror',
+      all(x in V398 for x in ['v398FontBox', '고운돋움', 'IBM Plex Sans KR', 'Noto Sans KR', '나눔고딕', 'jb398_font_family_v1', 'fonts.googleapis.com/css2?family=', 'Gowun+Dodum', 'v398FontOpt', 'v398FontList', '동해독도', 'data-font-family',
                                'allDayUnlimited', 'ALL_DAY', 'v398AllDayToggle', 'v398SecAllDay',
                                'v398SecPhotoUpload', 'v398SecPhotoPick', '새로 올리기', '이미 올린 사진에서 고르기', 'v398PickModal', '최대 10장', 'v398SecDesc',
                                'v398SecShow', 'v398SecPhotos', 'v398SecDesc', 'v398Collapsed', 'v398SlideLeft', 'v398SlideRight', 'height:340px', 'max-height:112px',
@@ -460,20 +460,25 @@ with sync_playwright() as p:
     pg1.wait_for_timeout(1100)
     f0 = json.loads(pg1.evaluate(r"""() => {
       const box = document.getElementById('v398FontBox'); const fs = document.getElementById('v396FontBox');
-      const btns = Array.from(document.querySelectorAll('#v398FontBox .v398FontBtn'));
-      return JSON.stringify({ box: !!box, fs: !!fs, prev: box && box.previousElementSibling ? box.previousElementSibling.id : '', labels: btns.map(b => b.textContent.trim()), on: btns.filter(b => b.classList.contains('on')).map(b => b.getAttribute('data-v398-ff')), links: document.querySelectorAll('link[data-v398-font-link]').length, attr: document.documentElement.getAttribute('data-font-family') });
+      const btns = Array.from(document.querySelectorAll('#v398FontBox .v398FontOpt'));
+      const pk = document.querySelector('#v398FontBox [data-v398-ffpick]'); const lst = document.querySelector('#v398FontBox .v398FontList');
+      return JSON.stringify({ box: !!box, fs: !!fs, prev: box && box.previousElementSibling ? box.previousElementSibling.id : '', labels: btns.map(b => b.childNodes[0].textContent.trim()), pick: pk ? pk.querySelector('.v398FontPickV').textContent : '', opened: lst ? !lst.hidden : null, on: btns.filter(b => b.classList.contains('on')).map(b => b.getAttribute('data-v398-ff')), links: document.querySelectorAll('link[data-v398-font-link]').length, attr: document.documentElement.getAttribute('data-font-family') });
     }"""))
-    check('⑨③-1 설정 #setModal — 기존 글씨 크기(#v396FontBox) 바로 아래에 글씨체 5종(기본·고운돋움·IBM Plex Sans KR·Noto Sans KR·나눔고딕) · 기본 선택 · 초기 웹폰트 링크 0개(지연 로드)',
-          f0['box'] and f0['fs'] and f0['prev'] == 'v396FontBox' and f0['labels'] == ['기본', '고운돋움', 'IBM Plex Sans KR', 'Noto Sans KR', '나눔고딕'] and f0['on'] == ['default'] and f0['links'] == 0 and f0['attr'] == 'default', f0)
+    check('⑨③-1 설정 #setModal — 기존 글씨 크기(#v396FontBox) 바로 아래에 글씨체 드롭다운(무료 33종+기본 = 34개, 접힌 채 시작) · 기본 선택 · 초기 웹폰트 링크 0개(지연 로드)',
+          f0['box'] and f0['fs'] and f0['prev'] == 'v396FontBox' and len(f0['labels']) == 34 and f0['labels'][0] == '기본 (Pretendard)' and '고운돋움' in f0['labels'] and '나눔고딕' in f0['labels'] and '동해독도' in f0['labels'] and f0['on'] == ['default'] and f0['pick'] == '기본 (Pretendard)' and f0['opened'] is False and f0['links'] == 0 and f0['attr'] == 'default', f0)
     pg1.evaluate("() => { const b = document.getElementById('v398FontBox'); if (b) b.scrollIntoView({ block: 'center' }); }"); pg1.wait_for_timeout(300)
     shot(pg1, 'v398_font_picker_390.png')
+    pg1.evaluate("() => { document.querySelector('#v398FontBox [data-v398-ffpick]').click(); }"); pg1.wait_for_timeout(200)
+    opened1 = pg1.evaluate("() => !document.querySelector('#v398FontBox .v398FontList').hidden")
     pg1.evaluate("() => { document.querySelector('#v398FontBox [data-v398-ff=\"gowun\"]').click(); }"); pg1.wait_for_timeout(300)
+    closed1 = pg1.evaluate("() => document.querySelector('#v398FontBox .v398FontList').hidden")
     f1 = json.loads(pg1.evaluate(r"""() => {
       const lk = document.querySelectorAll('link[data-v398-font-link]'); const l0 = document.getElementById('v398FontLink-gowun');
-      return JSON.stringify({ attr: document.documentElement.getAttribute('data-font-family'), ls: localStorage.getItem('jb398_font_family_v1'), n: lk.length, href: l0 ? l0.getAttribute('href') : '', bodyFF: getComputedStyle(document.body).fontFamily, on: document.querySelector('#v398FontBox .v398FontBtn.on').getAttribute('data-v398-ff'), toast: (document.getElementById('v397Toast') || {}).textContent || '' });
+      return JSON.stringify({ attr: document.documentElement.getAttribute('data-font-family'), ls: localStorage.getItem('jb398_font_family_v1'), n: lk.length, href: l0 ? l0.getAttribute('href') : '', bodyFF: getComputedStyle(document.body).fontFamily, on: document.querySelector('#v398FontBox .v398FontOpt.on').getAttribute('data-v398-ff'), toast: (document.getElementById('v397Toast') || {}).textContent || '' });
     }"""))
-    check('⑨③-2 [고운돋움] 탭 → html[data-font-family="gowun"] · localStorage 저장 · <link> 1회 주입(Gowun Dodum) · body 글씨체 적용 · 토스트',
-          f1['attr'] == 'gowun' and f1['ls'] == 'gowun' and f1['n'] == 1 and 'Gowun+Dodum' in f1['href'] and 'Gowun Dodum' in f1['bodyFF'] and f1['on'] == 'gowun' and '글씨체' in f1['toast'] and '고운돋움' in f1['toast'], f1)
+    check('⑨③-2 [글씨체 ▾] 펼침 → [고운돋움] 탭 → 접힘 · html[data-font-family="gowun"] · localStorage 저장 · <link> 1회 주입(Gowun Dodum) · body 글씨체 적용 · 토스트',
+          opened1 and closed1 and f1['attr'] == 'gowun' and f1['ls'] == 'gowun' and f1['n'] == 1 and 'Gowun+Dodum' in f1['href'] and 'Gowun Dodum' in f1['bodyFF'] and f1['on'] == 'gowun' and '글씨체' in f1['toast'] and '고운돋움' in f1['toast'], (opened1, closed1, f1))
+    pg1.evaluate("() => { document.querySelector('#v398FontBox [data-v398-ffpick]').click(); }"); pg1.wait_for_timeout(150)
     pg1.evaluate("() => { document.querySelector('#v398FontBox [data-v398-ff=\"gowun\"]').click(); document.querySelector('#v398FontBox [data-v398-ff=\"ibm\"]').click(); }"); pg1.wait_for_timeout(300)
     f2 = json.loads(pg1.evaluate(r"""() => {
       const lk = Array.from(document.querySelectorAll('link[data-v398-font-link]')).map(x => x.getAttribute('data-v398-font-link'));
