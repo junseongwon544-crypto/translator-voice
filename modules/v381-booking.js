@@ -1816,6 +1816,16 @@
     var f = O.form || {};
     var h = '<div class="v381SecTtl"><b>사진</b><span>최대 5장 · 한 번에 여러 장 선택 · 앱에 맞게 자동 축소</span></div>';
     h += '<div class="v381PhotoGrid" id="v381PhotoGrid">' + ownerPhotoGridHtml() + '</div>';
+    /* v397 82번: hero 슬라이드쇼 전환 효과 12종 + 속도 3종 */
+    var hFx = normHeroFx(f.heroEffect), hSpd = normHeroSpeed(f.heroSpeed);
+    var FX_LAB = [['fade_zoom', '페이드 + 줌'], ['fade', '페이드'], ['slide_x', '가로 슬라이드'], ['slide_y', '세로 슬라이드'], ['zoom_cut', '줌 컷'], ['pan_kb', '패닝'], ['card_stack', '카드 스택'], ['blur_fade', '블러 페이드'], ['wipe', '와이프'], ['flip', '플립'], ['random', '랜덤'], ['none', '효과 없음']];
+    var SPD_LAB = [['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게']];
+    h += '<div class="v381SecTtl"><b>사진 전환 효과</b><span>가게 상세 맨 위 사진 슬라이드쇼</span></div>';
+    h += '<div class="v397HeroSel" id="v397HeroSel"><div class="v381Row2"><label class="v381Fld"><span>전환 효과 (12종)</span><select id="v397HeroEffect">';
+    for (var fxi = 0; fxi < FX_LAB.length; fxi++) h += '<option value="' + FX_LAB[fxi][0] + '"' + (FX_LAB[fxi][0] === hFx ? ' selected' : '') + '>' + FX_LAB[fxi][1] + '</option>';
+    h += '</select></label><label class="v381Fld"><span>속도</span><select id="v397HeroSpeed">';
+    for (var spi = 0; spi < SPD_LAB.length; spi++) h += '<option value="' + SPD_LAB[spi][0] + '"' + (SPD_LAB[spi][0] === hSpd ? ' selected' : '') + '>' + SPD_LAB[spi][1] + '</option>';
+    h += '</select></label></div></div>';
     /* v397 82#8: 짧은 영상·GIF 직접 업로드 버튼과 5줄 안내 삭제 — [홍보 영상 링크 붙이기] 1개만 유지 */
     h += '<div class="v381SecTtl"><b>가게 홍보 영상</b><span>유튜브 · 쇼츠 · 인스타 릴스 링크</span></div>';
     h += '<div class="v388MediaBox v397MediaBox" id="v388MediaBox">';
@@ -1864,16 +1874,6 @@
     /* v394: 가게 현지 시간대(tz) — 지역(도시)으로 자동 매핑해 저장·취소 마감 계산에 사용 */
     var tzShow = String(f.tz || tzForCity((f.region || '') + ' ' + (f.country || '')) || '');
     h += '<div class="v385LocNote v394TzNote" id="v394TzNote" data-tz="' + esc(tzShow) + '">' + (tzShow ? ('현지 시간대 자동 설정 · ' + esc(tzShow) + ' · 예약 시간과 취소 마감을 이 시간대로 계산해요') : '지역(도시)을 적으면 현지 시간대(tz)를 자동으로 맞춰 드려요') + '</div>';
-    /* v397 82번: hero 슬라이드쇼 전환 효과 12종 + 속도 3종 */
-    var hFx = normHeroFx(f.heroEffect), hSpd = normHeroSpeed(f.heroSpeed);
-    var FX_LAB = [['fade_zoom', '페이드 + 줌'], ['fade', '페이드'], ['slide_x', '가로 슬라이드'], ['slide_y', '세로 슬라이드'], ['zoom_cut', '줌 컷'], ['pan_kb', '패닝'], ['card_stack', '카드 스택'], ['blur_fade', '블러 페이드'], ['wipe', '와이프'], ['flip', '플립'], ['random', '랜덤'], ['none', '효과 없음']];
-    var SPD_LAB = [['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게']];
-    h += '<div class="v381SecTtl"><b>사진 전환 효과</b><span>가게 상세 맨 위 사진 슬라이드쇼</span></div>';
-    h += '<div class="v397HeroSel" id="v397HeroSel"><div class="v381Row2"><label class="v381Fld"><span>전환 효과 (12종)</span><select id="v397HeroEffect">';
-    for (var fxi = 0; fxi < FX_LAB.length; fxi++) h += '<option value="' + FX_LAB[fxi][0] + '"' + (FX_LAB[fxi][0] === hFx ? ' selected' : '') + '>' + FX_LAB[fxi][1] + '</option>';
-    h += '</select></label><label class="v381Fld"><span>속도</span><select id="v397HeroSpeed">';
-    for (var spi = 0; spi < SPD_LAB.length; spi++) h += '<option value="' + SPD_LAB[spi][0] + '"' + (SPD_LAB[spi][0] === hSpd ? ' selected' : '') + '>' + SPD_LAB[spi][1] + '</option>';
-    h += '</select></label></div></div>';
     h += '<div class="v381SecTtl"><b>안내</b><span>유저 예약 화면에 그대로 보여요</span></div>';
     h += '<div class="v381Row2"><label class="v381Fld"><span>평균 답장 시간 (분)</span><input id="v381OBAvgReply" type="number" min="0" max="1440" value="' + esc(String(f.avgReplyMinutes || 0)) + '"></label><label class="v381Fld"><span>카테고리</span><select id="v381OBCategory">' + catOptions(f.category) + '</select></label></div>';
     /* v393: 기타(etc) 선택 시 업종 직접 입력 칸 노출 → categoryLabel (최대 30자) */
