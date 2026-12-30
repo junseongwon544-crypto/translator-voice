@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v407 (1.0.208 / 407) QA — PIN 자동 개통 화이트리스트 · 즉시 회원 탈퇴 · 도크 표시 중 중복 2버튼 숨김 · 섹션 사진 [새로 올리기] 수정
-  ⓪ 정적 — 버전 1.0.208/407 · 미러 SHA-256 · esprima ES5 · v407 공지 7개 국어 · links/privacy diff 0 · 변경 모듈 범위
+June bee v407 (1.0.209 / 407) QA — PIN 자동 개통 화이트리스트 · 즉시 회원 탈퇴 · 도크 표시 중 중복 2버튼 숨김 · 섹션 사진 [새로 올리기] 수정
+  ⓪ 정적 — 버전 1.0.209/407 · 미러 SHA-256 · esprima ES5 · v407 공지 7개 국어 · links/privacy diff 0 · 변경 모듈 범위
   ① 390×844 PIN 화면 — [PIN 발급 · 오너 시작] 버튼(#v407PinAutoBtn) 한 줄 라벨 · 겹침 0 · 캡처 v407_pin_auto_btn_390.png
   ② 390×844 미등록 계정 클릭 → POST /owner/request-pin (Bearer 세션 · 본문 이메일 없음) → "승인 요청이 접수됐어요. 운영자 확인 후 알려 드려요" · PIN 유지
   ③ 1280×800 화이트리스트 승인 → 자동 개통 → 오너 홈(step home · shops 0 · [+ 가게 추가]) 캡처 v407_pin_auto_opened_1280x800.png
@@ -57,7 +57,7 @@ MOCK_JS = _NS['MOCK_JS']; SEED_FN = _NS['SEED_FN']; BRIDGE = _NS['BRIDGE']; INIT
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.208/407 · 미러 SHA-256 · esprima ES5 · v407 공지 7개 국어 · links/privacy diff 0 · 변경 모듈 범위]')
+print('\n[⓪ 정적 — 버전 1.0.209/407 · 미러 SHA-256 · esprima ES5 · v407 공지 7개 국어 · links/privacy diff 0 · 변경 모듈 범위]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -88,25 +88,25 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v407-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 408 · versionName "1.0.208"',
-      re.search(r'versionCode\s*=\s*408\b', gradle) is not None and 'versionName = "1.0.208"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 408 · versionName "1.0.209"',
+      re.search(r'versionCode\s*=\s*409\b', gradle) is not None and 'versionName = "1.0.209"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-4 index.html 1.0.208 — 푸터 2곳 · V265_VERSION 207/407 · ver 폴백 207 · 1.0.206 0회 · 크기 변화 0 B (v406 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.208') == 2 and "var V265_VERSION = '1.0.' + '208', V265_VERSION_CODE = 408;" in html
-      and "if(!ver) ver = '1.0.' + '208';" in html and '1.0.206' not in html
+check('⓪-4 index.html 1.0.209 — 푸터 2곳 · V265_VERSION 207/407 · ver 폴백 207 · 1.0.206 0회 · 크기 변화 0 B (v406 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
+      html.count('June bee Version 1.0.209') == 2 and "var V265_VERSION = '1.0.' + '209', V265_VERSION_CODE = 409;" in html
+      and "if(!ver) ver = '1.0.' + '209';" in html and '1.0.206' not in html
       and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
-check('⓪-5 v160 1.0.208 (7) · v349 1.0.208 (7) · v342 1.0.208/407 · v397 fallback 1.0.208',
-      v160.count('June bee Version 1.0.208') == 7 and v349.count('June bee Version 1.0.208') == 7
-      and "var VERSION = '1.0.208', VERSION_CODE = 408;" in v342 and "return '1.0.208'; }" in v397)
+check('⓪-5 v160 1.0.209 (7) · v349 1.0.209 (7) · v342 1.0.209/407 · v397 fallback 1.0.209',
+      v160.count('June bee Version 1.0.209') == 7 and v349.count('June bee Version 1.0.209') == 7
+      and "var VERSION = '1.0.209', VERSION_CODE = 409;" in v342 and "return '1.0.209'; }" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v408 업데이트'), ('en', 'June bee v408 Update'), ('ja', 'June bee v408 アップデート'),
-        ('zh', 'June bee v408 更新'), ('th', 'June bee v408 อัปเดต'), ('vi', 'June bee v408 cập nhật'), ('es', 'June bee v408 actualización')]
+ttls = [('ko', 'June bee v409 업데이트'), ('en', 'June bee v409 Update'), ('ja', 'June bee v409 アップデート'),
+        ('zh', 'June bee v409 更新'), ('th', 'June bee v409 อัปเดต'), ('vi', 'June bee v409 cập nhật'), ('es', 'June bee v409 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -115,7 +115,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v407'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v408'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v407 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v406 카드', ok_n, det_n[:5])
 check('⓪-7 v407 공지 핵심 항목 (한국어) — PIN 발급 · 오너 시작 · 화이트리스트 · 승인 요청 · 회원 탈퇴 · 로그아웃 · 작업 표시줄 · 내 가게 관리 · 예약 현황 · 섹션 사진 · 새로 올리기 · 새 지점',

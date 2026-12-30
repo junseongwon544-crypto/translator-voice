@@ -67,17 +67,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V396 = rd(os.path.join(ROOT, 'modules/v396-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 396 · versionName "1.0.196"',
-      re.search(r'versionCode\s*=\s*408\b', gradle) is not None and 'versionName = "1.0.208"' in gradle)
+      re.search(r'versionCode\s*=\s*409\b', gradle) is not None and 'versionName = "1.0.209"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.196 — 푸터 2곳 · V265_VERSION 196/396 · ver 폴백 196 · 1.0.195 0회 · manifest 링크 +43 B (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.208') == 2 and "var V265_VERSION = '1.0.' + '208', V265_VERSION_CODE = 408;" in html
-      and "if(!ver) ver = '1.0.' + '208';" in html and '1.0.195' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.209') == 2 and "var V265_VERSION = '1.0.' + '209', V265_VERSION_CODE = 409;" in html
+      and "if(!ver) ver = '1.0.' + '209';" in html and '1.0.195' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.196 (7) · v349 1.0.196 (7) · v342 1.0.196/396',
-      v160.count('June bee Version 1.0.208') == 7 and v349.count('June bee Version 1.0.208') == 7
-      and "var VERSION = '1.0.208', VERSION_CODE = 408;" in v342)
+      v160.count('June bee Version 1.0.209') == 7 and v349.count('June bee Version 1.0.209') == 7
+      and "var VERSION = '1.0.209', VERSION_CODE = 409;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -97,8 +97,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v396-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v408 업데이트'), ('en', 'June bee v408 Update'), ('ja', 'June bee v408 アップデート'),
-        ('zh', 'June bee v408 更新'), ('th', 'June bee v408 อัปเดต'), ('vi', 'June bee v408 cập nhật'), ('es', 'June bee v408 actualización')]
+ttls = [('ko', 'June bee v409 업데이트'), ('en', 'June bee v409 Update'), ('ja', 'June bee v409 アップデート'),
+        ('zh', 'June bee v409 更新'), ('th', 'June bee v409 อัปเดต'), ('vi', 'June bee v409 cập nhật'), ('es', 'June bee v409 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -108,7 +108,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v407'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v408'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (v400 키워드 — v406 부터 최신 카드가 여러 장이라 notices 전체에서 확인)',
@@ -131,7 +131,7 @@ check('⓪-11 정적 — v389 81번(폴백 패턴 · 채팅 탭 배지 · 지점
       and all(x in V383 for x in ['nativeSttBridge', 'startListening', 'srPartial', 'srFinal', 'srError', 'setAiInput', 'voiceEngine'])
       and all(x in V386B for x in ['v396SecTabs', 'v396SecTab', 'shopCustomInfo', 'v396OwnerFab', 'homeManageMy', 'homeReserveWin', 'v396FontQuickBtn', 'v396HasOwnerFab'])
       and all(x in V386E for x in ['v386EdGap', 'syncGapZones', 'insertTextFromGap', 'fileToR2DataUrl', 'uploadEditorMedia', 'env(safe-area-inset-bottom,0px)', 'min-height:26px'])
-      and all(x in V396 for x in ['data-font-scale', 'jb396_font_scale_v1', '보통', '크게', '아주 크게', 'scrollIntoView', 'inline: \'center\'', 'v385Align-left', 'v385Align-center']))
+      and all(x in V396 for x in ['data-font-scale', 'jb396_font_scale_v1', '작게', '크게', '더 크게', '가장 크게', 'scrollIntoView', 'inline: \'center\'', 'v385Align-left', 'v385Align-center']))
 
 # ============================================================================
 #  Mock
@@ -701,11 +701,11 @@ with sync_playwright() as p:
           and ('사용(교환) 유효기간 · 구매일로부터 90일' in pv1['how']) and ('바우처 종류 · 모바일 바우처' in pv1['how']) and ('미팅 정보 · 1층 로비 10분 전 집결' in pv1['how']), pv1)
     shot(pg4, 'v396_preview_4step_360.png')
 
-    # ⑩ 글자 크기 3단계 — 설정·빠른 접근·영속·360px 비교
+    # ⑩ 글자 크기 4단계(v409) — 설정·빠른 접근·영속·360px 비교
     pg4.evaluate("() => { window.jb381.owner.open && null; var c=document.querySelector('#v381OwnerModal [data-v381-act=\"closeOwner\"]'); if (c) c.click(); }"); pg4.wait_for_timeout(300)
     fs0 = json.loads(pg4.evaluate(r"""() => { try { jb396Ux.ensureFontSettings(); } catch(e) {} const box=document.getElementById('v396FontBox'); const m=document.getElementById('setModal'); if (m) m.hidden=false; return JSON.stringify({ box: !!box, inSet: !!(box && box.closest('#setModal')), btns: box?Array.from(box.querySelectorAll('.v396FontBtn')).map(b=>b.textContent):[], cur: jb396Ux.currentScale(), attr: document.documentElement.getAttribute('data-font-scale'), ls: localStorage.getItem('jb396_font_scale_v1') }); }"""))
-    check('⑩-1 앱 설정(#setModal)에 글씨 크기 3단계 토글 [보통 · 크게 · 아주 크게] 주입 · 기본값 md(보통)',
-          fs0['box'] and fs0['inSet'] and fs0['btns'] == ['보통', '크게', '아주 크게'] and fs0['cur'] == 'md' and fs0['attr'] == 'md', fs0)
+    check('⑩-1 앱 설정(#setModal)에 글씨 크기 4단계 토글 [작게 · 크게 · 더 크게 · 가장 크게] 주입 · 기본값 md(작게)',
+          fs0['box'] and fs0['inSet'] and fs0['btns'] == ['작게', '크게', '더 크게', '가장 크게'] and fs0['cur'] == 'md' and fs0['attr'] == 'md', fs0)
     pg4.evaluate("() => { document.querySelector('#setModal').hidden = true; document.querySelector('#v396FontBox .v396FontBtn[data-v396-fs=\"lg\"]').click(); }"); pg4.wait_for_timeout(300)
     fs1 = json.loads(pg4.evaluate("() => JSON.stringify({ attr: document.documentElement.getAttribute('data-font-scale'), ls: localStorage.getItem('jb396_font_scale_v1') })"))
     check('⑩-2 [크게] 클릭 → html[data-font-scale="lg"] · localStorage 영속 저장', fs1['attr'] == 'lg' and fs1['ls'] == 'lg', fs1)
@@ -714,26 +714,26 @@ with sync_playwright() as p:
     fs2 = json.loads(pg4.evaluate("() => JSON.stringify({ attr: document.documentElement.getAttribute('data-font-scale'), cur: window.jb396Ux ? jb396Ux.currentScale() : 'no-mod', ls: localStorage.getItem('jb396_font_scale_v1') })"))
     check('⑩-3 앱을 다시 열어도(새로고침) 저장된 글자 크기(lg) 적용', fs2['attr'] == 'lg' and fs2['cur'] == 'lg', fs2)
     pg4.evaluate(MOCK_JS); pg4.evaluate("() => { window.__jb381Loc = { lat: 13.75, lng: 100.56 }; }"); pg4.evaluate(SEED_FN, {'owner': True}); pg4.wait_for_timeout(500)
-    # 상세 화면에서 md/lg/xl 비교 (360px) — shp_bkk
+    # 상세 화면에서 md/lg/xl/xxl 비교 (360px) — shp_bkk
     pg4.evaluate("() => { var j=jb381.book.state(); j.view='shop'; j.shop=window.__MOCK.shops['shp_bkk']; j.sectionId='sec_b1'; j.itemId='itm_b11'; jb381.book.paint(); }")
     open_booking(pg4)
     pg4.evaluate("() => { var j=jb381.book.state(); j.view='shop'; j.shop=window.__MOCK.shops['shp_bkk']; j.sectionId='sec_b1'; j.itemId='itm_b11'; jb396Ux.applyScale('md', true, true); jb381.book.paint(); }"); pg4.wait_for_timeout(600)
     sizes = {}
-    for sc in ['md', 'lg', 'xl']:
+    for sc in ['md', 'lg', 'xl', 'xxl']:
         pg4.evaluate("(s) => { jb396Ux.applyScale(s, true, true); }", sc); pg4.wait_for_timeout(350)
         info = json.loads(pg4.evaluate(r"""() => { const t=document.getElementById('v386ShopTitle'); const c=document.querySelector('.v386OptCard b'); const d=document.documentElement; return JSON.stringify({ title: parseFloat(getComputedStyle(t).fontSize), opt: c?parseFloat(getComputedStyle(c).fontSize):0, docW: d.scrollWidth, innerW: window.innerWidth, bodyOver: document.getElementById('ch3Main').scrollWidth - document.getElementById('ch3Main').clientWidth }); }"""))
         sizes[sc] = info
         shot(pg4, 'v396_font_%s_360.png' % sc)
-    check('⑩-4 360px 상세 — 보통(md) < 크게(lg) < 아주 크게(xl) 글씨가 실제로 커짐(가게명 21→23.5→25.5 · 옵션 15.5→17→18.5)',
-          sizes['md']['title'] == 21 and sizes['lg']['title'] == 23.5 and sizes['xl']['title'] == 25.5
-          and sizes['md']['opt'] < sizes['lg']['opt'] < sizes['xl']['opt'], sizes)
-    check('⑩-5 360px 가로 넘침 0 — md/lg/xl 모두 문서·main 넘침 0 (줄바꿈·잘림 방지)',
-          all(sizes[s]['docW'] <= 360 and sizes[s]['innerW'] == 360 and sizes[s]['bodyOver'] <= 1 for s in ['md', 'lg', 'xl']), sizes)
+    check('⑩-4 360px 상세 — 작게(md) < 크게(lg) < 더 크게(xl) < 가장 크게(xxl) 글씨가 실제로 커짐(가게명 25.5→28.5→32→35.5 · 옵션 18.5→20.5→23→26)',
+          sizes['md']['title'] == 25.5 and sizes['lg']['title'] == 28.5 and sizes['xl']['title'] == 32 and sizes['xxl']['title'] == 35.5
+          and sizes['md']['opt'] < sizes['lg']['opt'] < sizes['xl']['opt'] < sizes['xxl']['opt'], sizes)
+    check('⑩-5 360px 가로 넘침 0 — md/lg/xl/xxl 모두 문서·main 넘침 0 (줄바꿈·잘림 방지)',
+          all(sizes[s]['docW'] <= 360 and sizes[s]['innerW'] == 360 and sizes[s]['bodyOver'] <= 1 for s in ['md', 'lg', 'xl', 'xxl']), sizes)
     # 빠른 접근 (HoneyWay 헤더 가 버튼)
     pg4.evaluate("() => { var j=jb381.book.state(); j.view='shops'; jb381.book.paint(); }"); pg4.wait_for_timeout(500)
     pg4.evaluate("() => { document.getElementById('v396FontQuickBtn').click(); }"); pg4.wait_for_timeout(350)
     qk = json.loads(pg4.evaluate("() => { const s=document.getElementById('v396FontSheet'); return JSON.stringify({ open: s && !s.hidden, btns: s?Array.from(s.querySelectorAll('.v396FontBtn')).map(b=>b.textContent):[] }); }"))
-    check('⑩-6 HoneyWay 빠른 접근 — 헤더 "가" 버튼 → 3단계 시트 [보통 · 크게 · 아주 크게] 열림', qk['open'] and qk['btns'] == ['보통', '크게', '아주 크게'], qk)
+    check('⑩-6 HoneyWay 빠른 접근 — 헤더 "가" 버튼 → 4단계 시트 [작게 · 크게 · 더 크게 · 가장 크게] 열림', qk['open'] and qk['btns'] == ['작게', '크게', '더 크게', '가장 크게'], qk)
     pg4.evaluate("() => { jb396Ux.applyScale('md', true, true); }")
     # ⑦ 360px 오너 3탭 넘침
     pg4.evaluate("() => { window.jb381.owner.open('shp_my'); }"); pg4.wait_for_timeout(1200)

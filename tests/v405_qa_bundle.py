@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v407 (1.0.208 / 405) QA — v404 실기기 피드백 9건: ① 읽어주기 WebView 폴백 ② 하단 창 토글+bringToFront ③ 3분할 BeeChat 닫기→2분할 ④ [미리 보기] 전환
+June bee v407 (1.0.209 / 405) QA — v404 실기기 피드백 9건: ① 읽어주기 WebView 폴백 ② 하단 창 토글+bringToFront ③ 3분할 BeeChat 닫기→2분할 ④ [미리 보기] 전환
   ⑤ 가로 4창/세로 3버튼 정리 ⑥ 핸즈프리 정중앙 투명 자막 ⑦ 오너 헤더 1줄 ⑧ 사진 전환 효과 실시간 미리 보기 ⑨ 가게 상세 섹션 사진 4:3 가운데 정렬
-  ⓪ 정적 — 버전 1.0.208/404 · 미러 SHA-256 · esprima ES5 · v404 공지 7개 국어 · links/privacy diff 0 · v404 표식(P0 오버레이 z 100069 포함)
+  ⓪ 정적 — 버전 1.0.209/404 · 미러 SHA-256 · esprima ES5 · v404 공지 7개 국어 · links/privacy diff 0 · v404 표식(P0 오버레이 z 100069 포함)
   ① 1280×800 오너 — 가로 3분할 기본(427/427/427) · 작업 표시줄 11버튼(2분할·3분할·3총사 추가)
   ② 1280×800 [2분할] — 예약 현황 50% | HoneyWay 50% · BeeChat 닫힘(작업 표시줄 버튼으로 최소화) · [2분할].on · 0px 겹침
   ③ 390×844 오너(모바일 퍼스트) — 콤팩트 단일 행 작업 표시줄(아이콘+짧은 이름 · 잘림·겹침 0) · 2분할 세로 스택(위 50% 예약 현황 | 아래 50% HoneyWay)
@@ -57,7 +57,7 @@ MOCK_JS = _NS['MOCK_JS']; SEED_FN = _NS['SEED_FN']; BRIDGE = _NS['BRIDGE']; INIT
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.208/405 · 미러 SHA-256 · esprima ES5 · v406 공지 · links/privacy diff 0 · v405 표식]')
+print('\n[⓪ 정적 — 버전 1.0.209/405 · 미러 SHA-256 · esprima ES5 · v406 공지 · links/privacy diff 0 · v405 표식]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -86,25 +86,25 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v402-tablet-desktop.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 404 · versionName "1.0.208"',
-      re.search(r'versionCode\s*=\s*408\b', gradle) is not None and 'versionName = "1.0.208"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 404 · versionName "1.0.209"',
+      re.search(r'versionCode\s*=\s*409\b', gradle) is not None and 'versionName = "1.0.209"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-4 index.html 1.0.208 — 푸터 2곳 · V265_VERSION 204/404 · ver 폴백 204 · 1.0.203 0회 · 크기 변화 0 B (v403 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.208') == 2 and "var V265_VERSION = '1.0.' + '208', V265_VERSION_CODE = 408;" in html
-      and "if(!ver) ver = '1.0.' + '208';" in html and '1.0.203' not in html
+check('⓪-4 index.html 1.0.209 — 푸터 2곳 · V265_VERSION 204/404 · ver 폴백 204 · 1.0.203 0회 · 크기 변화 0 B (v403 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
+      html.count('June bee Version 1.0.209') == 2 and "var V265_VERSION = '1.0.' + '209', V265_VERSION_CODE = 409;" in html
+      and "if(!ver) ver = '1.0.' + '209';" in html and '1.0.203' not in html
       and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
-check('⓪-5 v160 1.0.208 (7) · v349 1.0.208 (7) · v342 1.0.208/404 · v397 fallback 1.0.208',
-      v160.count('June bee Version 1.0.208') == 7 and v349.count('June bee Version 1.0.208') == 7
-      and "var VERSION = '1.0.208', VERSION_CODE = 408;" in v342 and "return '1.0.208';" in v397)
+check('⓪-5 v160 1.0.209 (7) · v349 1.0.209 (7) · v342 1.0.209/404 · v397 fallback 1.0.209',
+      v160.count('June bee Version 1.0.209') == 7 and v349.count('June bee Version 1.0.209') == 7
+      and "var VERSION = '1.0.209', VERSION_CODE = 409;" in v342 and "return '1.0.209';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v408 업데이트'), ('en', 'June bee v408 Update'), ('ja', 'June bee v408 アップデート'),
-        ('zh', 'June bee v408 更新'), ('th', 'June bee v408 อัปเดต'), ('vi', 'June bee v408 cập nhật'), ('es', 'June bee v408 actualización')]
+ttls = [('ko', 'June bee v409 업데이트'), ('en', 'June bee v409 Update'), ('ja', 'June bee v409 アップデート'),
+        ('zh', 'June bee v409 更新'), ('th', 'June bee v409 อัปเดต'), ('vi', 'June bee v409 cập nhật'), ('es', 'June bee v409 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -113,7 +113,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v407'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v408'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v406 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v403 카드', ok_n, det_n[:5])
 check('⓪-7 v404 공지 핵심 항목 (한국어) — 2분할 · 3분할 · 예약 현황 · HoneyWay · BeeChat · 핸즈프리 · QR 스캔 · 읽어주기 · 포스 · 작업 표시줄 · 바로 예약 (v406 부터 notices 전체에서 확인)',

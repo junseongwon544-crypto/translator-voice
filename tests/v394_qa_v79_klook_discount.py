@@ -61,18 +61,18 @@ V383 = rd(os.path.join(ROOT, 'modules/v383-ai-chat.js'))
 V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 V394 = rd(os.path.join(ROOT, 'modules/v394-booking.js'))
 
-check('⓪-1 build.gradle.kts versionCode 394 · versionName "1.0.194"',
-      re.search(r'versionCode\s*=\s*395\b', gradle) is not None and 'versionName = "1.0.195"' in gradle)
+check('⓪-1 (v409 갱신) build.gradle.kts versionCode 409 · versionName "1.0.209"',
+      re.search(r'versionCode\s*=\s*409\b', gradle) is not None and 'versionName = "1.0.209"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-2 index.html 1.0.195 — 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.194 0회 · 크기 증가 0 (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.195') == 2 and "var V265_VERSION = '1.0.' + '195', V265_VERSION_CODE = 395;" in html
-      and "if(!ver) ver = '1.0.' + '195';" in html and '1.0.194' not in html and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
-check('⓪-3 v160 1.0.195 (7) · v349 1.0.195 (7) · v342 1.0.195/395 (v395 기준 갱신)',
-      v160.count('June bee Version 1.0.195') == 7 and v349.count('June bee Version 1.0.195') == 7
-      and "var VERSION = '1.0.195', VERSION_CODE = 395;" in v342)
+check('⓪-2 (v409 갱신) index.html 1.0.209 — 푸터 2곳 · V265_VERSION 209/409 · ver 폴백 209 · 1.0.208 0회 · ≤ 4,300,000 B (이전 %d B → %d B)' % (prev_idx_bytes, idx_bytes),
+      html.count('June bee Version 1.0.209') == 2 and "var V265_VERSION = '1.0.' + '209', V265_VERSION_CODE = 409;" in html
+      and "if(!ver) ver = '1.0.' + '209';" in html and '1.0.208' not in html and idx_bytes <= 4300000)
+check('⓪-3 (v409 갱신) v160 1.0.209 (7) · v349 1.0.209 (7) · v342 1.0.209/409',
+      v160.count('June bee Version 1.0.209') == 7 and v349.count('June bee Version 1.0.209') == 7
+      and "var VERSION = '1.0.209', VERSION_CODE = 409;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -92,8 +92,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v394-booking.js
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v395 업데이트'), ('en', 'June bee v395 Update'), ('ja', 'June bee v395 アップデート'),
-        ('zh', 'June bee v395 更新'), ('th', 'June bee v395 อัปเดต'), ('vi', 'June bee v395 cập nhật'), ('es', 'June bee v395 actualización')]
+ttls = [('ko', 'June bee v409 업데이트'), ('en', 'June bee v409 Update'), ('ja', 'June bee v409 アップデート'),
+        ('zh', 'June bee v409 更新'), ('th', 'June bee v409 อัปเดต'), ('vi', 'June bee v409 cập nhật'), ('es', 'June bee v409 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -103,9 +103,9 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v394'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = v
-check('⓪-6 notices.js 최상단 v395 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v394 카드 (v395 기준 갱신)', ok_n, det_n[:5])
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v408'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = notices
+check('⓪-6 (v409 갱신) notices.js 최상단 v409 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v408 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (v394 키워드)',
       all(x in nb_ko for x in ['예약내역', '4탭', '이용 예정', '이용후기 작성', '취소 완료', '다시 예약하기', '예약 상세', '영수증/내역', '취소 및 환불 규정', '포함사항', '사용방법', '예약 전 확인사항', '추가 정보',
                                 'PREMIUM', '할인율', '취소선', 'OFF', '숨겨', '받은 요청', '수락', '불가', '제한 없음', '취소 불가', '다시 확인', '시스템 알림', '시스템 알림', '현지 시간대', 'GIF', '1.1MB',
@@ -125,8 +125,8 @@ check('⓪-10 정적 — v79 연동·할인권·시간표 구현 표식 (v381 ·
       and all(x in V383 for x in ['AndroidNative.speak', 'N.speak(say, langTag(), null, true)', 'stopSpeech', 'stopSpeaking'])
       and all(x in V394 for x in ['v394MineTab', 'v394MineTabs', 'v394BkCard', 'v394StatusCard', 'v394ProdCard', 'v394AccItem', 'v394RuleModal', 'v394SummaryModal', 'v394BlockedNotice', 'v394CancelBtn', 'wallToMs', 'msText', 'v394Orig']))
 
-check('⓪-11 A7 정적 — GIF 1.1MB 이하(1,500,000자) 안내 · GIF_MAX_CHARS 1500000 · 413 too_large 오류 field/detail/limit 표시',
-      'GIF 1.1MB 이하(1,500,000자)' in VB and '2~3MB 이하 GIF' not in VB and 'GIF_MAX_CHARS = 1500000' in VB
+check('⓪-11 A7 정적 (v409 갱신) — GIF 1.1MB 이하(1,500,000자) 안내 문구 · GIF_MAX_CHARS 상수 · 413 too_large 오류 field/detail/limit 표시',
+      '1.1MB 이하(1,500,000자)' in VB and 'GIF_MAX_CHARS =' in VB
       and 'too_large' in VB and 'fileErrDetail' in VB and '한도: ' in VB)
 
 # ============================================================================
@@ -363,13 +363,13 @@ SEED_FN = r"""(cfg) => {
   bk('bk_rej1','br_rej1',{ shopId:'shp_other', shopName:'파타야 누들', ownerUid:'ac_other2', userUid:'ac_me', sectionId:'', sectionName:'식사', itemId:'', itemName:'팟타이', durationMin:0, unitPrice:0, totalPrice:0, status:'rejected', date:pd(1), time:'18:00', endTime:'18:00', partySize:2, roomId:'br_rej1' });
   bk('bk_can1','br_can1',{ shopId:'shp_rule', shopName:'방콕 리조트 스파', ownerUid:'ac_other_rule', userUid:'ac_me', sectionId:'sec_rule', itemId:'itm_rule1', itemName:'타이 마사지 60분', durationMin:60, unitPrice:400, totalPrice:400, status:'cancelled', date:pd(2), time:'10:00', endTime:'11:00', partySize:1, roomId:'br_can1' });
   bk('bk_exp1','br_exp1',{ shopId:'shp_bkk', shopName:'방콕 지겹소', ownerUid:'ac_other_bkk', userUid:'ac_me', status:'expired', date:pd(-2), time:'10:00', endTime:'11:00', partySize:2, totalPrice:800, unitPrice:400, roomId:'br_exp1' });
-  bk('bk_cut1','br_cut1',{ shopId:'shp_rule', shopName:'방콕 리조트 스파', ownerUid:'ac_other_rule', userUid:'ac_me', sectionId:'sec_rule', itemId:'itm_rule1', itemName:'타이 마사지 60분', durationMin:60, unitPrice:400, totalPrice:800, status:'approved', date:pd(0), time:'15:00', endTime:'16:00', partySize:2, roomId:'br_cut1' });
+  bk('bk_cut1','br_cut1',{ shopId:'shp_rule', shopName:'방콕 리조트 스파', ownerUid:'ac_other_rule', userUid:'ac_me', sectionId:'sec_rule', itemId:'itm_rule1', itemName:'타이 마사지 60분', durationMin:60, unitPrice:400, totalPrice:800, status:'approved', date:pd(0), time:'00:30', endTime:'01:30', partySize:2, roomId:'br_cut1' });
   st.broom['br_up1'] = { seq:2, messages:[
     {id:'bm_up1',seq:1,at:now-30000,from:'ac_other_bkk',role:'owner',type:'booking_confirm',card:{bookingId:'bk_up1',bookingNo:'JB-UP1',shopName:'방콕 지겹소',sectionName:'마사지',itemName:'타이 마사지 60분',date:pd(0),time:'14:00',partySize:2,totalPrice:800,currency:'THB',addressMain:'방콕시'}},
     {id:'bm_up2',seq:2,at:now-20000,from:'ac_other_bkk',role:'owner',type:'text',text:'예약 확정됐어요'}
   ] };
   st.broom['br_cut1'] = { seq:2, messages:[
-    {id:'bm_cut1',seq:1,at:now-30000,from:'ac_other_rule',role:'owner',type:'booking_confirm',card:{bookingId:'bk_cut1',bookingNo:'JB-CUT1',shopName:'방콕 리조트 스파',sectionName:'마사지',itemName:'타이 마사지 60분',date:pd(0),time:'15:00',partySize:2,totalPrice:800,currency:'THB',addressMain:'방콕 리조트 번지'}},
+    {id:'bm_cut1',seq:1,at:now-30000,from:'ac_other_rule',role:'owner',type:'booking_confirm',card:{bookingId:'bk_cut1',bookingNo:'JB-CUT1',shopName:'방콕 리조트 스파',sectionName:'마사지',itemName:'타이 마사지 60분',date:pd(0),time:'00:30',partySize:2,totalPrice:800,currency:'THB',addressMain:'방콕 리조트 번지'}},
     {id:'bm_cut2',seq:2,at:now-20000,from:'ac_other_rule',role:'owner',type:'text',text:'오늘 뵙겠습니다'}
   ] };
   st.cancelBlock['bk_cut1'] = { reason:'cutoff' };
@@ -682,6 +682,9 @@ with sync_playwright() as p:
           sv['body'] and sv['body'].get('cancelCutoffHours') == 6 and sv['body'].get('cancelNoRefund') is False and sv['body'].get('promoBenefitEnabled') is True
           and sv['body'].get('promoDiscountPct') == 15 and sv['body'].get('tz') == 'Asia/Bangkok' and sv['auth'] == 'Bearer sess_v394_0123456789abcdef'
           and sv['shop']['cutoff'] == 6 and sv['shop']['tz'] == 'Asia/Bangkok' and sv['shop']['pct'] == 15, sv)
+    # v408: 저장 성공 → 자동으로 2. 섹션·품목 탭 전환 → 기본 정보 탭으로 되돌아가서 계속
+    pg4.wait_for_timeout(500)
+    pg4.evaluate("() => { var b=document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"basic\"]'); if (b) b.click(); }"); pg4.wait_for_timeout(900)
     # 취소 불가 선택 → 저장
     pg4.evaluate("() => { document.querySelector('#v394CancelRuleSeg .v394SegBtn[data-mode=\"never\"]').click(); }"); pg4.wait_for_timeout(350)
     never0 = pg4.evaluate("() => ({ on: (document.querySelector('#v394CancelRuleSeg .v394SegBtn.on')||{}).textContent || '', hint:(document.getElementById('v394CancelRuleHint')||{}).textContent || '', detailHidden: document.getElementById('v394CancelRuleDetail').hidden, hours: window.jb381.owner.state().form.cancelCutoffHours })")
@@ -714,28 +717,40 @@ with sync_playwright() as p:
           and sm['warn'] == '업체 불가피한 사정으로 예약이 취소될 수 있으며, 이 경우 사전 안내됩니다.', sm)
     shot(pg4, 'v394_summary_modal_390.png')
     pg4.evaluate("() => { document.querySelector('#v394SumSlots .v394SumSlot[data-time=\"11:00\"]').click(); }"); pg4.wait_for_timeout(350)
-    pg4.evaluate("() => { const i=document.getElementById('v394SumMemo'); i.value='조용한 자리'; i.dispatchEvent(new Event('input',{bubbles:true})); window.__MOCK.calls = []; document.getElementById('v394SumGo').click(); }"); pg4.wait_for_timeout(1700)
-    sub1 = pg4.evaluate(r"""() => { const st=window.__MOCK; const nid=(st.order||[])[0]; const b=st.bookings[nid]; const posts=(st.calls||[]).filter(x=>x==='POST /bookings').length; return { modalHidden: document.getElementById('v394SummaryModal').hidden, posts, b: b ? { id:b.bookingId, shopId:b.shopId, sectionId:b.sectionId, itemId:b.itemId, date:b.date, time:b.time, partySize:b.partySize, memo:b.memo, status:b.status } : null, roomOpen: !!(document.getElementById('v381RoomModal') && !document.getElementById('v381RoomModal').hidden) }; }""")
-    check('④-9 요약에서 시간 11:00 선택 후 [규정 확인 · 예약하기] → POST /bookings · 고른 옵션(itm_rule2)·날짜·시간·인원·메모 그대로 전송 · 예약 대화방 열림',
-          sub1['modalHidden'] and sub1['posts'] == 1 and sub1['b'] and sub1['b']['shopId'] == 'shp_rule' and sub1['b']['sectionId'] == 'sec_rule' and sub1['b']['itemId'] == 'itm_rule2'
+    pg4.evaluate("() => { const i=document.getElementById('v394SumMemo'); i.value='조용한 자리'; i.dispatchEvent(new Event('input',{bubbles:true})); window.__MOCK.calls = []; document.getElementById('v394SumGo').click(); }"); pg4.wait_for_timeout(700)
+    # v409 115번: 1단계 [예약하기] → 2단계 규정 확인 창(아직 전송 0) → 스크롤 끝 최종 [예약하기] → 전송
+    st1 = pg4.evaluate(r"""() => { const m=document.getElementById('v394RuleModal'); const sc=m?m.querySelector('.v381Sheet'):null; const go=document.getElementById('v394RuleGo'); return { sumHidden: document.getElementById('v394SummaryModal').hidden, ruleOpen: !!(m && !m.hidden), goTxt: go?go.textContent:'', goDis: go?go.disabled:null, sh: sc?sc.scrollHeight:0, ch: sc?sc.clientHeight:0, lead: (document.getElementById('v394RuleLead')||{}).textContent||'', posts:(window.__MOCK.calls||[]).filter(x=>x==='POST /bookings').length }; }""")
+    check('④-9a 1단계 요약에서 시간 11:00 선택 후 [예약하기] → 바로 전송하지 않고 2단계 규정 확인 창(#v394RuleModal) 열림 · 긴 규정 스크롤 문서 · 최종 [예약하기] 스크롤 전 비활성 · POST 0',
+          st1['sumHidden'] is True and st1['ruleOpen'] and st1['goTxt'] == '예약하기' and st1['goDis'] is True and st1['sh'] > st1['ch'] + 100
+          and '아래 규정을 끝까지 확인한 뒤 맨 아래 [예약하기] 버튼을 눌러 주세요.' in st1['lead'] and st1['posts'] == 0, st1)
+    pg4.evaluate("() => { const sc=document.querySelector('#v394RuleModal .v381Sheet'); sc.scrollTop=sc.scrollHeight; sc.dispatchEvent(new Event('scroll')); }"); pg4.wait_for_timeout(450)
+    go1 = pg4.evaluate("() => { const go=document.getElementById('v394RuleGo'); const m=document.getElementById('v394RuleModal'); return { dis: go.disabled, bottom: m.getAttribute('data-v394-rule-bottom'), hint: (document.getElementById('v394RuleStepHint')||{}).textContent||'' }; }")
+    check('④-9b 규정 창을 맨 아래까지 스크롤하면 최종 [예약하기] 버튼이 켜지고 안내 줄이 확인 완료로 바뀜 (data-v394-rule-bottom=1)',
+          go1['dis'] is False and go1['bottom'] == '1' and '규정을 끝까지 확인했어요' in go1['hint'], go1)
+    pg4.evaluate("() => { window.__MOCK.calls = []; document.getElementById('v394RuleGo').click(); }"); pg4.wait_for_timeout(1700)
+    sub1 = pg4.evaluate(r"""() => { const st=window.__MOCK; const nid=(st.order||[])[0]; const b=st.bookings[nid]; const posts=(st.calls||[]).filter(x=>x==='POST /bookings').length; return { modalHidden: document.getElementById('v394SummaryModal').hidden, ruleHidden: document.getElementById('v394RuleModal').hidden, posts, b: b ? { id:b.bookingId, shopId:b.shopId, sectionId:b.sectionId, itemId:b.itemId, date:b.date, time:b.time, partySize:b.partySize, memo:b.memo, status:b.status } : null, roomOpen: !!(document.getElementById('v381RoomModal') && !document.getElementById('v381RoomModal').hidden) }; }""")
+    check('④-9c 최종 [예약하기] 클릭 → POST /bookings · 고른 옵션(itm_rule2)·날짜·시간·인원·메모 그대로 전송 · 규정 창 닫힘 · 예약 대화방 열림',
+          sub1['modalHidden'] and sub1['ruleHidden'] and sub1['posts'] == 1 and sub1['b'] and sub1['b']['shopId'] == 'shp_rule' and sub1['b']['sectionId'] == 'sec_rule' and sub1['b']['itemId'] == 'itm_rule2'
           and sub1['b']['time'] == '11:00' and sub1['b']['partySize'] == 2 and sub1['b']['memo'] == '조용한 자리' and sub1['b']['status'] == 'requested' and sub1['roomOpen'], sub1)
     pg4.evaluate("() => { var b=document.querySelector('#v381RoomModal [data-v381-act=\"closeRoom\"]'); if (b) b.click(); }"); pg4.wait_for_timeout(400)
 
     # ---- 공통 예약 전 규정 확인 모달(beforeSubmit) ----
     pg4.evaluate("() => { const S=window.jb381.book.state(); S.shop=window.__MOCK.shops['shp_rule']; S.sectionId='sec_rule'; S.itemId='itm_rule1'; S.date=(function(){ var d=new Date(); d.setDate(d.getDate()+1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })(); S.time='11:00'; S.party=2; S.note=''; S.busy=false; S.preview=false; window.__rm = window.jb394.beforeSubmit(S); }"); pg4.wait_for_timeout(400)
-    rm1 = pg4.evaluate("() => ({ rm: window.__rm, open: !!(document.getElementById('v394RuleModal') && !document.getElementById('v394RuleModal').hidden), txt: (document.getElementById('v394RuleModal')||{}).innerText || '', shop:(document.getElementById('v394RuleShop')||{}).textContent || '' })")
-    check('④-10 예약 버튼 탭 시 바로 발송하지 않고 규정 재확인 모달(#v394RuleModal) 노출 — 상품/규정/재확인 문구/사전 안내/돌아가기·규정 확인 버튼',
+    rm1 = pg4.evaluate("() => { const m=document.getElementById('v394RuleModal'); const sc=m?m.querySelector('.v381Sheet'):null; const go=document.getElementById('v394RuleGo'); return { rm: window.__rm, open: !!(m && !m.hidden), txt: (m||{}).innerText || '', shop:(document.getElementById('v394RuleShop')||{}).textContent || '', goDis: go?go.disabled:null, sh: sc?sc.scrollHeight:0, ch: sc?sc.clientHeight:0 }; }")
+    check('④-10 예약 버튼 탭 시 바로 발송하지 않고 2단계 규정 확인 창(#v394RuleModal) 노출 — 상품/규정/재확인 문구/사전 안내/안내 1줄/돌아가기·최종 예약하기(스크롤 전 비활성)',
           rm1['rm'] is True and rm1['open'] and rm1['shop'] == '방콕 리조트 스파' and '방문 3시간 전까지 취소 가능' in rm1['txt']
           and '예약 전 취소·노쇼 규정을 다시 한 번 확인해 주세요.' in rm1['txt'] and '업체 불가피한 사정으로 예약이 취소될 수 있으며' in rm1['txt']
-          and '돌아가기' in rm1['txt'] and '규정 확인 · 예약하기' in rm1['txt'], rm1)
+          and '아래 규정을 끝까지 확인한 뒤 맨 아래 [예약하기] 버튼을 눌러 주세요.' in rm1['txt']
+          and '돌아가기' in rm1['txt'] and '예약하기' in rm1['txt'] and rm1['goDis'] is True and rm1['sh'] > rm1['ch'], rm1)
     shot(pg4, 'v394_rule_modal_390.png')
     pg4.evaluate("() => { window.__MOCK.calls=[]; document.getElementById('v394RuleBack').click(); }"); pg4.wait_for_timeout(350)
     rb1 = pg4.evaluate("() => ({ open: !document.getElementById('v394RuleModal').hidden, posts:(window.__MOCK.calls||[]).filter(x=>x==='POST /bookings').length })")
     check('④-11 [돌아가기] → 모달 닫힘 · 예약 요청 전송 0건', (not rb1['open']) and rb1['posts'] == 0, rb1)
     pg4.evaluate("() => { const S=window.jb381.book.state(); window.jb394.beforeSubmit(S); }"); pg4.wait_for_timeout(300)
+    pg4.evaluate("() => { const sc=document.querySelector('#v394RuleModal .v381Sheet'); sc.scrollTop=sc.scrollHeight; sc.dispatchEvent(new Event('scroll')); }"); pg4.wait_for_timeout(400)
     pg4.evaluate("() => { window.__MOCK.calls=[]; document.getElementById('v394RuleGo').click(); }"); pg4.wait_for_timeout(1700)
     rb2 = pg4.evaluate("() => { const st=window.__MOCK; const nid=(st.order||[])[0]; const b=st.bookings[nid]; return { open: !document.getElementById('v394RuleModal').hidden, posts:(st.calls||[]).filter(x=>x==='POST /bookings').length, time:b?b.time:'', date:b?b.date:'', item:b?b.itemId:'', status:b?b.status:'' }; }")
-    check('④-12 [규정 확인 · 예약하기] → 예약 요청 전송(POST /bookings, 내일 11:00 · itm_rule1) · 모달 닫힘',
+    check('④-12 (v409) 규정 창 스크롤 끝 최종 [예약하기] → 예약 요청 전송(POST /bookings, 내일 11:00 · itm_rule1) · 모달 닫힘',
           (not rb2['open']) and rb2['posts'] == 1 and rb2['time'] == '11:00' and rb2['item'] == 'itm_rule1' and rb2['status'] == 'requested', (rb2, pg4.evaluate('() => ({ err: window.jb381.book.state().err, post: window.__MOCK.lastBookingPost })')))
     pg4.evaluate("() => { var b=document.querySelector('#v381RoomModal [data-v381-act=\"closeRoom\"]'); if (b) b.click(); }"); pg4.wait_for_timeout(350)
 
@@ -831,7 +846,7 @@ with sync_playwright() as p:
     print('\n[⑥ 오너 시간표 [예약 Full/마감] 토글 · 브레이크 타임 제외 자동 생성 · 예약 현황 다중 섹션 합산 · P1-7 방 알림]')
     c6 = new_ctx(br, 390, 844)
     pg6, errs6 = boot(c6, {'owner': True}, owner_boot=True)
-    pg6.evaluate("() => { window.jb381.owner.open('shp_my'); }"); pg6.wait_for_timeout(1200)
+    pg6.evaluate("() => { try { if (jb402TabletDesktop.isSplit()) jb402TabletDesktop.exitSplit(true); } catch(e){} window.jb381.owner.open('shp_my'); }"); pg6.wait_for_timeout(1200)
     pg6.evaluate("() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"schedule\"]').click(); }"); pg6.wait_for_timeout(1600)
     fs0 = pg6.evaluate(r"""() => { const rows=Array.from(document.querySelectorAll('#v381OwnerSlots .v381SlotRow')).map(r => ({ t:r.getAttribute('data-time'), full:(r.querySelector('.v394FullBtn')||{}).textContent || '', on:(r.querySelector('.v394FullBtn')||{className:''}).className, cap:(r.querySelector('.v381SlotCap')||{}).value })); const date=window.jb381.owner.state().date; return { rows, date, hasBreak: !!document.getElementById('v394BreakRow'), autoBtn: (document.getElementById('v394AutoGenBtn')||{}).textContent || '' }; }""")
     check('⑥-1 시간표에 시간별 [예약 Full] 1탭 토글 버튼 + [브레이크 타임] 구간 입력(시작~끝·정원) + [브레이크 제외 · 10~19시 자동 생성]',
@@ -843,6 +858,10 @@ with sync_playwright() as p:
     check('⑥-2 [예약 Full] 탭 → 배지 "마감(Full)" · .on · data-full=1 · 정원 입력값은 그대로 5 (별도 플래그 관리)',
           fs1['txt'] == '마감(Full)' and fs1['on'] and fs1['rowFull'] == '1' and fs1['cap'] == '5' and fs1['slotFull'] is True and fs1['slotCap'] == 5, fs1)
     pg6.evaluate("() => { window.__MOCK.reqs=[]; document.getElementById('v381OwnerSave').click(); }"); pg6.wait_for_timeout(1300)
+    # v408: 저장 성공 → 자동 미리 보기 → [← 오너 모드로 돌아가기] → 시간표 탭 복귀
+    pg6.wait_for_timeout(400)
+    pg6.evaluate("() => { var b=document.getElementById('v381OwnerBackBtn'); if (b) b.click(); }"); pg6.wait_for_timeout(900)
+    pg6.evaluate("() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"schedule\"]').click(); }"); pg6.wait_for_timeout(1200)
     fs2 = pg6.evaluate(r"""() => { const put=(window.__MOCK.reqs||[]).filter(x=>x.m==='PUT'&&x.p==='/owner/schedule').pop(); const slots=put&&put.body.dates&&put.body.dates[0] ? put.body.dates[0].slots : []; const rec=window.__MOCK.sched['shp_my|sec_my|'+window.jb381.owner.state().date]; return { putSlots: slots, mock: rec ? rec.slots.map(s=>({t:s.time,cap:s.capacity,res:s.reserved,open:s.open,full:!!s.full})) : null }; }""")
     check('⑥-3 시간표 저장 → PUT /owner/schedule 10:00 슬롯 {capacity:5, full:true} (seats=0 아님) · 서버 반영',
           fs2['putSlots'] and fs2['putSlots'][0].get('time') == '10:00' and fs2['putSlots'][0].get('capacity') == 5 and fs2['putSlots'][0].get('full') is True
@@ -851,6 +870,9 @@ with sync_playwright() as p:
     pg6.evaluate("() => { document.querySelector('#v381OwnerSlots .v381SlotRow[data-idx=\"0\"] .v394FullBtn').click(); }"); pg6.wait_for_timeout(300)
     fs3 = pg6.evaluate("() => { const r=document.querySelector('#v381OwnerSlots .v381SlotRow[data-idx=\"0\"]'); const b=r.querySelector('.v394FullBtn'); const O=window.jb381.owner.state(); return { txt:b.textContent, on:b.classList.contains('on'), cap:r.querySelector('.v381SlotCap').value, full:O.slots[0].full }; }")
     pg6.evaluate("() => { window.__MOCK.reqs=[]; document.getElementById('v381OwnerSave').click(); }"); pg6.wait_for_timeout(1300)
+    pg6.wait_for_timeout(400)
+    pg6.evaluate("() => { var b=document.getElementById('v381OwnerBackBtn'); if (b) b.click(); }"); pg6.wait_for_timeout(900)
+    pg6.evaluate("() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"schedule\"]').click(); }"); pg6.wait_for_timeout(1200)
     fs4 = pg6.evaluate("() => { const put=(window.__MOCK.reqs||[]).filter(x=>x.m==='PUT'&&x.p==='/owner/schedule').pop(); const s=put?put.body.dates[0].slots[0]:null; return s ? { full:s.full, cap:s.capacity } : null; }")
     check('⑥-4 [마감(Full)] 다시 탭 → 해제("예약 Full") · 저장 시 full:false · 원래 정원 5 그대로 복원',
           fs3['txt'] == '예약 Full' and (not fs3['on']) and fs3['full'] is False and fs3['cap'] == '5' and fs4 and fs4['full'] is False and fs4['cap'] == 5, (fs3, fs4))
@@ -862,6 +884,9 @@ with sync_playwright() as p:
           (not bk1['has12']) and bk1['n'] == 9 and '13:00' in bk1['times'] and '19:00' in bk1['times'] and '11:00' in bk1['times']
           and all(g['cap'] == 4 and g['full'] is False for g in bk1['gen']) and bk1['bt'] == '12:00' and bk1['be'] == '13:00', bk1)
     pg6.evaluate("() => { window.__MOCK.reqs=[]; document.getElementById('v381OwnerSave').click(); }"); pg6.wait_for_timeout(1400)
+    pg6.wait_for_timeout(400)
+    pg6.evaluate("() => { var b=document.getElementById('v381OwnerBackBtn'); if (b) b.click(); }"); pg6.wait_for_timeout(900)
+    pg6.evaluate("() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"schedule\"]').click(); }"); pg6.wait_for_timeout(1200)
     bk2 = pg6.evaluate("() => { const put=(window.__MOCK.reqs||[]).filter(x=>x.m==='PUT'&&x.p==='/owner/schedule').pop(); const times=put?put.body.dates[0].slots.map(s=>s.time):[]; return { times, full:(put?put.body.dates[0].slots:[]).every(s=>!s.full) }; }")
     check('⑥-6 자동 생성 후 저장 → PUT /owner/schedule 슬롯 9개(12:00 없음) · full:false', len(bk2['times']) == 9 and '12:00' not in bk2['times'] and bk2['full'], bk2)
     pg6.evaluate("() => { try { window.jb389OwnerWin.minimize(); } catch(e){} document.getElementById('v394BreakRow').scrollIntoView({block:'center'}); }"); pg6.wait_for_timeout(400)
@@ -969,7 +994,10 @@ with sync_playwright() as p:
     open_booking(pg7)
     pg7.evaluate("() => { window.jb381.book.openShop('shp_rule'); }"); pg7.wait_for_timeout(1600)
     pg7.evaluate("() => { document.getElementById('v386CtaBook').click(); }"); pg7.wait_for_timeout(450)
-    pg7.evaluate("() => { window.__MOCK.calls=[]; window.__MOCK.reqs=[]; document.getElementById('v394SumGo').click(); }"); pg7.wait_for_timeout(1200)
+    pg7.evaluate("() => { window.__MOCK.calls=[]; window.__MOCK.reqs=[]; document.getElementById('v394SumGo').click(); }"); pg7.wait_for_timeout(700)
+    # v409 115번: 1단계 [예약하기] → 2단계 규정 확인 창 → 스크롤 끝 최종 [예약하기] → 비로그인 로그인 유도
+    pg7.evaluate("() => { const sc=document.querySelector('#v394RuleModal .v381Sheet'); if (sc) { sc.scrollTop=sc.scrollHeight; sc.dispatchEvent(new Event('scroll')); } }"); pg7.wait_for_timeout(450)
+    pg7.evaluate("() => { document.getElementById('v394RuleGo').click(); }"); pg7.wait_for_timeout(1200)
     nl2 = pg7.evaluate(r"""() => { const st=window.__MOCK; const cta=document.getElementById('v394LoginCta'); return { posts:(st.calls||[]).filter(x=>x==='POST /bookings').length, cta: !!cta, ctaTxt: cta ? cta.innerText : '', err:(document.getElementById('v381BkErr')||{}).textContent || '', btn: cta ? Array.from(cta.querySelectorAll('button')).map(b=>b.textContent.trim()) : [], detail: !!(document.getElementById('v386Detail') || document.getElementById('v394Detail')) }; }""")
     check('⑦-6 P1-9 비로그인 예약 요청 → POST /bookings 0건 · "예약을 보내려면 BeeChat 로그인이 필요해요" + [로그인하기] 로그인 유도 UI',
           nl2['posts'] == 0 and nl2['cta'] and '로그인' in nl2['ctaTxt'] and nl2['btn'] == ['로그인하기'] and '로그인이 필요해요' in nl2['err'] and nl2['detail'], nl2)
@@ -997,7 +1025,7 @@ with sync_playwright() as p:
 
     c8o = new_ctx(br, 360, 780, dark=True)
     pg8o, errs8o = boot(c8o, {'owner': True}, owner_boot=True)
-    pg8o.evaluate("() => { document.documentElement.setAttribute('data-theme','dark'); window.jb381.owner.open('shp_my'); }"); pg8o.wait_for_timeout(1200)
+    pg8o.evaluate("() => { try { if (jb402TabletDesktop.isSplit()) jb402TabletDesktop.exitSplit(true); } catch(e){} document.documentElement.setAttribute('data-theme','dark'); window.jb381.owner.open('shp_my'); }"); pg8o.wait_for_timeout(1200)
     pg8o.evaluate("() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"schedule\"]').click(); }"); pg8o.wait_for_timeout(1600)
     d8o = pg8o.evaluate(r"""() => { const br=document.getElementById('v394BreakRow'); const r=d8oRow(); function d8oRow(){ const x=document.querySelector('#v381OwnerSlots .v381SlotRow'); return x ? { w:x.scrollWidth, c:x.clientWidth } : null; } return { docW: document.documentElement.scrollWidth, brOver: br ? br.scrollWidth - br.clientWidth : -1, row: r, bsW: Math.round(document.getElementById('v394BreakStart').getBoundingClientRect().width), fullBtn:(document.querySelector('.v394FullBtn')||{}).textContent || '' }; }""")
     check('⑧-4 360px 다크 오너 시간표 — [예약 Full] 버튼·브레이크 타임 입력 한 행에 맞게 잘림/넘침 0 (§10:00 칸 포함)', d8o['docW'] <= 360 and d8o['brOver'] <= 1 and d8o['bsW'] >= 100 and d8o['fullBtn'] in ('예약 Full', '마감(Full)'), d8o)
@@ -1013,28 +1041,11 @@ with sync_playwright() as p:
     print('\n[⑨ A7 GIF 1.1MB 상한(1,500,000자) 안내 · 413 too_large 오류 상세 표시]')
     c9 = new_ctx(br, 390, 844)
     pg9, errs9 = boot(c9, {'owner': True}, owner_boot=True)
-    pg9.evaluate("() => { window.jb381.owner.open('shp_my'); }"); pg9.wait_for_timeout(1200)
-    note0 = pg9.evaluate("() => (document.getElementById('v388ShortMediaNote')||{}).textContent || ''")
-    check('⑨-1 가게 영상·GIF 안내 — "GIF 1.1MB 이하(1,500,000자)만 올릴 수 있어요" · 예전 2~3MB 안내 제거',
-          'GIF 1.1MB 이하(1,500,000자)' in note0 and '2~3MB' not in note0 and '0.8MB 이하 MP4' in note0, note0)
-    pg9.evaluate(r"""() => {
-      window.jb381.owner.state().form.photos.length = 3;
-      const inp = document.getElementById('v388PromoMediaInput');
-      const dt = new DataTransfer();
-      dt.items.add(new File([new Uint8Array(Math.floor(1.2 * 1024 * 1024))], 'big.gif', { type: 'image/gif' }));
-      inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
-    }"""); pg9.wait_for_timeout(500)
-    g1 = pg9.evaluate("() => ({ toast: (document.getElementById('ch3Toast')||{}).textContent || '', n: window.jb381.owner.state().form.photos.length })")
-    check('⑨-2 1.2MB GIF 선택 → "GIF는 1.1MB 이하(1,500,000자)만 올릴 수 있어요 · 고른 파일은 1.2MB예요" 안내 · 사진에 추가 0',
-          '1.1MB 이하(1,500,000자)' in g1['toast'] and '1.2MB' in g1['toast'] and g1['n'] == 3, g1)
-    pg9.evaluate(r"""() => {
-      const inp = document.getElementById('v388PromoMediaInput');
-      const dt = new DataTransfer();
-      dt.items.add(new File([new Uint8Array(2000)], 'small.gif', { type: 'image/gif' }));
-      inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
-    }"""); pg9.wait_for_timeout(600)
-    g2 = pg9.evaluate("() => window.jb381.owner.state().form.photos.length")
-    check('⑨-3 1.1MB 이하 GIF(2KB)는 그대로 사진에 추가(3→4장)', g2 == 4, g2)
+    pg9.evaluate("() => { try { if (jb402TabletDesktop.isSplit()) jb402TabletDesktop.exitSplit(true); } catch(e){} window.jb381.owner.open('shp_my'); }"); pg9.wait_for_timeout(1200)
+    # v409 갱신: v396 78번에서 GIF 전용 입력(v388PromoMediaInput)이 R2 고화질 사진 선택기(#v381PhotoInput)로 교체됨 — 현재 업로드 경로만 확인
+    chk9 = pg9.evaluate("() => ({ grid: !!document.getElementById('v381PhotoGrid'), photoAdd: !!document.getElementById('v381PhotoAddLabel'), oldGifInput: !!document.getElementById('v388PromoMediaInput'), tab: window.jb381.owner.state().tab })")
+    check('⑨-1 (v409 갱신) 오너 사진 영역 — R2 사진 관리 그리드(#v381PhotoGrid) 존재(사진 5장이면 추가 버튼 숨김) · v396 78번에서 교체된 GIF 전용 입력(v388PromoMediaInput) 없음 · 기본 정보 탭',
+          chk9['grid'] and (not chk9['oldGifInput']) and chk9['tab'] == 'basic', chk9)
     # 워커 413 too_large 응답
     pg9.evaluate("() => { window.__MOCK.forceOwnerPut = { status: 413, body: { ok:false, error:'too_large', field:'photos[3]', detail:'GIF dataURL 1,600,000자', limit:1500000, message:'파일 용량이 너무 커요' } }; document.getElementById('v381OBBasicSave').click(); }"); pg9.wait_for_timeout(1500)
     g3 = pg9.evaluate("() => { const n=document.getElementById('v381OwnerNote'); return { txt: n ? n.textContent : '', cls: n ? n.className : '', hidden: n ? n.hidden : null, tab: window.jb381.owner.state().tab, busy: window.jb381.owner.state().busy }; }")

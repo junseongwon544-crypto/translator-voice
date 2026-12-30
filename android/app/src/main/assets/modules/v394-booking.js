@@ -12,6 +12,9 @@
          · OFF/빈 값이면 배너·배지 완전 숨김(표시는 v385/v386)
    v79   예약 전 취소·노쇼 규정 재확인 모달 · 상세 [바로 예약] 단일 요약 → 규정 확인 → 제출
          · 409 cancel_blocked 안내 · 현지 시간대(tz) 적용 취소 마감 계산 · 역할 system 알림은 v381
+   v409  115번 — 예약 2단계: 1단계 [예약하기] → 2단계 규정 확인 전용 창(긴 규정 스크롤 · 맨 아래 최종 [예약하기])
+         · 스크롤 끝까지 내려야 최종 버튼 활성(checkRuleBottom) · 취소/돌아가기 복귀 · 페이로드/에러/로딩/beforeSubmit 유지
+         · 1·2단계 문구 ko/en/ja/zh/th/vi/es 7개 국어(T394 · tr394)
    · index.html 무증가 — v347-gems v394-loader 가 불러온다 (ES5)
    ===================================================================== */
 (function () {
@@ -43,6 +46,74 @@
   function cancelRuleOf(o) { var u = U(); if (u && u.cancelRuleOf) return u.cancelRuleOf(o || {}); return { mode: 'none', hours: 0, label: '취소 제한 없음', short: '제한 없음' }; }
   function promoDiscountOf(o) { var u = U(); if (u && u.promoDiscountOf) return u.promoDiscountOf(o || {}); return { on: false, pct: 0, text: '' }; }
   function isPremium() { try { var u = U(); if (u && u.isPremium) return !!u.isPremium(); } catch (e0) { } return false; }
+
+  /* ------------------------------------------------------------------ *
+   *  v409 115번 — 예약 2단계(예약 확인 → 규정 확인 창 → 최종 예약하기)
+   *   · 7개 국어(ko/en/ja/zh/th/vi/es) UI 문구 · ui_lang_v1 기준
+   * ------------------------------------------------------------------ */
+  var LANG7 = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
+  function uiLang394() {
+    try { var l = localStorage.getItem('ui_lang_v1'); if (l) { var c = String(l).slice(0, 2).toLowerCase(); if (LANG7.indexOf(c) >= 0) return c; } } catch (e0) { }
+    try { var h = document.documentElement.getAttribute('lang'); if (h) { var c2 = String(h).slice(0, 2).toLowerCase(); if (LANG7.indexOf(c2) >= 0) return c2; } } catch (e1) { }
+    return 'ko';
+  }
+  var T394 = {
+    sumTitle: { ko: '예약 확인', en: 'Booking check', ja: '予約確認', zh: '预约确认', th: 'ตรวจสอบการจอง', vi: 'Xác nhận đặt chỗ', es: 'Confirmar reserva' },
+    pickOption: { ko: '옵션을 골라 주세요', en: 'Please choose an option', ja: 'オプションを選んでください', zh: '请选择选项', th: 'กรุณาเลือกตัวเลือก', vi: 'Vui lòng chọn một tùy chọn', es: 'Elige una opción' },
+    date: { ko: '날짜', en: 'Date', ja: '日付', zh: '日期', th: 'วันที่', vi: 'Ngày', es: 'Fecha' },
+    time: { ko: '시간', en: 'Time', ja: '時間', zh: '时间', th: 'เวลา', vi: 'Giờ', es: 'Hora' },
+    pickTime: { ko: '시간을 골라 주세요', en: 'Please choose a time', ja: '時間を選んでください', zh: '请选择时间', th: 'กรุณาเลือกเวลา', vi: 'Vui lòng chọn giờ', es: 'Elige una hora' },
+    allDayClosed: { ko: '이 날은 휴무예요 · 다른 날짜를 골라 주세요', en: 'Closed on this day · Please choose another date', ja: 'この日は休業日です・別の日を選んでください', zh: '当天休息 · 请选择其他日期', th: 'วันนี้ร้านหยุด · กรุณาเลือกวันอื่น', vi: 'Ngày này nghỉ · Vui lòng chọn ngày khác', es: 'Cerrado este día · Elige otra fecha' },
+    allDayNote: { ko: '하루 종일 예약 가능 · 시간/인원 제한 없음', en: 'Available all day · No time or party limits', ja: '終日予約可能・時間・人数制限なし', zh: '全天可预约 · 不限时间与人数', th: 'จองได้ทั้งวัน · ไม่จำกัดเวลา/จำนวนคน', vi: 'Đặt cả ngày · Không giới hạn giờ/số người', es: 'Disponible todo el día · Sin límite de hora o personas' },
+    allDayWord: { ko: '하루 종일', en: 'All day', ja: '終日', zh: '全天', th: 'ทั้งวัน', vi: 'Cả ngày', es: 'Todo el día' },
+    noSlot: { ko: '이 날은 예약 가능한 시간이 없어요 · 다른 날짜를 골라 주세요', en: 'No available times on this day · Please choose another date', ja: 'この日は予約できる時間がありません・別の日を選んでください', zh: '当天没有可预约的时间 · 请选择其他日期', th: 'วันนี้ไม่มีเวลาที่ว่าง · กรุณาเลือกวันอื่น', vi: 'Ngày này không có giờ trống · Vui lòng chọn ngày khác', es: 'No hay horas disponibles este día · Elige otra fecha' },
+    slotFull: { ko: '예약 마감(Full)', en: 'Full', ja: '満席(Full)', zh: '已满(Full)', th: 'เต็ม (Full)', vi: 'Hết chỗ (Full)', es: 'Completo (Full)' },
+    slotClosed: { ko: '마감', en: 'Closed', ja: '受付終了', zh: '已截止', th: 'ปิด', vi: 'Đóng', es: 'Cerrado' },
+    slotSold: { ko: '만석', en: 'Sold out', ja: '満席', zh: '满座', th: 'เต็ม', vi: 'Hết chỗ', es: 'Lleno' },
+    slotLeft: { ko: '잔여 {n}', en: '{n} left', ja: '残り{n}', zh: '剩余{n}', th: 'เหลือ {n}', vi: 'Còn {n}', es: 'Quedan {n}' },
+    party: { ko: '인원', en: 'Party', ja: '人数', zh: '人数', th: 'จำนวนคน', vi: 'Số người', es: 'Personas' },
+    partyN: { ko: '{n}명', en: '{n}', ja: '{n}名', zh: '{n}人', th: '{n} คน', vi: '{n} người', es: '{n} pers.' },
+    partyMinus: { ko: '인원 줄이기', en: 'Fewer people', ja: '人数を減らす', zh: '减少人数', th: 'ลดจำนวนคน', vi: 'Giảm số người', es: 'Menos personas' },
+    partyPlus: { ko: '인원 늘리기', en: 'More people', ja: '人数を増やす', zh: '增加人数', th: 'เพิ่มจำนวนคน', vi: 'Tăng số người', es: 'Más personas' },
+    memoLabel: { ko: '요청 메모 (선택 · 200자)', en: 'Request note (optional · 200 characters)', ja: 'リクエストメモ（任意・200字）', zh: '备注（选填 · 200 字）', th: 'หมายเหตุ (ไม่บังคับ · 200 ตัวอักษร)', vi: 'Ghi chú (tùy chọn · 200 ký tự)', es: 'Nota (opcional · 200 caracteres)' },
+    memoPh: { ko: '예: 아이 동반 · 조용한 자리', en: 'e.g. with child · quiet seat', ja: '例：子ども連れ・静かな席', zh: '例：带小孩 · 安静座位', th: 'เช่น พาเด็กมา · ที่นั่งเงียบๆ', vi: 'VD: có trẻ em · chỗ yên tĩnh', es: 'Ej.: con niños · asiento tranquilo' },
+    finalPrice: { ko: '최종 금액', en: 'Total', ja: '最終金額', zh: '最终金额', th: 'ยอดรวม', vi: 'Tổng tiền', es: 'Total' },
+    payNote: { ko: '현장 결제 · 지금 결제 없음', en: 'Pay at the shop · No payment now', ja: '現地払い・今は支払いなし', zh: '到店付款 · 现在不付款', th: 'ชำระที่ร้าน · ยังไม่ต้องชำระ', vi: 'Thanh toán tại quán · Chưa thanh toán', es: 'Pago en el local · Sin pago ahora' },
+    priceAsk: { ko: '가격 문의', en: 'Ask for price', ja: '料金はお問い合わせ', zh: '价格请咨询', th: 'สอบถามราคา', vi: 'Hỏi giá', es: 'Consultar precio' },
+    priceQuote: { ko: '상담 후 견적', en: 'Quote after consultation', ja: '相談後に見積もり', zh: '咨询后报价', th: 'ประเมินราคาหลังปรึกษา', vi: 'Báo giá sau khi tư vấn', es: 'Presupuesto tras consultar' },
+    back: { ko: '돌아가기', en: 'Back', ja: '戻る', zh: '返回', th: 'ย้อนกลับ', vi: 'Quay lại', es: 'Volver' },
+    book: { ko: '예약하기', en: 'Book now', ja: '予約する', zh: '预约', th: 'จองเลย', vi: 'Đặt chỗ', es: 'Reservar' },
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
+    minN: { ko: '{n}분', en: '{n} min', ja: '{n}分', zh: '{n}分钟', th: '{n} นาที', vi: '{n} phút', es: '{n} min' },
+    ruleTitle: { ko: '취소 · 노쇼 규정', en: 'Cancellation · no-show policy', ja: 'キャンセル・無断欠席規定', zh: '取消 · 未到店规定', th: 'กฎการยกเลิก · ไม่มา', vi: 'Quy định hủy · vắng mặt', es: 'Normas de cancelación · no-show' },
+    ruleAsk: { ko: '예약 전 취소·노쇼 규정을 다시 한 번 확인해 주세요.', en: 'Please check the cancellation and no-show policy again before booking.', ja: '予約前にキャンセル・無断欠席規定をもう一度ご確認ください。', zh: '预约前请再次确认取消·未到店规定。', th: 'กรุณาตรวจสอบกฎการยกเลิกและไม่มาอีกครั้งก่อนจอง', vi: 'Vui lòng xem lại quy định hủy và vắng mặt trước khi đặt chỗ.', es: 'Revisa de nuevo la política de cancelación y no-show antes de reservar.' },
+    ruleWarn: { ko: '업체 불가피한 사정으로 예약이 취소될 수 있으며, 이 경우 사전 안내됩니다.', en: 'The booking may be cancelled due to unavoidable circumstances at the shop; you will be notified in advance.', ja: '店舗のやむを得ない事情により予約がキャンセルされる場合があり、その際は事前にご案内します。', zh: '因商家不可避免的情况，预约可能被取消，届时会提前通知。', th: 'การจองอาจถูกยกเลิกเพราะเหตุสุดวิสัยของร้าน และจะแจ้งให้ทราบล่วงหน้า', vi: 'Đặt chỗ có thể bị hủy do sự cố bất khả kháng của quán và sẽ được báo trước.', es: 'La reserva puede cancelarse por causas inevitables del local y se avisará con antelación.' },
+    ruleModalTitle: { ko: '예약 전 규정 확인', en: 'Check the policy before booking', ja: '予約前の規定確認', zh: '预约前规定确认', th: 'ตรวจสอบกฎก่อนจอง', vi: 'Kiểm tra quy định trước khi đặt chỗ', es: 'Revisa las normas antes de reservar' },
+    ruleLead: { ko: '아래 규정을 끝까지 확인한 뒤 맨 아래 [예약하기] 버튼을 눌러 주세요.', en: 'Please read the policy below to the end, then tap the [Book now] button at the bottom.', ja: '下の規定を最後まで確認してから、一番下の[予約する]ボタンを押してください。', zh: '请读完下面的规定，然后点击最下方的 [预约] 按钮。', th: 'กรุณาอ่านกฎด้านล่างจนจบ แล้วกดปุ่ม [จองเลย] ที่อยู่ด้านล่างสุด', vi: 'Vui lòng đọc hết quy định bên dưới rồi nhấn nút [Đặt chỗ] ở cuối trang.', es: 'Lee las normas de abajo hasta el final y pulsa el botón [Reservar] de abajo.' },
+    sumLineLabel: { ko: '예약 내용', en: 'Booking summary', ja: '予約内容', zh: '预约内容', th: 'รายละเอียดการจอง', vi: 'Nội dung đặt chỗ', es: 'Resumen de la reserva' },
+    secRefund: { ko: '취소 · 환불 안내', en: 'Cancellation & refund notice', ja: 'キャンセル・返金のご案内', zh: '取消 · 退款须知', th: 'แจ้งการยกเลิก · คืนเงิน', vi: 'Thông báo hủy · hoàn tiền', es: 'Aviso de cancelación y reembolso' },
+    secNoShow: { ko: '노쇼 · 지각 안내', en: 'No-show & lateness', ja: '無断欠席・遅刻のご案内', zh: '未到店 · 迟到须知', th: 'แจ้งเรื่องไม่มา · มาสาย', vi: 'Lưu ý vắng mặt · đến muộn', es: 'Aviso de no-show y retraso' },
+    secPrecheck: { ko: '예약 전 확인사항', en: 'Before you book', ja: '予約前の確認事項', zh: '预约前确认事项', th: 'ข้อควรตรวจสอบก่อนจอง', vi: 'Những điều cần kiểm tra trước khi đặt', es: 'Antes de reservar' },
+    secGuide: { ko: '이용 유의사항', en: 'Good to know', ja: 'ご利用の注意', zh: '使用注意事项', th: 'ข้อควรทราบ', vi: 'Lưu ý khi sử dụng', es: 'Consejos útiles' },
+    noShowDefault: { ko: '약속 시간보다 15분 이상 늦으면 예약이 취소될 수 있어요.', en: 'Arriving more than 15 minutes late may cancel your booking.', ja: '予約時間より15分以上遅れるとキャンセル扱いになる場合があります。', zh: '迟到超过 15 分钟预约可能被取消。', th: 'มาสายเกิน 15 นาทีอาจถูกยกเลิกการจอง', vi: 'Đến muộn hơn 15 phút có thể bị hủy đặt chỗ.', es: 'Llegar más de 15 minutos tarde puede cancelar tu reserva.' },
+    g1: { ko: '예약은 사장님이 확인한 뒤 확정돼요.', en: 'Your booking is confirmed after the owner approves it.', ja: '予約はオーナーの確認後に確定します。', zh: '预约在商家确认后生效。', th: 'การจองจะยืนยันหลังจากเจ้าของร้านตรวจสอบ', vi: 'Đặt chỗ được xác nhận sau khi chủ quán đồng ý.', es: 'La reserva se confirma cuando el local la aprueba.' },
+    g2: { ko: '결제는 가게에서 현장 결제로 하고, 앱에서는 결제하지 않아요.', en: 'Pay at the shop in person; no payment is taken in the app.', ja: '支払いは店舗での現地払いで、アプリでは請求しません。', zh: '请在店内现场付款，应用内不会扣款。', th: 'ชำระเงินที่ร้านเท่านั้น แอปไม่เรียกเก็บเงิน', vi: 'Thanh toán trực tiếp tại quán; ứng dụng không thu tiền.', es: 'Se paga en el local; la app no cobra nada.' },
+    g3: { ko: '예약 변경·취소는 1:1 예약 대화방에서 사장님께 요청해 주세요.', en: 'For changes or cancellations, ask the owner in the 1:1 booking chat.', ja: '予約の変更・キャンセルは1:1予約チャットでオーナーにお願いしてください。', zh: '如需更改或取消，请在 1:1 预约聊天中向商家提出。', th: 'เปลี่ยนแปลง/ยกเลิกการจอง โปรดแจ้งเจ้าของร้านในแชตจอง 1:1', vi: 'Muốn đổi hoặc hủy, hãy nhắn chủ quán trong chat đặt chỗ 1:1.', es: 'Para cambiar o cancelar, pídelo al local en el chat de reserva 1:1.' },
+    g4: { ko: '예약한 인원·시간과 다르게 방문하면 입장이 제한될 수 있어요.', en: 'Arriving with a different headcount or time may be refused.', ja: '予約した人数・時間と異なる来店は入店をお断りする場合があります。', zh: '到店人数或时间与预约不符时可能无法入场。', th: 'มาผิดจำนวนหรือเวลา อาจถูกปฏิเสธการเข้าใช้', vi: 'Đến khác số người hoặc giờ đã đặt có thể bị từ chối.', es: 'Si llegas con otro número de personas u hora pueden no admitirte.' },
+    g5: { ko: '지각할 것 같으면 미리 대화방으로 알려 주세요.', en: 'If you think you will be late, let the shop know in the chat in advance.', ja: '遅れそうな場合は事前にチャットでお知らせください。', zh: '如预计迟到，请提前在聊天中告知。', th: 'หากจะมาสาย โปรดแจ้งล่วงหน้าในแชต', vi: 'Nếu có thể đến muộn, hãy báo trước trong chat.', es: 'Si crees que llegarás tarde, avísalo antes en el chat.' },
+    g6: { ko: '노쇼가 반복되면 이후 예약이 제한될 수 있어요.', en: 'Repeated no-shows may limit future bookings.', ja: '無断欠席が続くと今後の予約が制限される場合があります。', zh: '多次未到店可能会限制以后的预约。', th: 'ไม่มาตามนัดซ้ำๆ อาจถูกจำกัดการจองในครั้งถัดไป', vi: 'Vắng mặt nhiều lần có thể bị hạn chế đặt chỗ sau này.', es: 'Los no-show repetidos pueden limitar futuras reservas.' },
+    g7: { ko: '영업시간·휴무일은 가게 안내를 확인해 주세요.', en: 'Check the shop notice for opening hours and days off.', ja: '営業時間・休業日は店舗の案内をご確認ください。', zh: '营业时间与休息日请查看商家公告。', th: 'โปรดตรวจสอบเวลาเปิด-ปิดและวันหยุดของร้าน', vi: 'Vui lòng xem thông báo của quán về giờ mở cửa và ngày nghỉ.', es: 'Consulta el aviso del local para horarios y días de cierre.' },
+    g8: { ko: '현장 상황에 따라 대기 시간이 생길 수 있어요.', en: 'There may be a short wait depending on how busy the shop is.', ja: '店内の状況により待ち時間が発生する場合があります。', zh: '视店内情况可能需要稍作等待。', th: 'อาจมีเวลารอตามสถานการณ์หน้าร้าน', vi: 'Có thể phải chờ tùy tình hình tại quán.', es: 'Puede haber algo de espera según la ocupación del local.' },
+    g9: { ko: '요청 메모는 참고용이며 꼭 지켜지지 않을 수 있어요.', en: 'Your request note is a preference and may not always be guaranteed.', ja: 'リクエストメモは参考程度で、必ずしもお約束できません。', zh: '备注仅供参考，不一定能全部满足。', th: 'หมายเหตุเป็นเพียงข้อมูลอ้างอิง อาจไม่ได้ตามนั้นทุกข้อ', vi: 'Ghi chú chỉ mang tính tham khảo và có thể không được đáp ứng hoàn toàn.', es: 'La nota es solo una preferencia y puede no garantizarse.' },
+    footHint: { ko: '규정을 끝까지 확인했어요 · 이제 아래 [예약하기]를 눌러 주세요', en: 'You have read the policy · Now tap [Book now] below', ja: '規定を最後まで確認しました・下の[予約する]を押してください', zh: '已读完规定 · 请点击下方 [预约]', th: 'อ่านกฎครบแล้ว · กด [จองเลย] ด้านล่างได้เลย', vi: 'Đã đọc hết quy định · Hãy nhấn [Đặt chỗ] bên dưới', es: 'Ya leíste las normas · Pulsa [Reservar] abajo' },
+    scrollHint: { ko: '규정을 끝까지 내려야 [예약하기] 버튼이 켜져요', en: 'Scroll to the end of the policy to enable [Book now]', ja: '規定を最後までスクロールすると[予約する]が押せます', zh: '滑到规定末尾后 [预约] 按钮才会变亮', th: 'เลื่อนกฎจนสุดเพื่อให้ปุ่ม [จองเลย] กดได้', vi: 'Cuộn hết quy định để mở nút [Đặt chỗ]', es: 'Desliza hasta el final de las normas para activar [Reservar]' }
+  };
+  function tr394(key, vars) {
+    var row = T394[key] || {};
+    var s = row[uiLang394()] || row.ko || key;
+    if (vars) { for (var k in vars) { if (Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(String(vars[k])); } }
+    return s;
+  }
 
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -497,12 +568,84 @@
     var cr = cancelRuleOf(obj || {});
     var txt = cr.label;
     var h = '<div class="v394RuleBox" id="v394RuleBox" data-mode="' + esc(cr.mode) + '" data-hours="' + esc(String(cr.hours || 0)) + '">';
-    h += '<b>취소 · 노쇼 규정</b>';
+    h += '<b>' + esc(tr394('ruleTitle')) + '</b>';
     h += '<div class="v394RuleMain">' + esc(txt) + '</div>';
     var ns = obj && (obj.noShowNotice || '');
     if (ns) h += '<div class="v394RuleSub">' + esc(ns) + '</div>';
-    h += '<div class="v394RuleAsk">예약 전 취소·노쇼 규정을 다시 한 번 확인해 주세요.</div>';
-    h += '<div class="v394RuleWarn">업체 불가피한 사정으로 예약이 취소될 수 있으며, 이 경우 사전 안내됩니다.</div>';
+    h += '<div class="v394RuleAsk">' + esc(tr394('ruleAsk')) + '</div>';
+    h += '<div class="v394RuleWarn">' + esc(tr394('ruleWarn')) + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function _lines394(v) {
+    if (Array.isArray(v)) { var o = []; for (var i = 0; i < v.length; i++) { var t = String(v[i] == null ? '' : v[i]).replace(/^\s*[-•·✓✕]\s*/, '').trim(); if (t) o.push(t); } return o; }
+    if (typeof v === 'string') { var a = v.split(/\r?\n/), r = []; for (var j = 0; j < a.length; j++) { var t2 = a[j].replace(/^\s*[-•·✓✕]\s*/, '').trim(); if (t2) r.push(t2); } return r; }
+    return [];
+  }
+  function _str394(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function shopRulesOf(shop) {
+    shop = shop || {};
+    var pc = shop.preCheck || shop.precheck || shop.precheckInfo || {};
+    var tm = shop.termsInfo || shop.terms || {};
+    var ht = shop.howToUse || shop.howto || shop.howTo || shop.usage || shop.usageInfo || {};
+    return {
+      precheck: [
+        _str394(pc.requirements || pc.requirement || pc.conditions || pc.useRequirements),
+        _str394(pc.additionalInfo || pc.extra || pc.additional || pc.extraInfo),
+        _str394(pc.restrictions || pc.rules || pc.limits || pc.ruleNotes),
+        _str394(pc.itemsToBring || pc.prepare || pc.preparations || pc.bring || pc.items),
+        _str394(pc.accessibility || pc.access || pc.accessInfo)
+      ],
+      confirm: _str394(tm.confirmGuide || tm.confirm || tm.bookingConfirm || tm.confirmation || tm.confirmInfo),
+      refund: _str394(tm.cancelRefundGuide || tm.refund || tm.refundPolicy || tm.cancelRefund || tm.refundInfo),
+      hours: _str394(ht.hours || ht.hoursExtra || ht.hoursNote || ht.openingHours),
+      meeting: _str394(ht.meetingInfo || ht.meeting),
+      validity: _str394(ht.validity || ht.validPeriod || ht.validityPeriod || ht.valid)
+    };
+  }
+  /* 2단계 규정 확인 창 본문 — 스크롤로 읽는 규정 전문 (취소·환불 / 노쇼·지각 / 예약 전 확인 / 이용 유의) */
+  function ruleDocHtml(S) {
+    var shop = (S && S.shop) || {};
+    var info = shopRulesOf(shop);
+    var h = '';
+    h += '<div class="v394RuleDocSec" data-sec="cancel">';
+    h += ruleBoxHtml(shop);
+    var refund = [];
+    if (info.confirm) refund.push(info.confirm);
+    if (shop.cancelPolicy) refund.push(String(shop.cancelPolicy));
+    if (info.refund) refund.push(info.refund);
+    if (refund.length) {
+      h += '<div class="v394RuleDocTtl">' + esc(tr394('secRefund')) + '</div>';
+      for (var r = 0; r < refund.length; r++) h += '<div class="v394RuleDocLine">' + esc(refund[r]) + '</div>';
+    }
+    h += '</div>';
+
+    h += '<div class="v394RuleDocSec" data-sec="noshow">';
+    h += '<div class="v394RuleDocTtl">' + esc(tr394('secNoShow')) + '</div>';
+    if (shop.noShowNotice) h += '<div class="v394RuleDocLine">' + esc(shop.noShowNotice) + '</div>';
+    else h += '<div class="v394RuleDocLine">' + esc(tr394('noShowDefault')) + '</div>';
+    h += '<div class="v394RuleDocLine">' + esc(tr394('g5')) + '</div>';
+    h += '<div class="v394RuleDocLine">' + esc(tr394('g6')) + '</div>';
+    h += '</div>';
+
+    h += '<div class="v394RuleDocSec" data-sec="precheck">';
+    h += '<div class="v394RuleDocTtl">' + esc(tr394('secPrecheck')) + '</div>';
+    for (var p = 0; p < info.precheck.length; p++) if (info.precheck[p]) h += '<div class="v394RuleDocLine">' + esc(info.precheck[p]) + '</div>';
+    h += '<div class="v394RuleDocLine">' + esc(tr394('g1')) + '</div>';
+    h += '<div class="v394RuleDocLine">' + esc(tr394('g2')) + '</div>';
+    h += '<div class="v394RuleDocLine">' + esc(tr394('g3')) + '</div>';
+    h += '<div class="v394RuleDocLine">' + esc(tr394('g4')) + '</div>';
+    h += '</div>';
+
+    h += '<div class="v394RuleDocSec" data-sec="guide">';
+    h += '<div class="v394RuleDocTtl">' + esc(tr394('secGuide')) + '</div>';
+    if (shop.hours) h += '<div class="v394RuleDocLine">' + esc(shop.hours) + '</div>';
+    if (info.hours) h += '<div class="v394RuleDocLine">' + esc(info.hours) + '</div>';
+    if (info.meeting) h += '<div class="v394RuleDocLine">' + esc(info.meeting) + '</div>';
+    if (info.validity) h += '<div class="v394RuleDocLine">' + esc(info.validity) + '</div>';
+    h += '<div class="v394RuleDocLine">' + esc(tr394('g7')) + '</div>';
+    h += '<div class="v394RuleDocLine">' + esc(tr394('g8')) + '</div>';
+    h += '<div class="v394RuleDocLine">' + esc(tr394('g9')) + '</div>';
     h += '</div>';
     return h;
   }
@@ -517,28 +660,70 @@
     } catch (e0) { }
     return null;
   }
+  function ruleScrollEl() { var o = el('v394RuleModal'); if (!o || o.hidden) return null; return qs('.v381Sheet', o); }
+  function checkRuleBottom() {
+    try {
+      var sc = ruleScrollEl(); if (!sc) return false;
+      var go = el('v394RuleGo'); if (!go) return false;
+      if (!(sc.clientHeight > 0)) return false;
+      var atBottom = (sc.scrollTop + sc.clientHeight) >= (sc.scrollHeight - 24);
+      if (atBottom) {
+        if (go.disabled) { try { go.disabled = false; } catch (e0) { } }
+        try { go.setAttribute('aria-disabled', 'false'); } catch (e1) { }
+        try { var o = el('v394RuleModal'); if (o && o.getAttribute('data-v394-rule-bottom') !== '1') o.setAttribute('data-v394-rule-bottom', '1'); } catch (e2) { }
+        var hint = el('v394RuleStepHint');
+        if (hint) { var tx = tr394('footHint'); if (hint.textContent !== tx) hint.textContent = tx; try { hint.className = 'v394RuleFootHint done'; } catch (e3) { } }
+      }
+      return atBottom;
+    } catch (e) { return false; }
+  }
+  function onDocScroll(ev) {
+    try {
+      var o = el('v394RuleModal'); if (!o || o.hidden) return;
+      var tg = ev && ev.target;
+      if (tg && (tg === o || (o.contains && o.contains(tg)))) checkRuleBottom();
+    } catch (e0) { }
+  }
+  /* 115번 — 2단계 전용 '규정 확인' 창 (스크롤 맨 아래 최종 [예약하기]) */
   function openRuleModal(S) {
     var shop = S.shop || {};
-    var html = '<div class="v394ModalHead"><b>예약 전 규정 확인</b><button type="button" class="v381X" data-v394="ruleClose" aria-label="닫기">✕</button></div>';
+    var sel = selectedOptionOf(S);
+    var optTxt = '';
+    if (sel) optTxt = (sel.sec.name ? sel.sec.name + ' · ' : '') + (sel.it.name || '') + (Number(sel.it.durationMin) > 0 ? ' · ' + tr394('minN', { n: Number(sel.it.durationMin) }) : '');
+    var whenTxt = dateShort(S.date || '') + ' ' + (String(S.time) === 'ALL_DAY' ? tr394('allDayWord') : t398(S.time || ''));
+    var html = '<div class="v394ModalHead"><b>' + esc(tr394('ruleModalTitle')) + '</b><button type="button" class="v381X" data-v394="ruleClose" aria-label="' + esc(tr394('close')) + '">✕</button></div>';
+    html += '<div class="v394RuleLead" id="v394RuleLead">' + esc(tr394('ruleLead')) + '</div>';
     html += '<div class="v394ModalBody">';
     html += '<div class="v394ModalShop" id="v394RuleShop">' + esc(shop.name || '가게') + '</div>';
-    html += ruleBoxHtml(shop);
+    html += '<div class="v394RuleSum" id="v394RuleSum"><b>' + esc(tr394('sumLineLabel')) + '</b><span>' + esc(optTxt || tr394('pickOption')) + '</span><span>' + esc(whenTxt) + ' · ' + esc(tr394('partyN', { n: Number(S.party) || 1 })) + '</span></div>';
+    html += '<div class="v394RuleDoc" id="v394RuleDoc">' + ruleDocHtml(S) + '</div>';
     html += '</div>';
-    html += '<div class="v394ModalBtns"><button type="button" class="v381BtnSm" id="v394RuleBack" data-v394="ruleClose">돌아가기</button><button type="button" class="v381BtnPri" id="v394RuleGo" data-v394="ruleGo">규정 확인 · 예약하기</button></div>';
-    overlay('v394RuleModal', html);
+    html += '<div class="v394RuleFoot" id="v394RuleFoot">';
+    html += '<div class="v394RuleFootHint" id="v394RuleStepHint">' + esc(tr394('scrollHint')) + '</div>';
+    html += '<div class="v394ModalBtns"><button type="button" class="v381BtnSm" id="v394RuleBack" data-v394="ruleClose">' + esc(tr394('back')) + '</button><button type="button" class="v381BtnPri" id="v394RuleGo" data-v394="ruleGo" disabled aria-disabled="true">' + esc(tr394('book')) + '</button></div>';
+    html += '</div>';
+    var o = overlay('v394RuleModal', html);
+    try { var sc = o ? qs('.v381Sheet', o) : null; if (sc) sc.scrollTop = 0; } catch (eR0) { }
+    try { if (o) o.setAttribute('data-v394-rule-bottom', '0'); } catch (eR1) { }
+    try {
+      setTimeout(function () {
+        try { var sc2 = ruleScrollEl(); if (sc2) sc2.scrollTop = 0; checkRuleBottom(); } catch (eR2) { }
+      }, 40);
+    } catch (eR3) { }
     return true;
   }
   function summaryPriceHtml(S, sel) {
     var shop = S.shop || {};
     var pd = promoDiscountOf(shop);
-    if (!sel) return '가격 문의';
+    if (!sel) return tr394('priceAsk');
     var it = sel.it;
-    if (it.quoteOnly) return '상담 후 견적';
+    if (it.quoteOnly) return tr394('priceQuote');
     var sub = (Number(it.price) || 0) * (Number(S.party) || 1);
-    var txt = esc(money(sub, it.currency)) + ' (' + esc(money(it.price, it.currency)) + ' × ' + esc(String(S.party || 1)) + '명)';
+    var pn = esc(tr394('partyN', { n: S.party || 1 }));
+    var txt = esc(money(sub, it.currency)) + ' (' + esc(money(it.price, it.currency)) + ' × ' + pn + ')';
     if (pd.on && pd.pct > 0 && sub > 0) {
       var fin = Math.round(sub * (100 - pd.pct) / 100);
-      txt = '<s class="v394Orig">' + esc(money(sub, it.currency)) + '</s> <b class="v394Final">' + esc(money(fin, it.currency)) + '</b> <em class="v394PctChip">PREMIUM -' + pd.pct + '%</em> <small>(' + esc(money(it.price, it.currency)) + ' × ' + esc(String(S.party || 1)) + '명)</small>';
+      txt = '<s class="v394Orig">' + esc(money(sub, it.currency)) + '</s> <b class="v394Final">' + esc(money(fin, it.currency)) + '</b> <em class="v394PctChip">PREMIUM -' + pd.pct + '%</em> <small>(' + esc(money(it.price, it.currency)) + ' × ' + pn + ')</small>';
     }
     return txt;
   }
@@ -551,34 +736,35 @@
     var allDay398 = false; try { if (typeof window.v398AllDayOn === 'function') allDay398 = !!window.v398AllDayOn(shop, sel ? sel.sec : null); } catch (eAD394) { }
     var allDayClosed398 = false; try { if (allDay398 && typeof window.v398IsClosedDate === 'function') allDayClosed398 = !!window.v398IsClosedDate(shop, S.date); } catch (eAD394b) { }
     if (allDay398) S.time = allDayClosed398 ? '' : 'ALL_DAY';
-    var h = '<div class="v394ModalHead"><b>예약 확인</b><button type="button" class="v381X" data-v394="sumClose" aria-label="닫기">✕</button></div>';
+    var h = '<div class="v394ModalHead"><b>' + esc(tr394('sumTitle')) + '</b><button type="button" class="v381X" data-v394="sumClose" aria-label="' + esc(tr394('close')) + '">✕</button></div>';
     h += '<div class="v394ModalBody" id="v394SummaryBody">';
     h += '<div class="v394ModalShop">' + esc(shop.name || '') + '</div>';
-    if (sel) h += '<div class="v394SumOpt">' + esc(sel.sec.name || '') + ' · <b>' + esc(sel.it.name || '') + '</b>' + (Number(sel.it.durationMin) > 0 ? ' · ' + Number(sel.it.durationMin) + '분' : '') + '</div>';
-    else h += '<div class="v394SumOpt">옵션을 골라 주세요</div>';
-    h += '<div class="v394SumLine"><span>날짜</span><b>' + esc(dateTxt) + '</b></div>';
-    h += '<div class="v394SumLine"><span>시간</span><b>' + (S.time ? esc(t398(S.time)) : '시간을 골라 주세요') + '</b></div>';
+    if (sel) h += '<div class="v394SumOpt">' + esc(sel.sec.name || '') + ' · <b>' + esc(sel.it.name || '') + '</b>' + (Number(sel.it.durationMin) > 0 ? ' · ' + esc(tr394('minN', { n: Number(sel.it.durationMin) })) : '') + '</div>';
+    else h += '<div class="v394SumOpt">' + esc(tr394('pickOption')) + '</div>';
+    h += '<div class="v394SumLine"><span>' + esc(tr394('date')) + '</span><b>' + esc(dateTxt) + '</b></div>';
+    h += '<div class="v394SumLine"><span>' + esc(tr394('time')) + '</span><b>' + (S.time ? esc(String(S.time) === 'ALL_DAY' ? tr394('allDayWord') : t398(S.time)) : esc(tr394('pickTime'))) + '</b></div>';
     if (allDay398) {
       h += allDayClosed398
-        ? '<div class="v398ClosedNote" id="v394AllDayClosed">이 날은 휴무예요 · 다른 날짜를 골라 주세요</div>'
-        : '<div class="v398AllDayNote" id="v394AllDayNote">하루 종일 예약 가능 · 시간/인원 제한 없음</div>';
+        ? '<div class="v398ClosedNote" id="v394AllDayClosed">' + esc(tr394('allDayClosed')) + '</div>'
+        : '<div class="v398AllDayNote" id="v394AllDayNote">' + esc(tr394('allDayNote')) + '</div>';
     } else {
     h += '<div class="v394SumSlots" id="v394SumSlots">';
-    if (!daySlots.length) h += '<div class="v394SumNoSlot">이 날은 예약 가능한 시간이 없어요 · 다른 날짜를 골라 주세요</div>';
+    if (!daySlots.length) h += '<div class="v394SumNoSlot">' + esc(tr394('noSlot')) + '</div>';
     for (var i = 0; i < daySlots.length; i++) {
       var sl = daySlots[i] || {};
       var full = !!sl.full, closed = sl.open === false, rem = Number(sl.remaining) || 0;
       var can = !closed && !full && rem >= (S.party || 1);
-      h += '<button type="button" class="v394SumSlot' + (S.time === sl.time ? ' on' : '') + (full ? ' full' : '') + '" data-v394="sumTime" data-time="' + esc(sl.time) + '"' + (can ? '' : ' disabled') + '>' + esc(sl.time) + '<small>' + (full ? '예약 마감(Full)' : (closed ? '마감' : (rem <= 0 ? '만석' : '잔여 ' + rem))) + '</small></button>';
+      var subTxt = full ? tr394('slotFull') : (closed ? tr394('slotClosed') : (rem <= 0 ? tr394('slotSold') : tr394('slotLeft', { n: rem })));
+      h += '<button type="button" class="v394SumSlot' + (S.time === sl.time ? ' on' : '') + (full ? ' full' : '') + '" data-v394="sumTime" data-time="' + esc(sl.time) + '"' + (can ? '' : ' disabled') + '>' + esc(sl.time) + '<small>' + esc(subTxt) + '</small></button>';
     }
     h += '</div>';
     }
-    h += '<div class="v394SumParty"><span>인원</span><button type="button" class="v394StepBtn" data-v394="sumParty" data-d="-1" aria-label="인원 줄이기">-</button><b id="v394SumPartyN">' + esc(String(S.party || 1)) + '명</b><button type="button" class="v394StepBtn" data-v394="sumParty" data-d="1" aria-label="인원 늘리기">+</button></div>';
-    h += '<label class="v381Fld v394SumMemo"><span>요청 메모 (선택 · 200자)</span><input type="text" id="v394SumMemo" maxlength="200" value="' + esc(S.note || '') + '" placeholder="예: 아이 동반 · 조용한 자리"></label>';
-    h += '<div class="v394SumPrice"><span>최종 금액</span><b>' + summaryPriceHtml(S, sel) + '</b><em>현장 결제 · 지금 결제 없음</em></div>';
+    h += '<div class="v394SumParty"><span>' + esc(tr394('party')) + '</span><button type="button" class="v394StepBtn" data-v394="sumParty" data-d="-1" aria-label="' + esc(tr394('partyMinus')) + '">-</button><b id="v394SumPartyN">' + esc(tr394('partyN', { n: S.party || 1 })) + '</b><button type="button" class="v394StepBtn" data-v394="sumParty" data-d="1" aria-label="' + esc(tr394('partyPlus')) + '">+</button></div>';
+    h += '<label class="v381Fld v394SumMemo"><span>' + esc(tr394('memoLabel')) + '</span><input type="text" id="v394SumMemo" maxlength="200" value="' + esc(S.note || '') + '" placeholder="' + esc(tr394('memoPh')) + '"></label>';
+    h += '<div class="v394SumPrice"><span>' + esc(tr394('finalPrice')) + '</span><b>' + summaryPriceHtml(S, sel) + '</b><em>' + esc(tr394('payNote')) + '</em></div>';
     h += ruleBoxHtml(shop);
     h += '</div>';
-    h += '<div class="v394ModalBtns"><button type="button" class="v381BtnSm" id="v394SumBack" data-v394="sumClose">돌아가기</button><button type="button" class="v381BtnPri" id="v394SumGo" data-v394="sumGo"' + (S.time ? '' : ' disabled') + '>규정 확인 · 예약하기</button></div>';
+    h += '<div class="v394ModalBtns"><button type="button" class="v381BtnSm" id="v394SumBack" data-v394="sumClose">' + esc(tr394('back')) + '</button><button type="button" class="v381BtnPri" id="v394SumGo" data-v394="sumGo"' + (S.time ? '' : ' disabled') + '>' + esc(tr394('book')) + '</button></div>';
     overlay('v394SummaryModal', h);
     return true;
   }
@@ -591,7 +777,7 @@
     var allDayS = false; try { if (typeof window.v398AllDayOn === 'function') allDayS = !!window.v398AllDayOn(S.shop || {}, sel ? sel.sec : null); } catch (eADS394) { }
     if (allDayS) {
       var closedS = false; try { closedS = !!(window.v398IsClosedDate && window.v398IsClosedDate(S.shop || {}, S.date)); } catch (eCS394) { }
-      if (closedS) { S.time = ''; toast('이 날은 휴무예요 · 다른 날짜를 골라 주세요'); return true; }
+      if (closedS) { S.time = ''; toast(tr394('allDayClosed')); return true; }
       S.time = 'ALL_DAY'; openSummaryModal(S); return true;
     }
     if (!S.time) {
@@ -679,6 +865,8 @@
     }
     if (act === 'ruleClose') { closeOverlay('v394RuleModal'); return; }
     if (act === 'ruleGo') {
+      /* 115번: 스크롤을 끝까지 내려 켜진 최종 [예약하기] 만 동작 */
+      if (node && (node.disabled || node.getAttribute('aria-disabled') === 'true')) return;
       closeOverlay('v394RuleModal');
       S.v394Bypass = true;
       try { var j = JB(); if (j && j.book && j.book.submit) j.book.submit(S); } catch (eRG) { }
@@ -706,14 +894,11 @@
       return;
     }
     if (act === 'sumGo') {
+      /* 115번: 1단계 [예약하기] → 바로 전송하지 않고 2단계 '규정 확인' 창을 연다 */
       var memoEl2 = el('v394SumMemo'); if (memoEl2) S.note = String(memoEl2.value || '').slice(0, 200);
-      if (!S.time) { var mn = el('v394SumPartyN'); toast('시간을 골라 주세요'); return; }
-      var memoStore = S.note || '';
+      if (!S.time) { toast(tr394('pickTime')); return; }
       closeOverlay('v394SummaryModal');
-      S.note = memoStore;
-      S.v394Bypass = true;
-      try { var j2 = JB(); if (j2 && j2.book && j2.book.submit) j2.book.submit(S); } catch (eSG) { }
-      try { setTimeout(function () { S.v394Bypass = false; }, 50); } catch (eSG2) { }
+      openRuleModal(S);
       return;
     }
   }
@@ -918,7 +1103,27 @@
         '.v394RuleWarn{font-size:12px;font-weight:700;color:#6B7280;line-height:1.5;word-break:keep-all}' +
         'html[data-theme="dark"] .v394RuleWarn{color:#9AA4B5}' +
         '.v394ModalBtns{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:8px;margin-top:6px}' +
-        '.v394ModalBtns .v381BtnSm,.v394ModalBtns .v381BtnPri{width:100%;min-width:0;margin:0;min-height:48px;padding:0 6px;font-size:14.5px!important;line-height:1.3;white-space:nowrap}' +
+        '.v394ModalBtns .v381BtnSm,.v394ModalBtns .v381BtnPri{width:100%;min-width:0;margin:0;min-height:48px;padding:3px 6px;font-size:14.5px!important;line-height:1.2;white-space:normal;word-break:keep-all;height:auto}' +
+        '.v394ModalBtns .v381BtnPri:disabled,.v394ModalBtns .v381BtnPri[aria-disabled="true"]{opacity:.45;cursor:default;filter:grayscale(.35)}' +
+        /* v409 115번 — 2단계 규정 확인 창 (스크롤 문서 + 맨 아래 최종 [예약하기]) */
+        '.v394RuleLead{padding:9px 11px;border-radius:12px;border:1.5px solid #FCD34D;background:#FFFBEB;color:#7C4A03;font-size:13px;font-weight:900;line-height:1.5;word-break:keep-all}' +
+        'html[data-theme="dark"] .v394RuleLead{background:#33280a;border-color:#B8860B;color:#fde68a}' +
+        '.v394RuleSum{display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:12px;background:#F1F3F5;font-size:13px;font-weight:800;line-height:1.5;color:#374151}' +
+        'html[data-theme="dark"] .v394RuleSum{background:#232833;color:#D7DEE8}' +
+        '.v394RuleSum>b{font-size:12px;font-weight:900;color:#6B7280}' +
+        'html[data-theme="dark"] .v394RuleSum>b{color:#9AA4B5}' +
+        '.v394RuleDoc{display:flex;flex-direction:column;gap:12px;padding-bottom:4px}' +
+        '.v394RuleDocSec{display:flex;flex-direction:column;gap:7px}' +
+        '.v394RuleDocTtl{font-size:14px;font-weight:900;color:#B45309;line-height:1.4;padding-top:2px}' +
+        'html[data-theme="dark"] .v394RuleDocTtl{color:#fde68a}' +
+        '.v394RuleDocLine{position:relative;padding-left:13px;font-size:13px;font-weight:700;color:#374151;line-height:1.6;word-break:keep-all}' +
+        '.v394RuleDocLine:before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:#F59E0B}' +
+        'html[data-theme="dark"] .v394RuleDocLine{color:#D7DEE8}' +
+        '.v394RuleFoot{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(128,128,128,.35)}' +
+        '.v394RuleFootHint{font-size:12px;font-weight:800;color:#B45309;line-height:1.45;text-align:center;word-break:keep-all}' +
+        '.v394RuleFootHint.done{color:#15803D}' +
+        'html[data-theme="dark"] .v394RuleFootHint{color:#fde68a}' +
+        'html[data-theme="dark"] .v394RuleFootHint.done{color:#86efac}' +
         '.v394SumOpt{font-size:14px;font-weight:800;color:#374151;line-height:1.5;word-break:keep-all}' +
         'html[data-theme="dark"] .v394SumOpt{color:#D7DEE8}' +
         '.v394SumLine{display:flex;align-items:baseline;gap:8px;font-size:13.5px;line-height:1.5}' +
@@ -1022,13 +1227,15 @@
     try { injectCss(); } catch (e0) { }
     try { setTimeout(injectCss, 300); } catch (e1) { }
     try { document.addEventListener('click', onDocClick, true); } catch (e2) { }
+    try { document.addEventListener('scroll', onDocScroll, true); } catch (e3) { }
   }
 
   try {
     if (typeof window !== 'undefined') window.jb394 = {
       version: VERSION, injectCss: injectCss, mineHtml: mineHtml, detailHtml: detailHtml,
       act: function () { return false; }, beforeSubmit: beforeSubmit, startFromDetail: startFromDetail,
-      openSummary: openSummaryModal, openRuleModal: openRuleModal,
+      openSummary: openSummaryModal, openRuleModal: openRuleModal, checkRuleBottom: checkRuleBottom,
+      T394: T394, tr: tr394, uiLang: uiLang394,
       tzLabel: tzLabel, tzOfBooking: tzOfBooking, wallToMs: wallToMs, msText: msText, msHM: msHM,
       ruleBoxHtml: ruleBoxHtml, userTz: userTz, deadlineHtml: deadlineHtml
     };

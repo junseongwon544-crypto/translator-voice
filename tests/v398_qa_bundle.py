@@ -62,17 +62,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V397 = rd(os.path.join(ROOT, 'modules/v397-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 397 · versionName "1.0.200"',
-      re.search(r'versionCode\s*=\s*408\b', gradle) is not None and 'versionName = "1.0.208"' in gradle)
+      re.search(r'versionCode\s*=\s*409\b', gradle) is not None and 'versionName = "1.0.209"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.200 — 푸터 2곳 · V265_VERSION 197/397 · ver 폴백 197 · 1.0.196 0회 · manifest 링크 +43 B (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.208') == 2 and "var V265_VERSION = '1.0.' + '208', V265_VERSION_CODE = 408;" in html
-      and "if(!ver) ver = '1.0.' + '208';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.209') == 2 and "var V265_VERSION = '1.0.' + '209', V265_VERSION_CODE = 409;" in html
+      and "if(!ver) ver = '1.0.' + '209';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.200 (7) · v349 1.0.200 (7) · v342 1.0.200/397',
-      v160.count('June bee Version 1.0.208') == 7 and v349.count('June bee Version 1.0.208') == 7
-      and "var VERSION = '1.0.208', VERSION_CODE = 408;" in v342)
+      v160.count('June bee Version 1.0.209') == 7 and v349.count('June bee Version 1.0.209') == 7
+      and "var VERSION = '1.0.209', VERSION_CODE = 409;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -92,8 +92,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v397-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v408 업데이트'), ('en', 'June bee v408 Update'), ('ja', 'June bee v408 アップデート'),
-        ('zh', 'June bee v408 更新'), ('th', 'June bee v408 อัปเดต'), ('vi', 'June bee v408 cập nhật'), ('es', 'June bee v408 actualización')]
+ttls = [('ko', 'June bee v409 업데이트'), ('en', 'June bee v409 Update'), ('ja', 'June bee v409 アップデート'),
+        ('zh', 'June bee v409 更新'), ('th', 'June bee v409 อัปเดต'), ('vi', 'June bee v409 cập nhật'), ('es', 'June bee v409 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -103,7 +103,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v407'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v408'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (v400 키워드 — v406 부터 최신 카드가 여러 장이라 notices 전체에서 확인)',
@@ -748,6 +748,7 @@ with sync_playwright() as p:
     pg2.evaluate("() => { window.__MOCK.reqs = []; document.getElementById('v394SumGo').click(); }"); pg2.wait_for_timeout(500)
     rm0 = json.loads(pg2.evaluate("() => JSON.stringify({ rule: !!document.getElementById('v394RuleModal') && !document.getElementById('v394RuleModal').hidden, go: !!document.getElementById('v394RuleGo') })"))
     if rm0.get('rule'):
+        pg2.evaluate("() => { const sc=document.querySelector('#v394RuleModal .v381Sheet'); if (sc) { sc.scrollTop = sc.scrollHeight; sc.dispatchEvent(new Event('scroll')); } }"); pg2.wait_for_timeout(400)   # v409: 규정 스크롤 끝 → 최종 [예약하기] 활성
         pg2.evaluate("() => { document.getElementById('v394RuleGo').click(); }")
     pg2.wait_for_timeout(1800)
     po1 = json.loads(pg2.evaluate(r"""() => { const r = (window.__MOCK.reqs || []).filter(x => x.m === 'POST' && x.p === '/bookings').pop(); const b = r ? r.body : {}; const R = jb381.book.state(); const bk = (R.mine || []).find(x => x.time === 'ALL_DAY') || null; return JSON.stringify({ rule: true, sent: !!r, time: b.time, end: b.endTime, party: b.partySize, date: b.date, item: b.itemId, unit: b.unitPrice, total: b.totalPrice, bk: bk ? { time: bk.time, party: bk.partySize, status: bk.status } : null, msg: R.msg || '' }); }"""))
