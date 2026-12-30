@@ -47,16 +47,16 @@ GRADLE_TXT = open(os.path.join(ROOT, 'android/app/build.gradle.kts'), encoding='
 print('\n[⓪ 버전 1.0.191 / 391 · 미러 · esprima · 공지 · links.html · 정적]')
 # ============================================================
 check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" · useLegacyPackaging = false (v397 기준 갱신)',
-      re.search(r'versionCode\s*=\s*401\b', GRADLE_TXT) is not None and 'versionName = "1.0.201"' in GRADLE_TXT
+      re.search(r'versionCode\s*=\s*402\b', GRADLE_TXT) is not None and 'versionName = "1.0.202"' in GRADLE_TXT
       and 'useLegacyPackaging = false' in GRADLE_TXT)
 idx_bytes = os.path.getsize(INDEX)
 check('⓪-2 index.html 버전 — 1.0.195 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.192 0 · 용량 ≤ 4,300,000 B (%d B) · v391 인라인 코드 없음' % idx_bytes,
-      html.count('June bee Version 1.0.201') == 2 and "var V265_VERSION = '1.0.' + '201', V265_VERSION_CODE = 401;" in html
-      and "if(!ver) ver = '1.0.' + '201';" in html and '1.0.192' not in html and idx_bytes <= 4300000
+      html.count('June bee Version 1.0.202') == 2 and "var V265_VERSION = '1.0.' + '202', V265_VERSION_CODE = 402;" in html
+      and "if(!ver) ver = '1.0.' + '202';" in html and '1.0.192' not in html and idx_bytes <= 4300000
       and 'v391HeroTrack' not in html and 'v391KenIn' not in html)
 check('⓪-3 v160 appVersion 1.0.195 (7개) · v349 verFallback 1.0.195 (7개) · v342 오류보고 1.0.195/395 (v397 기준 갱신)',
-      V160.count('June bee Version 1.0.201') == 7 and V349.count('June bee Version 1.0.201') == 7
-      and "var VERSION = '1.0.201', VERSION_CODE = 401;" in V342)
+      V160.count('June bee Version 1.0.202') == 7 and V349.count('June bee Version 1.0.202') == 7
+      and "var VERSION = '1.0.202', VERSION_CODE = 402;" in V342)
 mism = []
 for f in ['index.html'] + ['modules/' + x for x in sorted(os.listdir(ASSETS + '/modules')) if x.endswith('.js')]:
     rp = os.path.join(ROOT, f); ap = os.path.join(ASSETS, f)
@@ -75,8 +75,8 @@ except Exception as e:
 
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", NOTICES, re.S)
 ok7 = True; det7 = []
-ttls = [('ko', 'June bee v401 업데이트'), ('en', 'June bee v401 Update'), ('ja', 'June bee v401 アップデート'),
-        ('zh', 'June bee v401 更新'), ('th', 'June bee v401 อัปเดต'), ('vi', 'June bee v401 cập nhật'), ('es', 'June bee v401 actualización')]
+ttls = [('ko', 'June bee v402 업데이트'), ('en', 'June bee v402 Update'), ('ja', 'June bee v402 アップデート'),
+        ('zh', 'June bee v402 更新'), ('th', 'June bee v402 อัปเดต'), ('vi', 'June bee v402 cập nhật'), ('es', 'June bee v402 actualización')]
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
     if not mm or not mm.group(1).startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'):
@@ -86,7 +86,7 @@ for lg, ttl in ttls:
     if EMOJI.search(head): ok7 = False; det7.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok7 = False; det7.append(lg + ':hangul')
     if lg != 'ko' and HANGUL.search(body_first): ok7 = False; det7.append(lg + ':body-hangul')
-    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v400'):
+    if not mm.group(1).split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v401'):
         ok7 = False; det7.append(lg + ':2nd')
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0(제목·본문) · 바로 아래 v399 카드 (v397 기준 갱신)', ok7, det7)
 mko = re.search(r"(?<![\w])ko:'((?:[^'\\]|\\.)*)'", mb.group(1), re.S) if mb else None
