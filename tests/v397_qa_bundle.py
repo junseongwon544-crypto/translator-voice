@@ -62,17 +62,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V397 = rd(os.path.join(ROOT, 'modules/v397-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 397 · versionName "1.0.200"',
-      re.search(r'versionCode\s*=\s*404\b', gradle) is not None and 'versionName = "1.0.204"' in gradle)
+      re.search(r'versionCode\s*=\s*405\b', gradle) is not None and 'versionName = "1.0.205"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.200 — 푸터 2곳 · V265_VERSION 197/397 · ver 폴백 197 · 1.0.196 0회 · manifest 링크 +43 B (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.204') == 2 and "var V265_VERSION = '1.0.' + '204', V265_VERSION_CODE = 404;" in html
-      and "if(!ver) ver = '1.0.' + '204';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.205') == 2 and "var V265_VERSION = '1.0.' + '205', V265_VERSION_CODE = 405;" in html
+      and "if(!ver) ver = '1.0.' + '205';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.200 (7) · v349 1.0.200 (7) · v342 1.0.200/397',
-      v160.count('June bee Version 1.0.204') == 7 and v349.count('June bee Version 1.0.204') == 7
-      and "var VERSION = '1.0.204', VERSION_CODE = 404;" in v342)
+      v160.count('June bee Version 1.0.205') == 7 and v349.count('June bee Version 1.0.205') == 7
+      and "var VERSION = '1.0.205', VERSION_CODE = 405;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -92,8 +92,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v397-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v404 업데이트'), ('en', 'June bee v404 Update'), ('ja', 'June bee v404 アップデート'),
-        ('zh', 'June bee v404 更新'), ('th', 'June bee v404 อัปเดต'), ('vi', 'June bee v404 cập nhật'), ('es', 'June bee v404 actualización')]
+ttls = [('ko', 'June bee v405 업데이트'), ('en', 'June bee v405 Update'), ('ja', 'June bee v405 アップデート'),
+        ('zh', 'June bee v405 更新'), ('th', 'June bee v405 อัปเดต'), ('vi', 'June bee v405 cập nhật'), ('es', 'June bee v405 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -103,7 +103,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v403'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v404'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (v400 키워드)',

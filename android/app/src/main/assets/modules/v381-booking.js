@@ -1226,9 +1226,9 @@
     for (var i = 0; i < a.length; i++) { try { a[i](ok); } catch (e) { } }
   }
   function sectorBarHtml(active) {
-    /* v388 61번: [일반 모드 | 오너 모드] 탭바는 좌우 스와이프로 넘기지 않는다 — data-no-swipe=1 차단 */
+    /* v388 61번: [미리 보기 | 오너 모드] 탭바는 좌우 스와이프로 넘기지 않는다 — data-no-swipe=1 차단 (v405: [일반 모드] → [미리 보기]) */
     return '<div class="v385SectorBar" id="v385SectorBar" role="tablist" aria-label="모드 전환" data-no-swipe="1">' +
-      '<button type="button" class="v385SectorBtn' + (active === 'owner' ? '' : ' on') + '" id="v385SectorUser" data-v385-sector="user" role="tab" aria-selected="' + (active === 'owner' ? 'false' : 'true') + '">일반 모드</button>' +
+      '<button type="button" class="v385SectorBtn' + (active === 'owner' ? '' : ' on') + '" id="v385SectorUser" data-v385-sector="user" role="tab" aria-selected="' + (active === 'owner' ? 'false' : 'true') + '">미리 보기</button>' +
       '<button type="button" class="v385SectorBtn' + (active === 'owner' ? ' on' : '') + '" id="v385SectorOwner" data-v385-sector="owner" role="tab" aria-selected="' + (active === 'owner' ? 'true' : 'false') + '">오너 모드</button>' +
       '</div>';
   }
@@ -5411,7 +5411,12 @@
       try { ev.preventDefault(); ev.stopPropagation(); } catch (eSec0) { }
       var which = String(secBtn.getAttribute('data-v385-sector') || '');
       if (which === 'owner') openOwner();
-      else closeOwnerToUser();
+      else {
+        /* v405: [미리 보기] — 닫힘 대신 유저용 HoneyWay 미리 보기 화면(내 가게 미리 보기)으로 전환 */
+        var omSec = el('v381OwnerModal');
+        if (omSec && !omSec.hidden) { try { syncOwnerDom(); } catch (eSec1) { } ownerEnterPreview(); }
+        else closeOwnerToUser();
+      }
       return;
     }
     var row = null; try { row = tg.closest('[data-v381-row="reserveMsg"]'); } catch (e0) { }

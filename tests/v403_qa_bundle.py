@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v403 (1.0.204 / 403) QA — 가로 3분할 픽스 · 113번 글씨체 드롭다운 · apple-touch-icon · 오너 모드 최대화 720 정렬 · [일반 모드] P0
-  ⓪ 정적 — 버전 1.0.204/403 · 미러 SHA-256 · esprima ES5 · v403 공지 7개 국어 · links/privacy diff 0
+June bee v403 (1.0.205 / 403) QA — 가로 3분할 픽스 · 113번 글씨체 드롭다운 · apple-touch-icon · 오너 모드 최대화 720 정렬 · [일반 모드] P0
+  ⓪ 정적 — 버전 1.0.205/403 · 미러 SHA-256 · esprima ES5 · v403 공지 7개 국어 · links/privacy diff 0
               · apple-touch-icon 링크(icons/ 중복 폴더 없음) · v403 3분할 표식 · 113번 글씨체 34종 드롭다운 표식
   ① 1280×800 오너 — 가로 3분할 픽스가 기본: 예약 현황(33.3%) | HoneyWay(33.3%) | BeeChat(33.4%)
               여백 0 · 1px 구분선 · 모서리 0 · 작업 표시줄 위 전체 높이 · 0px 겹침 · 각 열 독립 스크롤 · [3분할] 버튼 활성
@@ -58,7 +58,7 @@ MOCK_JS = _NS['MOCK_JS']; SEED_FN = _NS['SEED_FN']; BRIDGE = _NS['BRIDGE']; INIT
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.204/403 · 미러 SHA-256 · esprima ES5 · v403 공지 · apple-touch-icon · 3분할 표식 · 113번]')
+print('\n[⓪ 정적 — 버전 1.0.205/403 · 미러 SHA-256 · esprima ES5 · v403 공지 · apple-touch-icon · 3분할 표식 · 113번]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -88,25 +88,25 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v402-tablet-desktop.js · v398-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 403 · versionName "1.0.204"',
-      re.search(r'versionCode\s*=\s*404\b', gradle) is not None and 'versionName = "1.0.204"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 403 · versionName "1.0.205"',
+      re.search(r'versionCode\s*=\s*405\b', gradle) is not None and 'versionName = "1.0.205"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-4 index.html 1.0.204 — 푸터 2곳 · V265_VERSION 203/403 · ver 폴백 203 · 1.0.202 0회 · apple-touch-icon +47 B (이전 %d B → %d B · +50 B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.204') == 2 and "var V265_VERSION = '1.0.' + '204', V265_VERSION_CODE = 404;" in html
-      and "if(!ver) ver = '1.0.' + '204';" in html and '1.0.202' not in html
+check('⓪-4 index.html 1.0.205 — 푸터 2곳 · V265_VERSION 203/403 · ver 폴백 203 · 1.0.202 0회 · apple-touch-icon +47 B (이전 %d B → %d B · +50 B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
+      html.count('June bee Version 1.0.205') == 2 and "var V265_VERSION = '1.0.' + '205', V265_VERSION_CODE = 405;" in html
+      and "if(!ver) ver = '1.0.' + '205';" in html and '1.0.202' not in html
       and idx_bytes == prev_idx_bytes + 50 and idx_bytes <= 4300000)
-check('⓪-5 v160 1.0.204 (7) · v349 1.0.204 (7) · v342 1.0.204/403 · v397 fallback 1.0.204',
-      v160.count('June bee Version 1.0.204') == 7 and v349.count('June bee Version 1.0.204') == 7
-      and "var VERSION = '1.0.204', VERSION_CODE = 404;" in v342 and "return '1.0.204';" in v397)
+check('⓪-5 v160 1.0.205 (7) · v349 1.0.205 (7) · v342 1.0.205/403 · v397 fallback 1.0.205',
+      v160.count('June bee Version 1.0.205') == 7 and v349.count('June bee Version 1.0.205') == 7
+      and "var VERSION = '1.0.205', VERSION_CODE = 405;" in v342 and "return '1.0.205';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v404 업데이트'), ('en', 'June bee v404 Update'), ('ja', 'June bee v404 アップデート'),
-        ('zh', 'June bee v404 更新'), ('th', 'June bee v404 อัปเดต'), ('vi', 'June bee v404 cập nhật'), ('es', 'June bee v404 actualización')]
+ttls = [('ko', 'June bee v405 업데이트'), ('en', 'June bee v405 Update'), ('ja', 'June bee v405 アップデート'),
+        ('zh', 'June bee v405 更新'), ('th', 'June bee v405 อัปเดต'), ('vi', 'June bee v405 cập nhật'), ('es', 'June bee v405 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -115,7 +115,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v403'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v404'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v403 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v402 카드', ok_n, det_n[:5])
 check('⓪-7 v403 공지 핵심 항목 (한국어) — 3분할 · 예약 현황 · HoneyWay · BeeChat · 작업 표시줄 · 글씨체 · 오너 모드',
@@ -190,7 +190,7 @@ def shot(pg, name):
     except Exception: pass
     pg.screenshot(path=os.path.join(SHOTS, name))
 
-SPLIT_JS = "() => JSON.stringify({ split: jb402TabletDesktop.isSplit(), cls: document.documentElement.classList.contains('v403Split'), opt: sessionStorage.getItem('jb403_split_optout_v1'), btnHidden: document.getElementById('v402DockSplit').hidden, btnOn: document.getElementById('v402DockSplit').classList.contains('on'), om: !document.getElementById('v381OwnerModal').hidden, ch3: (function(){ var a=document.getElementById('ch3App'); return a ? !a.hidden : null; })(), hw: jb400OwnerPip.state().hw.state, v389: jb389OwnerWin.state().win })"
+SPLIT_JS = "() => JSON.stringify({ split: jb402TabletDesktop.isSplit(), cls: document.documentElement.classList.contains('v403Split'), opt: sessionStorage.getItem('jb403_split_optout_v1'), btnHidden: document.getElementById('v402DockSplit').hidden, btnOn: document.getElementById('v402DockSplit').classList.contains('on'), om: !document.getElementById('v381OwnerModal').hidden, ch3: (function(){ var a=document.getElementById('ch3App'); return a ? !a.hidden : null; })(), hw: jb400OwnerPip.state().hw.state, v389: jb389OwnerWin.state().win, preset: jb402TabletDesktop.preset(), btn2On: document.getElementById('v402DockSplit2').classList.contains('on'), chat: jb400OwnerPip.state().chat.state })"
 def split_state(pg):
     return J(pg, SPLIT_JS)
 
@@ -241,11 +241,11 @@ with sync_playwright() as p:
     pg2, errs2, cerrs2 = boot(c2, owner=True)
     sB0 = split_state(pg2)
     dk2 = rect(pg2, '#v402Dock')
-    v0 = rect(pg2, '#v389Win'); h0 = rect(pg2, '#v400HwWin')
-    check('②-1 768×1024 세로 태블릿 오너(v404) — 2분할 스택 기본 · [3분할] 버튼 보이고 비활성 · 작업 표시줄 표시 · 예약 현황 위 768×485 · HoneyWay 아래 768×485 · BeeChat 닫힘',
+    v0 = rect(pg2, '#v389Win'); c0 = rect(pg2, '#v400ChatWin'); h0 = rect(pg2, '#v400HwWin')
+    check('②-1 768×1024 세로 태블릿 오너(v405) — 2분할 스택 기본 · [3분할] 버튼 보이고 비활성 · 작업 표시줄 표시 · 예약 현황 위 768×485 · 예약 대화(#v400ChatWin) 아래 768×485 · HoneyWay 창 숨김(최소화) · BeeChat 닫힘',
           sB0['split'] is True and sB0['cls'] is True and sB0['btnHidden'] is False and sB0['btnOn'] is False and dk2 is not None
-          and v0 is not None and h0 is not None and v0['x'] == 0 and v0['w'] == 768 and abs(v0['h'] - 485) <= 1 and v0['y'] == 0
-          and h0['x'] == 0 and h0['w'] == 768 and abs(h0['h'] - 485) <= 1 and h0['y'] == v0['b'] and sB0['ch3'] is False, (sB0, v0, h0, dk2))
+          and v0 is not None and c0 is not None and h0 is None and v0['x'] == 0 and v0['w'] == 768 and abs(v0['h'] - 485) <= 1 and v0['y'] == 0
+          and c0['x'] == 0 and c0['w'] == 768 and abs(c0['h'] - 485) <= 1 and c0['y'] == v0['b'] and c0['b'] == dk2['y'] and sB0['ch3'] is False, (sB0, v0, c0, h0, dk2))
     pg2.set_viewport_size({'width': 1024, 'height': 640}); pg2.wait_for_timeout(900)
     sB1 = split_state(pg2)
     v1 = rect(pg2, '#v389Win'); h1 = rect(pg2, '#v400HwWin'); x1 = rect(pg2, '#ch3App'); dk1 = rect(pg2, '#v402Dock')
@@ -263,9 +263,9 @@ with sync_playwright() as p:
     shot(pg2, 'v403_split_1024x640.png')
     pg2.set_viewport_size({'width': 768, 'height': 1024}); pg2.wait_for_timeout(900)
     sB2 = split_state(pg2)
-    v2 = rect(pg2, '#v389Win'); h2 = rect(pg2, '#v400HwWin'); x2 = rect(pg2, '#ch3App')
-    check('②-4 세로로 되돌리면 3분할이 위·가운데·아래 3단 스택으로 (각 768×~323) · BeeChat 유지',
-          sB2['split'] is True and sB2['ch3'] is True and x2 is not None and v2['y'] == 0 and h2['y'] == v2['b'] and x2['y'] == h2['b'] and abs(v2['h'] - 323) <= 1, (sB2, v2, h2, x2))
+    v2 = rect(pg2, '#v389Win'); h2 = rect(pg2, '#v400ChatWin'); x2 = rect(pg2, '#ch3App')
+    check('②-4 세로로 되돌리면 3분할이 위·가운데·아래 3단 스택으로 (예약 현황 | 예약 대화 | BeeChat · 각 768×~323) · BeeChat 유지',
+          sB2['split'] is True and sB2['ch3'] is True and x2 is not None and v2 is not None and h2 is not None and v2['y'] == 0 and h2['y'] == v2['b'] and x2['y'] == h2['b'] and abs(v2['h'] - 323) <= 1, (sB2, v2, h2, x2))
     pg2.set_viewport_size({'width': 1024, 'height': 640}); pg2.wait_for_timeout(900)
     sB3 = split_state(pg2)
     check('②-5 다시 가로 1024×640 → 3분할 가로 3열 그대로', sB3['split'] is True and sB3['ch3'] is True, sB3)
@@ -314,7 +314,7 @@ with sync_playwright() as p:
     check('④-5 BeeChat 열 머리글에도 [—] [□] 버튼 — data-v403-ch3 min/max', len(chb) == 2 and chb[0]['k'] == 'min' and chb[0]['t'] == '—' and chb[1]['k'] == 'max' and chb[1]['t'] == '□', chb)
     pg.click('[data-v403-ch3="min"]'); pg.wait_for_timeout(600)
     s7 = split_state(pg)
-    check('④-6 BeeChat [—] → BeeChat 닫히고 3분할 종료 (자유 창 모드 · 작업 표시줄 [3분할] 비활성)', s7['split'] is False and s7['ch3'] is False and s7['btnOn'] is False, s7)
+    check('④-6 BeeChat [—] → BeeChat 닫히고 2분할로 자연 전환 (분할 유지 · preset 2 · [2분할] 활성 · [3분할] 비활성 · 작업 표시줄 [BeeChat] 비활성)', s7['split'] is True and s7['ch3'] is False and s7['btnOn'] is False and s7['btn2On'] is True and s7['preset'] == '2' and rect(pg, '#ch3App') is None, s7)
     pg.click('#v402DockSplit'); pg.wait_for_timeout(800)
     pg.click('[data-v403-ch3="max"]'); pg.wait_for_timeout(600)
     s8 = split_state(pg); x8 = rect(pg, '#ch3App')
@@ -332,40 +332,46 @@ with sync_playwright() as p:
     check('③④ 토글·머리글 버튼 pageerror 0 · console error 0', len(errs1) == 0 and len(cerrs1) == 0, (errs1[:3], cerrs1[:3]))
 
     # ========================================================================
-    #  ⑦ P0 — [일반 모드] ↔ [오너 모드] 반복 (가로 태블릿 · 최대화 포함)
+    #  ⑦ v405 — [미리 보기] ↔ [오너 모드] 반복 (가로 태블릿 · 최대화 포함)
     # ========================================================================
-    print('\n[⑦ P0 — 가로 태블릿에서 [일반 모드] ↔ [오너 모드] 반복: 0 error · 깔끔 전환]')
+    print('\n[⑦ v405 — [미리 보기] ↔ [오너 모드] 반복: 닫힘 대신 유저 HoneyWay 미리 보기로 전환 · 0 error]')
     p0_ok = True; p0_det = []
     for i in range(4):
         # 작업 표시줄 [오너 모드] → 오너 모드 열림 (3분할이면 먼저 풀림)
         pg.click('#v402DockOwner'); pg.wait_for_timeout(600)
-        o1 = J(pg, "() => JSON.stringify({ om: !document.getElementById('v381OwnerModal').hidden, split: jb402TabletDesktop.isSplit(), step: jb381.owner.state().step })")
-        if not (o1['om'] and (not o1['split']) and o1['step'] == 'home'): p0_ok = False; p0_det.append(('open', i, o1))
-        # 두 번째 반복부터는 최대화로 키운 뒤 [일반 모드]
+        o1 = J(pg, "() => JSON.stringify({ om: !document.getElementById('v381OwnerModal').hidden, split: jb402TabletDesktop.isSplit(), step: jb381.owner.state().step, label: (document.getElementById('v385SectorUser')||{}).textContent||'', prevDisp: (function(){var b=document.getElementById('v381OwnerPreviewBtn'); return b?getComputedStyle(b).display:'';})() })")
+        if not (o1['om'] and (not o1['split']) and o1['step'] == 'home' and o1['label'] == '미리 보기' and o1['prevDisp'] == 'none'): p0_ok = False; p0_det.append(('open', i, o1))
+        # 두 번째 반복부터는 최대화로 키운 뒤 [미리 보기]
         if i == 0 or i == 2:
             pg.click('#v402OwnerMaxBtn'); pg.wait_for_timeout(350)
             omx = E(pg, "() => document.getElementById('v381OwnerModal').classList.contains('v402OwnerMax')")
             if not omx: p0_ok = False; p0_det.append(('max', i, omx))
-        # [일반 모드] 클릭
+        # [미리 보기] 클릭 → 닫힘 X · 유저 HoneyWay 미리 보기 화면으로 전환
         pg.click('#v381OwnerModal [data-v385-sector="user"]'); pg.wait_for_timeout(550)
-        o2 = J(pg, "() => JSON.stringify({ om: !document.getElementById('v381OwnerModal').hidden, split: jb402TabletDesktop.isSplit(), dock: (function(){var d=document.getElementById('v402Dock'); return !!(d && !d.hidden);})(), max: document.getElementById('v381OwnerModal').classList.contains('v402OwnerMax'), ch3: (function(){var a=document.getElementById('ch3App'); return a ? !a.hidden : null;})(), dockOn: document.documentElement.classList.contains('v402DockOn') })")
-        if o2['om'] or o2['split'] or (not o2['dock']) or o2['max'] or o2['ch3']: p0_ok = False; p0_det.append(('user', i, o2))
-        # 전체 화면 모달이 닫힌 뒤 정상 화면 유지
-        if rect(pg, '#bottomToolsBar') is None and rect(pg, '#v400HwWin') is None and rect(pg, '#v389Win') is None:
-            p0_ok = False; p0_det.append(('blank', i))
-    check('⑦-1 [일반 모드] → 오너 모드 닫힘 · 3분할 해제 · 자유 창 복귀 · [오너 모드] → 다시 열림 (최대화 포함 4회 반복) — 매번 깔끔 전환', p0_ok, p0_det[:4])
-    # 모달 안에서 [일반 모드] ↔ [오너 모드] 직접 왕복
+        o2 = J(pg, "() => JSON.stringify({ om: !document.getElementById('v381OwnerModal').hidden, step: jb381.owner.state().step, split: jb402TabletDesktop.isSplit(), dock: (function(){var d=document.getElementById('v402Dock'); return !!(d && !d.hidden);})(), max: document.getElementById('v381OwnerModal').classList.contains('v402OwnerMax'), tag: !!document.querySelector('.v381PreviewTag'), back: !!document.getElementById('v381OwnerBackBtn'), body: !!document.getElementById('v381OwnerBody') })")
+        if (not o2['om']) or o2['step'] != 'preview' or o2['split'] or (not o2['dock']) or o2['max'] or (not o2['tag']) or (not o2['back']) or (not o2['body']): p0_ok = False; p0_det.append(('preview', i, o2))
+        # [← 오너 모드로 돌아가기] → 편집 홈 · 다시 [오너 모드] (작업 표시줄 토글로 닫기) → 닫힘
+        pg.click('#v381OwnerBackBtn'); pg.wait_for_timeout(450)
+        o3 = J(pg, "() => JSON.stringify({ om: !document.getElementById('v381OwnerModal').hidden, step: jb381.owner.state().step })")
+        if (not o3['om']) or o3['step'] != 'home': p0_ok = False; p0_det.append(('back', i, o3))
+        pg.click('#v402DockOwner'); pg.wait_for_timeout(500)
+        o4 = J(pg, "() => JSON.stringify({ om: !document.getElementById('v381OwnerModal').hidden, dock: (function(){var d=document.getElementById('v402Dock'); return !!(d && !d.hidden);})() })")
+        if o4['om'] or (not o4['dock']): p0_ok = False; p0_det.append(('toggleoff', i, o4))
+        # 작업 표시줄과 기본 화면은 가림 없이 유지
+        if rect(pg, '#v402Dock') is None: p0_ok = False; p0_det.append(('blank', i))
+    check('⑦-1 [미리 보기] → 닫힘 대신 유저 HoneyWay 미리 보기 화면(step preview · 미리보기 태그 · 오너 모드로 돌아가기) · 최대화 해제 · 3분할 해제 · [← 오너 모드로 돌아가기] → 편집 홈 · 작업 표시줄 [오너 모드] 토글 → 닫힘 (4회 반복) — 매번 깔끔 전환', p0_ok, p0_det[:4])
+    # 모달 안에서 [미리 보기] ↔ [오너 모드로 돌아가기] 왕복
     pg.click('#v402DockOwner'); pg.wait_for_timeout(500)
     pg.click('#v402OwnerMaxBtn'); pg.wait_for_timeout(300)
     ok_round = True; rd_det = []
     for i in range(3):
         pg.click('#v381OwnerModal [data-v385-sector="user"]'); pg.wait_for_timeout(450)
-        if not E(pg, "() => document.getElementById('v381OwnerModal').hidden"): ok_round = False; rd_det.append(('user', i))
-        pg.evaluate("() => { try { jb381.sector.switchTo('owner'); } catch(e) {} }"); pg.wait_for_timeout(450)
-        if not E(pg, "() => !document.getElementById('v381OwnerModal').hidden"): ok_round = False; rd_det.append(('owner', i))
-    check('⑦-2 모달 안에서 [일반 모드] → 닫힘 → [오너 모드] 열기 3회 왕복 — 매번 정상 전환', ok_round, rd_det)
-    pg.click('#v381OwnerModal [data-v385-sector="user"]'); pg.wait_for_timeout(500)
-    check('⑦-3 P0 반복 전체 — pageerror 0 · console error 0', len(errs1) == 0 and len(cerrs1) == 0, (errs1[:3], cerrs1[:3]))
+        if not E(pg, "() => (jb381.owner.state().step === 'preview') && !!document.querySelector('.v381PreviewTag')"): ok_round = False; rd_det.append(('preview', i))
+        pg.click('#v381OwnerBackBtn'); pg.wait_for_timeout(450)
+        if not E(pg, "() => (jb381.owner.state().step === 'home') && !!document.getElementById('v385SectorUser') && (document.getElementById('v385SectorUser').textContent === '미리 보기')"): ok_round = False; rd_det.append(('back', i))
+    check('⑦-2 모달 안에서 [미리 보기] → 미리 보기 화면 → [← 오너 모드로 돌아가기] → 편집 홈 3회 왕복 — 매번 정상 전환', ok_round, rd_det)
+    pg.click('#v402DockOwner'); pg.wait_for_timeout(500)
+    check('⑦-3 [미리 보기] 반복 전체 — pageerror 0 · console error 0', len(errs1) == 0 and len(cerrs1) == 0, (errs1[:3], cerrs1[:3]))
 
     # ========================================================================
     #  ⑧ 오너 모드 최대화 1280×800 — 720px 가운데 정렬 · 탭 3개 한 줄
@@ -395,7 +401,7 @@ with sync_playwright() as p:
     check('⑧-3 [가게 정보 저장] = [운영팀 문의 · 불편 접수] 같은 폭 720 · 둘 다 x=280 가운데 정렬 (튀어나옴 0)',
           m1['saveW'] == 720 and m1['conW'] == 720 and m1['saveX'] == cx720 and m1['conX'] == cx720, (m1['saveX'], m1['saveW'], m1['conX'], m1['conW']))
     shot(pg, 'v403_owner_max_720_1280x800.png')
-    pg.click('#v381OwnerModal [data-v385-sector="user"]'); pg.wait_for_timeout(400)
+    pg.click('#v402DockOwner'); pg.wait_for_timeout(400)
     c1.close()
 
     # ========================================================================
@@ -408,11 +414,13 @@ with sync_playwright() as p:
       stack: document.documentElement.classList.contains('v404Stack'), split2: document.documentElement.classList.contains('v404Split2'),
       hw: (function(){ var w=document.getElementById('v400HwWin'); if(!w||w.hidden) return null; var r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })(),
       v389: (function(){ var w=document.getElementById('v389Win'); if(!w||w.hidden) return null; var r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })(),
+      ch: (function(){ var a=document.getElementById('v400ChatWin'); if(!a||a.hidden) return null; var r=a.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })(),
+      chatPane: document.documentElement.classList.contains('v405ChatPane'),
       ch3: (function(){ var a=document.getElementById('ch3App'); return a ? !a.hidden : null; })() })""")
-    check('⑤-1 폰 390(v404) — 작업 표시줄 표시 · 2분할 스택 기본(v404Stack · v404Split2) · 예약 현황 위 [0,0,390,~394] · HoneyWay 아래 [0,~394,390,~394] · BeeChat 닫힘',
-          d0['dock'] and d0['cls'] and d0['splitCls'] and d0['split'] is True and d0['preset'] == '2' and d0['stack'] and d0['split2']
+    check('⑤-1 폰 390(v405) — 작업 표시줄 표시 · 2분할 스택 기본(v404Stack · v404Split2 · v405ChatPane) · 예약 현황 위 [0,0,390,~394] · 예약 대화(#v400ChatWin) 아래 [0,~394,390,~394] · HoneyWay 숨김 · BeeChat 닫힘',
+          d0['dock'] and d0['cls'] and d0['splitCls'] and d0['split'] is True and d0['preset'] == '2' and d0['stack'] and d0['split2'] and d0['chatPane']
           and d0['v389'] is not None and d0['v389'][0] == 0 and d0['v389'][1] == 0 and d0['v389'][2] == 390 and abs(d0['v389'][3] - 394) <= 1
-          and d0['hw'] is not None and d0['hw'][0] == 0 and d0['hw'][1] == d0['v389'][3] and d0['hw'][2] == 390 and abs(d0['hw'][3] - 394) <= 1 and d0['ch3'] is False, d0)
+          and d0['ch'] is not None and d0['ch'][0] == 0 and d0['ch'][1] == d0['v389'][3] and d0['ch'][2] == 390 and abs(d0['ch'][3] - 394) <= 1 and d0['hw'] is None and d0['ch3'] is False, d0)
     shot(pg3, 'v403_phone_390_split2.png')
 
     # ========================================================================

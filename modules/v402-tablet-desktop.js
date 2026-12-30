@@ -53,6 +53,14 @@
             — 핸즈프리를 켜면 읽어주기 자동 OFF, 읽어주기를 켜면 핸즈프리 자동 OFF (토스트 안내 · 동시에 켜질 수 없음)
    · ⑫ v404 P0 — .v381Overlay(예약 확인·규정·오너 모드 등 모든 시트) z-index 를 100069 로 올려
         BeeChat(bringToFront 100061) · 분할 창(100062~) · 작업 표시줄(100068) 위에 항상 표시 ([바로 예약] → 예약 확인 모달 가림 해결)
+   · ⑬ v405 — 실기기 피드백 7건 + 후속:
+        · [읽어주기] Android WebView 미지원 수정 — AndroidNative.speak / AndroidBridge.speak 네이티브 TTS 폴백 (ttsSupported·speak·stopSpeak)
+        · 작업 표시줄 창 버튼 토글 — 이미 맨 앞에 열린 창은 다시 누르면 그 항목만 단독 닫힘(최소화) · 뒤에 가려진 창은 맨 앞으로(bringToFront)
+            — 2분할·3분할 공통: 분할 칸이 열려 있으면 그 칸만 닫힘 · BeeChat 칸은 닫으면 2분할로 자연 전환
+        · 가로·세로 조건부 중복 정리 — 가로 포스 창: [HoneyWay] [예약 현황] [BeeChat] [오너 모드] 4창만(예약 대화 제거) · HoneyWay 내부 3버튼 숨김 · BeeChat 하단 HoneyWay 탭 숨김(owner/staff)
+            — 세로(폰) 포스 창: [예약 현황] [예약 대화] [오너 모드] 3버튼 · 2분할 = 위 예약 현황 | 아래 예약 대화(#v400ChatWin) · 3분할 = 예약 현황 | 예약 대화 | BeeChat
+        · [핸즈프리] 정중앙 큰 글씨 투명 자막(#v405Cap · pointer-events none · 1~2줄 · text-shadow) — jb332EarTts / #out 번역 결과에 연결 · window.jb405Caption 테스트 훅
+        · [미리 보기] 오너 모드 상단 토글 — 누르면 닫힘 대신 유저용 HoneyWay 미리 보기 화면(ownerEnterPreview)으로 전환 · 중복 [유저 화면으로 미리 보기] 버튼 숨김 · 예약 현황 창 열기 1줄(nowrap)
    ---------------------------------------------------------------------
    · ES5 · index.html 무증가 — v347-gems v402-loader 가 불러온다.
    · 신규 API: window.jb402TabletDesktop (v404: isSplit · enterSplit · exitSplit · toggleSplit · toggleSplit2 · setPreset · sync · isStacked · preset · posHome · toggleHands · toggleTts · qrScanOpen · speak · ttsLog)
@@ -62,7 +70,7 @@
   if (typeof window === 'undefined') return;
   if (window.jb402TabletDesktop) return;
 
-  var VERSION = 404;
+  var VERSION = 405;
   var Z_BASE = 100061;          /* 맨 앞으로 올린 창들: 100061 ~ 100065 (작업 표시줄 100068 아래) */
   var Z_DOCK = 100068;          /* 기본 창 z(100050~100060)보다 위 · .v381Overlay(100069) · 100070+ 전체 모달보다 아래 */
   var MIN_W = 280, MIN_H = 240;
@@ -133,7 +141,8 @@
     glassAttached: {}, obsOwner: false,
     split: false, splitAt: 0, splitChatMin: false, ch3Auto: false,
     preset: '', stack: false, posHome: false,
-    hands: false, tts: false, ttsSeen: {}, ttsAt: 0, ttsLog: [], lastPending: -1, compact: null
+    hands: false, tts: false, ttsSeen: {}, ttsAt: 0, ttsLog: [], speakLog: [], lastPending: -1, compact: null,
+    chatPane: false, capText: '', capAt: 0, capArmed: false, capObs: false, landCls: ''
   };
 
   /* =====================================================================
@@ -145,6 +154,7 @@
       '#v402Dock{position:fixed;left:0;right:0;bottom:0;z-index:' + Z_DOCK + ';display:flex;align-items:center;gap:6px;min-height:56px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.97);border-top:1.5px solid #E3CF92;box-shadow:0 -6px 20px rgba(15,23,42,.14);box-sizing:border-box;font-family:-apple-system,system-ui,"Roboto","Noto Sans KR",sans-serif;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-tap-highlight-color:transparent}',
       '#v402Dock::-webkit-scrollbar{display:none}',
       '#v402Dock[hidden]{display:none !important}',
+      '#v402Dock .v402DockBtn[hidden]{display:none !important}',
       'html[data-theme="dark"] #v402Dock{background:rgba(22,26,34,.97);border-top-color:#C9A300}',
       '.v402DockBtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:42px;padding:0 13px;border-radius:12px;border:1.5px solid rgba(128,128,128,.32);background:rgba(128,128,128,.07);color:#1F2937;font-family:inherit;font-size:13px;font-weight:900;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}',
       'html[data-theme="dark"] .v402DockBtn{color:#F2F4F8;border-color:rgba(148,163,184,.35)}',
@@ -258,7 +268,24 @@
       '@media (min-width:950px){#v402Dock .v402DockBtn::before{display:none}}',
       '#v402Dock .v404Lb{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '#v402Dock .v404DockAct.on{background:linear-gradient(135deg,#FFB347,#F97316);color:#2B1200;border-color:#7C2D12}',
-      'html[data-theme="dark"] #v402Dock .v404DockAct.on{background:linear-gradient(135deg,#FDBA74,#F97316);color:#1F0F00;border-color:#FDBA74}'
+      'html[data-theme="dark"] #v402Dock .v404DockAct.on{background:linear-gradient(135deg,#FDBA74,#F97316);color:#1F0F00;border-color:#FDBA74}',
+      /* ---------- ⑫ v405 조건부 중복 정리 · 세로(폰) 예약 대화 칸 · 핸즈프리 자막 ---------- */
+      'html.v402DockOn #ch3Tabs5 .ch3-tabAuto{display:none !important}',
+      'html.v402DockOn.v405Land #v400HwBody .v400HwBtns{display:none !important}',
+      '.v381OwnerBar{flex-wrap:nowrap !important;gap:6px !important}',
+      '.v381OwnerBar .v381BtnSm{white-space:nowrap !important}',
+      '.v381OwnerBar #v381OwnerPreviewBtn{display:none !important}',
+      '#v389OpenWinBtn{white-space:nowrap !important;flex:0 0 auto}',
+      /* v405 세로(폰) 포스 창 — 2분할·3분할의 아래 칸 = 예약 대화(#v400ChatWin) */
+      'html.v403Split.v404Stack.v405ChatPane #v400HwWin{display:none !important}',
+      'html.v403Split.v404Stack.v405ChatPane #v400ChatWin{position:fixed !important;left:0 !important;right:0 !important;top:var(--v404Unit) !important;width:auto !important;height:var(--v404Unit) !important;max-width:none !important;max-height:none !important;margin:0 !important;border:0 !important;border-bottom:1px solid #CDB25C !important;border-radius:0 !important;box-shadow:none !important;z-index:100062 !important}',
+      'html.v403Split.v404Stack.v405ChatPane.v404Split2 #v400ChatWin{border-bottom:0 !important}',
+      'html.v403Split.v404Stack.v405ChatPane #v400ChatWin .v402Resize,html.v403Split.v404Stack.v405ChatPane #v400ChatWin .v400SizeBar{display:none !important}',
+      'html.v403Split.v404Stack.v405ChatPane #v400ChatWin .v400Tbar{flex:none}',
+      /* v405 핸즈프리 정중앙 큰 글씨 투명 자막 — 터치 통과(pointer-events none) */
+      '#v405Cap{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:100067;pointer-events:none;text-align:center;padding:0 12px;box-sizing:border-box;display:none}',
+      '#v405Cap.on{display:block}',
+      '#v405Cap i{display:-webkit-box;margin:0 auto;max-width:100%;font-style:normal;font-weight:900;font-size:clamp(26px,6.4vw,70px);line-height:1.18;letter-spacing:-.6px;color:#FFFFFF;text-shadow:0 3px 16px rgba(0,0,0,.92),0 1px 5px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.95);word-break:keep-all;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;text-align:center}'
     ].join('\n');
   }
   function injectCss() {
@@ -395,6 +422,7 @@
       if (d) d.hidden = true;
       removeClass(root, 'v402DockOn');
       try { root.style.setProperty('--v402DockH', '0px'); } catch (e0) { }
+      S.landCls = '';
       if (S.dockVisible) { S.dockVisible = false; S.dockH = 0; try { reapplyLayouts(); } catch (e1) { } }
       S.dockVisible = false; S.dockH = 0;
       return false;
@@ -452,12 +480,111 @@
     if (lb) { var t = isPhoneWidth() ? b.getAttribute('data-short') : b.getAttribute('data-full'); if (lb.textContent !== t) lb.textContent = t; }
     if (S.posHome) addClass(b, 'pos'); else removeClass(b, 'pos');
   }
+  /* v405: 가로(태블릿·PC) ↔ 세로(폰) 조건부 작업 표시줄 — 가로는 4창(예약 대화 제거) · 세로는 3창(예약 현황 · 예약 대화 · 오너 모드) */
+  function applyDockOrientation() {
+    var d = el('v402Dock'); if (!d || d.hidden) return;
+    var root = document.documentElement;
+    var stacked = isStacked();
+    var sig = stacked ? 'P' : 'L';
+    if (S.landCls === sig) return;
+    S.landCls = sig;
+    if (stacked) { addClass(root, 'v405Port'); removeClass(root, 'v405Land'); }
+    else { addClass(root, 'v405Land'); removeClass(root, 'v405Port'); }
+    var show = { hw: !stacked, chat: stacked, ch3: !stacked };
+    var ids = { hw: 'v402DockHw', chat: 'v402DockChat', ch3: 'v402DockCh3' };
+    for (var k in show) {
+      if (!Object.prototype.hasOwnProperty.call(show, k)) continue;
+      var b = el(ids[k]); if (b && b.hidden === !!show[k]) b.hidden = !show[k];
+    }
+  }
   function H221() { try { return window.jb221 || null; } catch (e) { return null; } }
   function handsOn() { try { var h = H221(); return !!(h && typeof h.earOn === 'function' && h.earOn()); } catch (e) { return false; } }
-  function ttsSupported() { try { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined'; } catch (e) { return false; } }
+  /* v405: [읽어주기] WebView — AndroidNative.speak(4인자 래퍼 · ok) → AndroidBridge.speak(3인자) → speechSynthesis 순서 */
+  function nativeTts() { try { var n = window.AndroidNative; if (n && n.ok && typeof n.speak === 'function') return n; } catch (e) { } return null; }
+  function bridgeTts() { try { var b = window.AndroidBridge; if (b && typeof b.speak === 'function') return b; } catch (e) { } return null; }
+  function webTts() { try { return (typeof window.speechSynthesis !== 'undefined' && !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined'); } catch (e) { return false; } }
+  function ttsSupported() { return !!(webTts() || nativeTts() || bridgeTts()); }
+  function stopSpeak() {
+    try { if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (e0) { }
+    try { var n = window.AndroidNative; if (n && typeof n.stopSpeech === 'function') n.stopSpeech(); } catch (e1) { }
+    try { var b = window.AndroidBridge; if (b && typeof b.stopSpeaking === 'function') b.stopSpeaking(); } catch (e2) { }
+  }
+
+  /* =====================================================================
+     ⑬ v405 핸즈프리 정중앙 큰 글씨 투명 자막
+        · hands-free ON 일 때만 표시 · jb332EarTts(번역문) / #out 번역 결과 DOM 변화에 연결
+        · window.jb405Caption(text) — 테스트·수동 표시 훅 (hands-free ON 상태에서 표시)
+     ===================================================================== */
+  function capEl() {
+    var c = el('v405Cap');
+    if (c) return c;
+    try {
+      c = document.createElement('div'); c.id = 'v405Cap'; c.setAttribute('aria-hidden', 'true');
+      c.innerHTML = '<i></i>';
+      (document.body || document.documentElement).appendChild(c);
+    } catch (e) { }
+    return c;
+  }
+  function captionShow(text) {
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    if (!handsOn()) return false;
+    var c = capEl(); if (!c) return false;
+    var i = qs('i', c) || c;
+    if (i.textContent !== t) i.textContent = t;
+    addClass(c, 'on');
+    S.capText = t; S.capAt = Date.now();
+    return true;
+  }
+  function captionHide() {
+    S.capText = ''; S.capAt = 0;
+    var c = el('v405Cap');
+    if (c) {
+      removeClass(c, 'on');
+      var i = qs('i', c); if (i) i.textContent = '';
+    }
+  }
+  window.jb405Caption = function (text) { return captionShow(text); };
+  window.jb405CaptionHide = function () { captionHide(); return true; };
+  function hookEarTts() {
+    try {
+      if (typeof window.jb332EarTts === 'function' && !window.jb332EarTts.__v405w) {
+        var orig = window.jb332EarTts;
+        var w = function (on, text) { try { if (on && text) captionShow(text); } catch (eC) { } return orig.apply(this, arguments); };
+        w.__v405w = true; window.jb332EarTts = w;
+      }
+    } catch (e) { }
+  }
+  function hookOutObs() {
+    try {
+      var o = el('out'); if (!o || o.__v405obs) return;
+      o.__v405obs = true;
+      var mo = new MutationObserver(function () {
+        try {
+          if (!handsOn()) return;
+          var t = String(o.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!t || t === '번역이 여기에 나와요') return;
+          if (t !== S.capText) captionShow(t);
+        } catch (e) { }
+      });
+      mo.observe(o, { childList: true, subtree: true, characterData: true });
+    } catch (e) { }
+  }
+  function captionArm() {
+    if (S.capArmed) return; S.capArmed = true;
+    S.capText = ''; S.capAt = 0;
+    hookEarTts(); hookOutObs();
+    var c = el('v405Cap'); if (c) removeClass(c, 'on');
+  }
+  function captionSync() {
+    if (handsOn()) { if (!S.capArmed) captionArm(); return; }
+    if (S.capArmed) S.capArmed = false;
+    if (S.capText || (el('v405Cap') && hasClass(el('v405Cap'), 'on'))) captionHide();
+  }
 
   function renderDock() {
     if (!S.dockVisible) return;
+    try { applyDockOrientation(); } catch (eOri) { }
     var p = P400(); var w = W389();
     var hwOpen = false, chatOpen = false, chatMin = false, chatName = '';
     try { var ps = p && p.state ? p.state() : null; hwOpen = !!(ps && ps.hw && ps.hw.state === 'open'); chatOpen = !!(ps && ps.chat && ps.chat.state === 'open'); chatMin = !!(ps && ps.chat && ps.chat.state === 'min'); } catch (e0) { }
@@ -570,24 +697,54 @@
     var now = handsOn();
     S.hands = now;
     if (now && S.tts) { setTts(false); toast('읽어주기를 껐어요 · 핸즈프리와 함께 켤 수 없어요'); }
+    if (now) { captionArm(); } else { captionHide(); }
     setOn('v402DockHands', now); setPressed('v402DockHands', now);
     setOn('v402DockTts', !!S.tts); setPressed('v402DockTts', !!S.tts);
     try { if (was && !now) toast('핸즈프리 모드를 껐어요'); } catch (e1) { }
     return now;
   }
+  /* v405: 네이티브(AndroidNative.speak → AndroidBridge.speak) 우선 · 없으면 웹 speechSynthesis */
   function speak(text) {
     var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
     if (!t) return false;
-    S.ttsLog.push(t.length > 140 ? t.slice(0, 140) : t);
+    var logTxt = t.length > 140 ? t.slice(0, 140) : t;
+    var done = false, via = '';
+    /* ① AndroidBridge.speak(문장, 언어, 덕킹) — 발화 id(문자열)를 돌려주면 성공 (v398 오너 음성 안내와 같은 경로) */
+    var B = bridgeTts();
+    if (B) {
+      try {
+        var r = B.speak(t, 'ko-KR', true);
+        if (r !== '' && r !== undefined && r !== null) { done = true; via = 'bridge'; }
+      } catch (eB) { }
+    }
+    /* ② AndroidNative.speak(문장, 언어, onDone, 덕킹) 래퍼 — 브리지가 id 를 안 주고 앱 다리(ok)만 있을 때
+          · 래퍼는 B.speak 이 빈 id 를 돌려주면 onDone(false) 를 같은 틱에 부른다 → 그때는 실패로 보고 다음 경로로 넘어간다 */
+    if (!done) {
+      var N = nativeTts();
+      if (N && typeof N.speak === 'function') {
+        var nState = 0;   /* 0 확인 중 · 1 성공(비동기 접수) · -1 실패 */
+        try {
+          N.speak(t, 'ko-KR', function (ok) { nState = ok ? 1 : -1; }, true);
+          if (nState === 0) nState = 1;   /* 콜백이 아직 안 오면 접수된 것 — 발화 완료는 ttsDone 이벤트가 따로 알린다 */
+        } catch (eN) { nState = -1; }
+        if (nState === 1) { done = true; via = 'native'; }
+      }
+    }
+    if (!done && webTts()) {
+      try {
+        var u = new window.SpeechSynthesisUtterance(t);
+        u.lang = 'ko-KR'; u.rate = 1;
+        try { if (typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (eC) { }
+        window.speechSynthesis.speak(u);
+        done = true; via = 'web';
+      } catch (eW) { done = false; }
+    }
+    if (!done) return false;
+    S.ttsLog.push(logTxt);
     if (S.ttsLog.length > 20) S.ttsLog.shift();
-    try {
-      if (typeof window.SpeechSynthesisUtterance === 'undefined' || !window.speechSynthesis) return false;
-      var u = new window.SpeechSynthesisUtterance(t);
-      u.lang = 'ko-KR'; u.rate = 1;
-      try { if (typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (eC) { }
-      window.speechSynthesis.speak(u);
-      return true;
-    } catch (e) { S.ttsLog.pop(); return false; }
+    S.speakLog.push({ text: logTxt, via: via, at: Date.now() });
+    if (S.speakLog.length > 30) S.speakLog.shift();
+    return true;
   }
   function chatIncomingItems() {
     var out = [];
@@ -625,7 +782,7 @@
     } else {
       S.tts = false;
       try { localStorage.setItem(LS_TTS, '0'); } catch (e3) { }
-      try { if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (e4) { }
+      stopSpeak();
     }
     setOn('v402DockHands', handsOn()); setPressed('v402DockHands', handsOn());
     setOn('v402DockTts', !!S.tts); setPressed('v402DockTts', !!S.tts);
@@ -672,9 +829,57 @@
     if (handsOn() && S.tts) {
       S.tts = false;
       try { localStorage.setItem(LS_TTS, '0'); } catch (e0) { }
-      try { if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (e1) { }
+      stopSpeak();
       toast('핸즈프리가 켜져서 읽어주기를 껐어요');
     }
+  }
+
+  /* =====================================================================
+     ⑬ v405 작업 표시줄 창 토글 — 맨 앞에 열린 창은 다시 누르면 단독 닫힘 · 뒤·닫힌 창은 맨 앞으로
+     ===================================================================== */
+  function winVis(kind) {
+    try {
+      if (kind === 'owner') { var om = el('v381OwnerModal'); return !!(om && !om.hidden); }
+      if (kind === 'ch3') { var m = window.JB_CH3_MESSENGER; return !!(m && typeof m.getState === 'function' && m.getState().open); }
+      if (kind === 'v389') { var w = W389(); var s = w && w.state ? w.state() : null; return !!(s && (s.win === 'open' || s.win === 'max') && isShown(el('v389Win'))); }
+      var n = layerEl(kind);
+      return !!(n && isShown(n));
+    } catch (e) { return false; }
+  }
+  function zOf(n) { try { if (!n) return -1; var z = window.getComputedStyle ? parseInt(window.getComputedStyle(n).zIndex, 10) : 0; return isNaN(z) ? 0 : z; } catch (e) { return -1; } }
+  function frontKind() {
+    var best = '', bz = -1; var kinds = ['hw', 'chat', 'v389', 'owner', 'ch3'];
+    for (var i = 0; i < kinds.length; i++) {
+      var k = kinds[i]; if (!winVis(k)) continue;
+      var n = layerEl(k); if (!n) continue;
+      var z = zOf(n);
+      if (z >= bz) { bz = z; best = k; }
+    }
+    return best;
+  }
+  /* v405: 세로(폰) 포스 창 — 예약 대화 칸(#v400ChatWin)에 열 최신 예약 대화방이 있는지 */
+  function hasChatCandidate() {
+    try {
+      var w = W389();
+      if (w && w.chatRooms && typeof w.chatRooms.items === 'function') { var a = w.chatRooms.items() || []; if (a.length) return true; }
+      var W = (w && w.state) ? w.state() : null; var bk = (W && W.bookings) || [];
+      for (var i = 0; i < bk.length; i++) if (bk[i] && bk[i].roomId) return true;
+    } catch (e) { }
+    return false;
+  }
+  function tryOpenChatPane() {
+    try {
+      var p = P400(); if (!p) return false;
+      var st = p.state ? p.state() : null;
+      var cw = el('v400ChatWin');
+      if (st && st.chat && st.chat.state === 'open' && cw && !cw.hidden) return true;
+      if (st && st.chat && st.chat.state === 'min') {
+        try { if (typeof p.restore === 'function' && p.restore('chat')) return !!(cw && !cw.hidden); } catch (eR) { }
+      }
+      if (!hasChatCandidate()) return false;
+      var ok = false; try { ok = !!p.openLatestChat(); } catch (eO) { ok = false; }
+      return !!(ok && st && st.chat && st.chat.state === 'open' && cw && !cw.hidden);
+    } catch (e) { return false; }
   }
 
   function dockAction(act) {
@@ -684,31 +889,52 @@
     if (act === 'hands') { toggleHands(); return; }
     if (act === 'qr') { qrScanOpen(); return; }
     if (act === 'tts') { toggleTts(); return; }
-    if (act === 'owner') { closeDialerIfOpen(); S.posHome = false; openOwnerFromDock(); updateHomeBtn(); return; }
+    closeDialerIfOpen();
+    S.posHome = false;
+    if (act === 'owner') {
+      if (winVis('owner')) {
+        /* v405: 열려 있는 오너 모드를 다시 누르면 닫힘(토글) */
+        S.ownerMax = false;
+        try { removeClass(el('v381OwnerModal'), 'v402OwnerMax'); } catch (eOM0) { }
+        try {
+          var jc = J381();
+          if (jc && jc.util && typeof jc.util.closeOverlay === 'function') jc.util.closeOverlay('v381OwnerModal');
+          else { var om0 = el('v381OwnerModal'); if (om0) om0.hidden = true; }
+        } catch (eOC) { }
+        try { var pm0 = P400(); if (pm0 && pm0.ownerMode && pm0.ownerMode.setOptOut) pm0.ownerMode.setOptOut(true); } catch (eOO) { }
+        try { reapplyLayouts(); } catch (eOR) { }
+      } else { openOwnerFromDock(); }
+      updateHomeBtn();
+      return;
+    }
     if (act === 'ch3') {
-      closeDialerIfOpen();
       if (S.split) {
-        if (S.preset === '2') { setPreset('3'); return; }
-        bringToFront('ch3'); return;
+        if (S.preset === '3' && winVis('ch3')) { setPreset('2'); updateHomeBtn(); return; }   /* v405: 3분할 BeeChat 칸 닫기 → 2분할 자연 전환 */
+        if (S.preset === '2') { setPreset('3'); updateHomeBtn(); return; }                     /* 2분할 → 3분할에 BeeChat 열기 */
+        bringToFront('ch3'); updateHomeBtn(); return;
       }
-      S.posHome = false;
-      var mm = window.JB_CH3_MESSENGER;
-      var mst = mm && typeof mm.getState === 'function' ? mm.getState() : null;
       try {
-        if (mst && mst.open) { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); }
-        else { if (typeof window.jbOpenMessenger === 'function') window.jbOpenMessenger({ tab: 'chats' }); }
+        if (winVis('ch3')) { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); }
+        else {
+          if (typeof window.jbOpenMessenger === 'function') window.jbOpenMessenger({ tab: 'chats' });
+          bringToFront('ch3');
+        }
       } catch (eM) { }
       updateHomeBtn();
       return;
     }
-    closeDialerIfOpen();
-    S.posHome = false;
     if (act === 'hw') {
       var p = P400(); if (!p) return;
       try {
-        var st = p.state();
-        if (st && st.hw && st.hw.state === 'open') bringToFront('hw');
-        else if (typeof p.restore === 'function') { p.restore('hw'); bringToFront('hw'); }
+        var hwVis = winVis('hw');
+        if (S.split) {
+          if (hwVis) { exitSplit(true, true); p.minimize('hw'); }   /* 분할 칸만 홀로 닫힘 — 나머지 창 유지 */
+          else { p.restore('hw'); bringToFront('hw'); }
+          updateHomeBtn(); return;
+        }
+        if (hwVis) {
+          if (frontKind() === 'hw') p.minimize('hw'); else bringToFront('hw');
+        } else { p.restore('hw'); bringToFront('hw'); }
       } catch (e0) { }
       updateHomeBtn();
       return;
@@ -717,27 +943,54 @@
       var w = W389(); if (!w) return;
       try {
         var s = w.state();
-        if (s.win === 'open' || s.win === 'max') bringToFront('v389');
-        else if (s.win === 'min') { w.restore(); bringToFront('v389'); }
+        var vis = (s.win === 'open' || s.win === 'max') && isShown(el('v389Win'));
+        if (S.split) {
+          if (vis) { exitSplit(true, true); w.minimize(); }
+          else if (s.win === 'min') { w.restore(); bringToFront('v389'); }
+          else { w.openMini(); bringToFront('v389'); }
+          updateHomeBtn(); return;
+        }
+        if (vis) {
+          if (frontKind() === 'v389') w.minimize(); else bringToFront('v389');
+        } else if (s.win === 'min') { w.restore(); bringToFront('v389'); }
         else { w.openMini(); bringToFront('v389'); }
       } catch (e1) { }
       updateHomeBtn();
       return;
     }
     if (act === 'chat' || act === 'chatRoom') {
-      /* 예약 대화방 분리 창은 분할 위에 겹치므로, 열기 전에 분할을 풀어 자유 창 모드로 보여 준다 */
-      if (S.split) exitSplit(true);
       var p2 = P400(); if (!p2) return;
       try {
-        var s2 = p2.state();
-        var st2 = (s2 && s2.chat) ? s2.chat.state : 'closed';
-        if (st2 === 'open') { bringToFront('chat'); updateHomeBtn(); return; }
-        if (st2 === 'min') {
-          var ok = false; try { ok = p2.restore('chat'); } catch (e2) { }
-          if (ok) { bringToFront('chat'); updateHomeBtn(); return; }
+        var chatVis = winVis('chat');
+        if (S.split) {
+          if (S.stack) {
+            if (S.chatPane && chatVis) {
+              /* v405: 세로 포스 창 [예약 대화] 칸만 닫힘 — 예약 현황은 자유 창으로 유지 */
+              exitSplit(true, true); p2.minimize('chat');
+            } else if (!chatVis) {
+              if (tryOpenChatPane()) {
+                S.chatPane = true;
+                var stH = p2.state(); if (stH && stH.hw && stH.hw.state === 'open') p2.minimize('hw');
+                applySplitClasses(); try { reapplyLayouts(); } catch (eR2) { }
+              }
+            }
+            updateHomeBtn(); return;
+          }
+          /* 가로 포스 창(예약 대화는 분할 칸이 아님): 분할을 풀고 대화 창을 맨 앞으로 */
+          exitSplit(true, true);
+          var st2g = p2.state();
+          if (chatVis || (st2g && st2g.chat && st2g.chat.state === 'min' && p2.restore('chat'))) { bringToFront('chat'); updateHomeBtn(); return; }
+          try { p2.openLatestChat(); } catch (eOG) { }
+          bringToFront('chat');
+          updateHomeBtn(); return;
         }
-        try { if (typeof p2.openLatestChat === 'function') p2.openLatestChat(); } catch (e3) { }
-        bringToFront('chat');
+        if (chatVis) {
+          if (frontKind() === 'chat') p2.minimize('chat'); else bringToFront('chat');
+        } else {
+          var st2 = p2.state();
+          if (st2 && st2.chat && st2.chat.state === 'min' && p2.restore('chat')) bringToFront('chat');
+          else { try { p2.openLatestChat(); } catch (eOL) { } bringToFront('chat'); }
+        }
       } catch (e4) { }
       updateHomeBtn();
       return;
@@ -780,7 +1033,7 @@
   function onDocClick(ev) {
     try {
       var tg = ev && ev.target; if (!tg || !tg.closest) return;
-      /* v403 3분할: 머리글 버튼(— □ ✕) 을 누르면 먼저 3분할을 풀고, 그 창의 원래 동작(접기·최대화·닫기)을 그대로 실행한다 */
+      /* v403 3분할 · v405: 머리글 버튼(— □ ✕)을 누르면 — 는 2분할로 자연 전환(그 칸만 닫힘) · □ 는 분할을 풀고 자유 창 */
       if (S.split) {
         var ch3b = tg.closest('[data-v403-ch3]');
         if (ch3b) {
@@ -788,16 +1041,24 @@
           try { ev.stopPropagation(); } catch (eS1) { }
           try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (eS2) { }
           var act3 = String(ch3b.getAttribute('data-v403-ch3') || '');
-          if (act3 === 'min') exitSplit(true, false); else exitSplit(true, true);
-          if (act3 === 'min') { try { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); } catch (eS3) { } }
+          if (act3 === 'min') {
+            /* v405: 3분할에서 BeeChat 칸 닫기·최소화 → #ch3App 깔끔히 숨기고 2분할로 자연 전환 */
+            if (S.preset === '3') { setPreset('2'); }
+            else { exitSplit(true, true); try { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); } catch (eS3) { } }
+          } else { exitSplit(true, true); }
           return;
         }
-        if (tg.closest('#v400HwMaxBtn') || tg.closest('#v400HwMinBtn') || tg.closest('#v400HwCloseBtn') || tg.closest('#v389MaxBtn') || tg.closest('#v389MinBtn') || tg.closest('#v389CloseBtn') || tg.closest('#ch3App .ch3-header [data-act="close"]')) {
+        /* v405: BeeChat 자체 닫기 버튼도 3분할에서는 2분할로 자연 전환 */
+        if (tg.closest('#ch3App .ch3-header [data-act="close"]')) {
+          if (S.preset === '3') { setPreset('2'); }
+          return;   /* BeeChat 자체 닫기 핸들러가 그대로 이어서 실행된다 */
+        }
+        if (tg.closest('#v400HwMaxBtn') || tg.closest('#v400HwMinBtn') || tg.closest('#v400HwCloseBtn') || tg.closest('#v389MaxBtn') || tg.closest('#v389MinBtn') || tg.closest('#v389CloseBtn')) {
           exitSplit(true, true);
           return;   /* 원래 버튼 핸들러(최대화·접기·닫기)가 그대로 이어서 실행된다 */
         }
       }
-      /* v403 P0: [일반 모드] — 3분할·최대화를 먼저 정리하고 오너 모달만 닫아 일반 화면으로 안전하게 전환 */
+      /* v405 P0: [미리 보기] — 3분할·최대화를 먼저 정리하고, 닫지 않고 유저용 HoneyWay 미리 보기 화면으로 전환한다 */
       if (tg.closest('#v381OwnerModal [data-v385-sector="user"]') || tg.closest('#v385SectorUser')) {
         try {
           if (S.split) exitSplit(true);
@@ -806,7 +1067,7 @@
           removeClass(el('v381OwnerModal'), 'v402OwnerMax');
           closeDialerIfOpen();
         } catch (eS4) { }
-        return;   /* preventDefault 하지 않음 — v381 의 closeOwnerToUser() 가 오너 모달을 정상 닫는다 */
+        return;   /* preventDefault 하지 않음 — v381 핸들러가 오너 모달을 미리 보기 화면으로 전환한다 */
       }
       var b = tg.closest('[data-v402-act]'); if (!b) return;
       var act = String(b.getAttribute('data-v402-act') || '');
@@ -977,11 +1238,13 @@
   }
   function applySplitClasses() {
     var root = document.documentElement;
-    if (!S.split) { removeClass(root, 'v403Split'); removeClass(root, 'v404Stack'); removeClass(root, 'v404Split2'); return; }
+    if (!S.split) { removeClass(root, 'v403Split'); removeClass(root, 'v404Stack'); removeClass(root, 'v404Split2'); removeClass(root, 'v405ChatPane'); return; }
     S.stack = isStacked();
     addClass(root, 'v403Split');
     if (S.stack) addClass(root, 'v404Stack'); else removeClass(root, 'v404Stack');
     if (S.preset === '2') addClass(root, 'v404Split2'); else removeClass(root, 'v404Split2');
+    /* v405: 세로(폰) 포스 창의 아래 칸은 예약 대화(#v400ChatWin) — 대화방이 없으면 v404 처럼 HoneyWay 칸 */
+    if (S.stack && S.chatPane) addClass(root, 'v405ChatPane'); else removeClass(root, 'v405ChatPane');
   }
   function closeCh3ForSplit() {
     try {
@@ -1025,20 +1288,42 @@
     if (!splitEligible()) return false;
     if (manual) setSplitOptOut(false);
     S.preset = (preset === '2' || preset === '3') ? preset : loadPreset();
-    S.split = true; S.splitAt = Date.now(); S.posHome = false;
-    applySplitClasses();
+    S.split = true; S.splitAt = Date.now(); S.posHome = false; S.chatPane = false;
     /* 오너 모드 모달이 화면을 덮고 있으면 접는다 — 포스 창이 기본 화면이다 */
     try { var om = el('v381OwnerModal'); if (om && !om.hidden) om.hidden = true; } catch (eM) { }
     try { var p0 = P400(); if (p0 && p0.ownerMode && p0.ownerMode.setOptOut) p0.ownerMode.setOptOut(true); } catch (eM2) { }
-    /* 예약 대화방 분리 창은 접어 둔다 (오른쪽 BeeChat 열이 대화를 맡는다) */
-    try {
-      var p = P400(); var st = p && p.state ? p.state() : null;
-      if (st && st.chat && st.chat.state === 'open' && typeof p.minimize === 'function') { p.minimize('chat'); S.splitChatMin = true; }
-      if (st && st.hw) {
-        if (st.hw.size === 'full' && typeof p.toggleMax === 'function') p.toggleMax('hw');
-        if (st.hw.state !== 'open' && typeof p.restore === 'function') p.restore('hw');
-      }
-    } catch (e0) { }
+    var stackNow = isStacked();
+    if (stackNow) {
+      /* v405 세로(폰) 포스 창 — 아래 칸 = 예약 대화(#v400ChatWin) · 대화방이 없으면 v404 그대로 HoneyWay 칸 */
+      var chatOk = false;
+      try { chatOk = tryOpenChatPane(); } catch (eCP0) { chatOk = false; }
+      S.chatPane = !!chatOk;
+      try {
+        var pA = P400(); var stA = pA && pA.state ? pA.state() : null;
+        if (stA) {
+          if (S.chatPane) {
+            if (stA.hw && stA.hw.state === 'open' && typeof pA.minimize === 'function') pA.minimize('hw');
+            S.splitChatMin = false;
+          } else {
+            if (stA.chat && stA.chat.state === 'open' && typeof pA.minimize === 'function') pA.minimize('chat');
+            if (stA.hw) {
+              if (stA.hw.size === 'full' && typeof pA.toggleMax === 'function') pA.toggleMax('hw');
+              if (stA.hw.state !== 'open' && typeof pA.restore === 'function') pA.restore('hw');
+            }
+          }
+        }
+      } catch (eC1) { }
+    } else {
+      /* 가로(태블릿·PC) — 예약 대화방 분리 창은 접어 둔다 (BeeChat 열이 대화를 맡는다) */
+      try {
+        var p = P400(); var st = p && p.state ? p.state() : null;
+        if (st && st.chat && st.chat.state === 'open' && typeof p.minimize === 'function') { p.minimize('chat'); S.splitChatMin = true; }
+        if (st && st.hw) {
+          if (st.hw.size === 'full' && typeof p.toggleMax === 'function') p.toggleMax('hw');
+          if (st.hw.state !== 'open' && typeof p.restore === 'function') p.restore('hw');
+        }
+      } catch (e0) { }
+    }
     /* 예약 현황 — 닫혔거나 접혔으면 열고, 최대화 상태면 일반 창으로 되돌린다 */
     try {
       var w = W389(); var ws = w && w.state ? w.state() : null;
@@ -1049,6 +1334,7 @@
     } catch (e1) { }
     /* 3분할 = BeeChat 열까지 / 2분할 = BeeChat 은 작업 표시줄 버튼으로 최소화 */
     if (S.preset === '3') openCh3ForSplit(); else closeCh3ForSplit();
+    applySplitClasses();
     try { ensureCh3SplitChrome(); } catch (e2) { }
     updateSplitBtn();
     try { updateHomeBtn(); } catch (eH) { }
@@ -1058,6 +1344,7 @@
     if (!S.split) return false;
     S.split = false;
     applySplitClasses();
+    S.chatPane = false;
     if (optOut) setSplitOptOut(true);
     /* 3분할이 자동으로 열어 둔 BeeChat 은 분할을 끌 때 함께 닫아 원래 화면으로 돌린다 (창 버튼으로 빠져나올 때는 유지) */
     if (!keepCh3 && S.ch3Auto) { try { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); } catch (eC) { } }
@@ -1083,13 +1370,53 @@
     if (S.split) return setPreset('2');
     return enterSplit(manual !== false, '2');
   }
+  /* v405: 회전·폭 변경으로 세로 ↔ 가로가 바뀌면 분할 칸 구성을 다시 맞춘다
+       세로(폰) = 아래 칸 예약 대화(#v400ChatWin) · 가로(태블릿·PC) = 아래 칸 HoneyWay(#v400HwWin) */
+  function rearmPanesForSplit() {
+    try {
+      var p = P400(); if (!p) return;
+      var st = p.state ? p.state() : null; if (!st) return;
+      if (isStacked()) {
+        if (tryOpenChatPane()) {
+          S.chatPane = true;
+          if (st.hw && st.hw.state === 'open' && typeof p.minimize === 'function') p.minimize('hw');
+          S.splitChatMin = false;
+        } else {
+          S.chatPane = false;
+          if (st.chat && st.chat.state === 'open' && typeof p.minimize === 'function') p.minimize('chat');
+          if (st.hw && st.hw.state !== 'open' && typeof p.restore === 'function') p.restore('hw');
+        }
+      } else {
+        S.chatPane = false;
+        if (st.chat && st.chat.state === 'open' && typeof p.minimize === 'function') { p.minimize('chat'); S.splitChatMin = true; }
+        if (st.hw && st.hw.state !== 'open') {
+          if (st.hw.size === 'full' && typeof p.toggleMax === 'function') p.toggleMax('hw');
+          if (typeof p.restore === 'function') p.restore('hw');
+        }
+      }
+    } catch (e) { }
+  }
   function tickSplit() {
     var elig = splitEligible();
     if (!elig) { if (S.split) exitSplit(false); if (S.posHome) { S.posHome = false; updateHomeBtn(); } return; }
     if (S.posHome) { updateSplitBtn(); return; }
     if (!S.split) { if (!splitOptOut()) enterSplit(false); return; }
-    /* 화면 회전 · 폭 변경 → 가로 3·2열 ↔ 세로 스택 전환 */
-    if (isStacked() !== S.stack) { applySplitClasses(); try { reapplyLayouts(); } catch (eRot) { } }
+    /* 화면 회전 · 폭 변경 → 가로 3·2열 ↔ 세로 스택 전환 (+ v405: 칸 구성 예약 대화 ↔ HoneyWay) */
+    if (isStacked() !== S.stack) {
+      rearmPanesForSplit();
+      applySplitClasses(); try { reapplyLayouts(); } catch (eRot) { }
+    }
+    /* v405: 세로(폰) 포스 창 — 대화방이 준비되면 아래 칸을 예약 대화(#v400ChatWin)로 올린다 */
+    if (S.stack && !S.chatPane && Date.now() - S.splitAt > 700) {
+      try {
+        if (tryOpenChatPane()) {
+          S.chatPane = true;
+          var pC = P400(); var stC = pC && pC.state ? pC.state() : null;
+          if (stC && stC.hw && stC.hw.state === 'open' && typeof pC.minimize === 'function') pC.minimize('hw');
+          applySplitClasses(); reapplyLayouts();
+        }
+      } catch (eCPt) { }
+    }
     /* 전환 직후 잠시(자동으로 열리는 오너 모드 모달·창 로딩)는 그대로 둔다 — 자동으로 열린 오너 모드 모달은 접는다 */
     if (Date.now() - S.splitAt < 2400) {
       try { var om0 = el('v381OwnerModal'); if (om0 && !om0.hidden) om0.hidden = true; } catch (e0) { }
@@ -1098,11 +1425,17 @@
     /* 사용자가 창을 닫거나 최대화해서 분할이 깨지면 → 자유 창 모드로 풀어 준다(세션 동안 다시 강제하지 않음) */
     var om = el('v381OwnerModal');
     if (om && !om.hidden) { exitSplit(true, true); return; }
-    var v = el('v389Win'), h = el('v400HwWin'), c = el('ch3App');
-    var bad = !isShown(v) || !isShown(h) || hasClass(v, 'v389Max') || hasClass(h, 'v400Full');
-    if (S.preset === '3') bad = bad || !isShown(c);
+    var v = el('v389Win'), h = el('v400HwWin'), c = el('ch3App'), ch = el('v400ChatWin');
+    var bad = !isShown(v) || hasClass(v, 'v389Max');
+    if (S.stack && S.chatPane) bad = bad || !isShown(ch);
+    else bad = bad || !isShown(h) || hasClass(h, 'v400Full');
     if (bad) { exitSplit(true, true); return; }
-    if (S.preset === '3') ensureCh3SplitChrome();
+    if (S.preset === '3') {
+      if (!isShown(c)) {
+        /* v405: 3분할의 BeeChat 칸이 닫히면 2분할로 자연 전환 */
+        if (Date.now() - S.splitAt > 1500) { setPreset('2'); return; }
+      } else ensureCh3SplitChrome();
+    }
   }
 
   /* =====================================================================
@@ -1111,9 +1444,11 @@
   function tick() {
     try { if (document.hidden) return; } catch (eH) { }
     try { syncDock(); } catch (e0) { }
+    try { applyDockOrientation(); } catch (eDO) { }
     try { tickSplit(); } catch (eS) { }
     if (S.dockVisible) { try { renderDock(); } catch (e1) { } try { syncDockZ(); } catch (e1z) { } }
     try { syncActionState(); } catch (eA) { }
+    try { captionSync(); } catch (eC) { }
     try { if (S.dockVisible) ttsPoll(); } catch (eT) { }
     try { ensureResizeHandles(); } catch (e2) { }
     try { ensureOwnerChrome(); } catch (e3) { }
@@ -1128,6 +1463,7 @@
     try { injectCss(); } catch (e0) { }
     try { S.tts = localStorage.getItem(LS_TTS) === '1'; } catch (eT0) { }
     try { S.preset = loadPreset(); } catch (eP0) { }
+    try { hookEarTts(); } catch (eHT) { }
     try { document.addEventListener('pointerdown', onPointerDown, true); } catch (e1) { }
     try { document.addEventListener('click', onDocClick, true); } catch (e2) { }
     try { window.addEventListener('resize', onWinResize, false); } catch (e3) { }
@@ -1154,8 +1490,12 @@
     toggleOwnerMax: toggleOwnerMax,
     splitEligible: splitEligible, isSplit: isSplit, enterSplit: enterSplit, exitSplit: exitSplit, toggleSplit: toggleSplit, toggleSplit2: toggleSplit2,
     setPreset: setPreset, preset: function () { return S.preset; }, posHome: function () { return !!S.posHome; },
+    chatPane: function () { return !!S.chatPane; },
     handsOn: handsOn, toggleHands: toggleHands, toggleTts: toggleTts, setTts: setTts, speak: speak, qrScanOpen: qrScanOpen,
-    ttsLog: function () { return S.ttsLog.slice(); },
+    ttsSupported: ttsSupported, stopSpeak: stopSpeak,
+    ttsLog: function () { return S.ttsLog.slice(); }, speakLog: function () { return S.speakLog.slice(); },
+    caption: captionShow, captionHide: captionHide, captionText: function () { return S.capText || ''; },
+    winVis: winVis, frontKind: frontKind,
     sync: tick, _tick: tick
   };
 

@@ -65,13 +65,13 @@ V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 CH3 = rd(os.path.join(ROOT, 'modules/ch3-messenger.js'))
 
 check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" (v397 기준 갱신)',
-      re.search(r'versionCode\s*=\s*404\b', gradle) is not None and 'versionName = "1.0.204"' in gradle)
+      re.search(r'versionCode\s*=\s*405\b', gradle) is not None and 'versionName = "1.0.205"' in gradle)
 check('⓪-2 index.html 1.0.195 — 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.192 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.204') == 2 and "var V265_VERSION = '1.0.' + '204', V265_VERSION_CODE = 404;" in html
-      and "if(!ver) ver = '1.0.' + '204';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.205') == 2 and "var V265_VERSION = '1.0.' + '205', V265_VERSION_CODE = 405;" in html
+      and "if(!ver) ver = '1.0.' + '205';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.195 (7) · v349 1.0.195 (7) · v342 1.0.195/395 (v397 기준 갱신)',
-      v160.count('June bee Version 1.0.204') == 7 and v349.count('June bee Version 1.0.204') == 7
-      and "var VERSION = '1.0.204', VERSION_CODE = 404;" in v342)
+      v160.count('June bee Version 1.0.205') == 7 and v349.count('June bee Version 1.0.205') == 7
+      and "var VERSION = '1.0.205', VERSION_CODE = 405;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -91,8 +91,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v393-booking.js
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v404 업데이트'), ('en', 'June bee v404 Update'), ('ja', 'June bee v404 アップデート'),
-        ('zh', 'June bee v404 更新'), ('th', 'June bee v404 อัปเดต'), ('vi', 'June bee v404 cập nhật'), ('es', 'June bee v404 actualización')]
+ttls = [('ko', 'June bee v405 업데이트'), ('en', 'June bee v405 Update'), ('ja', 'June bee v405 アップデート'),
+        ('zh', 'June bee v405 更新'), ('th', 'June bee v405 อัปเดต'), ('vi', 'June bee v405 cập nhật'), ('es', 'June bee v405 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -102,7 +102,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v403'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v404'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[1]
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드 (v397 기준 갱신)', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (74번 11건 키워드)',
@@ -691,6 +691,9 @@ with sync_playwright() as p:
     print('\n[⑤ 390px 오너 시점 — 손님 실제 프로필 · 읽음 1 · 오너 채팅 목록 · 0건 배지 숨김]')
     c6 = new_ctx(br, 390, 844)
     pg6, errs6 = boot(c6, {'owner': True}, owner_boot=True)
+    # v405: 폰 2분할은 예약 대화 칸(#v400ChatWin)이 대화방을 먼저 열어 둔다 → 분할을 풀고 그 대화방을 닫은 뒤 br_req2a 를 직접 연다
+    pg6.evaluate("() => { try { if (jb402TabletDesktop.isSplit()) jb402TabletDesktop.exitSplit(true); } catch(e){} try { var rm=document.getElementById('v381RoomModal'); if (rm) { var x=rm.querySelector('[data-v381-act=\"closeRoom\"]'); if (x) x.click(); } } catch(e){} try { document.getElementById('v400ChatCloseBtn').click(); } catch(e){} }")
+    pg6.wait_for_timeout(700)
     pg6.evaluate("() => { const s=window.JB_CH3_MESSENGER.getState(); s.profileCache['ac_guest_kim']={ userId:'ac_guest_kim', nickname:'김손님', avatar:{ type:'photo', fileId:'av_kim' } }; s.profileCache['ac_guest1']={ userId:'ac_guest1', nickname:'박손님', avatar:{ type:'character', character:'baseball' } }; window.jb381.room.open('br_req2a'); }"); pg6.wait_for_timeout(1400)
     ro = pg6.evaluate(r"""() => { const m = document.getElementById('v381RoomModal'); const head = m.querySelector('.v393RoomHead'); const himg = head ? head.querySelector('.ch3-av img') : null;
       const msgs = Array.from(m.querySelectorAll('.v393RoomMsg')).map(x => ({ mid:x.getAttribute('data-mid'), mine:x.classList.contains('mine'), sender:(x.querySelector('.v393RoomSender')||{}).textContent || '', unread:(x.querySelector('.v393RoomUnread')||{}).textContent || '', txt:(x.querySelector('.v393RoomBubble')||{}).textContent || '' }));

@@ -672,9 +672,10 @@
         '@keyframes v398SlideInRight{0%{opacity:0;transform:translateX(26px)}100%{opacity:1;transform:translateX(0)}}' +
         '@keyframes v398SlideInLeft{0%{opacity:0;transform:translateX(-26px)}100%{opacity:1;transform:translateX(0)}}' +
         '.v398SecStage{position:relative}' +
-        '.v398SecPhotos{height:230px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:6px 6px 0;box-sizing:border-box;scroll-snap-type:y proximity;transition:height .38s cubic-bezier(.22,.8,.3,1);background:rgba(0,0,0,.04)}' +
+        '.v398SecPhotos{height:230px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 6px 0;box-sizing:border-box;scroll-snap-type:y proximity;transition:height .38s cubic-bezier(.22,.8,.3,1);background:rgba(0,0,0,.04)}' +
         '.v398SecShow.v398Collapsed .v398SecPhotos{height:340px}' +
-        '.v398SecPhoto{display:block;flex:none;width:100%;height:auto;max-height:100%;object-fit:cover;border-radius:12px;scroll-snap-align:start}' +
+        /* v405: 섹션 사진 좌우 대칭 정가운데 정렬 + 원본 비율과 관계없이 4:3 액자로 높이 통일(object-fit cover · object-position center) */
+        '.v398SecPhoto,.v398SecPhotos .v398SecPhoto{display:block;flex:0 0 auto;width:100%!important;max-width:100%!important;margin:0 auto!important;box-sizing:border-box;aspect-ratio:4/3;height:auto!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:12px;scroll-snap-align:start}' +
         '.v398SecHint{padding:6px 10px 8px;text-align:center;font-size:11.5px;font-weight:800;color:#6B7280;line-height:1.4}' +
         'html[data-theme="dark"] .v398SecHint{color:#AAB3C2}' +
         '.v398SecDescWrap{overflow:hidden;max-height:170px;opacity:1;margin-top:0;transition:max-height .4s cubic-bezier(.22,.8,.3,1),opacity .3s ease,margin-top .35s ease,padding .35s ease}' +

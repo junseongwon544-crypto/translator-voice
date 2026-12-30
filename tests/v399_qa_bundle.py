@@ -53,17 +53,17 @@ V399 = rd(os.path.join(ROOT, 'modules/v399-ux.js'))
 PRIV = rd(os.path.join(ROOT, 'privacy.html')); PRIV_A = rd(os.path.join(ASSETS, 'privacy.html'))
 
 check('⓪-1 build.gradle.kts versionCode 399 · versionName "1.0.200"',
-      re.search(r'versionCode\s*=\s*404\b', gradle) is not None and 'versionName = "1.0.204"' in gradle)
+      re.search(r'versionCode\s*=\s*405\b', gradle) is not None and 'versionName = "1.0.205"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.200 — 푸터 2곳 · V265_VERSION 199/399 · ver 폴백 199 · 1.0.198 0회 · manifest 링크 +43 B (%d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.204') == 2 and "var V265_VERSION = '1.0.' + '204', V265_VERSION_CODE = 404;" in html
-      and "if(!ver) ver = '1.0.' + '204';" in html and '1.0.198' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.205') == 2 and "var V265_VERSION = '1.0.' + '205', V265_VERSION_CODE = 405;" in html
+      and "if(!ver) ver = '1.0.' + '205';" in html and '1.0.198' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.200 (7) · v349 1.0.200 (7) · v342 1.0.200/399 · v397 fallback 1.0.200',
-      v160.count('June bee Version 1.0.204') == 7 and v349.count('June bee Version 1.0.204') == 7
-      and "var VERSION = '1.0.204', VERSION_CODE = 404;" in v342 and "return '1.0.204';" in V397)
+      v160.count('June bee Version 1.0.205') == 7 and v349.count('June bee Version 1.0.205') == 7
+      and "var VERSION = '1.0.205', VERSION_CODE = 405;" in v342 and "return '1.0.205';" in V397)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -84,8 +84,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v399-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v404 업데이트'), ('en', 'June bee v404 Update'), ('ja', 'June bee v404 アップデート'),
-        ('zh', 'June bee v404 更新'), ('th', 'June bee v404 อัปเดต'), ('vi', 'June bee v404 cập nhật'), ('es', 'June bee v404 actualización')]
+ttls = [('ko', 'June bee v405 업데이트'), ('en', 'June bee v405 Update'), ('ja', 'June bee v405 アップデート'),
+        ('zh', 'June bee v405 更新'), ('th', 'June bee v405 อัปเดต'), ('vi', 'June bee v405 cập nhật'), ('es', 'June bee v405 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -95,7 +95,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v403'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v404'): ok_n = False; det_n.append(lg + ':2nd')
     newcard_body = v.split('</span></div>', 1)[0] + '</span></div>'
     if lg != 'ko' and HANGUL.search(newcard_body): ok_n = False; det_n.append(lg + ':bodyhangul')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
@@ -570,24 +570,31 @@ with sync_playwright() as p:
           t1['open'] and t1['step'] == 'home' and t1['hasCard'] and t1['dt'] < 150 and not any('/owner/me' in c for c in t1['calls']), t1)
     pg1.wait_for_timeout(500)
     shot(pg1, 'v399_mode_switch_owner_390.png')
-    # 다시 일반 모드 클릭 → 즉시 닫힘 · ch3M().render 0 · 아래 화면 노드 유지
+    # v405: [미리 보기] 클릭 → 닫힘 대신 유저 HoneyWay 미리 보기로 즉시 전환 (ch3M().render 0 · 아래 화면 노드 유지)
     t2 = json.loads(pg1.evaluate(r"""() => {
       const M = window.JB_CH3_MESSENGER; window.__renderCalls = 0; const origR = M.render; try { M.render = function(){ window.__renderCalls++; return origR.apply(this, arguments); }; } catch(e) {}
       const btn = document.querySelector('#v381OwnerModal [data-v385-sector="user"]');
       const t0 = performance.now(); btn.click(); const dt = performance.now() - t0;
       const m = document.getElementById('v381OwnerModal');
       const sameNode = window.__beforeNode && window.__beforeNode.isConnected;
-      return JSON.stringify({ dt: Math.round(dt * 10) / 10, open: m && !m.hidden, renderCalls: window.__renderCalls, sameNode: !!sameNode, view: jb381.book.state().view });
+      return JSON.stringify({ dt: Math.round(dt * 10) / 10, open: m && !m.hidden, step: jb381.owner.state().step, tag: !!document.querySelector('.v381PreviewTag'), renderCalls: window.__renderCalls, sameNode: !!sameNode, view: jb381.book.state().view });
     }"""))
-    check('③-3 [일반 모드] 클릭 → 즉시 모달 닫힘(지연 < 150ms) · JB_CH3_MESSENGER.render 호출 0(전체 재렌더 없음) · 아래 HoneyWay 화면 DOM 그대로',
-          (not t2['open']) and t2['dt'] < 150 and t2['renderCalls'] == 0 and t2['sameNode'] and t2['view'] == 'shops', t2)
-    pg1.wait_for_timeout(500)
+    check('③-3 [미리 보기] 클릭(v405) → 닫힘 대신 유저 HoneyWay 미리 보기 화면으로 즉시 전환(지연 < 150ms · step preview · 미리보기 태그) · JB_CH3_MESSENGER.render 호출 0(전체 재렌더 없음) · 아래 화면 DOM 그대로',
+          t2['open'] and t2['step'] == 'preview' and t2['tag'] and t2['dt'] < 150 and t2['renderCalls'] == 0 and t2['sameNode'] and t2['view'] == 'shops', t2)
     shot(pg1, 'v399_mode_switch_user_390.png')
+    pg1.evaluate("() => { var b=document.getElementById('v381OwnerBackBtn'); if (b) b.click(); }"); pg1.wait_for_timeout(400)
     pg1.evaluate("() => { window.__MOCK.ownerMeDelay = 0; }")
+    t2b = json.loads(pg1.evaluate(r"""() => {
+      const btn = document.querySelector('#v381OwnerModal [data-v381-act="closeOwner"]');
+      const t0 = performance.now(); btn.click(); const dt = performance.now() - t0;
+      const m = document.getElementById('v381OwnerModal');
+      return JSON.stringify({ dt: Math.round(dt * 10) / 10, open: m && !m.hidden, optOut: jb400OwnerPip.ownerMode.optOut() });
+    }"""))
+    check('③-3b 오너 모달 ✕(closeOwner) → 즉시 닫힘(지연 < 150ms) · optOut true(일반 모드)', (not t2b['open']) and t2b['dt'] < 150 and t2b['optOut'], t2b)
     # 다시 오너 모드 캐시 전환 시간 재측정(2회차)
-    t3 = json.loads(pg1.evaluate(r"""() => { const btn = document.getElementById('v385SectorOwner'); const t0 = performance.now(); btn.click(); const dt = performance.now() - t0; const m = document.getElementById('v381OwnerModal'); return JSON.stringify({ dt: Math.round(dt * 10) / 10, open: m && !m.hidden }); }"""))
-    check('③-4 오너 모드 재전환도 즉시 표시(< 150ms) · 모달 열림', t3['open'] and t3['dt'] < 150, t3)
-    pg1.evaluate("() => { try { document.querySelector('#v381OwnerModal [data-v385-sector=\"user\"]').click(); } catch(e) {} }"); pg1.wait_for_timeout(400)
+    t3 = json.loads(pg1.evaluate(r"""() => { const btn = document.getElementById('v385SectorOwner'); const t0 = performance.now(); btn.click(); const dt = performance.now() - t0; const m = document.getElementById('v381OwnerModal'); return JSON.stringify({ dt: Math.round(dt * 10) / 10, open: m && !m.hidden, step: jb381.owner.state().step }); }"""))
+    check('③-4 오너 모드 재전환도 즉시 표시(< 150ms) · 모달 열림(step home)', t3['open'] and t3['step'] == 'home' and t3['dt'] < 150, t3)
+    pg1.evaluate("() => { try { var b=document.querySelector('#v381OwnerModal [data-v381-act=\"closeOwner\"]'); if (b) b.click(); } catch(e) {} }"); pg1.wait_for_timeout(400)
 
     # ---------------- 103 admin: before auth ----------------
     print('\n[103번 — 관리자 인증 전 비노출 · 인증 후 목록 · 1탭 승인/보류/반려]')

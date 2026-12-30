@@ -91,8 +91,8 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v402-tablet-desktop.js 포함)' % len(mod_files), not bad_es and 'v402-tablet-desktop.js' in mod_files, bad_es[:3])
 
-check('⓪-3 v402-loader — v347-gems 에 v402Loader · files=[\'v402-tablet-desktop.js\'] · index.html 인라인 없음 · jb402TabletDesktop',
-      'v402Loader' in V347 and "files = ['v402-tablet-desktop.js']" in V347 and 'v402-tablet-desktop.js' not in html and 'v402Css' not in html
+check('⓪-3 v402-loader — v347-gems 에 v402Loader · files=[\'v402-tablet-desktop.js\', \'v405-ux.js\'] · index.html 인라인 없음 · jb402TabletDesktop',
+      'v402Loader' in V347 and "files = ['v402-tablet-desktop.js', 'v405-ux.js']" in V347 and 'v402-tablet-desktop.js' not in html and 'v402Css' not in html
       and 'window.jb402TabletDesktop' in V402 and V402.count('(function v402Loader') == 0, '')
 
 check('⓪-4 v402 모듈 정적 표식 — 작업 표시줄 · 3버튼(□/❐) · 리사이즈 핸들 · bringToFront(pointerdown capture) · v400SizeBar 숨김 · 알약/배너 보정',
@@ -180,11 +180,21 @@ def shot(pg, name):
     pg.screenshot(path=os.path.join(SHOTS, name))
 
 def sector_user(pg):
-    pg.evaluate("() => { var b=document.querySelector('#v381OwnerModal [data-v385-sector=\"user\"]'); if (b) b.click(); }")
+    # v405: [미리 보기](data-v385-sector="user")는 닫힘이 아니라 미리 보기 전환 → 창 닫기는 오너 모달 ✕(closeOwner)로
+    pg.evaluate("() => { try { var om=document.getElementById('v381OwnerModal'); if (om && !om.hidden) { var x=om.querySelector('[data-v381-act=\"closeOwner\"]'); if (x) x.click(); else om.hidden = true; } } catch(e){} }")
     pg.wait_for_timeout(450)
 
+def open_chat(pg):
+    pg.evaluate("() => { try { var st=jb400OwnerPip.state().chat.state; if (st === 'min' && jb400OwnerPip.restore('chat')) { jb402TabletDesktop.bringToFront('chat'); return; } if (st !== 'open') { jb400OwnerPip.openLatestChat(); jb402TabletDesktop.bringToFront('chat'); } else jb402TabletDesktop.bringToFront('chat'); } catch(e){} }")
+    pg.wait_for_timeout(900)
+    for _ in range(12):
+        try:
+            if '박손님' in (E(pg, "() => (document.getElementById('v400ChatSub')||{}).textContent||''") or ''): break
+        except Exception: pass
+        pg.wait_for_timeout(300)
+
 def dock_labels(pg):
-    return J(pg, r"""() => JSON.stringify(Array.from(document.querySelectorAll('#v402Dock > button')).filter(function(b){ return !b.hidden; }).map(function(b){ var r=b.getBoundingClientRect(); return { id:b.id, t:b.innerText.replace(/\s+/g,' ').trim(), x:Math.round(r.left), on:b.classList.contains('on') }; }))""")
+    return J(pg, r"""() => JSON.stringify(Array.from(document.querySelectorAll('#v402Dock > button')).filter(function(b){ return !b.hidden && getComputedStyle(b).display !== 'none'; }).map(function(b){ var r=b.getBoundingClientRect(); return { id:b.id, t:b.innerText.replace(/\s+/g,' ').trim(), x:Math.round(r.left), on:b.classList.contains('on') }; }))""")
 
 # ============================================================================
 #  Playwright QA
@@ -207,17 +217,16 @@ with sync_playwright() as p:
     check('①-1 작업 표시줄(#v402Dock) 화면 맨 아래 고정(1024×56 · bottom 768) · html.v402DockOn · --v402DockH',
           dock is not None and dock['x'] == 0 and dock['w'] == 1024 and dock['b'] == 768 and 50 <= dock['h'] <= 64
           and d1['cls'] is True and d1['v'] == ('%dpx' % dock['h']), (dock, d1))
-    ok_lab = (len(labels) >= 11 and labels[0]['id'] == 'v402DockHome' and '홈' in labels[0]['t']
+    ok_lab = (len(labels) == 10 and labels[0]['id'] == 'v402DockHome' and '홈' in labels[0]['t']
               and labels[1]['id'] == 'v402DockHw' and labels[1]['t'].startswith('HoneyWay')
               and labels[2]['id'] == 'v402DockV389' and labels[2]['t'].startswith('예약 현황')
-              and labels[3]['id'] == 'v402DockChat' and labels[3]['t'].startswith('예약 대화')
-              and labels[4]['id'] == 'v402DockCh3' and labels[4]['t'].startswith('BeeChat')
-              and labels[5]['id'] == 'v402DockOwner' and labels[5]['t'].startswith('오너 모드')
-              and labels[6]['id'] == 'v402DockSplit2' and labels[7]['id'] == 'v402DockSplit'
-              and labels[8]['id'] == 'v402DockHands' and labels[9]['id'] == 'v402DockQr' and labels[10]['id'] == 'v402DockTts')
-    check('①-2 v404 작업 표시줄 버튼 11개 — [← 홈] [HoneyWay] [예약 현황] [예약 대화] [BeeChat] [오너 모드] [2분할] [3분할] [핸즈프리] [QR 스캔] [읽어주기] (왼쪽→오른쪽 순)', ok_lab, labels)
-    xs = [x['x'] for x in labels[:5]]
-    check('①-3 버튼이 작업 표시줄 안에 모두 보이고 가로 순서 유지(겹침 0) · x 증가', xs == sorted(xs) and len(set(xs)) == 5 and all(x['x'] < 1024 - 70 for x in labels[:5]), xs)
+              and labels[3]['id'] == 'v402DockCh3' and labels[3]['t'].startswith('BeeChat')
+              and labels[4]['id'] == 'v402DockOwner' and labels[4]['t'].startswith('오너 모드')
+              and labels[5]['id'] == 'v402DockSplit2' and labels[6]['id'] == 'v402DockSplit'
+              and labels[7]['id'] == 'v402DockHands' and labels[8]['id'] == 'v402DockQr' and labels[9]['id'] == 'v402DockTts')
+    check('①-2 v405 가로 작업 표시줄 버튼 10개 — [← 홈] [HoneyWay] [예약 현황] [BeeChat] [오너 모드] [2분할] [3분할] [핸즈프리] [QR 스캔] [읽어주기] (중복 [예약 대화] 제거 · 왼쪽→오른쪽 순)', ok_lab, labels)
+    xs = [x['x'] for x in labels[:4]]
+    check('①-3 버튼이 작업 표시줄 안에 모두 보이고 가로 순서 유지(겹침 0) · x 증가', xs == sorted(xs) and len(set(xs)) == 4 and all(x['x'] < 1024 - 70 for x in labels[:4]), xs)
 
     hwbar = J(pg, r"() => JSON.stringify(Array.from(document.querySelectorAll('#v400HwBar button')).map(function(b){ return b.textContent; }))")
     v389bar = J(pg, r"() => JSON.stringify(Array.from(document.querySelectorAll('#v389Tbar .v389Wb')).map(function(b){ return b.textContent; }))")
@@ -252,8 +261,8 @@ with sync_playwright() as p:
     r_hw = rect(pg, '#v400HwWin'); r_v = rect(pg, '#v389Win'); r_om = rect(pg, '#v381OwnerModal')
     dock2 = rect(pg, '#v402Dock')
     lab2 = dock_labels(pg)
-    check('②-1 HoneyWay ✕ · 예약 현황 ✕ · 오너 모드 닫힘 → 세 창 모두 숨김 · 작업 표시줄은 그대로 표시(v404 버튼 11개: 창 5 + 분할 2 + 3총사 3)',
-          r_hw is None and r_v is None and r_om is None and dock2 is not None and dock2['b'] == 768 and len(lab2) == 11 and all(not x['on'] for x in lab2[1:11]) and lab2[7]['id'] == 'v402DockSplit', (r_hw, r_v, r_om, dock2, lab2))
+    check('②-1 HoneyWay ✕ · 예약 현황 ✕ · 오너 모드 닫힘 → 세 창 모두 숨김 · 작업 표시줄은 그대로 표시(v405 가로 10개: 창 4 + 분할 2 + 3총사 3 + 홈)',
+          r_hw is None and r_v is None and r_om is None and dock2 is not None and dock2['b'] == 768 and len(lab2) == 10 and all(not x['on'] for x in lab2[1:10]) and lab2[6]['id'] == 'v402DockSplit', (r_hw, r_v, r_om, dock2, lab2))
     shot(pg, 'v402_tablet_02_all_closed_dock_remains.png')
 
     pg.click('#v402DockHw'); pg.wait_for_timeout(800)
@@ -269,13 +278,13 @@ with sync_playwright() as p:
     check('②-5 오너 모드 머리글에 — · □ 버튼(≥600px 표시) · ✕ 는 기존 그대로', omb['min'] and omb['min']['d'] != 'none' and omb['min']['w'] >= 24 and omb['max'] and omb['max']['d'] != 'none' and omb['max']['t'] == '□', omb)
     pg.click('#v402OwnerMinBtn'); pg.wait_for_timeout(700)
     r4 = rect(pg, '#v381OwnerModal')
-    check('②-6 오너 모드 [—] 최소화 → 모달 숨김 · 작업 표시줄 [오너 모드] 비활성', r4 is None and not dock_labels(pg)[5]['on'], (r4, dock_labels(pg)))
+    check('②-6 오너 모드 [—] 최소화 → 모달 숨김 · 작업 표시줄 [오너 모드] 비활성', r4 is None and not dock_labels(pg)[4]['on'], (r4, dock_labels(pg)))
     pg.click('#v402DockOwner'); pg.wait_for_timeout(500)
     check('②-7 작업 표시줄 [오너 모드] → 다시 열림', rect(pg, '#v381OwnerModal') is not None, '')
     sector_user(pg)
 
-    # 예약 대화 — 작업 표시줄 [예약 대화] → 최신 예약 대화방 창
-    pg.click('#v402DockChat'); pg.wait_for_timeout(900)
+    # 예약 대화 — 가로(v405)에서는 작업 표시줄에 [예약 대화] 버튼 없음 → 대화방을 열어 창 표시 (이후 작업 표시줄 대화 알약으로 복원)
+    open_chat(pg)
     cw = rect(pg, '#v400ChatWin')
     cbt = J(pg, r"() => JSON.stringify({ bar: Array.from(document.querySelectorAll('#v400ChatBar button')).map(function(b){ return b.textContent; }), sub: (document.getElementById('v400ChatSub')||{}).textContent||'', hosted: (function(){ var rm=document.getElementById('v381RoomModal'); return !!rm && rm.parentNode === document.getElementById('v400ChatBody'); })(), txt: (document.getElementById('v381RoomModal')||{}).innerText||'' })")
     check('②-8 작업 표시줄 [예약 대화] → 분리된 대화 창 #v400ChatWin 열림 · 머리글 [—, □, ✕] · 대화방이 창 안에 · 하단 크기 막대 숨김',
@@ -285,8 +294,8 @@ with sync_playwright() as p:
     check('②-9 열린 예약 대화방 알약이 작업 표시줄에 — "대화 · 박손님" · 활성(.on)', (not roompill['hidden']) and '박손님' in roompill['txt'] and roompill['on'], roompill)
     shot(pg, 'v402_tablet_03_chat_window_dock.png')
     pg.click('#v400ChatCloseBtn'); pg.wait_for_timeout(800)
-    c_closed = (rect(pg, '#v400ChatWin') is None and (not dock_labels(pg)[3]['on']))
-    pg.click('#v402DockChat'); pg.wait_for_timeout(400)
+    c_closed = (rect(pg, '#v400ChatWin') is None and E(pg, "() => jb400OwnerPip.state().chat.state") == 'min')
+    pg.click('#v402DockRoom'); pg.wait_for_timeout(600)
     c_opened = rect(pg, '#v400ChatWin') is not None
     check('②-10 대화 창 ✕ → 접힘(알약 대신 작업 표시줄) · [예약 대화] 비활성 · 다시 탭 → 복원', c_closed and c_opened, (c_closed, c_opened))
 
@@ -355,7 +364,7 @@ with sync_playwright() as p:
     sector_user(pg)
 
     # 대화방 창 □
-    pg.click('#v402DockChat'); pg.wait_for_timeout(900)
+    open_chat(pg)
     cb = rect(pg, '#v400ChatWin')
     pg.click('#v400ChatMaxBtn'); pg.wait_for_timeout(350)
     cm = rect(pg, '#v400ChatWin'); cmt = E(pg, "() => document.getElementById('v400ChatMaxBtn').textContent")
@@ -410,7 +419,7 @@ with sync_playwright() as p:
     check('⑤-8 예약 현황 리사이즈 후 □↔❐ → 키운 크기(412×530) 유지', rect(pg, '#v389Win') == vh1, (vh1, rect(pg, '#v389Win')))
 
     # 예약 대화방 리사이즈
-    pg.click('#v402DockChat'); pg.wait_for_timeout(900)
+    open_chat(pg)
     cb0 = rect(pg, '#v400ChatWin'); chb = rect(pg, '#v400ChatWin .v402Resize')
     cx = chb['x'] + chb['w'] // 2; cy = chb['y'] + chb['h'] // 2
     pg.mouse.move(cx, cy); pg.mouse.down(); pg.mouse.move(cx + 60, cy + 50, steps=5); pg.mouse.up(); pg.wait_for_timeout(300)
@@ -436,15 +445,16 @@ with sync_playwright() as p:
 
     pg.evaluate("() => { window.jbOpenMessenger({ tab:'friends' }); }"); pg.wait_for_timeout(1300)
     dockr = rect(pg, '#v402Dock'); tabs = rect(pg, '#ch3Tabs5'); comm = rect(pg, '#v366CommBtn')
-    tabhit = J(pg, r"""() => { var list=Array.from(document.querySelectorAll('#ch3Tabs5 .ch3-tab')); var out=[]; for (var i=0;i<list.length;i++){ var t=list[i]; var r=t.getBoundingClientRect(); var e=document.elementFromPoint(Math.round(r.left + r.width/2), Math.round(r.top + r.height/2)); out.push({ txt: (t.innerText||'').replace(/\s+/g,' ').trim().slice(0,12), w: Math.round(r.width), hit: !!e && !!e.closest('.ch3-tab') }); } return JSON.stringify({ n: list.length, out: out }); }""")
-    check('⑥-3 BeeChat — 4탭(#ch3Tabs5: 친구·채팅·단체방·HoneyWay)이 작업 표시줄 위로(겹침 0) · 탭 4개 모두 클릭 가능',
-          tabs is not None and (not overlap(tabs, dockr)) and tabs['b'] <= dockr['y'] and tabhit['n'] == 4 and tabhit['n'] == 4 and all(x['hit'] and x['w'] > 60 for x in tabhit['out']), (tabs, dockr, tabhit))
+    tabhit = J(pg, r"""() => { var list=Array.from(document.querySelectorAll('#ch3Tabs5 .ch3-tab')); var out=[]; var nvis=0; for (var i=0;i<list.length;i++){ var t=list[i]; var cs=getComputedStyle(t); var hid=(cs.display==='none'); if(!hid) nvis++; var r=t.getBoundingClientRect(); var e=document.elementFromPoint(Math.round(r.left + r.width/2), Math.round(r.top + r.height/2)); out.push({ txt: (t.innerText||'').replace(/\s+/g,' ').trim().slice(0,12), w: Math.round(r.width), hid: hid, hit: !!e && !!e.closest('.ch3-tab') }); } var auto=document.querySelector('#ch3Tabs5 .ch3-tabAuto'); return JSON.stringify({ n: list.length, nvis: nvis, out: out, autoDisp: auto ? getComputedStyle(auto).display : '' }); }""")
+    check('⑥-3 BeeChat(v405) — 하단 탭(#ch3Tabs5)이 작업 표시줄 위로(겹침 0) · 오너/직원 포스 창에서는 HoneyWay 탭 숨김(친구·채팅·단체방 3탭 보이고 클릭 가능)',
+          tabs is not None and (not overlap(tabs, dockr)) and tabs['b'] <= dockr['y'] and tabhit['n'] == 4 and tabhit['nvis'] == 3 and tabhit['autoDisp'] == 'none'
+          and all(x['hit'] and x['w'] > 60 for x in tabhit['out'] if not x['hid']), (tabs, dockr, tabhit))
     check('⑥-4 BeeChat — 여행자 커뮤니티 알약(#v366CommBtn)이 탭 바·작업 표시줄과 겹침 0 (탭 위)',
           comm is not None and (not overlap(comm, tabs)) and comm['b'] <= tabs['y'] and (not overlap(comm, dockr)), (comm, tabs))
     shot(pg, 'v402_tablet_09_beechat_tabs_dock.png')
 
     # HoneyWay(자동예약) 탭 — 사장님 바
-    pg.click('#ch3Tabs5 [data-tab="autoreserve"]'); pg.wait_for_timeout(1600)
+    pg.evaluate("() => { var t=document.querySelector('#ch3Tabs5 [data-tab=\"autoreserve\"]'); if (t) t.click(); }"); pg.wait_for_timeout(1600)
     dockr = rect(pg, '#v402Dock'); tabs2 = rect(pg, '#ch3Tabs5'); ofab = rect(pg, '#v396OwnerFab')
     fabhit = J(pg, r"""() => { var b=document.getElementById('v396HomeManageBtn'); if (!b) return JSON.stringify({ok:false}); var r=b.getBoundingClientRect(); var e=document.elementFromPoint(Math.round(r.left + r.width/2), Math.round(r.top + r.height/2)); return JSON.stringify({ ok: !!e && !!e.closest('#v396OwnerFab') }); }""")
     check('⑥-5 HoneyWay 홈 — [내 가게 관리]|[예약 현황] 사장님 바(#v396OwnerFab)가 탭 바·작업 표시줄 위로 겹침 0 · 버튼 클릭 가능',
@@ -490,32 +500,36 @@ with sync_playwright() as p:
     c1.close()
 
     # ========================================================================
-    #  ⑨ v404 폰 390×844 오너 — 콤팩트 작업 표시줄 · 2분할 스택 · 알약 대신 작업 표시줄 버튼
+    #  ⑨ v405 폰 390×844 오너 — 콤팩트 작업 표시줄(9버튼) · 2분할 스택(예약 현황 | 예약 대화)
     # ========================================================================
-    print('\n[⑨ v404 폰 390×844 오너 — 콤팩트 작업 표시줄 · 2분할 스택 · 알약 대신 작업 표시줄 버튼]')
+    print('\n[⑨ v405 폰 390×844 오너 — 콤팩트 작업 표시줄(9버튼: 홈·예약·대화·오너·2분할·3분할·핸즈·QR·읽기) · 2분할 스택 예약 현황 위 | 예약 대화 아래]')
     c2 = new_ctx(br, 390, 844)
     pg2, errs2, cerrs2 = boot(c2, owner=True, tablet=False)
     d0 = J(pg2, r"""() => JSON.stringify({ dock: !!document.getElementById('v402Dock'), cls: document.documentElement.classList.contains('v402DockOn'), varH: getComputedStyle(document.documentElement).getPropertyValue('--v402DockH').trim(),
-      split: jb402TabletDesktop.isSplit(), preset: jb402TabletDesktop.preset(),
+      split: jb402TabletDesktop.isSplit(), preset: jb402TabletDesktop.preset(), chatPane: jb402TabletDesktop.chatPane(),
       hw: (function(){ var w=document.getElementById('v400HwWin'); if(!w||w.hidden) return null; var r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })(),
-      bar: Array.from(document.querySelectorAll('#v400HwBar button')).map(function(b){return b.textContent;}),
-      sizebar: (function(){ var s=document.getElementById('v400HwSizes'); return s? getComputedStyle(s).display : null; })(),
+      chat: (function(){ var w=document.getElementById('v400ChatWin'); if(!w||w.hidden) return null; var r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })(),
+      bar: Array.from(document.querySelectorAll('#v400ChatBar button')).map(function(b){return b.textContent;}),
+      sizebar: (function(){ var s=document.getElementById('v400ChatSizes'); return s? getComputedStyle(s).display : null; })(),
       ombtn: Array.from(document.querySelectorAll('#v381OwnerModal .v402Wb')).map(function(b){ return getComputedStyle(b).display; }),
+      dockbtns: Array.from(document.querySelectorAll('#v402Dock > button')).filter(function(b){ return !b.hidden && getComputedStyle(b).display !== 'none'; }).map(function(b){ return b.id.replace('v402Dock',''); }),
       v389: (function(){ var w=document.getElementById('v389Win'); if(!w||w.hidden) return null; var r=w.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; })() })""")
-    check('⑨-1 폰 390(v404) — 콤팩트 작업 표시줄 표시(55px · v402DockOn) · 2분할 스택(예약 현황 위 [0,0,390,~394] · HoneyWay 아래 [0,~394,390,~394]) · 머리글 3버튼 · 크기 막대 숨김 · 오너 버튼(−·□)은 숨김',
-          d0['dock'] and d0['cls'] and d0['varH'] == '55px' and d0['split'] is True and d0['preset'] == '2'
+    check('⑨-1 폰 390(v405) — 콤팩트 작업 표시줄 표시(55px · v402DockOn) · 9버튼(홈·예약·대화·오너·2분할·3분할·핸즈·QR·읽기 · HoneyWay/BeeChat 버튼 없음) · 2분할 스택: 예약 현황 위 [0,0,390,~394] · 예약 대화(#v400ChatWin) 아래 [0,~394,390,~394] · HoneyWay 숨김 · 머리글 3버튼 · 크기 막대 숨김 · 오너 버튼(−·□)은 숨김',
+          d0['dock'] and d0['cls'] and d0['varH'] == '55px' and d0['split'] is True and d0['preset'] == '2' and d0['chatPane'] is True
+          and d0['dockbtns'] == ['Home', 'V389', 'Chat', 'Owner', 'Split2', 'Split', 'Hands', 'Qr', 'Tts']
           and d0['v389'] is not None and d0['v389'][0] == 0 and d0['v389'][1] == 0 and d0['v389'][2] == 390 and abs(d0['v389'][3] - 394) <= 1
-          and d0['hw'] is not None and d0['hw'][0] == 0 and d0['hw'][1] == d0['v389'][3] and d0['hw'][2] == 390 and abs(d0['hw'][3] - 394) <= 1
-          and d0['bar'] == ['—', '□', '✕'] and d0['sizebar'] == 'none' and d0['ombtn'] == ['none', 'none'], d0)
+          and d0['chat'] is not None and d0['chat'][0] == 0 and d0['chat'][1] == d0['v389'][3] and d0['chat'][2] == 390 and abs(d0['chat'][3] - 394) <= 1
+          and d0['hw'] is None and d0['bar'] == ['—', '□', '✕'] and d0['sizebar'] == 'none' and d0['ombtn'] == ['none', 'none'], d0)
     shot(pg2, 'v402_phone_01_owner_dock_split.png')
 
-    # HoneyWay [—] → 분할이 풀리고 HW 최소화 · 알약 대신 작업 표시줄 버튼으로 복원 (v404 폰은 작업 표시줄이 항상 있음)
-    pg2.click('#v400HwMinBtn'); pg2.wait_for_timeout(600)
-    st1 = J(pg2, "() => JSON.stringify({ split: jb402TabletDesktop.isSplit(), hw: jb400OwnerPip.state().hw.state, pill: (function(){ var p=document.getElementById('v400HwPill'); if(!p) return null; var cs=getComputedStyle(p); return cs.display; })() })")
-    check('⑨-2 폰(v404) — HoneyWay [—] 최소화 → 분할 풀고 자유 창 모드 · HoneyWay min · 알약(#v400HwPill)은 작업 표시줄이 있어 숨김(display none)',
-          st1['split'] is False and st1['hw'] == 'min' and st1['pill'] == 'none', st1)
-    pg2.click('#v402DockHw'); pg2.wait_for_timeout(500)
-    check('⑨-3 작업 표시줄 [HoneyWay] 버튼으로 다시 열기 — HoneyWay open 창 표시', E(pg2, "() => jb400OwnerPip.state().hw.state") == 'open' and rect(pg2, '#v400HwWin') is not None)
+    # 예약 대화 칸 [—] 최소화 → 분할 풀고 예약 대화 min · 예약 현황은 자유 창으로 유지 · 알약은 작업 표시줄이 있어 숨김
+    pg2.wait_for_timeout(2600)   # 분할 전환 유예(2.4s) 뒤
+    pg2.click('#v400ChatMinBtn'); pg2.wait_for_timeout(800)
+    st1 = J(pg2, "() => JSON.stringify({ split: jb402TabletDesktop.isSplit(), chat: jb400OwnerPip.state().chat.state, v389: jb389OwnerWin.state().win, pill: (function(){ var p=document.getElementById('v400ChatPill'); if(!p) return null; var cs=getComputedStyle(p); return cs.display; })() })")
+    check('⑨-2 폰(v405) — 예약 대화 칸 [—] 최소화 → 분할 풀고 자유 창 모드 · chat min · 예약 현황 창은 자유 창으로 유지(open) · 알약(#v400ChatPill)은 작업 표시줄이 있어 숨김(display none)',
+          st1['split'] is False and st1['chat'] == 'min' and st1['v389'] == 'open' and st1['pill'] == 'none', st1)
+    pg2.click('#v402DockChat'); pg2.wait_for_timeout(700)
+    check('⑨-3 폰(v405) 작업 표시줄 [예약 대화] 버튼으로 다시 열기 — 예약 대화 창 open · 창 표시', E(pg2, "() => jb400OwnerPip.state().chat.state") == 'open' and rect(pg2, '#v400ChatWin') is not None)
     check('폰 오너 pageerror 0 · console error 0', len(errs2) == 0 and len(cerrs2) == 0, (errs2[:3], cerrs2[:3]))
     c2.close()
 
