@@ -67,17 +67,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V396 = rd(os.path.join(ROOT, 'modules/v396-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 396 · versionName "1.0.196"',
-      re.search(r'versionCode\s*=\s*405\b', gradle) is not None and 'versionName = "1.0.205"' in gradle)
+      re.search(r'versionCode\s*=\s*406\b', gradle) is not None and 'versionName = "1.0.206"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.196 — 푸터 2곳 · V265_VERSION 196/396 · ver 폴백 196 · 1.0.195 0회 · manifest 링크 +43 B (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.205') == 2 and "var V265_VERSION = '1.0.' + '205', V265_VERSION_CODE = 405;" in html
-      and "if(!ver) ver = '1.0.' + '205';" in html and '1.0.195' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.206') == 2 and "var V265_VERSION = '1.0.' + '206', V265_VERSION_CODE = 406;" in html
+      and "if(!ver) ver = '1.0.' + '206';" in html and '1.0.195' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.196 (7) · v349 1.0.196 (7) · v342 1.0.196/396',
-      v160.count('June bee Version 1.0.205') == 7 and v349.count('June bee Version 1.0.205') == 7
-      and "var VERSION = '1.0.205', VERSION_CODE = 405;" in v342)
+      v160.count('June bee Version 1.0.206') == 7 and v349.count('June bee Version 1.0.206') == 7
+      and "var VERSION = '1.0.206', VERSION_CODE = 406;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -97,8 +97,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v396-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v405 업데이트'), ('en', 'June bee v405 Update'), ('ja', 'June bee v405 アップデート'),
-        ('zh', 'June bee v405 更新'), ('th', 'June bee v405 อัปเดต'), ('vi', 'June bee v405 cập nhật'), ('es', 'June bee v405 actualización')]
+ttls = [('ko', 'June bee v406 업데이트'), ('en', 'June bee v406 Update'), ('ja', 'June bee v406 アップデート'),
+        ('zh', 'June bee v406 更新'), ('th', 'June bee v406 อัปเดต'), ('vi', 'June bee v406 cập nhật'), ('es', 'June bee v406 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -108,11 +108,11 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v404'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v405'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
-check('⓪-7 공지 핵심 항목 (v400 키워드)',
-      all(x in nb_ko for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
+check('⓪-7 공지 핵심 항목 (v400 키워드 — v406 부터 최신 카드가 여러 장이라 notices 전체에서 확인)',
+      all(x in notices for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
 try:
     d_links = subprocess.run(['git', '-C', ROOT, 'diff', '--numstat', BASE_SHA, '--', 'links.html'], capture_output=True, text=True, timeout=20).stdout.strip()
 except Exception:
@@ -357,7 +357,7 @@ with sync_playwright() as p:
     p1 = json.loads(pg1.evaluate(r"""() => { const O = jb381.owner.state(); const tabs = Array.from(document.querySelectorAll('#v393BranchTabs .v393BranchTab')).map(b => ({ t: b.textContent.trim(), on: b.classList.contains('on'), id: b.getAttribute('data-id'), pend: !!b.querySelector('.v396PendTag') }));
       return JSON.stringify({ tabs, n: (O.shops||[]).length, calls: window.__MOCK.calls.slice(0,10), ot: Array.from(document.querySelectorAll('#v393OwnerTabs .v381Tab')).map(b => b.textContent.trim()) }); }"""))
     check('①-1 오너 진입 → GET /owner/shops 동기화 · 지점 탭 3곳(active 2 + pending 1) · pending 탭에 [승인 대기] 배지',
-          any('GET /owner/shops' in x for x in p1['calls']) and p1['n'] == 3 and p1['tabs'][2]['t'].startswith('2번 가게') and p1['tabs'][2]['pend'] and ('승인 대기' in p1['tabs'][2]['t']), p1)
+          any('GET /owner/shops' in x for x in p1['calls']) and p1['n'] == 3 and p1['tabs'][2]['t'].startswith('3. 2번 가게') and p1['tabs'][2]['pend'] and ('승인 대기' in p1['tabs'][2]['t']), p1)
     pg1.evaluate("() => { document.querySelector('#v393BranchTabs .v393BranchTab[data-id=\"shp_pending\"]').click(); }"); pg1.wait_for_timeout(700)
     p2 = json.loads(pg1.evaluate(r"""() => { const O = jb381.owner.state(); const box = document.getElementById('v396PendingBox'); const badge = document.getElementById('v396OwnerPendingBadge'); return JSON.stringify({ sid: O.form.shopId, status: O.form.status, boxTxt: box ? box.innerText : '', badge: badge ? badge.textContent : '', pause: !!document.getElementById('v392OwnerPauseBtn'), del: !!document.getElementById('v392OwnerDelBtn') }); }"""))
     check('①-2 승인 대기 지점 — [승인 대기] 배지 + "운영팀 확인 후 게재됩니다" 안내 · 내려두기/다시 공개·삭제 버튼 대신',
@@ -539,7 +539,7 @@ with sync_playwright() as p:
     pg1.evaluate("() => { document.querySelector('#v393ManageSheet .v393ManageRow[data-id=\"shp_multi\"]').click(); }"); pg1.wait_for_timeout(1300)
     om2 = json.loads(pg1.evaluate("() => { const o=document.getElementById('v381OwnerModal'); return JSON.stringify({ open: o && !o.hidden, sid: jb381.owner.state().form.shopId, name: (document.querySelector('#v381OwnerModal .v381OwnerCard b')||{}).textContent }); }"))
     check('⑥-3 목록에서 2번 가게 선택 → 오너 모드가 그 가게로 바로 열림(shp_multi)',
-          om2['open'] and om2['sid'] == 'shp_multi' and om2['name'] == '멀티 지점 스파', om2)
+          om2['open'] and om2['sid'] == 'shp_multi' and om2['name'] == '2. 멀티 지점 스파', om2)
     pg1.evaluate("() => { var c=document.querySelector('#v381OwnerModal [data-v381-act=\"closeOwner\"]'); if (c) c.click(); }"); pg1.wait_for_timeout(350)
     pg1.evaluate("() => { try { jb389OwnerWin.close(); } catch(e) {} }"); pg1.wait_for_timeout(300)
     # 예약 현황 창 열기
@@ -559,8 +559,9 @@ with sync_playwright() as p:
     check('⑥-6 [전체] 칩 → 모든 지점 예약 합산(shp_my + shp_multi) · filter=""', wc3['filter'] == '' and 'bk_req1' in wc3['bk'] and 'bk_req2' in wc3['bk'] and wc3['shops'] == ['shp_multi', 'shp_my'], wc3)
     # 대화방 지점 배지 — 채팅 탭
     pg1.evaluate("() => { window.jb389OwnerWin.close(); try { window.jbOpenMessenger({ tab: 'chats' }); } catch(e) {} }"); pg1.wait_for_timeout(1500)
+    pg1.evaluate("() => { var t=document.querySelector('#ch3Tabs5 [data-v406-tab=\"shop\"]'); if(t) t.click(); }"); pg1.wait_for_timeout(1400)
     cb1 = json.loads(pg1.evaluate(r"""() => { const rows=Array.from(document.querySelectorAll('#ch3Main .v393BkRoomRow')).map(r=>({rid:r.getAttribute('data-v393-bkroom'), chip:(r.querySelector('.v396BranchChip')||{}).textContent||'', txt:r.innerText.replace(/\n/g,' ')})); return JSON.stringify({ rows }); }"""))
-    check('⑥-7 사장님 예약 대화방 목록 — 지점 배지([1호점]/[2호점]) 표시',
+    check('⑥-7 (v406) 사장님 [가게] 탭 예약 대화방 목록 — 지점 배지([1호점]/[2호점]) 표시',
           len(cb1['rows']) >= 2 and any(x['rid'] == 'br_req1' and x['chip'] == '1호점' for x in cb1['rows']) and any(x['rid'] == 'br_req2' and x['chip'] == '2호점' for x in cb1['rows']), cb1)
     check('①~⑦ 390px 오너 흐름 pageerror 0 · console error 0', len(errs1) == 0 and len(cerrs1) == 0, (errs1[:3], cerrs1[:3]))
     c1.close()

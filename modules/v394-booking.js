@@ -184,6 +184,7 @@
     if (st === 'approved') return { lab: '예약 확정', cls: 'confirmed', big: '예약 확정' };
     if (st === 'requested') return { lab: '확정 대기', cls: 'pending', big: '확정 대기' };
     if (st === 'counter_proposed') return { lab: '시간 제안됨', cls: 'pending', big: '다른 시간 제안' };
+    if (st === 'cancel_requested') return { lab: '취소 요청 중', cls: 'pending', big: '취소 요청 중' };
     if (st === 'completed') return { lab: '이용 완료', cls: 'done', big: '이용 완료' };
     if (st === 'cancelled') return { lab: '취소됨', cls: 'muted', big: '취소된 예약' };
     if (st === 'rejected') return { lab: '거절됨', cls: 'muted', big: '거절된 예약' };
@@ -201,7 +202,7 @@
   }
   function inTab(b, tab) {
     var st = String(b && b.status || '');
-    if (tab === 'upcoming') return ['requested', 'counter_proposed', 'approved'].indexOf(st) >= 0;
+    if (tab === 'upcoming') return ['requested', 'counter_proposed', 'approved', 'cancel_requested'].indexOf(st) >= 0;
     if (tab === 'review') return st === 'completed';
     if (tab === 'cancelled') return ['cancelled', 'rejected', 'expired', 'no_show'].indexOf(st) >= 0;
     return true;
@@ -225,10 +226,11 @@
   }
   function blockedBoxHtml(S, small) {
     var cb = S.v394CancelBlocked; if (!cb || !cb.message) return '';
-    var h = '<div class="v394BlockedNotice" id="v394BlockedNotice" data-reason="' + esc(cb.reason || '') + '" data-notified="' + (cb.notified ? '1' : '0') + '">';
-    h += '<b>취소할 수 없어요</b>';
+    var h = '<div class="v394BlockedNotice" id="v394BlockedNotice" data-reason="' + esc(cb.reason || '') + '" data-notified="' + (cb.notified ? '1' : '0') + '" data-can-request="' + (cb.canRequest ? '1' : '0') + '">';
+    h += '<b>' + (cb.canRequest ? '사장님 확인이 필요해요' : '취소할 수 없어요') + '</b>';
     h += '<span>' + esc(cb.message) + '</span>';
     h += '<div class="v394BlockedActs">';
+    if (cb.canRequest) h += '<button type="button" class="v381BtnSm v394CancelReqBtn" id="v394CancelReqBtn" data-v394="cancelRequest" data-id="' + esc(cb.id || '') + '">사장님께 취소 요청 보내기</button>';
     if (cb.roomId) h += '<button type="button" class="v381BtnSm" data-v381-bk="openRoom" data-room="' + esc(cb.roomId) + '">대화방에서 확인</button>';
     h += '<button type="button" class="v381BtnSm v394BlockedClose" data-v394="dismissBlocked">닫기</button></div></div>';
     return h;
@@ -437,6 +439,7 @@
     h += '</div></div>';
 
     if (S.v394CancelBlocked && (!S.v394CancelBlocked.id || String(S.v394CancelBlocked.id) === String(b.bookingId))) h += blockedBoxHtml(S);
+    if (st === 'cancel_requested') h += '<div class="v394BlockedNotice" id="v394CancelPending"><b>취소 요청 중이에요</b><span>사장님이 확인하면 취소가 확정돼요 · 거절되면 예약이 그대로 유지돼요</span></div>';
 
     /* ③ 상품 요약 카드 */
     h += '<div class="v394ProdCard" id="v394ProdCard">';
@@ -623,6 +626,12 @@
     if (act === 'tab') { S.v394MineTab = String(node.getAttribute('data-tab') || 'all'); S.v394CancelFilter = 'all'; S.delAsk = ''; paintState(S); return; }
     if (act === 'cfilter') { S.v394CancelFilter = String(node.getAttribute('data-f') || 'all'); paintState(S); return; }
     if (act === 'dismissBlocked') { S.v394CancelBlocked = null; paintState(S); return; }
+    if (act === 'cancelRequest') {
+      var crId = String(node.getAttribute('data-id') || '');
+      if (!crId) return;
+      try { var jcr = JB(); if (jcr && jcr.book && jcr.book.requestCancel) { jcr.book.requestCancel(crId); } } catch (eCR) { }
+      return;
+    }
     if (act === 'openDetail') {
       var id = String(node.getAttribute('data-id') || '');
       var arr = S.mine || []; var found = null;

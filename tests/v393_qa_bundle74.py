@@ -65,13 +65,13 @@ V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 CH3 = rd(os.path.join(ROOT, 'modules/ch3-messenger.js'))
 
 check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" (v397 기준 갱신)',
-      re.search(r'versionCode\s*=\s*405\b', gradle) is not None and 'versionName = "1.0.205"' in gradle)
+      re.search(r'versionCode\s*=\s*406\b', gradle) is not None and 'versionName = "1.0.206"' in gradle)
 check('⓪-2 index.html 1.0.195 — 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.192 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.205') == 2 and "var V265_VERSION = '1.0.' + '205', V265_VERSION_CODE = 405;" in html
-      and "if(!ver) ver = '1.0.' + '205';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.206') == 2 and "var V265_VERSION = '1.0.' + '206', V265_VERSION_CODE = 406;" in html
+      and "if(!ver) ver = '1.0.' + '206';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.195 (7) · v349 1.0.195 (7) · v342 1.0.195/395 (v397 기준 갱신)',
-      v160.count('June bee Version 1.0.205') == 7 and v349.count('June bee Version 1.0.205') == 7
-      and "var VERSION = '1.0.205', VERSION_CODE = 405;" in v342)
+      v160.count('June bee Version 1.0.206') == 7 and v349.count('June bee Version 1.0.206') == 7
+      and "var VERSION = '1.0.206', VERSION_CODE = 406;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -91,8 +91,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v393-booking.js
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v405 업데이트'), ('en', 'June bee v405 Update'), ('ja', 'June bee v405 アップデート'),
-        ('zh', 'June bee v405 更新'), ('th', 'June bee v405 อัปเดต'), ('vi', 'June bee v405 cập nhật'), ('es', 'June bee v405 actualización')]
+ttls = [('ko', 'June bee v406 업데이트'), ('en', 'June bee v406 Update'), ('ja', 'June bee v406 アップデート'),
+        ('zh', 'June bee v406 更新'), ('th', 'June bee v406 อัปเดต'), ('vi', 'June bee v406 cập nhật'), ('es', 'June bee v406 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -102,7 +102,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v404'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v405'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[1]
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드 (v397 기준 갱신)', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (74번 11건 키워드)',
@@ -482,8 +482,8 @@ with sync_playwright() as p:
     mg2 = pg3.evaluate(r"""() => { const O = window.jb381.owner.state(); const W = window.jb389OwnerWin.state(); const tabs = Array.from(document.querySelectorAll('#v393BranchTabs .v393BranchTab')).map(b => ({ t:b.textContent.trim(), on:b.classList.contains('on'), id:b.getAttribute('data-id') }));
       return { manageHidden: document.getElementById('v393ManageSheet').hidden, ownerOpen: !document.getElementById('v381OwnerModal').hidden, shopId: O.form && O.form.shopId, wShopId: W.shopId, tabs, card: (document.querySelector('#v381OwnerModal .v381OwnerCard b')||{}).textContent, calls: window.__MOCK.calls.slice(-8) }; }""")
     check('③-3 시트에서 2번 가게 선택 → 시트 닫힘 · 오너 모드 전환 · 오너 폼 shopId=shp_my2 · 예약 현황 창 데이터 shopId=shp_my2 동시 전환',
-          mg2['manageHidden'] and mg2['ownerOpen'] and mg2['shopId'] == 'shp_my2' and mg2['wShopId'] == 'shp_my2' and mg2['card'] == '2번 가게'
-          and any(t['t'] == '2번 가게' and t['on'] for t in mg2['tabs']) and any('shopId=shp_my2' in c for c in mg2['calls']), mg2)
+          mg2['manageHidden'] and mg2['ownerOpen'] and mg2['shopId'] == 'shp_my2' and mg2['wShopId'] == 'shp_my2' and mg2['card'] == '2. 2번 가게'
+          and any(t['t'] == '2. 2번 가게' and t['on'] for t in mg2['tabs']) and any('shopId=shp_my2' in c for c in mg2['calls']), mg2)
     # 닫고 [예약 현황 창] 여닫기 토글
     pg3.evaluate("() => { document.querySelector('#v381OwnerModal [data-v381-act=\"closeOwner\"]').click(); }"); pg3.wait_for_timeout(400)
     tw = pg3.evaluate(r"""() => { const w = window.jb389OwnerWin; const before = w.state().win; document.getElementById('v386CtaWin').click(); const mid = w.state().win; document.getElementById('v386CtaWin').click(); const after = w.state().win; return { before, mid, after, detailStill: !!document.getElementById('v386Detail') }; }""")
@@ -498,7 +498,7 @@ with sync_playwright() as p:
       return { open: !om.hidden, headTxt: head ? head.innerText : '', tabs, add: !!add, addTxt: add ? add.textContent : '', scrollX: bt ? getComputedStyle(bt).overflowX : '', ot, hasInboxTab: !!document.querySelector('#v381OwnerModal .v381Tab[data-tab="inbox"]'), barBtnTxt: barBtn ? barBtn.textContent : '', dual: !!(ob && ob.classList.contains('v393Dual')),
         badge: badge ? { t: badge.textContent, cls: badge.className, bg: getComputedStyle(badge).backgroundColor } : null, seg, segW: Array.from(document.querySelectorAll('#v393BizSeg .v393BizBtn')).map(b => Math.round(b.getBoundingClientRect().width)), publishBox: !!document.getElementById('v392PublishBox') }; }""")
     check('③-5 오너 모드 상단 — "오너 모드 · 방콕 지겹소" 문구 삭제 · [방콕 지겹소] · [2번 가게] · [3번 가게] 가로 스크롤 탭 바 + [+]',
-          ow1['open'] and ('오너 모드 ·' not in ow1['headTxt']) and [t['t'] for t in ow1['tabs']] == ['방콕 지겹소', '2번 가게', '3번 가게']
+          ow1['open'] and ('오너 모드 ·' not in ow1['headTxt']) and [t['t'] for t in ow1['tabs']] == ['1. 방콕 지겹소', '2. 2번 가게', '3. 3번 가게']
           and ow1['tabs'][0]['on'] and ow1['add'] and ow1['addTxt'].strip() in ('+', '+ 가게 추가') and ow1['scrollX'] == 'auto', ow1)
     check('③-6 오너 모드 탭 1줄 균등 3버튼 [1. 기본 정보] [2. 섹션·품목] [3. 시간표] (v396 번호·순서) · 예약 현황 탭 삭제 · 상단 예약 현황 창 열기 버튼 + 2색 배지 컨테이너',
           [b['t'] for b in ow1['ot']] == ['1. 기본 정보', '2. 섹션·품목', '3. 시간표'] and len(set(b['y'] for b in ow1['ot'])) == 1 and len(set(b['w'] for b in ow1['ot'])) == 1
@@ -521,7 +521,7 @@ with sync_playwright() as p:
     pg3.evaluate("() => { window.__MOCK.calls = []; document.querySelector('#v393BranchTabs .v393BranchTab[data-id=\"shp_my3\"]').click(); }"); pg3.wait_for_timeout(900)
     sw = pg3.evaluate("() => ({ shopId: window.jb381.owner.state().form.shopId, wShopId: window.jb389OwnerWin.state().shopId, card: (document.querySelector('#v381OwnerModal .v381OwnerCard b')||{}).textContent, active: (document.querySelector('#v393BranchTabs .v393BranchTab.on')||{}).textContent, calls: window.__MOCK.calls.slice(-10) })")
     check('③-10 지점 탭 [3번 가게] 클릭 → 오너 폼·예약 현황 창 데이터가 shp_my3 로 즉시 전환 · 활성 탭 강조',
-          sw['shopId'] == 'shp_my3' and sw['wShopId'] == 'shp_my3' and sw['card'] == '3번 가게' and sw['active'] == '3번 가게' and any('shopId=shp_my3' in c for c in sw['calls']), sw)
+          sw['shopId'] == 'shp_my3' and sw['wShopId'] == 'shp_my3' and sw['card'] == '3. 3번 가게' and sw['active'] == '3. 3번 가게' and any('shopId=shp_my3' in c for c in sw['calls']), sw)
     pg3.evaluate("() => { document.querySelector('#v393BranchTabs .v393BranchTab[data-id=\"shp_my\"]').click(); }"); pg3.wait_for_timeout(900)
     # [+] 새 가게 추가
     pg3.evaluate("() => { window.__MOCK.calls = []; document.getElementById('v393BranchAdd').click(); }"); pg3.wait_for_timeout(450)
@@ -529,7 +529,7 @@ with sync_playwright() as p:
     pg3.evaluate("() => { document.getElementById('v393NewShopName').value = '신규 지점'; document.getElementById('v393AddShopGo').click(); }"); pg3.wait_for_timeout(1300)
     add2 = pg3.evaluate(r"""() => { const O = window.jb381.owner.state(); const tabs = Array.from(document.querySelectorAll('#v393BranchTabs .v393BranchTab')).map(b => ({ t:b.textContent.trim(), on:b.classList.contains('on'), id:b.getAttribute('data-id') })); return { open: !document.getElementById('v393AddShopModal').hidden, n: (O.shops||[]).length, tabs, active: (document.querySelector('#v393BranchTabs .v393BranchTab.on')||{}).textContent, shopId: O.form && O.form.shopId, wShopId: window.jb389OwnerWin.state().shopId, calls: window.__MOCK.calls.slice(-8) }; }""")
     check('③-11 오너 모드 상단 [+] → 새 가게 이름 입력 → 로컬 초안 추가(첫 저장 시 createNew · v396 P0 덮어쓰기 해제) · 지점 목록에 추가되고 새 가게로 전환',
-          addm['open'] and addm['hasInput'] and addm['go'] and (not add2['open']) and add2['n'] == 4 and len(add2['tabs']) == 4 and add2['active'] == '신규 지점'
+          addm['open'] and addm['hasInput'] and addm['go'] and (not add2['open']) and add2['n'] == 4 and len(add2['tabs']) == 4 and add2['active'] == '4. 신규 지점'
           and (add2['shopId'] == '' or (add2['shopId'] and add2['shopId'].startswith('shp_new_'))) and add2['tabs'][-1]['id'] and add2['tabs'][-1]['id'].startswith('draft_'), (addm, add2))
     # 다시 1번 가게로
     pg3.evaluate("() => { document.querySelector('#v393BranchTabs .v393BranchTab[data-id=\"shp_my\"]').click(); }"); pg3.wait_for_timeout(900)
@@ -711,11 +711,16 @@ with sync_playwright() as p:
     pg6.evaluate("() => { document.querySelector('#v381RoomModal [data-v381-act=\"closeRoom\"]').click(); }"); pg6.wait_for_timeout(350)
     # 오너 채팅 목록
     pg6.evaluate("() => { try { window.jbOpenMessenger({ tab: 'friends' }); } catch(e) {} }"); pg6.wait_for_timeout(900)
-    pg6.evaluate("() => { var t=document.querySelector('#ch3Tabs5 .ch3-tab[data-tab=\"chats\"]') || Array.from(document.querySelectorAll('#ch3Tabs5 .ch3-tab')).find(b=>/채팅/.test(b.textContent)); if(t) t.click(); }"); pg6.wait_for_timeout(1800)
+    pg6.evaluate("() => { var t=document.querySelector('#ch3Tabs5 .ch3-tab[data-tab=\"chats\"]') || Array.from(document.querySelectorAll('#ch3Tabs5 .ch3-tab')).find(b=>/채팅/.test(b.textContent)); if(t) t.click(); }"); pg6.wait_for_timeout(1500)
+    # v406: 오너/포스 모드에서는 예약/문의 방이 [가게] 탭으로 분리 — [채팅] 탭에는 개인 채팅만 (예약 방 0개)
+    clo_chats = pg6.evaluate("() => ({ bkRows: document.querySelectorAll('#ch3Main .v393BkRoomRow').length, personal: document.querySelectorAll('#ch3Main .ch3-room[data-rid]').length, shopTabAdded: !!document.querySelector('#ch3Tabs5 [data-v406-tab=\"shop\"]') })")
+    check('⑤-4a (v406) 사장님 [채팅] 탭 = 개인 채팅만 — 예약/문의 방(.v393BkRoomRow) 0개 · 하단에 [가게] 탭 추가됨(친구|채팅|가게|단체방)',
+          clo_chats['bkRows'] == 0 and clo_chats['personal'] >= 1 and clo_chats['shopTabAdded'] is True, clo_chats)
+    pg6.evaluate("() => { var t=document.querySelector('#ch3Tabs5 [data-v406-tab=\"shop\"]'); if(t) t.click(); }"); pg6.wait_for_timeout(1300)
     clo = pg6.evaluate(r"""() => { const rows = Array.from(document.querySelectorAll('#ch3Main .v393BkRoomRow')).map(r => ({ rid:r.getAttribute('data-v393-bkroom'), txt:r.innerText.replace(/\n/g,' '), name:(r.querySelector('.ch3-roomtop b')||{}).textContent || '', chip:(r.querySelector('.v393ChatChip')||{}).textContent || '', chipCls:(r.querySelector('.v393ChatChip')||{}).className || '', avImg:!!r.querySelector('.ch3-av img'), avSrc:(r.querySelector('.ch3-av img')||{}).src || '', unread:(r.querySelector('.ch3-unread')||{}).textContent || '' })); return { rows, norm: !!document.querySelector('#ch3Main .ch3-room[data-rid="dm_friend1"]'), oldBox: !!document.getElementById('v389ChatBkRooms'), pending: window.jb389OwnerWin.badges.pending(), unseen: window.jb389OwnerWin.badges.unseen() }; }""")
     rk = {r['rid']: r for r in clo['rows']}
-    check('⑤-4 사장님 채팅 탭 목록 — 손님 실제 프로필 사진·이름(김손님 등) · 승인됨/거절됨만 작은 칩 · 일반 채팅방과 한 목록에 섞임',
-          clo['norm'] and (not clo['oldBox']) and len(clo['rows']) >= 3 and rk.get('br_req2a') and rk['br_req2a']['name'] == '김손님' and rk['br_req2a']['avImg'] and ('av_kim' in rk['br_req2a']['avSrc'] or 'ch3/avatars' in rk['br_req2a']['avSrc'])
+    check('⑤-4 (v406) 사장님 [가게] 탭 목록 — 손님 실제 프로필 사진·이름(김손님 등) · 승인됨/거절됨만 작은 칩 · 예약/문의 방만 모아 표시',
+          (not clo['oldBox']) and len(clo['rows']) >= 3 and rk.get('br_req2a') and rk['br_req2a']['name'] == '김손님' and rk['br_req2a']['avImg'] and ('av_kim' in rk['br_req2a']['avSrc'] or 'ch3/avatars' in rk['br_req2a']['avSrc'])
           and rk.get('br_appr') and rk['br_appr']['chip'] == '승인됨' and rk.get('br_req2a')['chip'] == '' and rk.get('br_req1')['chip'] == '', rk)
     shot(pg6, 'v393_chat_list_owner_390.png')
     # 0건 배지 숨김 (W 비우고 sync)

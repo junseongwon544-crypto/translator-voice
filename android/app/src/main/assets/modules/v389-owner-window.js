@@ -33,7 +33,7 @@
   var LS_HIDDEN = 'jb389_hidden_bookings_v1';
   var POLL_MS = 5000;
   var AUTH_IDLE_MS = 9000;
-  var STATUS_LAB = { requested: '요청됨', approved: '승인됨', counter_proposed: '다른 시간 제안', rejected: '거절됨', cancelled: '취소됨', completed: '완료' };
+  var STATUS_LAB = { requested: '요청됨', approved: '승인됨', counter_proposed: '다른 시간 제안', cancel_requested: '취소 요청', rejected: '거절됨', cancelled: '취소됨', completed: '완료' };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -822,7 +822,7 @@
      배지 동기화
      ===================================================================== */
   function pendingList() {
-    var out = []; for (var i = 0; i < W.bookings.length; i++) { var b = W.bookings[i]; if (b && (b.status === 'requested' || b.status === 'counter_proposed')) out.push(b); } return out;
+    var out = []; for (var i = 0; i < W.bookings.length; i++) { var b = W.bookings[i]; if (b && (b.status === 'requested' || b.status === 'counter_proposed' || b.status === 'cancel_requested')) out.push(b); } return out;
   }
   function pendingCount() { return pendingList().length; }
   function unseenMsgCount() { var n = 0; for (var k in W.msgUnseen) if (Object.prototype.hasOwnProperty.call(W.msgUnseen, k)) n++; return n; }
@@ -969,7 +969,7 @@
       var b = list[i]; if (!b || String(b.date) !== dateStr) continue;
       if (W.slotFilter && String(b.time) !== W.slotFilter) continue;
       var sf = W.statusFilter || 'all';
-      if (sf === 'new' && !(b.status === 'requested' || b.status === 'counter_proposed')) continue;
+      if (sf === 'new' && !(b.status === 'requested' || b.status === 'counter_proposed' || b.status === 'cancel_requested')) continue;
       if (sf === 'approved' && b.status !== 'approved') continue;
       if (sf === 'closed' && !(b.status === 'rejected' || b.status === 'cancelled' || b.status === 'completed')) continue;
       out.push(b);
@@ -1001,6 +1001,10 @@
       h += '<button type="button" class="v389Act appr" data-v389="accept" data-id="' + esc(b.bookingId) + '">승낙</button>';
       h += '<button type="button" class="v389Act" data-v389="suggest" data-id="' + esc(b.bookingId) + '">대안 제안</button>';
       h += '<button type="button" class="v389Act rej" data-v389="reject" data-id="' + esc(b.bookingId) + '">거절</button>';
+      h += '<button type="button" class="v389Act msg" data-v389="chat" data-id="' + esc(b.bookingId) + '">대화</button>';
+    } else if (st === 'cancel_requested') {
+      h += '<button type="button" class="v389Act appr" data-v389="cancelApprove" data-id="' + esc(b.bookingId) + '">취소 승인</button>';
+      h += '<button type="button" class="v389Act rej" data-v389="cancelReject" data-id="' + esc(b.bookingId) + '">거절</button>';
       h += '<button type="button" class="v389Act msg" data-v389="chat" data-id="' + esc(b.bookingId) + '">대화</button>';
     } else if (st === 'approved') {
       h += '<button type="button" class="v389Act msg" data-v389="chat" data-id="' + esc(b.bookingId) + '">대화</button>';
@@ -1318,7 +1322,7 @@
     var e = r && r.error;
     if (e === 'slot_full') return '그 시간은 정원이 차서 승낙할 수 없어요. 대안 시간을 제안해 주세요';
     if (e === 'slot_closed') return '그 시간은 마감됐어요. 대안 시간을 제안해 주세요';
-    if (e === 'conflict') return '이미 처리된 예약이에요';
+    if (e === 'conflict') return (r && r.detail === 'bad_transition') ? '이미 처리된 취소 요청이에요' : '이미 처리된 예약이에요';
     if (e === 'bad_fields') return act === 'suggest' ? '제안한 시간대가 마감이거나 없는 시간이에요' : '내용을 다시 확인해 주세요';
     return act === 'accept' ? '승낙하지 못했어요' : (act === 'reject' ? '거절하지 못했어요' : '처리하지 못했어요');
   }
@@ -1331,7 +1335,7 @@
     a.bookingAction(id, act, extra).then(function (r) {
       W._acting = false;
       if (r && r.ok) {
-        var lab = act === 'accept' ? '예약을 승낙했어요 · 확정 카드를 보냈어요' : (act === 'reject' ? '예약을 거절했어요' : (act === 'complete' ? '방문 완료로 표시했어요' : (act === 'suggest' ? '다른 시간을 제안했어요' : '처리했어요')));
+        var lab = act === 'accept' ? '예약을 승낙했어요 · 확정 카드를 보냈어요' : (act === 'reject' ? '예약을 거절했어요' : (act === 'complete' ? '방문 완료로 표시했어요' : (act === 'suggest' ? '다른 시간을 제안했어요' : (act === 'cancel_approve' ? '취소 요청을 승인했어요 · 예약이 취소됐어요' : (act === 'cancel_reject' ? '취소 요청을 거절했어요 · 예약이 그대로 유지돼요' : '처리했어요')))));
         toast(lab);
         W.counterId = ''; W.counterDraft = { date: '', time: '', msg: '' };
         loadBookings(null, true);
@@ -1474,7 +1478,8 @@
   function chatBookingRowHtml(it) {
     var chip = ''; var stt = String(it.status || '');
     /* 상태 칩은 승인됨/거절됨만 작은 칩으로 */
-    if (stt === 'approved') chip = '<span class="v393ChatChip approved">승인됨</span>';
+    if (stt === 'cancel_requested') chip = '<span class="v393ChatChip pending">취소 요청</span>';
+    else if (stt === 'approved') chip = '<span class="v393ChatChip approved">승인됨</span>';
     else if (stt === 'rejected') chip = '<span class="v393ChatChip rejected">거절됨</span>';
     var av;
     if (it.avatarSrc) av = '<span class="ch3-av ch3-av-photo v393BkAv"><img src="' + esc(it.avatarSrc) + '" alt="" loading="lazy"></span>';
@@ -1581,6 +1586,8 @@
       if (act === 'accept') { ev.preventDefault(); ev.stopPropagation(); var aid = t.getAttribute('data-id') || ''; confirmAction(aid, 'accept', function () { doAction(aid, 'accept'); }); return; }
       if (act === 'reject') { ev.preventDefault(); ev.stopPropagation(); var rid2 = t.getAttribute('data-id') || ''; confirmAction(rid2, 'reject', function (msg) { doAction(rid2, 'reject', msg); }); return; }
       if (act === 'complete') { ev.preventDefault(); ev.stopPropagation(); var cid = t.getAttribute('data-id') || ''; doAction(cid, 'complete'); return; }
+      if (act === 'cancelApprove') { ev.preventDefault(); ev.stopPropagation(); doAction(t.getAttribute('data-id') || '', 'cancel_approve'); return; }
+      if (act === 'cancelReject') { ev.preventDefault(); ev.stopPropagation(); doAction(t.getAttribute('data-id') || '', 'cancel_reject'); return; }
       if (act === 'suggest') {
         ev.preventDefault(); ev.stopPropagation();
         var sid = t.getAttribute('data-id') || ''; var sb = findBooking(sid);

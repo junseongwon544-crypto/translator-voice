@@ -40,7 +40,7 @@
   }
   function cleanCategoryLabel(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 30); }
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
-  var STATUS_LAB = { requested: '요청됨', approved: '승인됨', counter_proposed: '다른 시간 제안', rejected: '거절됨', cancelled: '취소됨', completed: '완료' };
+  var STATUS_LAB = { requested: '요청됨', approved: '승인됨', counter_proposed: '다른 시간 제안', cancel_requested: '취소 요청', rejected: '거절됨', cancelled: '취소됨', completed: '완료' };
   var CUR_LIST = ['THB', 'USD', 'KRW', 'VND', 'JPY', 'PHP', 'IDR', 'MYR', 'SGD', 'TWD'];
   var RATE_KRW = { THB: 42, USD: 1400, KRW: 1, VND: 0.057, JPY: 9.3, PHP: 24, IDR: 0.09, MYR: 320, SGD: 1080, CNY: 195, EUR: 1520, TWD: 44, HKD: 180, LAK: 0.065, KHR: 0.35 };
   var REC_SECTIONS = [
@@ -250,7 +250,7 @@
   function ownerMe() {
     if (!isLive()) return Promise.resolve({ ok: false, status: 401, error: 'unauthorized' });
     return httpJson('GET', API_BASE + '/owner/me').then(function (r) {
-      if (r.ok && r.data && typeof r.data.owner === 'boolean' && Array.isArray(r.data.shops)) return { ok: true, owner: !!r.data.owner, shops: r.data.shops, live: true };
+      if (r.ok && r.data && typeof r.data.owner === 'boolean' && Array.isArray(r.data.shops)) return { ok: true, owner: !!r.data.owner, isOwner: r.data.isOwner === true, ownerFlag: r.data.ownerFlag === true, shopCount: Number(r.data.shopCount) || r.data.shops.length, hasShop: r.data.shops.length > 0, shops: r.data.shops, live: true };
       return r;
     });
   }
@@ -1205,6 +1205,12 @@
   function ownerAuthedNow() {
     return OWNER_SECTOR.authed || OWNER_SECTOR.shopIds.length > 0;
   }
+  /* v406 (워커 v90 P0): 가게가 0곳이어도 오너 자격(isOwner)이 있으면 오너 모드로 들어간다 — 마지막 가게 삭제 뒤 PIN 재입력 방지 */
+  function ownerMeHasAccess(r) {
+    if (!r || !r.ok) return false;
+    if (r.isOwner === true) return true;
+    return !!(r.owner === true && Array.isArray(r.shops) && r.shops.length > 0);
+  }
   function checkOwnerAuthed(cb) {
     if (typeof cb === 'function') OWNER_SECTOR.cbs.push(cb);
     if (!isLive()) { flushSectorCbs(false); return; }
@@ -1213,8 +1219,8 @@
     OWNER_SECTOR.checking = true;
     ownerMe().then(function (r) {
       OWNER_SECTOR.checking = false; OWNER_SECTOR.checkedAt = nowMs();
-      if (r && r.ok && r.owner && Array.isArray(r.shops) && r.shops.length) {
-        OWNER_SECTOR.authed = true; O.shops = r.shops; if (!O.shop) O.shop = r.shops[0];
+      if (ownerMeHasAccess(r) && Array.isArray(r.shops)) {
+        OWNER_SECTOR.authed = true; O.shops = r.shops; if (!O.shop && r.shops.length) O.shop = r.shops[0];
         if (r.owner && (r.owner.uid || r.owner.userId)) OWNER_SECTOR.uid = r.owner.uid || r.owner.userId;
         setMyShopIds(r.shops);
       } else { OWNER_SECTOR.authed = false; OWNER_SECTOR.shopIds = []; }
@@ -1313,6 +1319,7 @@
   }
   function findOwnerShop(shopId) {
     shopId = String(shopId || '');
+    if (!shopId) return null;
     var arr = O.shops || [];
     for (var i = 0; i < arr.length; i++) if (arr[i] && (String(arr[i].shopId) === shopId || String(arr[i]._draftId || '') === shopId)) return arr[i];
     return null;
@@ -1322,7 +1329,7 @@
   function syncOwnerShopsNow(cb) {
     if (!isLive()) { if (typeof cb === 'function') cb(false); return; }
     ownerShopsList().then(function (r) {
-      if (r && r.ok && Array.isArray(r.shops) && r.shops.length) {
+      if (r && r.ok && Array.isArray(r.shops) && (r.shops.length || r.isOwner === true)) {
         O.shops = r.shops; setMyShopIds(r.shops);
         var changed = false;
         if (O.form && O.form.shopId) {
@@ -1351,9 +1358,9 @@
     O.err = ''; O.note = ''; O.noteKind = 'ok'; O.counterId = ''; O.rejectId = ''; O.busy = false;
     if (!isLive()) { O.step = 'pin'; renderOwnerPin(); return; }
     /* v399 102번: 이미 인증된 사장님이면 네트워크를 기다리지 않고 캐시된 가게로 즉시 화면 전환 */
-    if (OWNER_SECTOR.authed && O.shops && O.shops.length) {
-      O.shop = findOwnerShop(shopId) || O.shop || O.shops[0];
-      if (!O.shop) { O.step = 'pin'; renderOwnerPin(); return; }
+    if (OWNER_SECTOR.authed && Array.isArray(O.shops)) {
+      O.shop = findOwnerShop(shopId) || O.shop || O.shops[0] || null;
+      if (!O.shop && O.shops.length) { O.step = 'pin'; renderOwnerPin(); return; }
       startOwnerHome();
       try { setTimeout(function () { try { syncOwnerShopsNow(function (okS, chg) { if (chg && O.step === 'home') renderOwner(); }); } catch (eBG) { } }, 80); } catch (eBG0) { }
       return;
@@ -1361,8 +1368,8 @@
     O.step = 'pin';
     overlay('v381OwnerModal', headHtml('오너 모드', 'closeOwner') + '<div class="v381Empty">불러오는 중…</div>');
     ownerMe().then(function (r) {
-      if (r && r.ok && r.owner && r.shops && r.shops.length) {
-        O.shops = r.shops; O.shop = findOwnerShop(shopId) || r.shops[0];
+      if (ownerMeHasAccess(r) && Array.isArray(r.shops)) {
+        O.shops = r.shops; O.shop = findOwnerShop(shopId) || r.shops[0] || null;
         OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); setMyShopIds(r.shops); startOwnerHome();
         try { setTimeout(function () { try { syncOwnerShopsNow(function (okS, chg) { if (chg && O.step === 'home') renderOwner(); }); } catch (eBG2) { } }, 120); } catch (eBG3) { }
       }
@@ -1555,7 +1562,7 @@
     try { if (window.jb401Staff && typeof window.jb401Staff.staffNoteHtml === 'function') return window.jb401Staff.staffNoteHtml(tab); } catch (eSN) { }
     return '';
   }
-  function countNewBookings() { var n = 0; for (var i = 0; i < O.bookings.length; i++) if (O.bookings[i].status === 'requested' || O.bookings[i].status === 'counter_proposed') n++; return n; }
+  function countNewBookings() { var n = 0; for (var i = 0; i < O.bookings.length; i++) if (O.bookings[i].status === 'requested' || O.bookings[i].status === 'counter_proposed' || O.bookings[i].status === 'cancel_requested') n++; return n; }
   function loadOwnerBookings() {
     if (!O.shop) return;
     /* v401 56번: bookings 권한이 꺼진 직원 계정은 예약 목록 GET 을 보내지 않는다 */
@@ -2879,7 +2886,7 @@
     var f = O.inboxFilter || 'all';
     var filtered = list.filter(function (b) {
       if (f === 'all') return true;
-      if (f === 'new') return b.status === 'requested' || b.status === 'counter_proposed';
+      if (f === 'new') return b.status === 'requested' || b.status === 'counter_proposed' || b.status === 'cancel_requested';
       if (f === 'approved') return b.status === 'approved';
       return ['rejected', 'cancelled', 'completed'].indexOf(b.status) >= 0;
     });
@@ -2903,6 +2910,8 @@
         + '<div class="v381BkActs">';
       if (b.status === 'requested' || b.status === 'counter_proposed') {
         h += actBtn('accept', '승낙', 'appr', b.bookingId) + actBtn('suggest', '대안 제안', '', b.bookingId) + actBtn('reject', '거절', 'rej', b.bookingId) + actBtn('chat', '답장하기', 'msg', b.bookingId);
+      } else if (b.status === 'cancel_requested') {
+        h += actBtn('cancel_approve', '취소 승인', 'appr', b.bookingId) + actBtn('cancel_reject', '거절', 'rej', b.bookingId) + actBtn('chat', '답장하기', 'msg', b.bookingId);
       } else if (b.status === 'approved') {
         h += actBtn('chat', '답장하기', 'msg', b.bookingId) + actBtn('complete', '완료', 'appr', b.bookingId) + actBtn('cancel', '취소', 'rej', b.bookingId);
       } else {
@@ -2939,13 +2948,13 @@
     bookingAction(id, act, (act === 'reject' && rejectMsg) ? { message: String(rejectMsg).slice(0, 200) } : {}).then(function (r) {
       O.counterBusy = false;
       if (r && r.ok) {
-        var lab = act === 'accept' ? '예약을 승낙했어요 · 확정 카드를 보냈어요' : (act === 'cancel' ? '예약을 취소했어요' : (act === 'complete' ? '방문 완료로 표시했어요' : '처리했어요'));
+        var lab = act === 'accept' ? '예약을 승낙했어요 · 확정 카드를 보냈어요' : (act === 'cancel' ? '예약을 취소했어요' : (act === 'complete' ? '방문 완료로 표시했어요' : (act === 'cancel_approve' ? '취소 요청을 승인했어요 · 예약이 취소됐어요' : (act === 'cancel_reject' ? '취소 요청을 거절했어요 · 예약이 그대로 유지돼요' : '처리했어요'))));
         ownerSetNote(lab); toast(lab);
       } else {
         var m = '처리하지 못했어요';
         if (r && r.error === 'slot_full') m = '그 시간은 정원이 차서 승낙할 수 없어요. 대안 시간을 제안해 주세요';
         else if (r && r.error === 'slot_closed') m = '그 시간은 마감됐어요. 대안 시간을 제안해 주세요';
-        else if (r && r.error === 'conflict') m = '이미 처리된 예약이에요';
+        else if (r && r.error === 'conflict') m = (r && r.detail === 'bad_transition') ? '이미 처리된 취소 요청이에요' : '이미 처리된 예약이에요';
         ownerSetNote(m, 'err');
       }
       O.counterId = ''; O.rejectId = '';
@@ -3516,14 +3525,38 @@
         if (!cmsg) cmsg = (cd.reason === 'no_refund')
           ? '이 예약은 취소·환불이 불가한 예약이에요. 예약 노쇼 시 불이익을 당할 수 있습니다. 가게에 취소 시도 알림이 전달됐습니다.'
           : '취소 가능 시간이 지나 취소할 수 없습니다. 예약 노쇼 시 불이익을 당할 수 있습니다. 가게에 취소 시도 알림이 전달됐습니다.';
+        if (cd.canRequest === true) cmsg = '부분 취소 구간이라 사장님 확인이 필요해요 · ' + cmsg;
         S.msg = ''; S.msgKind = 'err'; S.err = '';
-        S.v394CancelBlocked = { id: String(id || ''), reason: String(cd.reason || ''), message: cmsg, notified: !!cd.notified, roomId: String(cd.roomId || ''), at: nowMs() };
+        S.v394CancelBlocked = { id: String(id || ''), reason: String(cd.reason || ''), message: cmsg, notified: !!cd.notified, roomId: String(cd.roomId || ''), at: nowMs(), canRequest: cd.canRequest === true, requestAction: String(cd.requestAction || (cd.canRequest === true ? 'cancel_request' : '')) };
         try { toast(cmsg); } catch (eCB) { }
         b385Haptic(35);
       }
       else { S.msg = ''; S.msgKind = 'err'; S.err = (r && r.error === 'conflict') ? '이미 처리된 예약이에요' : apiErrText(r, '예약을 취소하지 못했어요'); }
       uLoadMine(S);
     }, function () { S.err = '예약을 취소하지 못했어요'; uPaint(S); });
+  }
+  /* v406 (워커 v90): 부분 취소 구간 — 취소 요청(cancel_request) 보내기 · 사장님 확인 후 취소 확정 */
+  function uRequestCancelBooking(S, id) {
+    bookingAction(id, 'cancel_request', {}).then(function (r) {
+      if (r && r.ok) {
+        S.msg = '취소 요청을 보냈어요 · 사장님 확인 후 취소가 확정돼요'; S.msgKind = 'ok'; S.err = ''; S.v394CancelBlocked = null; S.needLogin = false;
+        toast('취소 요청을 보냈어요 · 사장님 확인 후 취소가 확정돼요'); b385Haptic(20);
+      } else if (r && (r.error === 'cancel_blocked' || (r.data && r.data.error === 'cancel_blocked'))) {
+        var cd = r.data || {};
+        var cmsg = String(cd.message || r.message || '취소할 수 없는 예약이에요');
+        S.msg = ''; S.msgKind = 'err'; S.err = '';
+        S.v394CancelBlocked = { id: String(id || ''), reason: String(cd.reason || ''), message: cmsg, notified: !!cd.notified, roomId: String(cd.roomId || ''), at: nowMs(), canRequest: false, requestAction: '' };
+        try { toast(cmsg); } catch (eCB2) { }
+        b385Haptic(35);
+      } else {
+        S.msg = ''; S.msgKind = 'err';
+        var er = (r && r.error) || '';
+        if (er === 'conflict') S.err = (r && r.detail === 'already_requested') ? '이미 취소 요청을 보냈어요 · 사장님 확인을 기다려 주세요' : '이미 처리된 예약이에요';
+        else if (er === 'forbidden') S.err = '사장님 계정에서는 바로 취소할 수 있어요';
+        else S.err = apiErrText(r, '취소 요청을 보내지 못했어요');
+      }
+      uLoadMine(S);
+    }, function () { S.err = '취소 요청을 보내지 못했어요'; uPaint(S); });
   }
   function activeUState() {
     try { if (O.step === 'preview' && el('v381OwnerModal') && !el('v381OwnerModal').hidden) return P; } catch (e0) { }
@@ -3668,9 +3701,9 @@
     }
     if (isLive()) {
       ownerShopsList().then(function (rS) {
-        if (rS && rS.ok && Array.isArray(rS.shops) && rS.shops.length) { O.shops = rS.shops; setMyShopIds(rS.shops); OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); paint(rS.shops); return; }
+        if (rS && rS.ok && Array.isArray(rS.shops) && (rS.shops.length || rS.isOwner === true)) { O.shops = rS.shops; setMyShopIds(rS.shops); OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); paint(rS.shops); return; }
         ownerMe().then(function (r) {
-          if (r && r.ok && r.owner && r.shops && r.shops.length) { O.shops = r.shops; setMyShopIds(r.shops); OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); paint(r.shops); }
+          if (ownerMeHasAccess(r) && Array.isArray(r.shops)) { O.shops = r.shops; setMyShopIds(r.shops); OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); paint(r.shops); }
           else paint(O.shops && O.shops.length ? O.shops : (shop ? [shop] : []));
         }, function () { paint(O.shops && O.shops.length ? O.shops : (shop ? [shop] : [])); });
       }, function () { paint(O.shops && O.shops.length ? O.shops : (shop ? [shop] : [])); });
@@ -4059,7 +4092,7 @@
     return h;
   }
   function bookingCardHtml(c, kind) {
-    var title = kind === 'booking_confirm' ? '예약 확정' : (kind === 'booking_suggest' ? '다른 시간 제안' : (kind === 'booking_reject' ? '예약 거절' : (kind === 'booking_cancel' ? '예약 취소' : (kind === 'booking_complete' ? '방문 완료' : '예약 요청'))));
+    var title = kind === 'booking_confirm' ? '예약 확정' : (kind === 'booking_suggest' ? '다른 시간 제안' : (kind === 'booking_reject' ? '예약 거절' : (kind === 'booking_cancel' ? '예약 취소' : (kind === 'booking_complete' ? '방문 완료' : (kind === 'booking_cancel_request' ? '취소 요청' : (kind === 'booking_cancel_reject' ? '취소 요청 거절' : '예약 요청'))))));
     var h = '<div class="v381CardBox ' + kind + '">';
     h += '<div class="v381CardBoxHead"><b>' + esc(title) + '</b>' + (c.bookingNo ? '<span>' + esc(c.bookingNo) + '</span>' : '') + '</div>';
     if (kind === 'booking_suggest' && c.proposedTime) h += '<div class="v381CardLine">제안 시간 · ' + esc(c.proposedDate || '') + ' ' + esc(c.proposedTime) + '</div>';
@@ -4114,6 +4147,8 @@
       if (m.type === 'booking_reject') { h += '<div class="v381SysMsg rej"><b>예약 거절</b><span>' + esc(m.text || '') + '</span></div>'; if (m.card && (m.card.bookingId || m.card.totalPrice != null || m.card.unitPrice != null)) h += '<div class="v393RoomCardWrap">' + bookingCardHtml(m.card, 'booking_reject') + '</div>'; continue; }
       if (m.type === 'booking_cancel') { h += '<div class="v381SysMsg"><b>예약 취소</b><span>' + esc(m.text || '') + '</span></div>'; if (m.card && (m.card.bookingId || m.card.totalPrice != null || m.card.unitPrice != null)) h += '<div class="v393RoomCardWrap">' + bookingCardHtml(m.card, 'booking_cancel') + '</div>'; continue; }
       if (m.type === 'booking_complete') { h += '<div class="v381SysMsg"><b>방문 완료</b><span>' + esc(m.text || '') + '</span></div>'; if (m.card && (m.card.bookingId || m.card.totalPrice != null || m.card.unitPrice != null)) h += '<div class="v393RoomCardWrap">' + bookingCardHtml(m.card, 'booking_complete') + '</div>'; continue; }
+      if (m.type === 'booking_cancel_request') { h += '<div class="v381SysMsg cancelreq"><b>취소 요청</b><span>' + esc(m.text || '취소 요청을 보냈어요. 사장님 확인 후 취소가 확정돼요.') + '</span></div>'; if (m.card && (m.card.bookingId || m.card.totalPrice != null || m.card.unitPrice != null)) h += '<div class="v393RoomCardWrap">' + bookingCardHtml(m.card, 'booking_cancel_request') + '</div>'; continue; }
+      if (m.type === 'booking_cancel_reject') { h += '<div class="v381SysMsg rej"><b>취소 요청 거절</b><span>' + esc(m.text || '취소 요청이 거절됐어요.') + '</span></div>'; if (m.card && (m.card.bookingId || m.card.totalPrice != null || m.card.unitPrice != null)) h += '<div class="v393RoomCardWrap">' + bookingCardHtml(m.card, 'booking_cancel_reject') + '</div>'; continue; }
       var mine = String(m.role || '') === myRole && !!myRole;
       var tm = esc(fmtSendAt(m.at).slice(11));
       if (!mine) {
@@ -4145,6 +4180,10 @@
       h += '<div class="v381Row3" style="margin:6px 0"><button type="button" class="v381BtnSm appr" id="v381RoomAccept" data-v381-act="roomAccept">승낙 (확정 카드 발송)</button><button type="button" class="v381BtnSm rej" id="v381RoomReject" data-v381-act="roomReject">거절</button></div>';
       h += '<div class="v381BkNote v385RoomHint" id="v386RoomHint">대안 시간 제안은 예약 수신함에서 할 수 있어요</div>';
     }
+    if (RM.role === 'owner' && b && RM.status === 'cancel_requested') {
+      h += '<div class="v381Row3" style="margin:6px 0"><button type="button" class="v381BtnSm appr" id="v381RoomCancelApprove" data-v381-act="roomCancelApprove">취소 승인</button><button type="button" class="v381BtnSm rej" id="v381RoomCancelReject" data-v381-act="roomCancelReject">거절</button></div>';
+      h += '<div class="v381BkNote v385RoomHint">손님이 부분 취소 구간에 취소 요청을 보냈어요 · 승인하면 취소가 확정되고 거절하면 예약이 유지돼요</div>';
+    }
     h += '<div class="v381RoomMsgs v393RoomMsgs" id="v381RoomMsgs">' + roomMessagesHtml() + '</div>';
     h += '</div>';
     if (RM.err) h += '<div class="v381Err v393RoomErr" role="alert">' + esc(RM.err) + '</div>';
@@ -4173,7 +4212,7 @@
     bookingAction(RM.booking.bookingId, act, {}).then(function (r) {
       RM.busy = false;
       if (r && r.ok) {
-        RM.err = ''; toast(act === 'accept' ? '승낙했어요 · 확정 카드를 보냈어요' : '거절했어요');
+        RM.err = ''; toast(act === 'accept' ? '승낙했어요 · 확정 카드를 보냈어요' : (act === 'cancel_approve' ? '취소 요청을 승인했어요 · 예약이 취소됐어요' : (act === 'cancel_reject' ? '취소 요청을 거절했어요 · 예약이 그대로 유지돼요' : '거절했어요')));
         RM.lastLoad = 0; loadRoom(true);
         try { if (O.step === 'home') loadOwnerBookings(); } catch (e0) { }
       } else {
@@ -5505,6 +5544,8 @@
     if (act === 'roomSend') { roomSendClick(); return; }
     if (act === 'roomAccept') { roomAction('accept'); return; }
     if (act === 'roomReject') { roomAction('reject'); return; }
+    if (act === 'roomCancelApprove') { roomAction('cancel_approve'); return; }
+    if (act === 'roomCancelReject') { roomAction('cancel_reject'); return; }
     if (act === 'roomCopyAddr') { var sb1 = RM.booking ? shopOfBooking(RM.booking) : null; if (sb1) copyText(sb1.localAddress || sb1.address || '', '현지어 주소를 복사했어요'); return; }
     if (act === 'roomMap') { var sb2 = RM.booking ? shopOfBooking(RM.booking) : null; if (sb2) openMap(sb2); return; }
     if (act === 'roomGrab') { var sb3 = RM.booking ? shopOfBooking(RM.booking) : null; if (sb3) openExt(taxiUrlGrab(sb3)); return; }
@@ -5734,6 +5775,7 @@
       submit: function (st) { try { uSubmit(st || R); return true; } catch (eSub) { return false; } },
       loadMine: function () { try { uLoadMine(R); return true; } catch (eLM) { return false; } },
       cancel: function (id) { try { uCancelBooking(R, String(id || '')); return true; } catch (eCancel) { return false; } },
+      requestCancel: function (id) { try { uRequestCancelBooking(R, String(id || '')); return true; } catch (eReqCancel) { return false; } },
       openRoom: function (roomId) { try { openRoom(String(roomId || '')); return true; } catch (eOR) { return false; } },
       activeState: activeUState
     },

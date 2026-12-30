@@ -62,17 +62,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V397 = rd(os.path.join(ROOT, 'modules/v397-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 397 · versionName "1.0.200"',
-      re.search(r'versionCode\s*=\s*405\b', gradle) is not None and 'versionName = "1.0.205"' in gradle)
+      re.search(r'versionCode\s*=\s*406\b', gradle) is not None and 'versionName = "1.0.206"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.200 — 푸터 2곳 · V265_VERSION 197/397 · ver 폴백 197 · 1.0.196 0회 · manifest 링크 +43 B (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.205') == 2 and "var V265_VERSION = '1.0.' + '205', V265_VERSION_CODE = 405;" in html
-      and "if(!ver) ver = '1.0.' + '205';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.206') == 2 and "var V265_VERSION = '1.0.' + '206', V265_VERSION_CODE = 406;" in html
+      and "if(!ver) ver = '1.0.' + '206';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.200 (7) · v349 1.0.200 (7) · v342 1.0.200/397',
-      v160.count('June bee Version 1.0.205') == 7 and v349.count('June bee Version 1.0.205') == 7
-      and "var VERSION = '1.0.205', VERSION_CODE = 405;" in v342)
+      v160.count('June bee Version 1.0.206') == 7 and v349.count('June bee Version 1.0.206') == 7
+      and "var VERSION = '1.0.206', VERSION_CODE = 406;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -92,8 +92,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v397-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v405 업데이트'), ('en', 'June bee v405 Update'), ('ja', 'June bee v405 アップデート'),
-        ('zh', 'June bee v405 更新'), ('th', 'June bee v405 อัปเดต'), ('vi', 'June bee v405 cập nhật'), ('es', 'June bee v405 actualización')]
+ttls = [('ko', 'June bee v406 업데이트'), ('en', 'June bee v406 Update'), ('ja', 'June bee v406 アップデート'),
+        ('zh', 'June bee v406 更新'), ('th', 'June bee v406 อัปเดต'), ('vi', 'June bee v406 cập nhật'), ('es', 'June bee v406 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -103,11 +103,11 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v404'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v405'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
-check('⓪-7 공지 핵심 항목 (v400 키워드)',
-      all(x in nb_ko for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
+check('⓪-7 공지 핵심 항목 (v400 키워드 — v406 부터 최신 카드가 여러 장이라 notices 전체에서 확인)',
+      all(x in notices for x in ['2분할', '3분할', '예약 현황', 'HoneyWay', 'BeeChat', '핸즈프리', 'QR 스캔', '읽어주기', '포스', '작업 표시줄', '바로 예약']))
 try:
     d_links = subprocess.run(['git', '-C', ROOT, 'diff', '--numstat', BASE_SHA, '--', 'links.html'], capture_output=True, text=True, timeout=20).stdout.strip()
 except Exception:
@@ -535,7 +535,7 @@ with sync_playwright() as p:
     pg1.evaluate("() => { try { localStorage.removeItem('jb397_owner_pin_v1'); } catch(e) {} }")
     dd0 = json.loads(pg1.evaluate(r"""() => { const menu = document.getElementById('v393BranchTabs'); const btn = document.getElementById('v397ShopDdBtn'); return JSON.stringify({ name: (document.getElementById('v397ShopDdName')||{}).textContent, hidden: menu.hidden, exp: btn.getAttribute('aria-expanded'), items: Array.from(menu.querySelectorAll('.v393BranchTab')).map(b=>b.textContent.trim()), role: jb381.owner.state().role, seg: Array.from(document.querySelectorAll('#v397RoleSeg .v397RoleBtn')).map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')) }); }"""))
     check('⑥-1 상단 [현재 가게명 ▾] 드롭다운(접힘) · 보유 가게 목록(승인 대기 배지 포함) · 오른쪽 [+] · [직원|사장] · 잠금 버튼 · 기본 사장 모드(자유 편집)',
-          dd0['name'] == '방콕 지겹소' and dd0['hidden'] is True and dd0['exp'] == 'false' and dd0['items'][0] == '방콕 지겹소' and any('2번 가게' in x and '승인 대기' in x for x in dd0['items']) and dd0['role'] == 'owner' and dd0['seg'] == ['직원', '사장*'], dd0)
+          dd0['name'] == '1. 방콕 지겹소' and dd0['hidden'] is True and dd0['exp'] == 'false' and dd0['items'][0] == '1. 방콕 지겹소' and any('2번 가게' in x and '승인 대기' in x for x in dd0['items']) and dd0['role'] == 'owner' and dd0['seg'] == ['직원', '사장*'], dd0)
     shot(pg1, 'v397_dd_collapsed_390.png')
     pg1.evaluate("() => { document.getElementById('v397ShopDdBtn').click(); }"); pg1.wait_for_timeout(300)
     dd1 = json.loads(pg1.evaluate(r"""() => { const menu = document.getElementById('v393BranchTabs'); const r = menu.getBoundingClientRect(); return JSON.stringify({ hidden: menu.hidden, exp: document.getElementById('v397ShopDdBtn').getAttribute('aria-expanded'), visible: r.height > 20 && r.width > 100, top: Math.round(r.top), btnBottom: Math.round(document.getElementById('v397ShopDdBtn').getBoundingClientRect().bottom), items: menu.querySelectorAll('.v393BranchTab').length }); }"""))
@@ -543,7 +543,7 @@ with sync_playwright() as p:
     shot(pg1, 'v397_dd_expanded_390.png')
     pg1.evaluate("() => { const m = document.querySelector('#v393BranchTabs .v393BranchTab[data-id=\"shp_multi\"]'); m.click(); }"); pg1.wait_for_timeout(800)
     dd2 = json.loads(pg1.evaluate(r"""() => JSON.stringify({ sid: jb381.owner.state().form.shopId, name: (document.getElementById('v397ShopDdName')||{}).textContent, hidden: document.getElementById('v393BranchTabs').hidden })"""))
-    check('⑥-3 목록에서 다른 가게 선택 → 그 가게 이름만 위에 남고 접힘 · 폼 전환', dd2['sid'] == 'shp_multi' and dd2['name'] == '멀티 지점 스파' and dd2['hidden'] is True, dd2)
+    check('⑥-3 목록에서 다른 가게 선택 → 그 가게 이름만 위에 남고 접힘 · 폼 전환 (v406 고정 번호: 2. 멀티 지점 스파)', dd2['sid'] == 'shp_multi' and dd2['name'] == '2. 멀티 지점 스파' and dd2['hidden'] is True, dd2)
     pg1.evaluate("() => { window.__MOCK.calls=[]; document.getElementById('v397ShopDdBtn').click(); }"); pg1.wait_for_timeout(250)
     pg1.evaluate("() => { document.querySelector('#v393BranchTabs .v393BranchTab[data-id=\"shp_my\"]').click(); }"); pg1.wait_for_timeout(800)
     # 직원 탭 → 즉시 잠김
@@ -585,8 +585,8 @@ with sync_playwright() as p:
     check('⑥-11 두 PIN 불일치 → 오류 문구', '달라요' in pn2['err'], pn2)
     # 정상 설정
     pg1.evaluate("() => { document.getElementById('v397PinInput').value = '1357'; document.getElementById('v397PinInput2').value = '1357'; document.getElementById('v397PinOk').click(); }"); pg1.wait_for_timeout(600)
-    pn3 = json.loads(pg1.evaluate(r"""() => { const st = {}; try { st.raw = localStorage.getItem('jb397_owner_pin_v1') || ''; } catch(e) {} return JSON.stringify({ closed: document.getElementById('v397PinModal').hidden, role: jb381.owner.state().role, stored: st.raw, plain: st.raw.indexOf('1357') >= 0, has: window.jb397Ux.pin.has(), verifyOk: window.jb397Ux.pin.verify('1357'), verifyBad: window.jb397Ux.pin.verify('0000'), toast: (document.getElementById('v397Toast')||{}).textContent||'' }); }"""))
-    check('⑥-12 PIN 1357 설정 → 로컬 해시 저장(평문 1357 없음) · 사장 모드 해제 · 저장 토스트', pn3['closed'] and pn3['role'] == 'owner' and pn3['stored'] and (not pn3['plain']) and pn3['has'] and pn3['verifyOk'] and (not pn3['verifyBad']) and '사장 PIN' in pn3['toast'], {'stored': pn3['stored'][:80], 'role': pn3['role'], 'plain': pn3['plain']})
+    pn3 = json.loads(pg1.evaluate(r"""() => { const st = {}; try { st.raw = localStorage.getItem('jb397_owner_pin_v1') || ''; } catch(e) {} return JSON.stringify({ closed: document.getElementById('v397PinModal').hidden, role: jb381.owner.state().role, stored: st.raw, plain: st.raw.indexOf('1357') >= 0, has: window.jb397Ux.pin.has(), realHas: (window.jb406Ux && jb406Ux.ownerLock) ? jb406Ux.ownerLock.realPinHas() : window.jb397Ux.pin.has(), verifyOk: window.jb397Ux.pin.verify('1357'), verifyBad: window.jb397Ux.pin.verify('0000'), toast: (document.getElementById('v397Toast')||{}).textContent||'' }); }"""))
+    check('⑥-12 PIN 1357 설정 → 로컬 해시 저장(평문 1357 없음) · 사장 모드 유지(v406: 설정 직후는 잠금 해제 상태 · realHas=true) · 저장 토스트', pn3['closed'] and pn3['role'] == 'owner' and pn3['stored'] and (not pn3['plain']) and pn3['realHas'] is True and pn3['verifyOk'] and (not pn3['verifyBad']) and '사장 PIN' in pn3['toast'], {'stored': pn3['stored'][:80], 'role': pn3['role'], 'plain': pn3['plain']})
     # 다시 직원 → 사장: PIN 입력 모달(설정 모드 아님)
     pg1.evaluate("() => { document.getElementById('v397RoleStaff').click(); }"); pg1.wait_for_timeout(400)
     pg1.evaluate("() => { document.getElementById('v397RoleOwner').click(); }"); pg1.wait_for_timeout(400)

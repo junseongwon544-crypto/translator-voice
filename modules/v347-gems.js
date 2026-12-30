@@ -921,7 +921,7 @@
 (function v402Loader(){
   try{
     if(typeof document === 'undefined') return;
-    var files = ['v402-tablet-desktop.js', 'v405-ux.js'];
+    var files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js'];
     for(var i = 0; i < files.length; i++){
       var sc = document.createElement('script');
       sc.src = 'modules/' + files[i];
