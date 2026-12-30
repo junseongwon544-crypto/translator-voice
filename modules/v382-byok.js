@@ -1,5 +1,6 @@
 /* =====================================================================
    v382 🔑 개인 API 키(BYOK) 전체 AI 라우팅 (modules/v382-byok.js)
+     · v400 (1.0.200 / 400) 107번 B: AI 렌즈 결과가 이미 보이면 개인 키 오류 모달 대신 한 줄 배너(#v382ErrBanner)
      · v347-gems v382-loader 가 불러온다 (index.html 무증가)
      · 대상 5개 AI 기능: AI 튜터 · AI 렌즈(설명·제품 찾기·약국·화장품·면세환급·명소 해설)
                           · 다시 번역 · AI 일기 · AI 코스
@@ -83,6 +84,8 @@
     tryPublic: { ko: '공용 AI로 시도', en: 'Try shared AI', ja: '共有AIで試す', zh: '用公共 AI 重试', th: 'ลองใช้ AI ส่วนกลาง', vi: 'Thử AI dùng chung', es: 'Probar con IA compartida' },
     tryPublicToast: { ko: '공용 AI로 다시 시도해 주세요', en: 'Please try again with the shared AI', ja: '共有AIでもう一度お試しください', zh: '请用公共 AI 再试一次', th: 'โปรดลองอีกครั้งด้วย AI ส่วนกลาง', vi: 'Hãy thử lại bằng AI dùng chung', es: 'Inténtalo de nuevo con la IA compartida' },
     errToast: { ko: '개인 API 키 오류 또는 한도 초과 — 설정에서 확인해 주세요', en: 'Personal API key error or limit reached — please check in Settings', ja: '個人APIキーのエラーまたは上限超過 — 設定で確認してください', zh: '个人 API 密钥错误或超出限额 — 请在设置中检查', th: 'คีย์ API ส่วนตัวผิดพลาดหรือเกินโควตา — โปรดตรวจสอบในการตั้งค่า', vi: 'Lỗi khóa API cá nhân hoặc vượt hạn mức — vui lòng kiểm tra trong Cài đặt', es: 'Error de la clave API personal o límite superado — revísalo en Ajustes' },
+    errBanner: { ko: '개인 API 키 오류 또는 한도 초과 — 설정 확인', en: 'Personal API key error or limit reached — check Settings', ja: '個人APIキーのエラーまたは上限超過 — 設定を確認', zh: '个人 API 密钥错误或超出限额 — 请检查设置', th: 'คีย์ API ส่วนตัวผิดพลาดหรือเกินโควตา — ตรวจสอบการตั้งค่า', vi: 'Lỗi khóa API cá nhân hoặc vượt hạn mức — kiểm tra Cài đặt', es: 'Error de la clave API personal o límite superado — revisa Ajustes' },
+    errSettings: { ko: '설정', en: 'Settings', ja: '設定', zh: '设置', th: 'ตั้งค่า', vi: 'Cài đặt', es: 'Ajustes' },
     errBody: { ko: '개인 키로 호출하지 못했어요. 키와 사용 한도를 확인해 주세요.', en: 'Could not call with your personal key. Please check the key and its usage limit.', ja: '個人キーで呼び出せませんでした。キーと利用上限を確認してください。', zh: '无法使用个人密钥调用。请检查密钥和使用限额。', th: 'เรียกด้วยคีย์ส่วนตัวไม่สำเร็จ โปรดตรวจสอบคีย์และโควตาการใช้งาน', vi: 'Không thể gọi bằng khóa cá nhân. Vui lòng kiểm tra khóa và hạn mức sử dụng.', es: 'No se pudo llamar con tu clave personal. Revisa la clave y su límite de uso.' },
     errBodyPublic: { ko: '개인 키로 호출하지 못했어요. 키와 사용 한도를 확인해 주세요. 공용 AI로 다시 시도할 수 있어요.', en: 'Could not call with your personal key. Check the key and its limit — or try again with the shared AI.', ja: '個人キーで呼び出せませんでした。キーと利用上限を確認するか、共有AIでもう一度お試しください。', zh: '无法使用个人密钥调用。请检查密钥和限额，或用公共 AI 再试一次。', th: 'เรียกด้วยคีย์ส่วนตัวไม่สำเร็จ โปรดตรวจสอบคีย์และโควตา หรือลองอีกครั้งด้วย AI ส่วนกลาง', vi: 'Không thể gọi bằng khóa cá nhân. Hãy kiểm tra khóa và hạn mức, hoặc thử lại bằng AI dùng chung.', es: 'No se pudo llamar con tu clave personal. Revisa la clave y el límite, o inténtalo con la IA compartida.' },
     /* 잠금 팝업 기능별 안내 */
@@ -212,7 +215,12 @@
         'html[data-theme="dark"] .v382Btns button{background:#2B313C;color:#F2F4F8;border-color:rgba(255,255,255,.14)}' +
         '.v382Btns button.pri{background:linear-gradient(135deg,#FFD43B,#F0A500);border-color:#E09600;color:#2B2110}' +
         '#v382ByokNote{margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--accent,#f59e0b);background:var(--soft,#f8fafc);font-size:12px;font-weight:800;line-height:1.5;color:var(--ink,#0f172a)}' +
-        '#v382ByokNote button{margin-top:7px;min-height:34px;padding:5px 11px;border-radius:10px;border:1px solid var(--accent,#f59e0b);background:var(--card,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}';
+        '#v382ByokNote button{margin-top:7px;min-height:34px;padding:5px 11px;border-radius:10px;border:1px solid var(--accent,#f59e0b);background:var(--card,#fff);color:var(--ink,#0f172a);font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}' +
+        '.v382Banner{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:100139;max-width:calc(100vw - 20px);display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:999px;background:#2B2110;color:#FDE68A;border:1.5px solid #E09600;box-shadow:0 6px 18px rgba(0,0,0,.35);font-family:-apple-system,system-ui,"Noto Sans KR",Roboto,sans-serif;box-sizing:border-box}' +
+        '.v382Banner[hidden]{display:none}' +
+        '.v382BannerTx{font-size:11.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 150px)}' +
+        '.v382BannerApi{flex:none;min-height:28px;padding:0 9px;border-radius:999px;border:1px solid rgba(253,224,71,.6);background:rgba(30,41,59,.9);color:#FDE68A;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer}' +
+        '.v382BannerX{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:#FDE68A;font-size:14px;font-weight:900;cursor:pointer;line-height:1}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) { }
   }
@@ -391,6 +399,51 @@
   }
   function closeErrModal() { try { var m = el('v382ErrModal'); if (m) m.hidden = true; } catch (e) { } return true; }
   function errModalOpen() { var m = el('v382ErrModal'); return !!(m && !m.hidden); }
+
+  /* ---- v400 107번 B: 결과 가리지 않는 한 줄 배너 ---- */
+  var bannerTimer = 0;
+  function ensureErrBanner() {
+    injectCss();
+    var b = el('v382ErrBanner');
+    if (b) return b;
+    b = document.createElement('div'); b.id = 'v382ErrBanner'; b.className = 'v382Banner'; b.hidden = true;
+    b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite');
+    b.innerHTML = '<span class="v382BannerTx"></span><button type="button" class="v382BannerApi"></button><button type="button" class="v382BannerX" aria-label="닫기">\u2715</button>';
+    (document.body || document.documentElement).appendChild(b);
+    b.querySelector('.v382BannerApi').addEventListener('click', function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) { } closeErrBanner(); openApiConnect(); });
+    b.querySelector('.v382BannerX').addEventListener('click', function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) { } closeErrBanner(); });
+    return b;
+  }
+  function showErrBanner(feature, canPublic) {
+    try {
+      var b = ensureErrBanner();
+      var tx = b.querySelector('.v382BannerTx');
+      if (tx) tx.textContent = t('errBanner');
+      var ab = b.querySelector('.v382BannerApi');
+      if (ab) ab.textContent = t('errSettings');
+      b.setAttribute('data-feature', String(feature || ''));
+      b.setAttribute('data-mode', canPublic ? 'public' : 'apikey');
+      b.hidden = false;
+      try { if (bannerTimer) clearTimeout(bannerTimer); } catch (eT0) { }
+      bannerTimer = setTimeout(function () { try { var n = el('v382ErrBanner'); if (n) n.hidden = true; } catch (eT1) { } }, 9000);
+      return true;
+    } catch (e) { return false; }
+  }
+  function closeErrBanner() { try { var b = el('v382ErrBanner'); if (b) b.hidden = true; if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = 0; } } catch (e) { } return true; }
+  function errBannerOpen() { var b = el('v382ErrBanner'); return !!(b && !b.hidden); }
+  /* AI 렌즈 결과가 이미 화면에 보이는지 (v374 resultsVisible 우선) */
+  function lensResultsShown() {
+    try { if (window.jb374Lens && typeof window.jb374Lens.resultsVisible === 'function') return !!window.jb374Lens.resultsVisible(); } catch (e0) { }
+    try {
+      var live = el('liveFullModal');
+      if (live && !live.hidden) {
+        var shop = el('v374ShopCard'); if (shop && !shop.hidden && shop.querySelector('[data-v374-shop-url],.v400AliCard,.v374ShopItem')) return true;
+        var tx = el('liveFullText'); if (tx && !tx.hidden && String(tx.textContent || '').trim()) return true;
+        var rb = el('aiResultBox'); if (rb && !rb.hidden && String(rb.textContent || '').trim()) return true;
+      }
+    } catch (e1) { }
+    return false;
+  }
 
   /* ------------------------------------------------------------------ *
    *  키 안전 — 오류 문구에 키가 섞이지 않게
@@ -685,7 +738,10 @@
   function onByokError(err, feature) {
     var msg = t('errToast');
     toast(msg);
-    showErrModal(feature, publicAllowed(feature));
+    /* v400 107번 B: AI 렌즈 결과가 이미 표시돼 있으면 결과를 가리지 않게 한 줄 배너만 (결과가 없으면 기존 모달) */
+    var featS = String(feature || '');
+    if (featS === 'lens' && lensResultsShown()) showErrBanner(feature, publicAllowed(feature));
+    else showErrModal(feature, publicAllowed(feature));
     try { window.__jb382LastErr = { feature: String(feature || ''), status: (err && err.status) || 0, at: Date.now() }; } catch (e0) { }
     try { err.byok = true; } catch (e1) { }
     return err;
@@ -977,6 +1033,7 @@
     showNudgeModal: showNudgeModal, closeNudgeModal: closeNudgeModal, nudgeOpen: nudgeOpen,
     maybeNudge: maybeNudge, canNudge: canNudge, nudgeState: nudgeState,
     showErrModal: showErrModal, closeErrModal: closeErrModal, errModalOpen: errModalOpen,
+    showErrBanner: showErrBanner, closeErrBanner: closeErrBanner, errBannerOpen: errBannerOpen, lensResultsShown: lensResultsShown,
     ic: ic, intercept: ic, aiLensOpen: aiLensOpen, directCall: directCall, workerCall: workerCall, shopSearch: shopSearch, retranslate: retranslate, onByokError: onByokError,
     ensureSettingsNote: ensureSettingsNote, openApiConnect: openApiConnect, openGeminiGuide: openGeminiGuide,
     _debug: { parseJsonLoose: parseJsonLoose, mallLinksFor: mallLinksFor, scrub: scrub, legacyProxyOpen: legacyProxyOpen }
