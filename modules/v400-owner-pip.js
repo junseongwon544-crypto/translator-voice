@@ -38,10 +38,11 @@
 
   var S = {
     authed: false, seenAuthed: false,
-    hw: { state: 'closed', size: 'small', left: null, top: 64 },
-    chat: { state: 'closed', size: 'mid', left: null, top: 84, roomId: '' },
+    hw: { state: 'closed', size: 'small', left: null, top: 64, w: 0, h: 0, prevSize: 'small' },
+    chat: { state: 'closed', size: 'mid', left: null, top: 84, roomId: '', w: 0, h: 0, prevSize: 'mid' },
     hwSig: '', chatSub: '', drag: null, started: false, badgeSig: ''
   };
+  function dockH() { try { if (window.jb402TabletDesktop && typeof window.jb402TabletDesktop.dockHeight === 'function') return Number(window.jb402TabletDesktop.dockHeight()) || 0; } catch (e) { } return 0; }
 
   function loadPref() {
     try {
@@ -51,19 +52,25 @@
         if (o.hw.size === 'small' || o.hw.size === 'mid' || o.hw.size === 'full') S.hw.size = o.hw.size;
         if (typeof o.hw.left === 'number') S.hw.left = o.hw.left;
         if (typeof o.hw.top === 'number') S.hw.top = o.hw.top;
+        if (typeof o.hw.w === 'number' && o.hw.w >= 200) S.hw.w = o.hw.w;
+        if (typeof o.hw.h === 'number' && o.hw.h >= 200) S.hw.h = o.hw.h;
+        if (o.hw.prevSize === 'small' || o.hw.prevSize === 'mid' || o.hw.prevSize === 'full') S.hw.prevSize = o.hw.prevSize;
       }
       if (o.chat && typeof o.chat === 'object') {
         if (o.chat.size === 'small' || o.chat.size === 'mid' || o.chat.size === 'full') S.chat.size = o.chat.size;
         if (typeof o.chat.left === 'number') S.chat.left = o.chat.left;
         if (typeof o.chat.top === 'number') S.chat.top = o.chat.top;
+        if (typeof o.chat.w === 'number' && o.chat.w >= 200) S.chat.w = o.chat.w;
+        if (typeof o.chat.h === 'number' && o.chat.h >= 200) S.chat.h = o.chat.h;
+        if (o.chat.prevSize === 'small' || o.chat.prevSize === 'mid' || o.chat.prevSize === 'full') S.chat.prevSize = o.chat.prevSize;
       }
     } catch (e) { }
   }
   function savePref() {
     try {
       localStorage.setItem(LS_PREF, JSON.stringify({
-        hw: { size: S.hw.size, left: S.hw.left, top: S.hw.top },
-        chat: { size: S.chat.size, left: S.chat.left, top: S.chat.top }
+        hw: { size: S.hw.size, left: S.hw.left, top: S.hw.top, w: S.hw.w || 0, h: S.hw.h || 0, prevSize: S.hw.prevSize },
+        chat: { size: S.chat.size, left: S.chat.left, top: S.chat.top, w: S.chat.w || 0, h: S.chat.h || 0, prevSize: S.chat.prevSize }
       }));
     } catch (e) { }
   }
@@ -137,8 +144,11 @@
   function sizeFor(kind, size) {
     var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
     if (size === 'full') return { w: vw, h: vh, full: true };
-    if (size === 'small') return { w: Math.min(272, vw - 16), h: kind === 'chat' ? 300 : 244 };
-    return { w: Math.min(350, vw - 16), h: kind === 'chat' ? 470 : 440 };
+    var st = S[kind] || {};
+    var cw = (typeof st.w === 'number' && st.w >= 200) ? st.w : 0;
+    var ch = (typeof st.h === 'number' && st.h >= 200) ? st.h : 0;
+    if (size === 'small') return { w: cw ? Math.min(cw, Math.max(200, vw - 8)) : Math.min(272, vw - 16), h: ch || (kind === 'chat' ? 300 : 244) };
+    return { w: cw ? Math.min(cw, Math.max(200, vw - 8)) : Math.min(350, vw - 16), h: ch || (kind === 'chat' ? 470 : 440) };
   }
   function ensureDom() {
     injectCss();
@@ -151,6 +161,7 @@
           '<span class="v400Tbadge" id="v400HwBadge" hidden>0</span>' +
           '<span class="v400Tsp"></span>' +
           '<button type="button" class="v400Wb" id="v400HwMinBtn" data-v400-act="hwMin" aria-label="최소화" title="최소화">—</button>' +
+          '<button type="button" class="v400Wb" id="v400HwMaxBtn" data-v400-act="hwMax" aria-label="최대화" title="최대화">□</button>' +
           '<button type="button" class="v400Wb v400WbX" id="v400HwCloseBtn" data-v400-act="hwClose" aria-label="접기" title="접기">✕</button>' +
         '</div>' +
         '<div class="v400Body" id="v400HwBody"></div>' +
@@ -170,6 +181,7 @@
           '<span class="v400SubT" id="v400ChatSub"></span>' +
           '<span class="v400Tsp"></span>' +
           '<button type="button" class="v400Wb" id="v400ChatMinBtn" data-v400-act="chatMin" aria-label="최소화" title="최소화">—</button>' +
+          '<button type="button" class="v400Wb" id="v400ChatMaxBtn" data-v400-act="chatMax" aria-label="최대화" title="최대화">□</button>' +
           '<button type="button" class="v400Wb v400WbX" id="v400ChatCloseBtn" data-v400-act="chatClose" aria-label="접기" title="접기">✕</button>' +
         '</div>' +
         '<div class="v400Body v400ChatHost" id="v400ChatBody" style="padding:0;overflow:hidden;display:flex"></div>' +
@@ -218,7 +230,7 @@
         var nl = S.drag.l + ((Number(ev.clientX) || 0) - S.drag.x);
         var nt = S.drag.t + ((Number(ev.clientY) || 0) - S.drag.y);
         nl = Math.max(0, Math.min(Math.max(0, vw - ww), nl));
-        nt = Math.max(0, Math.min(Math.max(0, vh - 48), nt));
+        nt = Math.max(0, Math.min(Math.max(0, vh - 48 - dockH()), nt));
         S[kind].left = Math.round(nl); S[kind].top = Math.round(nt);
         win.style.left = S[kind].left + 'px'; win.style.top = S[kind].top + 'px';
         try { ev.preventDefault(); } catch (e2) { }
@@ -234,19 +246,29 @@
   function placeWin(win, kind) {
     if (!win) return;
     var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+    var dh = dockH();
     var st = S[kind]; var sz = sizeFor(kind, st.size);
     try { if (st.size === 'full') win.classList.add('v400Full'); else win.classList.remove('v400Full'); } catch (e0) { }
     if (st.size === 'full') { win.style.left = ''; win.style.top = ''; win.style.width = ''; win.style.height = ''; }
     else {
-      var w = sz.w, h = Math.min(sz.h, Math.max(200, vh - 60));
+      var w = Math.min(sz.w, Math.max(200, vw - 8));
+      var h = Math.min(sz.h, Math.max(200, vh - 60 - dh));
       var left = st.left;
       if (left == null) left = (st.size === 'small') ? (kind === 'chat' ? 10 : Math.max(8, vw - w - 10)) : Math.round((vw - w) / 2);
       var top = (st.top == null) ? (kind === 'chat' ? 90 : 64) : st.top;
       left = Math.max(2, Math.min(Math.max(2, vw - w - 2), left));
-      top = Math.max(2, Math.min(Math.max(2, vh - 50), top));
+      top = Math.max(2, Math.min(Math.max(2, vh - 50 - dh), top));
       win.style.left = left + 'px'; win.style.top = top + 'px';
       win.style.width = w + 'px'; win.style.height = h + 'px';
     }
+    try {
+      var mxb = el(kind === 'hw' ? 'v400HwMaxBtn' : 'v400ChatMaxBtn');
+      if (mxb) {
+        var isF = (st.size === 'full'); var mt = isF ? '❐' : '□'; var ml = isF ? '이전 크기로' : '최대화';
+        if (mxb.textContent !== mt) mxb.textContent = mt;
+        if (mxb.getAttribute('aria-label') !== ml) { mxb.setAttribute('aria-label', ml); mxb.title = ml; }
+      }
+    } catch (eMx) { }
     try {
       var bar = el(kind === 'hw' ? 'v400HwSizes' : 'v400ChatSizes');
       if (bar) {
@@ -440,9 +462,24 @@
   }
   function setSize(kind, size) {
     if (size !== 'small' && size !== 'mid' && size !== 'full') return false;
+    var st = S[kind];
+    if (size === 'full') { if (st.size !== 'full') st.prevSize = st.size; }
+    else { st.w = 0; st.h = 0; }
     if (kind === 'chat') S.chat.size = size; else S.hw.size = size;
     savePref(); applyLayout();
     return true;
+  }
+  /* v402: □ 최대화 ↔ ❐ 이전 크기·위치로 */
+  function toggleMax(kind) {
+    var st = S[kind]; if (!st) return '';
+    if (st.size === 'full') { st.size = st.prevSize || (kind === 'chat' ? 'mid' : 'small'); }
+    else {
+      /* 지금 실제 위치·크기를 기억해 두었다가 ❐ 로 돌아오면 그 자리 그대로 복원한다 */
+      try { var win = el(kind === 'hw' ? 'v400HwWin' : 'v400ChatWin'); if (win) { var r = win.getBoundingClientRect(); if (r.width > 0) { st.left = Math.round(r.left); st.top = Math.round(r.top); } } } catch (eTM) { }
+      st.prevSize = st.size; st.size = 'full';
+    }
+    savePref(); applyLayout();
+    return st.size;
   }
   function openHw() {
     if (!S.authed) return false;
@@ -497,6 +534,8 @@
       if (act === 'chatPill') { restore('chat'); return; }
       if (act === 'hwSize') { setSize('hw', String(n.getAttribute('data-v400-size') || '')); return; }
       if (act === 'chatSize') { setSize('chat', String(n.getAttribute('data-v400-size') || '')); return; }
+      if (act === 'hwMax') { toggleMax('hw'); return; }
+      if (act === 'chatMax') { toggleMax('chat'); return; }
       if (act === 'hwOwner') { setOptOut(false); try { var j1 = J381(); if (j1 && j1.sector && j1.sector.switchTo) j1.sector.switchTo('owner'); } catch (e4) { } return; }
       if (act === 'hwReserve') { try { if (window.jb389OwnerWin && jb389OwnerWin.openMini) jb389OwnerWin.openMini(); } catch (e5) { } return; }
       if (act === 'hwChatLatest') { openLatestChat(); return; }
@@ -569,6 +608,7 @@
     isAuthed: function () { return !!S.authed; },
     openHoney: openHw, openChat: openChat, openLatestChat: openLatestChat,
     minimize: minimize, restore: restore, setSize: setSize, applyLayout: applyLayout, render: renderHw,
+    toggleMax: toggleMax, savePref: savePref,
     ownerMode: { isOn: ownerModalOpen, defaultOn: defaultOwnerOn, optOut: optOut, setOptOut: setOptOut },
     _tick: tick
   };

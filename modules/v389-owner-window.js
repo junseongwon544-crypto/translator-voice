@@ -1676,6 +1676,7 @@
     isOwner: function () { return !!W.owner; },
     open: open, openMini: openMini, openFull: openFull, minimize: minimize, maximize: maximize, close: close,
     restore: restoreFromMin, refreshPill: refreshPill, pillShouldShow: pillShouldShow, setShop: setShop, noteRoomSeen: noteRoomSeen, noteRoomLast: noteRoomLast,
+    applyWinLayout: applyWinLayout, savePref: savePref,
     refresh: refreshAll, refreshBookings: function () { loadBookings(null, true); },
     pollNow: pollNow, checkAuth: checkAuth,
     confirmAction: confirmAction, closeConfirm: closeConfirm,
