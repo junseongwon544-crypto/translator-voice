@@ -65,13 +65,13 @@ V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 CH3 = rd(os.path.join(ROOT, 'modules/ch3-messenger.js'))
 
 check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" (v397 기준 갱신)',
-      re.search(r'versionCode\s*=\s*402\b', gradle) is not None and 'versionName = "1.0.202"' in gradle)
+      re.search(r'versionCode\s*=\s*403\b', gradle) is not None and 'versionName = "1.0.203"' in gradle)
 check('⓪-2 index.html 1.0.195 — 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.192 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.202') == 2 and "var V265_VERSION = '1.0.' + '202', V265_VERSION_CODE = 402;" in html
-      and "if(!ver) ver = '1.0.' + '202';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.203') == 2 and "var V265_VERSION = '1.0.' + '203', V265_VERSION_CODE = 403;" in html
+      and "if(!ver) ver = '1.0.' + '203';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.195 (7) · v349 1.0.195 (7) · v342 1.0.195/395 (v397 기준 갱신)',
-      v160.count('June bee Version 1.0.202') == 7 and v349.count('June bee Version 1.0.202') == 7
-      and "var VERSION = '1.0.202', VERSION_CODE = 402;" in v342)
+      v160.count('June bee Version 1.0.203') == 7 and v349.count('June bee Version 1.0.203') == 7
+      and "var VERSION = '1.0.203', VERSION_CODE = 403;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -91,8 +91,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v393-booking.js
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v402 업데이트'), ('en', 'June bee v402 Update'), ('ja', 'June bee v402 アップデート'),
-        ('zh', 'June bee v402 更新'), ('th', 'June bee v402 อัปเดต'), ('vi', 'June bee v402 cập nhật'), ('es', 'June bee v402 actualización')]
+ttls = [('ko', 'June bee v403 업데이트'), ('en', 'June bee v403 Update'), ('ja', 'June bee v403 アップデート'),
+        ('zh', 'June bee v403 更新'), ('th', 'June bee v403 อัปเดต'), ('vi', 'June bee v403 cập nhật'), ('es', 'June bee v403 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -102,7 +102,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v401'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v402'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[1]
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드 (v397 기준 갱신)', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (74번 11건 키워드)',

@@ -199,6 +199,8 @@ with sync_playwright() as p:
     print('\n[① 태블릿 1024×768 오너 — 작업 표시줄 · 3버튼 헤더 · 크기 막대 숨김]')
     c1 = new_ctx(br, 1024, 768)
     pg, errs1, cerrs1 = boot(c1, owner=True)
+    # v403: 가로 태블릿(≥900px)에서는 3분할 고정이 기본 → v402 자유 창 검사 전에 3분할을 먼저 끈다
+    pg.evaluate("() => { try { jb402TabletDesktop.exitSplit(true); } catch (e) {} }"); pg.wait_for_timeout(400)
     dock = rect(pg, '#v402Dock')
     labels = dock_labels(pg)
     d1 = J(pg, "() => JSON.stringify({ cls: document.documentElement.classList.contains('v402DockOn'), v: getComputedStyle(document.documentElement).getPropertyValue('--v402DockH').trim() })")
@@ -243,12 +245,12 @@ with sync_playwright() as p:
     print('\n[② 모든 창 닫기(✕) → 작업 표시줄 유지 → 작업 표시줄로 다시 열기]')
     sector_user(pg)   # 오너 모드 모달 닫기(일반 모드)
     pg.click('#v400HwCloseBtn'); pg.wait_for_timeout(300)
-    pg.click('#v389CloseBtn'); pg.wait_for_timeout(300)
+    pg.click('#v389CloseBtn'); pg.wait_for_timeout(650)   # 작업 표시줄 .on 갱신(500ms tick) 대기
     r_hw = rect(pg, '#v400HwWin'); r_v = rect(pg, '#v389Win'); r_om = rect(pg, '#v381OwnerModal')
     dock2 = rect(pg, '#v402Dock')
     lab2 = dock_labels(pg)
-    check('②-1 HoneyWay ✕ · 예약 현황 ✕ · 오너 모드 닫힘 → 세 창 모두 숨김 · 작업 표시줄은 그대로 표시(버튼 5개)',
-          r_hw is None and r_v is None and r_om is None and dock2 is not None and dock2['b'] == 768 and len(lab2) == 5 and all(not x['on'] for x in lab2[1:5]), (r_hw, r_v, r_om, dock2, lab2))
+    check('②-1 HoneyWay ✕ · 예약 현황 ✕ · 오너 모드 닫힘 → 세 창 모두 숨김 · 작업 표시줄은 그대로 표시(버튼 6개: 고정 5 + v403 [3분할])',
+          r_hw is None and r_v is None and r_om is None and dock2 is not None and dock2['b'] == 768 and len(lab2) == 6 and all(not x['on'] for x in lab2[1:6]) and lab2[5]['id'] == 'v402DockSplit', (r_hw, r_v, r_om, dock2, lab2))
     shot(pg, 'v402_tablet_02_all_closed_dock_remains.png')
 
     pg.click('#v402DockHw'); pg.wait_for_timeout(800)

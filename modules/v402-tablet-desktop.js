@@ -25,20 +25,31 @@
         · HoneyWay 홈 하단 [내 가게 관리]|[예약 현황] 막대와 최소화 알약 #v389Pill 겹침 해소(위로 이동)
         · 예약 현황 가게 칩(#v389ShopChips): 태블릿에서 줄바꿈 · 폰에서는 가로 스크롤 여백 확보
         · HoneyWay 최대화 시 넓은 화면에서 가운데 정렬된 읽기 좋은 레이아웃
+   · ⑥ v403 가로 3분할 픽스 (예약 현황 | HoneyWay | BeeChat) — 넓은 가로 화면(innerWidth ≥ 900 · 가로) + 오너/직원 세션이면 기본
+        · 왼쪽 33.33% 예약 현황(#v389Win) · 가운데 33.33% HoneyWay(#v400HwWin) · 오른쪽 33.34% BeeChat(#ch3App)
+        · 화면 전체 폭 · 작업 표시줄 위 전체 높이 · 바깥 여백 0 · 1px 구분선 · 모서리 둥글기 0 · 각 열 독립 스크롤
+        · 작업 표시줄 [3분할] 버튼 — 다시 3분할로 맞춘다 / 한 번 더 누르면 자유 창 모드
+        · 3분할 안에서도 세 창의 머리글 버튼(— / □·❐ / ✕)은 살아 있다
+            — 그 창을 접고 자유 창 모드 · □ 그 창만 최대화(자유 창) · ✕ 닫고 자유 창 모드 · [← 홈] 3분할 종료 후 홈
+        · 세로·좁은 화면(390×844 · 768×1024)에서는 3분할을 강제하지 않는다 · 직접 끄면(세션) 회전해도 다시 강제하지 않음
+   · ⑦ v403 오너 모드 최대화(넓은 화면 ≥900px) — 안쪽 내용 max-width 720px 가운데 정렬 · 탭 3개 한 줄 균등 폭
+   · ⑧ v403 P0 — [일반 모드] 전환 안전 처리: 3분할·최대화를 먼저 풀고 오너 모달만 닫는다
    ---------------------------------------------------------------------
    · ES5 · index.html 무증가 — v347-gems v402-loader 가 불러온다.
-   · 신규 API: window.jb402TabletDesktop
+   · 신규 API: window.jb402TabletDesktop (v403: isSplit · enterSplit · exitSplit · toggleSplit · splitEligible)
    ===================================================================== */
 (function () {
   'use strict';
   if (typeof window === 'undefined') return;
   if (window.jb402TabletDesktop) return;
 
-  var VERSION = 402;
+  var VERSION = 403;
   var Z_BASE = 100061;          /* 맨 앞으로 올린 창들: 100061 ~ 100065 (작업 표시줄 100068 아래) */
   var Z_DOCK = 100068;          /* 기본 창 z(100050~100060)보다 위 · 100070+ 전체 모달보다 아래 */
   var MIN_W = 280, MIN_H = 240;
   var WIDE_PX = 600;
+  var SPLIT_MIN_W = 900;        /* v403 가로 3분할 픽스 최소 폭(가로 방향) */
+  var SS_SPLIT_OPTOUT = 'jb403_split_optout_v1';
   var LAYER_KINDS = ['hw', 'chat', 'v389', 'owner'];
   var LAYER_IDS = { hw: 'v400HwWin', chat: 'v400ChatWin', v389: 'v389Win', owner: 'v381OwnerModal', ch3: 'ch3App' };
 
@@ -74,6 +85,14 @@
       return true;
     } catch (e) { return false; }
   }
+  /* v403: 넓은 가로 화면(≥900px · 가로)에서만 3분할 */
+  function wideLandscape() {
+    try { var w = window.innerWidth || 0, h = window.innerHeight || 0; return w >= SPLIT_MIN_W && w > h; } catch (e) { return false; }
+  }
+  function splitEligible() { return !!(isAuthed() && wideLandscape()); }
+  function splitOptOut() { try { return sessionStorage.getItem(SS_SPLIT_OPTOUT) === '1'; } catch (e) { return false; } }
+  function setSplitOptOut(on) { try { if (on) sessionStorage.setItem(SS_SPLIT_OPTOUT, '1'); else sessionStorage.removeItem(SS_SPLIT_OPTOUT); } catch (e) { } }
+  function isSplit() { return !!S.split; }
 
   var S = {
     started: false,
@@ -82,7 +101,8 @@
     resize: null,
     ownerMax: false,
     dockSig: '', badgeSig: '',
-    glassAttached: {}, obsOwner: false
+    glassAttached: {}, obsOwner: false,
+    split: false, splitAt: 0, splitChatMin: false, ch3Auto: false
   };
 
   /* =====================================================================
@@ -158,7 +178,28 @@
       '.v382Banner.v402UnderGlass{top:calc(var(--v402GlassBottom,64px) + 6px) !important}',
       '#v389ShopChips{padding-right:16px;scroll-padding-right:16px}',
       '@media (min-width:600px){#v389ShopChips{flex-wrap:wrap;overflow-x:visible;padding-right:0}}',
-      '#v389Pill.v402PillUp{bottom:calc(124px + env(safe-area-inset-bottom,0px)) !important}'
+      '#v389Pill.v402PillUp{bottom:calc(124px + env(safe-area-inset-bottom,0px)) !important}',
+      /* ---------- ⑥ v403 가로 3분할 픽스 — 예약 현황 | HoneyWay | BeeChat (여백 0 · 1px 구분선 · 모서리 0) ---------- */
+      '#v402DockSplit[hidden]{display:none !important}',
+      '.v402DockBtn.v403DockSplit.on{background:#2B2110;color:#FDE68A;border-color:#2B2110}',
+      'html[data-theme="dark"] .v402DockBtn.v403DockSplit.on{background:#FDE68A;color:#171200;border-color:#FDE68A}',
+      'html.v403Split #v389Win,html.v403Split #v389Win.v389Max{position:fixed !important;left:0 !important;top:0 !important;width:33.3333% !important;height:calc(100dvh - var(--v402DockH,0px)) !important;max-width:none !important;max-height:none !important;margin:0 !important;border:0 !important;border-right:1px solid #CDB25C !important;border-radius:0 !important;box-shadow:none !important;z-index:100062 !important}',
+      'html.v403Split #v400HwWin,html.v403Split #v400HwWin.v400Full{position:fixed !important;left:33.3333% !important;top:0 !important;width:33.3333% !important;height:calc(100dvh - var(--v402DockH,0px)) !important;max-width:none !important;max-height:none !important;margin:0 !important;border:0 !important;border-right:1px solid #CDB25C !important;border-radius:0 !important;box-shadow:none !important;z-index:100062 !important}',
+      'html.v403Split #ch3App{position:fixed !important;left:66.6666% !important;right:0 !important;top:0 !important;bottom:var(--v402DockH,0px) !important;width:auto !important;height:auto !important;max-width:none !important;max-height:none !important;margin:0 !important;border:0 !important;border-left:1px solid #CDB25C !important;border-radius:0 !important;box-shadow:none !important;z-index:100063 !important}',
+      'html.v403Split .v402Resize{display:none !important}',
+      'html.v403Split #v389Win .v389Body,html.v403Split #v400HwWin .v400Body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}',
+      'html.v403Split #ch3App .ch3-main{overscroll-behavior:contain}',
+      'html.v403Split #ch3App .v396OwnerFab{left:auto !important;right:12px !important;width:calc(33.3334% - 24px) !important;max-width:none !important;margin:0 !important}',
+      'html.v403Split #ch3App .ch3-header{gap:4px !important;padding:0 6px !important}',
+      'html.v403Split #ch3App .ch3-brandsub{display:none !important}',
+      '.v403Ch3Btns{flex:none;display:inline-flex;align-items:center;gap:2px}',
+      '.v403Wb{flex:none;width:30px !important;height:30px !important;min-height:0 !important}',
+      /* ---------- ⑦ v403 오너 모드 최대화(넓은 화면 ≥900px) — 720px 가운데 정렬 · 탭 3개 한 줄 균등 ---------- */
+      '@media (min-width:900px){#v381OwnerModal.v402OwnerMax .v381Sheet > *{max-width:720px !important;width:100% !important;margin-left:auto !important;margin-right:auto !important;box-sizing:border-box !important}}',
+      '@media (min-width:900px){#v381OwnerModal.v402OwnerMax .v381Sheet > #v393OwnerTabs{display:flex !important;flex-wrap:nowrap !important;gap:8px !important;margin:8px auto !important}}',
+      '@media (min-width:900px){#v381OwnerModal.v402OwnerMax .v381Sheet > #v393OwnerTabs > .v381Tab{flex:1 1 0 !important;width:auto !important;min-width:0 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}}',
+      '@media (min-width:900px){#v381OwnerModal.v402OwnerMax .v381Sheet > #v396OwnerContactBtn{display:block !important;width:100% !important;max-width:720px !important;margin:14px auto 4px !important}}',
+      '@media (min-width:900px){#v381OwnerModal.v402OwnerMax .v381Sheet > #v381OwnerBody #v381OBBasicSave{max-width:720px;margin-left:auto;margin-right:auto}'
     ].join('\n');
   }
   function injectCss() {
@@ -216,6 +257,8 @@
     try {
       var tg = ev && ev.target; if (!tg || !tg.closest) return;
       if (tg.closest('#v402Dock')) return;
+      /* v403 3분할: 고정된 세 열에서는 머리글 드래그를 막는다(버튼은 그대로 동작) */
+      if (S.split && !tg.closest('button') && tg.closest('#v400HwBar, #v389Tbar, #v400ChatBar')) { try { ev.stopPropagation(); } catch (eD) { } return; }
       var k = '';
       if (tg.closest('#v400HwWin')) k = 'hw';
       else if (tg.closest('#v400ChatWin')) k = 'chat';
@@ -244,6 +287,7 @@
       '<button type="button" class="v402DockBtn" id="v402DockV389" data-v402-dock="v389">예약 현황<em class="v402DockBadge amber" id="v402DockV389Badge" hidden>0</em></button>' +
       '<button type="button" class="v402DockBtn" id="v402DockChat" data-v402-dock="chat">예약 대화<em class="v402DockBadge" id="v402DockChatBadge" hidden>0</em></button>' +
       '<button type="button" class="v402DockBtn" id="v402DockOwner" data-v402-dock="owner">오너 모드</button>' +
+      '<button type="button" class="v402DockBtn v403DockSplit" id="v402DockSplit" data-v402-dock="split" aria-pressed="false" hidden>3분할</button>' +
       '<button type="button" class="v402DockBtn v402DockRoom" id="v402DockRoom" data-v402-dock="chatRoom" hidden></button>' +
       '<span class="v402DockSp" aria-hidden="true"></span>';
     (document.body || document.documentElement).appendChild(d);
@@ -344,8 +388,10 @@
       } else if (!room.hidden) room.hidden = true;
     }
     S.dockSig = sig;
+    updateSplitBtn();
   }
   function openOwnerFromDock() {
+    if (S.split) exitSplit(true);
     var om = el('v381OwnerModal');
     if (om && !om.hidden) { bringToFront('owner'); return; }
     try { var p = P400(); if (p && p.ownerMode && p.ownerMode.setOptOut) p.ownerMode.setOptOut(false); } catch (e0) { }
@@ -354,6 +400,7 @@
   }
   function goHome() {
     var did = false;
+    if (S.split) { exitSplit(true); did = true; }
     closeDialerIfOpen();
     try {
       var rm = el('v381RoomModal');
@@ -377,8 +424,9 @@
   }
   function dockAction(act) {
     if (act === 'home') { goHome(); return; }
+    if (act === 'split') { toggleSplit(true); return; }
+    if (act === 'owner') { closeDialerIfOpen(); openOwnerFromDock(); return; }
     closeDialerIfOpen();
-    if (act === 'owner') { openOwnerFromDock(); return; }
     if (act === 'hw') {
       var p = P400(); if (!p) return;
       try {
@@ -399,6 +447,8 @@
       return;
     }
     if (act === 'chat' || act === 'chatRoom') {
+      /* 예약 대화방 분리 창은 3분할 위에 겹치므로, 열기 전에 3분할을 풀어 자유 창 모드로 보여 준다 */
+      if (S.split) exitSplit(true);
       var p2 = P400(); if (!p2) return;
       try {
         var s2 = p2.state();
@@ -452,6 +502,34 @@
   function onDocClick(ev) {
     try {
       var tg = ev && ev.target; if (!tg || !tg.closest) return;
+      /* v403 3분할: 머리글 버튼(— □ ✕) 을 누르면 먼저 3분할을 풀고, 그 창의 원래 동작(접기·최대화·닫기)을 그대로 실행한다 */
+      if (S.split) {
+        var ch3b = tg.closest('[data-v403-ch3]');
+        if (ch3b) {
+          try { ev.preventDefault(); } catch (eS0) { }
+          try { ev.stopPropagation(); } catch (eS1) { }
+          try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (eS2) { }
+          var act3 = String(ch3b.getAttribute('data-v403-ch3') || '');
+          if (act3 === 'min') exitSplit(true, false); else exitSplit(true, true);
+          if (act3 === 'min') { try { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); } catch (eS3) { } }
+          return;
+        }
+        if (tg.closest('#v400HwMaxBtn') || tg.closest('#v400HwMinBtn') || tg.closest('#v400HwCloseBtn') || tg.closest('#v389MaxBtn') || tg.closest('#v389MinBtn') || tg.closest('#v389CloseBtn') || tg.closest('#ch3App .ch3-header [data-act="close"]')) {
+          exitSplit(true, true);
+          return;   /* 원래 버튼 핸들러(최대화·접기·닫기)가 그대로 이어서 실행된다 */
+        }
+      }
+      /* v403 P0: [일반 모드] — 3분할·최대화를 먼저 정리하고 오너 모달만 닫아 일반 화면으로 안전하게 전환 */
+      if (tg.closest('#v381OwnerModal [data-v385-sector="user"]') || tg.closest('#v385SectorUser')) {
+        try {
+          if (S.split) exitSplit(true);
+          setSplitOptOut(true);
+          S.ownerMax = false;
+          removeClass(el('v381OwnerModal'), 'v402OwnerMax');
+          closeDialerIfOpen();
+        } catch (eS4) { }
+        return;   /* preventDefault 하지 않음 — v381 의 closeOwnerToUser() 가 오너 모달을 정상 닫는다 */
+      }
       var b = tg.closest('[data-v402-act]'); if (!b) return;
       var act = String(b.getAttribute('data-v402-act') || '');
       try { ev.preventDefault(); } catch (e0) { }
@@ -583,11 +661,123 @@
   }
 
   /* =====================================================================
+     ⑥ v403 가로 3분할 픽스 — 예약 현황 | HoneyWay | BeeChat
+     ===================================================================== */
+  var CH3_SPLIT_BTNS = '<button type="button" class="v402Wb v403Wb v403Ch3Min" data-v403-ch3="min" aria-label="최소화" title="최소화">—</button>' +
+                       '<button type="button" class="v402Wb v403Wb v403Ch3Max" data-v403-ch3="max" aria-label="최대화" title="최대화">□</button>';
+  function attachCh3Obs() {
+    try {
+      var app = el('ch3App'); if (!app || app.__v403obs) return;
+      app.__v403obs = true;
+      var mo = new MutationObserver(function () { try { if (S.split) ensureCh3SplitChrome(); } catch (e) { } });
+      mo.observe(app, { childList: true, subtree: true });
+    } catch (e) { }
+  }
+  function ensureCh3SplitChrome() {
+    try {
+      if (!S.split) return;
+      var app = el('ch3App'); if (!app) return;
+      attachCh3Obs();
+      var head = qs('.ch3-header', app); if (!head) return;
+      if (qs('[data-v403-ch3]', head)) return;
+      var sp = document.createElement('span'); sp.className = 'v403Ch3Btns';
+      sp.innerHTML = CH3_SPLIT_BTNS;
+      head.appendChild(sp);
+    } catch (e) { }
+  }
+  function removeCh3SplitChrome() {
+    try { var bs = qsa('[data-v403-ch3]'); for (var i = 0; i < bs.length; i++) { var p = bs[i].parentNode; if (p && p.parentNode) p.parentNode.removeChild(p); } } catch (e) { }
+  }
+  function openCh3ForSplit() {
+    try {
+      var m = window.JB_CH3_MESSENGER;
+      var st = m && typeof m.getState === 'function' ? m.getState() : null;
+      if (!st || !st.open) {
+        if (typeof window.jbOpenMessenger === 'function') { window.jbOpenMessenger({ tab: 'chats' }); S.ch3Auto = true; }
+      }
+    } catch (e) { }
+  }
+  function updateSplitBtn() {
+    var b = el('v402DockSplit'); if (!b) return;
+    var show = splitEligible();
+    if (b.hidden === show) b.hidden = !show;
+    if (S.split) addClass(b, 'on'); else removeClass(b, 'on');
+    var ap = S.split ? 'true' : 'false';
+    if (b.getAttribute('aria-pressed') !== ap) b.setAttribute('aria-pressed', ap);
+  }
+  function enterSplit(manual) {
+    if (S.split) return true;
+    if (!splitEligible()) return false;
+    if (manual) setSplitOptOut(false);
+    S.split = true; S.splitAt = Date.now();
+    addClass(document.documentElement, 'v403Split');
+    /* 오너 모드 모달이 화면을 덮고 있으면 접는다 — 3분할이 기본 화면이다 */
+    try { var om = el('v381OwnerModal'); if (om && !om.hidden) om.hidden = true; } catch (eM) { }
+    try { var p0 = P400(); if (p0 && p0.ownerMode && p0.ownerMode.setOptOut) p0.ownerMode.setOptOut(true); } catch (eM2) { }
+    /* 예약 대화방 분리 창은 접어 둔다 (오른쪽 BeeChat 열이 대화를 맡는다) */
+    try {
+      var p = P400(); var st = p && p.state ? p.state() : null;
+      if (st && st.chat && st.chat.state === 'open' && typeof p.minimize === 'function') { p.minimize('chat'); S.splitChatMin = true; }
+      if (st && st.hw) {
+        if (st.hw.size === 'full' && typeof p.toggleMax === 'function') p.toggleMax('hw');
+        if (st.hw.state !== 'open' && typeof p.restore === 'function') p.restore('hw');
+      }
+    } catch (e0) { }
+    /* 예약 현황 — 닫혔거나 접혔으면 열고, 최대화 상태면 일반 창으로 되돌린다 */
+    try {
+      var w = W389(); var ws = w && w.state ? w.state() : null;
+      if (ws) {
+        if (ws.win === 'max') { ws.win = 'open'; if (w.applyWinLayout) w.applyWinLayout(); }
+        else if (ws.win === 'min' || ws.win === 'closed') { if (typeof w.openMini === 'function') w.openMini(); else { ws.win = 'open'; if (w.applyWinLayout) w.applyWinLayout(); } }
+      }
+    } catch (e1) { }
+    /* BeeChat — 닫혀 있으면 대화 목록 탭으로 연다 · 이미 열려 있으면 보던 화면 유지 */
+    openCh3ForSplit();
+    try { ensureCh3SplitChrome(); } catch (e2) { }
+    updateSplitBtn();
+    return true;
+  }
+  function exitSplit(optOut, keepCh3) {
+    if (!S.split) return false;
+    S.split = false;
+    removeClass(document.documentElement, 'v403Split');
+    if (optOut) setSplitOptOut(true);
+    /* 3분할이 자동으로 열어 둔 BeeChat 은 3분할을 끌 때 함께 닫아 원래 화면으로 돌린다 (창 버튼으로 빠져나올 때는 유지) */
+    if (!keepCh3 && S.ch3Auto) { try { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); } catch (eC) { } }
+    S.ch3Auto = false;
+    try {
+      if (S.splitChatMin) { S.splitChatMin = false; var p = P400(); if (p && p.state().chat.state === 'min' && typeof p.restore === 'function') p.restore('chat'); }
+    } catch (e0) { }
+    try { reapplyLayouts(); } catch (e1) { }
+    try { removeCh3SplitChrome(); } catch (e2) { }
+    updateSplitBtn();
+    return true;
+  }
+  function toggleSplit(manual) { if (S.split) return exitSplit(true); return enterSplit(manual !== false); }
+  function tickSplit() {
+    var elig = splitEligible();
+    if (!elig) { if (S.split) exitSplit(false); return; }
+    if (!S.split) { if (!splitOptOut()) enterSplit(false); return; }
+    /* 전환 직후 잠시(자동으로 열리는 오너 모드 모달·창 로딩)는 그대로 둔다 */
+    if (Date.now() - S.splitAt < 2400) {
+      try { var om0 = el('v381OwnerModal'); if (om0 && !om0.hidden) om0.hidden = true; } catch (e0) { }
+      return;
+    }
+    /* 사용자가 창을 닫거나 최대화해서 3분할이 깨지면 → 자유 창 모드로 풀어 준다(세션 동안 다시 강제하지 않음) */
+    var om = el('v381OwnerModal');
+    if (om && !om.hidden) { exitSplit(true, true); return; }
+    var v = el('v389Win'), h = el('v400HwWin'), c = el('ch3App');
+    if (!isShown(v) || !isShown(h) || !isShown(c) || hasClass(v, 'v389Max') || hasClass(h, 'v400Full')) { exitSplit(true, true); return; }
+    ensureCh3SplitChrome();
+  }
+
+  /* =====================================================================
      tick · init
      ===================================================================== */
   function tick() {
     try { if (document.hidden) return; } catch (eH) { }
     try { syncDock(); } catch (e0) { }
+    try { tickSplit(); } catch (eS) { }
     if (S.dockVisible) { try { renderDock(); } catch (e1) { } try { syncDockZ(); } catch (e1z) { } }
     try { ensureResizeHandles(); } catch (e2) { }
     try { ensureOwnerChrome(); } catch (e3) { }
@@ -612,7 +802,7 @@
 
   window.jb402TabletDesktop = {
     version: VERSION,
-    Z_BASE: Z_BASE, Z_DOCK: Z_DOCK, WIDE_PX: WIDE_PX, MIN_W: MIN_W, MIN_H: MIN_H,
+    Z_BASE: Z_BASE, Z_DOCK: Z_DOCK, WIDE_PX: WIDE_PX, MIN_W: MIN_W, MIN_H: MIN_H, SPLIT_MIN_W: SPLIT_MIN_W,
     state: function () { return S; },
     dockHeight: function () { return S.dockVisible ? S.dockH : 0; },
     isDockVisible: function () { return !!S.dockVisible; },
@@ -622,6 +812,7 @@
     topLayer: topLayer, layerZ: layerZ,
     dockAction: dockAction, goHome: goHome,
     toggleOwnerMax: toggleOwnerMax,
+    splitEligible: splitEligible, isSplit: isSplit, enterSplit: enterSplit, exitSplit: exitSplit, toggleSplit: toggleSplit,
     sync: tick, _tick: tick
   };
 
