@@ -226,7 +226,7 @@
         'html[data-theme="dark"] .v389CalLegend{color:#8C95A6}' +
         '.v389LgDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;vertical-align:-1px}' +
         /* 최소화 하단 알약 */
-        '#v389Pill{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100050;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #2B2110;background:linear-gradient(135deg,#FFE08A,#F5B301);color:#2B1D00;font-family:-apple-system,system-ui,"Roboto","Noto Sans KR",sans-serif;font-size:12.5px;font-weight:900;box-shadow:0 6px 18px rgba(180,120,0,.38);cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+        '#v389Pill{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100050;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #2B2110;background:linear-gradient(135deg,#FFE08A,#F5B301);color:#2B1D00;font-family:-apple-system,system-ui,"Roboto","Noto Sans KR",sans-serif;font-size:12.5px;font-weight:900;box-shadow:0 6px 18px rgba(180,120,0,.38);cursor:pointer;-webkit-tap-highlight-color:transparent}' +
         '#v389Pill[hidden]{display:none !important}' +
         '#v389Pill .v389Tbadge{background:#D92D20;color:#fff}' +
         /* 큰 알림창 */
@@ -442,8 +442,10 @@
   function ownerShopsArr() {
     try { var j = JB(); var O = j && j.owner && j.owner.state ? j.owner.state() : null; return (O && Array.isArray(O.shops)) ? O.shops : []; } catch (e) { return []; }
   }
+  /* v401 56번: 직원 계정에서 예약 응대(bookings) 권한이 꺼져 있으면 예약 현황·예약 대화는 열지 않는다 (요청도 보내지 않음) */
+  function bookingsBlocked401() { try { return !!(window.jb401Staff && typeof window.jb401Staff.blocked === 'function' && window.jb401Staff.blocked('bookings')); } catch (e) { return false; } }
   function fetchBookingsItems(done) {
-    var a = api(); if (!a || !isLive()) { done([]); return; }
+    var a = api(); if (!a || !isLive() || bookingsBlocked401()) { done([]); return; }
     var arr = ownerShopsArr();
     var useAll = (W.shopFilter === '' && arr.length > 1);
     if (!useAll) {
@@ -663,7 +665,7 @@
   }
   function pollNow() {
     if (W.pollBusy) return;
-    if (!W.owner || !W.shopId || !isLive()) return;
+    if (!W.owner || !W.shopId || !isLive() || bookingsBlocked401()) return;
     if (document.hidden) return;
     W.pollBusy = true; W.pollAt = Date.now();
     fetchBookingsItems(function (items) {
@@ -1200,6 +1202,7 @@
     try {
       j.sector.check(function (ok) {
         W.authBusy = false;
+        if (ok && bookingsBlocked401()) { setOwner(false); return; }
         if (ok) {
           try {
             var O = j.owner && j.owner.state ? j.owner.state() : null;
@@ -1213,6 +1216,7 @@
   }
   function open() { openMini(); }
   function openMini() {
+    if (bookingsBlocked401()) return false;
     W.win = 'open';
     savePref({ closed: false });
     ensureWin(); applyWinLayout(); renderWin(); syncBadges();
@@ -1220,6 +1224,7 @@
     return true;
   }
   function openFull() {
+    if (bookingsBlocked401()) return false;
     W.win = 'max';
     savePref({ closed: false });
     ensureWin(); applyWinLayout(); renderWin(); syncBadges();

@@ -253,7 +253,9 @@
     try {
       var O = OState(); if (!O || O.step !== 'home') return;
       var om = el('v381OwnerModal'); if (!om || om.hidden) return;
-      var staff = String(O.role || 'owner') === 'staff';
+      /* v401 56번: 서버 직원 계정(shop.role==='staff')은 권한(perms) 별 화면을 v381·v401 이 따로 잠그므로 로컬 PIN 직원 잠금을 적용하지 않는다 */
+      var srvStaff401 = !!(O.shop && String(O.shop.role || '') === 'staff');
+      var staff = String(O.role || 'owner') === 'staff' && !srvStaff401;
       var body = el('v381OwnerBody');
       var lockedView = !!(staff && O.tab !== 'schedule');
       /* 먼저 이전 잠금 해제 속성 제거 */
@@ -591,7 +593,7 @@
     } catch (e) { return false; }
   }
   var WD = { step: 0 };
-  function appVersion() { try { if (window.V265_VERSION) return String(window.V265_VERSION); } catch (e0) { } try { var j = J381(); if (j && j.version) return '1.0.' + String(j.version); } catch (e1) { } return '1.0.200'; }
+  function appVersion() { try { if (window.V265_VERSION) return String(window.V265_VERSION); } catch (e0) { } try { var j = J381(); if (j && j.version) return '1.0.' + String(j.version); } catch (e1) { } return '1.0.201'; }
   function userIdentity() {
     try {
       var m = window.JB_CH3_MESSENGER; var st = (m && m.getState) ? m.getState() : null; var pr = st && st.profile;
