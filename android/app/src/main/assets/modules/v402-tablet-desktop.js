@@ -190,6 +190,7 @@
       'html.v403Split #v389Win .v389Body,html.v403Split #v400HwWin .v400Body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}',
       'html.v403Split #ch3App .ch3-main{overscroll-behavior:contain}',
       'html.v403Split #ch3App .v396OwnerFab{left:auto !important;right:12px !important;width:calc(33.3334% - 24px) !important;max-width:none !important;margin:0 !important}',
+      'html.v403Split #ch3App #v385AutoFab{bottom:calc(196px + env(safe-area-inset-bottom,0px)) !important}',
       'html.v403Split #ch3App .ch3-header{gap:4px !important;padding:0 6px !important}',
       'html.v403Split #ch3App .ch3-brandsub{display:none !important}',
       '.v403Ch3Btns{flex:none;display:inline-flex;align-items:center;gap:2px}',
