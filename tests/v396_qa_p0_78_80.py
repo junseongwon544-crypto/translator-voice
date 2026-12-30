@@ -67,17 +67,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V396 = rd(os.path.join(ROOT, 'modules/v396-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 396 · versionName "1.0.196"',
-      re.search(r'versionCode\s*=\s*399\b', gradle) is not None and 'versionName = "1.0.199"' in gradle)
+      re.search(r'versionCode\s*=\s*400\b', gradle) is not None and 'versionName = "1.0.200"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.196 — 푸터 2곳 · V265_VERSION 196/396 · ver 폴백 196 · 1.0.195 0회 · 크기 증가 0 (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.199') == 2 and "var V265_VERSION = '1.0.' + '199', V265_VERSION_CODE = 399;" in html
-      and "if(!ver) ver = '1.0.' + '199';" in html and '1.0.195' not in html and idx_bytes <= prev_idx_bytes and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.200') == 2 and "var V265_VERSION = '1.0.' + '200', V265_VERSION_CODE = 400;" in html
+      and "if(!ver) ver = '1.0.' + '200';" in html and '1.0.195' not in html and idx_bytes <= prev_idx_bytes and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.196 (7) · v349 1.0.196 (7) · v342 1.0.196/396',
-      v160.count('June bee Version 1.0.199') == 7 and v349.count('June bee Version 1.0.199') == 7
-      and "var VERSION = '1.0.199', VERSION_CODE = 399;" in v342)
+      v160.count('June bee Version 1.0.200') == 7 and v349.count('June bee Version 1.0.200') == 7
+      and "var VERSION = '1.0.200', VERSION_CODE = 400;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -97,8 +97,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v396-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v399 업데이트'), ('en', 'June bee v399 Update'), ('ja', 'June bee v399 アップデート'),
-        ('zh', 'June bee v399 更新'), ('th', 'June bee v399 อัปเดต'), ('vi', 'June bee v399 cập nhật'), ('es', 'June bee v399 actualización')]
+ttls = [('ko', 'June bee v400 업데이트'), ('en', 'June bee v400 Update'), ('ja', 'June bee v400 アップデート'),
+        ('zh', 'June bee v400 更新'), ('th', 'June bee v400 อัปเดต'), ('vi', 'June bee v400 cập nhật'), ('es', 'June bee v400 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -108,11 +108,11 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v398'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v399'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
-check('⓪-6 notices.js 최상단 v399 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v398 카드', ok_n, det_n[:5])
-check('⓪-7 공지 핵심 항목 (v399 키워드)',
-      all(x in nb_ko for x in ['승인 대기', '도움말', '1호점', '게재 중', '승인 요청 메일', '관리자', 'junbeesupport@gmail.com']))
+check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
+check('⓪-7 공지 핵심 항목 (v400 키워드)',
+      all(x in nb_ko for x in ['HoneyWay', '알약', '작게, 중간, 전체화면', '오너 모드', '14초', '배너', '알리익스프레스']))
 try:
     d_links = subprocess.run(['git', '-C', ROOT, 'diff', '--numstat', BASE_SHA, '--', 'links.html'], capture_output=True, text=True, timeout=20).stdout.strip()
 except Exception:

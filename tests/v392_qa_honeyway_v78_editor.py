@@ -56,13 +56,13 @@ V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 CH3 = rd(os.path.join(ROOT, 'modules/ch3-messenger.js'))
 
 check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" (v397 기준 갱신)',
-      re.search(r'versionCode\s*=\s*399\b', gradle) is not None and 'versionName = "1.0.199"' in gradle)
+      re.search(r'versionCode\s*=\s*400\b', gradle) is not None and 'versionName = "1.0.200"' in gradle)
 check('⓪-2 index.html 1.0.195 — 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.192 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.199') == 2 and "var V265_VERSION = '1.0.' + '199', V265_VERSION_CODE = 399;" in html
-      and "if(!ver) ver = '1.0.' + '199';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.200') == 2 and "var V265_VERSION = '1.0.' + '200', V265_VERSION_CODE = 400;" in html
+      and "if(!ver) ver = '1.0.' + '200';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.195 (7) · v349 1.0.195 (7) · v342 1.0.195/395 (v397 기준 갱신)',
-      v160.count('June bee Version 1.0.199') == 7 and v349.count('June bee Version 1.0.199') == 7
-      and "var VERSION = '1.0.199', VERSION_CODE = 399;" in v342)
+      v160.count('June bee Version 1.0.200') == 7 and v349.count('June bee Version 1.0.200') == 7
+      and "var VERSION = '1.0.200', VERSION_CODE = 400;" in v342)
 
 # 미러 SHA-256 100%
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
@@ -85,8 +85,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개)' % len(mod_files)
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v399 업데이트'), ('en', 'June bee v399 Update'), ('ja', 'June bee v399 アップデート'),
-        ('zh', 'June bee v399 更新'), ('th', 'June bee v399 อัปเดต'), ('vi', 'June bee v399 cập nhật'), ('es', 'June bee v399 actualización')]
+ttls = [('ko', 'June bee v400 업데이트'), ('en', 'June bee v400 Update'), ('ja', 'June bee v400 アップデート'),
+        ('zh', 'June bee v400 更新'), ('th', 'June bee v400 อัปเดต'), ('vi', 'June bee v400 cập nhật'), ('es', 'June bee v400 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -97,9 +97,9 @@ for lg, ttl in ttls:
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
     rest = v.split('</div>', 1)[1]
-    if not rest.startswith('<div class="ncard"><b class="nttl">June bee v398'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = rest.split('</div>', 7)[0] + '</div>' + rest.split('</div>', 7)[1] + '</div>' + rest.split('</div>', 7)[2] + '</div>' + rest.split('</div>', 7)[3] + '</div>' + rest.split('</div>', 7)[4] + '</div>' + rest.split('</div>', 7)[5] + '</div>' + rest.split('</div>', 7)[6] + '</div>'  # v399 기준: v398 + v397 + v396 + v395 + v394 + v393 + v392 카드
-check('⓪-6 notices.js 최상단 v399 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v398 카드 (v397 기준 갱신)', ok_n, det_n[:5])
+    if not rest.startswith('<div class="ncard"><b class="nttl">June bee v399'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = rest  # v400 기준: v399 이하 모든 카드(키워드 검사는 v392 카드 포함)
+check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드 (v397 기준 갱신)', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (HoneyWay · 관심 · 내려두기 · 다시 공개 · 삭제 · 무료 홍보 게시판 · 금액 · 잘라내기 · 보정 · 원본 복원 · 둥근 · 고딕 · 명조 · 이모지 · 2x2)',
       all(x in nb_ko for x in ['HoneyWay', '관심', '내려두기', '다시 공개', '삭제', '무료 홍보 게시판', '금액', '잘라내기', '보정', '원본 복원', '둥근', '고딕', '명조', '이모지', '2x2']))
 try:
@@ -512,6 +512,10 @@ with sync_playwright() as p:
     pg4, errs4 = boot(c4, {'owner': True})
     pg4.evaluate("() => { localStorage.setItem('jb386_fav_shops_v1', JSON.stringify({ shp_bkk: Date.now() })); window.jb386Booking; }")
     open_booking(pg4)
+    # v400 105번: 오너 기본 모드 ON — 앱 실행/오너 인증 시 자동으로 열린 오너 모달을 [일반 모드]로 닫고(사용자가 끄는 것과 동일) 기존 ④ 흐름 진행
+    pg4.wait_for_timeout(700)
+    pg4.evaluate("() => { var om=document.getElementById('v381OwnerModal'); if (om && !om.hidden) { var b=om.querySelector('[data-v385-sector=\"user\"]'); if (b) b.click(); } }")
+    pg4.wait_for_timeout(400)
     # 내 가게 상세 열기 (ownerUid = ac_me 이므로 관리 버튼 노출) → 히어로 슬라이더가 살아 있는 상태
     own_card = pg4.evaluate("() => Array.from(document.querySelectorAll('#v381BkShops .v386Card')).map(c => c.getAttribute('data-shop'))")
     check('④-0 오너 시드 — 내 가게(shp_my) 포함 공개 목록 4곳', 'shp_my' in own_card and len(own_card) == 4, own_card)

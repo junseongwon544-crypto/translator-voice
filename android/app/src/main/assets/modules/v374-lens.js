@@ -1,5 +1,6 @@
 /* =====================================================================
    v374 🔍 AI 렌즈 — 워커 v375 /shop/image-search 연결 · raw JSON 노출 금지 · 90% 멈춤 방지
+   v400 (1.0.200 / 400) — 107번 진행 링 14초 유지(28초 상한 · "거의 다 찾았어요") · 108번 알리익스프레스 실상품 카드
      · POST /shop/image-search (AbortController 타임아웃 + finally 정리) → 같은 상품 찾기 카드
      · 중복 「아마존」 버튼 정리 · 남아 있던 「구글 렌즈」(#v217LensBtn) 제거
      · raw JSON({"product":"…") 노출 가드(제목·설명 글 모두)
@@ -15,13 +16,19 @@
   var VERSION = 374;
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
   var LS_CONSENT = 'jb374_retrans_consent_v1';
-  var TIMEOUT_MS = 12000;
+  var TIMEOUT_MS = 27000;        /* v400 107: 12초 → 27초 (알리 실상품 검색 포함 늦은 응답 허용) */
+  var LENS_SOFT_MS = 14000;      /* v400 107: 14초부터 링 유지 + "거의 다 찾았어요" 안내 */
+  var LENS_WATCHDOG_MS = 28000;  /* v400 107: 상한 14초 → 28초 */
+  var LENS_WAIT_TXT = '거의 다 찾았어요 · 조금만 더 기다려 주세요';
   var SHARP_MIN = 22;         /* Laplacian 분산 문턱 (0원 캔버스) */
 
   function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function lang() { try { return String(localStorage.getItem('ui_lang_v1') || 'ko'); } catch (e) { return 'ko'; } }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function toast(m) {
+    /* v400: 토스트가 화면에 실제로 보이도록 전역 토스트(jb397Toast)를 먼저 쓴다 */
+    try { if (typeof window.jb397Toast === 'function') { window.jb397Toast(m); return; } } catch (eT) { }
+    try { if (typeof window.v234Toast === 'function') { window.v234Toast(m); return; } } catch (eT2) { }
     try { if (typeof window.v215Toast === 'function') { window.v215Toast(m); return; } } catch (e0) { }
     try { if (typeof window.toast === 'function') { window.toast(m); return; } } catch (e1) { }
   }
@@ -34,13 +41,44 @@
   /* =====================================================================
      1. 워커 v375 — POST /shop/image-search (타임아웃 + abort + finally)
      ===================================================================== */
+  function numOrNull(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  /* v400 108번: 알리익스프레스 실상품 — 워커 계약 10키(title, imageUrl, price, originalPrice, currency, url, affiliateUrl, shopName, orders, rating) */
+  function normalizeAliProducts(arr) {
+    var out = [];
+    if (!Array.isArray(arr)) return out;
+    for (var i = 0; i < arr.length && out.length < 8; i++) {
+      var it = arr[i] || {};
+      var title = String(it.title == null ? '' : it.title).replace(/\s+/g, ' ').trim();
+      if (!title) continue;
+      out.push({
+        title: title.slice(0, 200),
+        imageUrl: String(it.imageUrl || ''),
+        price: numOrNull(it.price),
+        originalPrice: numOrNull(it.originalPrice),
+        currency: String(it.currency || 'KRW').toUpperCase(),
+        url: String(it.url || ''),
+        affiliateUrl: String(it.affiliateUrl || ''),
+        shopName: String(it.shopName || ''),
+        orders: numOrNull(it.orders),
+        rating: numOrNull(it.rating)
+      });
+    }
+    return out;
+  }
   function normalizeShop(j, dataUrl) {
     var p = (j && j.product) || {};
+    var aliProducts = normalizeAliProducts(j && j.aliProducts);
+    var aliStatus = String((j && j.aliStatus) || '');
     var out = {
       ok: true,
       product: { name: String(p.name || '').trim(), brand: String(p.brand || '').trim(), category: String(p.category || '').trim(), confidence: Number(p.confidence) || 0, features: Array.isArray(p.features) ? p.features.slice(0, 6) : [] },
       queries: j && j.queries ? { ko: String(j.queries.ko || ''), en: String(j.queries.en || '') } : { ko: '', en: '' },
-      links: [], model: String((j && j.model) || ''), latencyMs: Number((j && j.latencyMs) || 0), raw: j
+      links: [], aliProducts: aliProducts, aliStatus: aliStatus, aliError: String((j && j.aliError) || ''),
+      model: String((j && j.model) || ''), latencyMs: Number((j && j.latencyMs) || 0), raw: j
     };
     var lks = (j && Array.isArray(j.links)) ? j.links : [];
     var seen = {};
@@ -81,7 +119,7 @@
             return { ok: false, error: String(er), status: r.status };
           }
           /* 빈 응답({}) 이나 상품·링크·검색어가 하나도 없으면 성공으로 취급하지 않는다 */
-          var hasAny = !!(j.product && (j.product.name || j.product.brand)) || !!(j.queries && (j.queries.ko || j.queries.en)) || (Array.isArray(j.links) && j.links.length > 0);
+          var hasAny = !!(j.product && (j.product.name || j.product.brand)) || !!(j.queries && (j.queries.ko || j.queries.en)) || (Array.isArray(j.links) && j.links.length > 0) || (Array.isArray(j.aliProducts) && j.aliProducts.length > 0);
           if (!hasAny) return { ok: false, error: 'no_result', status: r.status };
           return normalizeShop(j, src);
         });
@@ -233,6 +271,53 @@
     }
     return box;
   }
+  /* v400 108번: 알리익스프레스 상품 카드 — 이미지 onerror 안전 폴백 · 가격/원가 취소선 · 평점·주문 수 · affiliateUrl 우선 */
+  function commaNum(n) { var x = Math.round(Number(n) || 0); return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fmtPriceText(price, currency) {
+    if (price === null || price === undefined || !isFinite(Number(price))) return '';
+    var cur = String(currency || 'KRW').toUpperCase();
+    var n = Number(price);
+    if (cur === 'KRW') return '\u20A9' + commaNum(n);
+    if (cur === 'USD') return '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '');
+    return commaNum(n) + ' ' + cur;
+  }
+  function aliOpenUrlOf(it) {
+    var a = String((it && it.affiliateUrl) || ''), u = String((it && it.url) || '');
+    var pick = /^https?:\/\//i.test(a) ? a : (/^https?:\/\//i.test(u) ? u : '');
+    return pick;
+  }
+  var V400_ALI_PH = '상품 사진';
+  function aliCardHtml(it, idx) {
+    if (!it) return '';
+    var url = aliOpenUrlOf(it);
+    var img = String(it.imageUrl || '');
+    var priceTxt = fmtPriceText(it.price, it.currency);
+    var origTxt = fmtPriceText(it.originalPrice, it.currency);
+    var hasOrig = (it.originalPrice !== null && it.originalPrice !== undefined && it.price !== null && it.price !== undefined && Number(it.originalPrice) > Number(it.price));
+    var meta = [];
+    if (it.rating !== null && it.rating !== undefined && Number(it.rating) > 0) meta.push('평점 ' + (Math.round(Number(it.rating) * 10) / 10));
+    if (it.orders !== null && it.orders !== undefined && Number(it.orders) > 0) meta.push('주문 ' + commaNum(it.orders));
+    var h = '<button type="button" class="v400AliCard" data-v400-ali-url="' + esc(url) + '" data-v400-ali-idx="' + idx + '">';
+    h += '<span class="v400AliImgBox">';
+    if (/^(https?:\/\/|data:image\/)/i.test(img)) h += '<img class="v400AliImg" src="' + esc(img) + '" alt="" loading="lazy" onerror="try{window.v400AliImgErr(this)}catch(e){}">';
+    h += '<span class="v400AliPh"' + (img ? ' hidden' : '') + '>' + V400_ALI_PH + '</span></span>';
+    h += '<span class="v400AliBody"><b class="v400AliTitle">' + esc(it.title || '') + '</b>';
+    if (priceTxt || (hasOrig && origTxt)) {
+      h += '<span class="v400AliPriceRow">' + (priceTxt ? '<b class="v400AliPrice">' + esc(priceTxt) + '</b>' : '') +
+        (hasOrig && origTxt ? '<s class="v400AliOrig">' + esc(origTxt) + '</s>' : '') + '</span>';
+    }
+    if (meta.length) h += '<span class="v400AliMeta">' + esc(meta.join(' · ')) + '</span>';
+    if (it.shopName) h += '<span class="v400AliShop">' + esc(String(it.shopName).slice(0, 40)) + '</span>';
+    h += '</span></button>';
+    return h;
+  }
+  function aliSectionHtml(list) {
+    if (!Array.isArray(list) || !list.length) return '';
+    var h = '<div class="v400AliSec" id="v400AliSec" aria-label="알리익스프레스 상품">';
+    h += '<div class="v400AliHead">알리익스프레스 상품</div><div class="v400AliList">';
+    for (var i = 0; i < list.length && i < 8; i++) h += aliCardHtml(list[i], i);
+    return h + '</div></div>';
+  }
   function renderShopLoading() {
     var box = shopCardEl(); if (!box) return;
     box.hidden = false;
@@ -264,6 +349,10 @@
     } else if (res.queries && (res.queries.ko || res.queries.en)) {
       h += '<div style="margin-top:5px;font-size:11.5px;color:#cbd5e1">검색어: ' + esc(res.queries.ko || res.queries.en) + '</div>';
     }
+    /* v400 108번: aliStatus === 'ok' 이고 상품이 있을 때만 카드 노출 · empty/timeout/error/disabled/없음은 조용히 숨김 */
+    if (res.aliStatus === 'ok' && Array.isArray(res.aliProducts) && res.aliProducts.length > 0) {
+      h += aliSectionHtml(res.aliProducts);
+    }
     box.innerHTML = h;
   }
   function shopStart(dataUrl) {
@@ -272,13 +361,15 @@
     if (SHOP.busy) return false;
     if (SHOP.lastKey === key && SHOP.last) { renderShopResult(SHOP.last); return true; }
     SHOP.busy = true; SHOP.lastKey = key; SHOP.seq++;
+    SHOP.startedAt = Date.now();
     var mySeq = SHOP.seq;
     renderShopLoading();
     imageSearch(dataUrl, { timeoutMs: TIMEOUT_MS }).then(function (res) {
       if (mySeq !== SHOP.seq) return;
-      SHOP.last = res; SHOP.busy = false;
-      /* 응답이 왔으니 멈춘 진행 링은 반드시 치운다 */
+      SHOP.last = res; SHOP.busy = false; SHOP.startedAt = 0;
+      /* 응답이 왔으니 멈춘 진행 링은 반드시 치운다 (v400: 타이머·대기 안내 상태도 함께 초기화) */
       try { var ring = el('liveFullRing'); if (ring) ring.hidden = true; } catch (e0) { }
+      ringReset();
       renderShopResult(res);
       try { if (window.jb374Haptic) window.jb374Haptic('tap'); } catch (e1) { }
       if (res && res.ok && window.jb374Lens.onShopResult) { try { window.jb374Lens.onShopResult(res); } catch (e2) { } }
@@ -300,7 +391,7 @@
     if (!isShopCard(card)) return;
     var img = ''; try { img = String(window.__jb299LastImg || ''); } catch (e0) { }
     if (!img) return;
-    var hasResult = !!card.querySelector('#v374ShopCard .v374ShopItem, #v374ShopCard [data-v374-shop-url]');
+    var hasResult = !!card.querySelector('#v374ShopCard .v374ShopItem, #v374ShopCard [data-v374-shop-url], #v374ShopCard .v400AliCard');
     if (!SHOP.busy && !hasResult && SHOP.lastKey !== (img.slice(0, 48) + '|' + img.length)) shopStart(img);
   }
   function watchShop() {
@@ -320,24 +411,56 @@
       }
     } catch (e) { }
   }
-  /* 90% 멈춤 방지 watchdog — 진행 링이 14초 넘게 남아 있으면 치우고 안내 */
-  var ringSince = 0;
+  /* v400 107번: 90% 멈춤 방지 watchdog
+     · 14초까지는 진행 링 그대로 (90% 근처)
+     · 14초 초과 ~ 28초: 링을 끄지 않고 "거의 다 찾았어요 · 조금만 더 기다려 주세요" 상태 유지 (진행률 타이머 정지)
+     · 28초 상한을 넘으면 링을 치우고 안내 (이전 14초에 꺼지던 버그 수정) */
+  var ringSince = 0, ringSoft = false, ringObs = null;
+  function ringReset() {
+    ringSince = 0; ringSoft = false;
+    if (ringObs) { try { ringObs.disconnect(); } catch (eRD) { } ringObs = null; }
+  }
+  /* 14초 뒤에도 진행률 인터벌이 "90%" 로 문구를 덮지 않게 대기 문구를 지킨다 */
+  function ensureRingWaitObserver() {
+    try {
+      if (ringObs) return;
+      var rtx0 = el('liveFullRingTx'); if (!rtx0 || typeof MutationObserver !== 'function') return;
+      ringObs = new MutationObserver(function () {
+        try {
+          if (!ringSoft) return;
+          var n = el('liveFullRingTx');
+          if (n && n.textContent !== LENS_WAIT_TXT) n.textContent = LENS_WAIT_TXT;
+        } catch (eO0) { }
+      });
+      ringObs.observe(rtx0, { childList: true, characterData: true, subtree: true });
+    } catch (eO) { }
+  }
   function watchdog() {
     try {
       var ring = el('liveFullRing'); var live = el('liveFullModal');
       if (ring && !ring.hidden && live && !live.hidden) {
-        if (!ringSince) ringSince = Date.now();
-        if (Date.now() - ringSince > 14000) {
-          ring.hidden = true; ringSince = 0;
-          var tx = el('liveFullText'), hint = el('liveFullHint');
-          if (tx && !String(tx.textContent || '').trim() && hint) { hint.hidden = false; }
-          toast('응답이 오래 걸려요 · 다시 시도해 주세요');
-          try { if (window.jb374Haptic) window.jb374Haptic('long'); } catch (e0) { }
+        if (!ringSince) { ringSince = Date.now(); ringSoft = false; }
+        var waited = Date.now() - ringSince;
+        if (waited >= LENS_SOFT_MS) {
+          if (!ringSoft) {
+            ringSoft = true;
+            /* 진행률 인터벌(160ms)이 문구를 90% 로 덮어도 대기 문구를 유지하도록 옵저버로 지킨다 */
+            ensureRingWaitObserver();
+          }
+          var rtx = el('liveFullRingTx');
+          if (rtx && rtx.textContent !== LENS_WAIT_TXT) rtx.textContent = LENS_WAIT_TXT;
+          if (waited > LENS_WATCHDOG_MS) {
+            ring.hidden = true; ringReset();
+            var tx = el('liveFullText'), hint = el('liveFullHint');
+            if (tx && !String(tx.textContent || '').trim() && hint) { hint.hidden = false; }
+            toast('응답이 오래 걸려요 · 다시 시도해 주세요');
+            try { if (window.jb374Haptic) window.jb374Haptic('long'); } catch (e0) { }
+          }
         }
-      } else { ringSince = 0; }
+      } else { ringReset(); }
       sanitizeGlobalText();
       var card = el('v217LiveCard'); if (card && !card.hidden) sanitizeCard(card);
-      if (SHOP.busy && SHOP.startedAt && Date.now() - SHOP.startedAt > 15000) { SHOP.busy = false; }
+      if (SHOP.busy && SHOP.startedAt && Date.now() - SHOP.startedAt > 29000) { SHOP.busy = false; }
       if (!SHOP.busy) SHOP.startedAt = 0;
     } catch (e) { }
   }
@@ -376,6 +499,7 @@
       if (hint) hint.hidden = KEEP.hintHidden;
       if (rb) rb.hidden = KEEP.resultHidden;
       if (ring) ring.hidden = true;
+      ringReset();
       return true;
     } catch (e) { return false; }
   }
@@ -471,6 +595,13 @@
             ev.preventDefault();
             var u = sb.getAttribute('data-v374-shop-url');
             if (u) openShopLink(u, sb.getAttribute('data-v374-shop-store') || '');
+          }
+          /* v400 108번: 알리 상품 카드 — affiliateUrl 우선, http(s) 주소만 연다 */
+          var ab = tg && tg.closest ? tg.closest('[data-v400-ali-url]') : null;
+          if (ab) {
+            ev.preventDefault();
+            var au = String(ab.getAttribute('data-v400-ali-url') || '');
+            if (/^https?:\/\//i.test(au)) openShopLink(au, 'aliexpress');
           }
         } catch (e1) { }
       }, true);
@@ -609,10 +740,62 @@
     });
   }
 
+  /* ---------- v400 108번 CSS · 이미지 실패 폴백 · 결과 표시 여부 ---------- */
+  function injectCss() {
+    try {
+      if (el('v400LensCss')) return;
+      var st = document.createElement('style'); st.id = 'v400LensCss';
+      st.textContent =
+        '.v400AliSec{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.16)}' +
+        '.v400AliHead{font-size:12.5px;font-weight:900;color:#fde68a;margin-bottom:6px}' +
+        '.v400AliList{display:flex;flex-direction:column;gap:7px}' +
+        '.v400AliCard{display:flex;gap:9px;width:100%;box-sizing:border-box;padding:7px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(30,41,59,.72);color:#f8fafc;text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+        '.v400AliImgBox{flex:none;width:62px;height:62px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}' +
+        '.v400AliImg{width:100%;height:100%;object-fit:cover;display:block}' +
+        '.v400AliPh{font-size:10.5px;font-weight:700;color:#94a3b8;text-align:center;line-height:1.25;padding:2px}' +
+        '.v400AliPh[hidden]{display:none}' +
+        '.v400AliBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}' +
+        '.v400AliTitle{font-size:12px;font-weight:800;line-height:1.35;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+        '.v400AliPriceRow{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}' +
+        '.v400AliPrice{font-size:13.5px;font-weight:900;color:#fde68a}' +
+        '.v400AliOrig{font-size:11px;font-weight:700;color:#94a3b8;text-decoration:line-through}' +
+        '.v400AliMeta{font-size:11px;font-weight:700;color:#cbd5e1}' +
+        '.v400AliShop{font-size:10.5px;font-weight:700;color:#94a3b8}' +
+        /* v400 107: 14초 대기 문구가 단어 중간에서 줄바꿈되지 않게 */
+        '#liveFullModal #liveFullRing{max-width:calc(100vw - 24px)}' +
+        '#liveFullModal #liveFullRing .rgTx{word-break:keep-all;white-space:nowrap;line-height:1.3;letter-spacing:-.2px}';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (e) { }
+  }
+  window.v400AliImgErr = function (img) {
+    try {
+      if (!img) return;
+      img.onerror = null;
+      try { img.style.display = 'none'; } catch (e0) { }
+      var box = img.parentNode;
+      if (box) { var ph = box.querySelector ? box.querySelector('.v400AliPh') : null; if (ph) ph.hidden = false; }
+    } catch (e) { }
+  };
+  /* v400 107번 B: BYOK 오류 때 결과가 이미 보이는지 — 화면 전체 모달 대신 한 줄 배너 판단용 */
+  function resultsVisible() {
+    try {
+      var live = el('liveFullModal');
+      if (live && !live.hidden) {
+        var shop = el('v374ShopCard');
+        if (shop && !shop.hidden && shop.querySelector('[data-v374-shop-url],.v400AliCard,.v374ShopItem')) return true;
+        var tx = el('liveFullText'); if (tx && !tx.hidden && String(tx.textContent || '').trim()) return true;
+        var card = el('v217LiveCard'); if (card && !card.hidden && card.querySelector('.v217prod,.v217pvTtl,.v400AliCard,[data-v374-shop-url]')) return true;
+        var rb = el('aiResultBox'); if (rb && !rb.hidden && String(rb.textContent || '').trim()) return true;
+      }
+      return false;
+    } catch (e) { return false; }
+  }
+
   /* ---------- 초기화 ---------- */
   var started = false;
   function init() {
     if (started) return; started = true;
+    try { injectCss(); } catch (eCss) { }
     try { watchShop(); } catch (e0) { }
     try { wireKeepLive(); } catch (e1) { }
     try { wireClarity(); } catch (e2) { }
@@ -626,6 +809,10 @@
     retranslate: retranslate, report: report, recRank: recRank, recClick: recClick,
     shopStart: shopStart, sanitizeCard: sanitizeCard, looksRawJson: looksRawJson, cleanJsonText: cleanJsonText,
     keepLive: { save: saveLiveState, restore: restoreLiveUi, state: function () { return KEEP; }, reacquire: reacquireCamera },
+    ali: { normalize: normalizeAliProducts, cardHtml: aliCardHtml, sectionHtml: aliSectionHtml, fmtPrice: fmtPriceText, openUrl: aliOpenUrlOf },
+    resultsVisible: resultsVisible,
+    watchdog: watchdog, ringState: function () { return { since: ringSince, soft: ringSoft }; }, ringReset: ringReset,
+    limits: { timeoutMs: TIMEOUT_MS, softMs: LENS_SOFT_MS, watchdogMs: LENS_WATCHDOG_MS, waitText: LENS_WAIT_TXT },
     setSharpMin: function (n) { var v = Number(n); if (isFinite(v) && v >= 0) SHARP_MIN = v; return SHARP_MIN; },
     retry: { doRetranslate: doRetranslate, consentGiven: consentGiven, openConsent: openConsentModal },
     ui: function () { return { shop: SHOP, rec: REC, live: KEEP, sharpMin: SHARP_MIN }; }
