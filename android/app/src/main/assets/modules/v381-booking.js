@@ -230,7 +230,8 @@
       return (r.message ? String(r.message) : CONTACT_MSG) + (cf ? ' · 연락처가 들어간 항목: ' + cf + ' — 그 항목의 연락처를 지우고 다시 저장해 주세요' : '');
     }
     if (r.error === 'network' || r.status === 0) return '인터넷 연결을 확인해 주세요';
-    if (r.error === 'owner_required') return '이 업체의 사장님 계정으로만 할 수 있어요';
+    if (r.error === 'owner_required') return '사장님만 할 수 있어요';
+    if (r.error === 'permission_denied') return '권한이 꺼져 있어요';
     if (r.error === 'forbidden') return '권한이 없어요';
     if (r.error === 'not_found') return '찾을 수 없어요';
     if (r.error === 'too_large' || r.status === 413) {
@@ -270,6 +271,8 @@
   }
   function ownerShopPut(body) {
     if (!isLive()) return Promise.resolve({ ok: false, status: 401, error: 'unauthorized' });
+    /* v401 106·56번: 서버 직원 계정(shop.role==='staff')은 PUT 대신 PATCH /owner/shop 으로 권한 그룹 하나씩만 저장 */
+    if (isServerStaff()) { try { if (window.jb401Staff && typeof window.jb401Staff.staffSave === 'function') return window.jb401Staff.staffSave(body); } catch (eS401b) { } }
     return httpJson('PUT', API_BASE + '/owner/shop', body).then(function (r) {
       if (r.ok && r.data && r.data.shop && typeof r.data.shop === 'object') return { ok: true, shop: r.data.shop, live: true };
       return r;
@@ -389,6 +392,8 @@
     });
   }
   function putSchedule(shopId, sectionId, date, slots) {
+    /* v401 56번: 직원 계정은 schedule 권한이 켜져 있을 때만 — 꺼져 있으면 요청 자체를 보내지 않는다 */
+    if (isServerStaff() && !staffPerm('schedule')) { try { toast('권한이 꺼져 있어요'); } catch (eS401) { } return Promise.resolve({ ok: false, status: 403, error: 'permission_denied', permission: 'schedule' }); }
     var body = { shopId: shopId, sectionId: sectionId, dates: [{ date: date, slots: slots }] };
     return httpJson('PUT', API_BASE + '/owner/schedule', body).then(function (r) {
       if (r.ok && r.data && (typeof r.data.savedDays === 'number' || Array.isArray(r.data.days))) return { ok: true, shopId: r.data.shopId || shopId, sectionId: r.data.sectionId || sectionId, savedDays: r.data.savedDays || 1, days: r.data.days || [], live: true };
@@ -1337,6 +1342,7 @@
             break;
           }
         }
+        try { var roleBefore401 = String(O.role || ''); syncOwnerRole(); if (String(O.role || '') !== roleBefore401 && O.step === 'home') changed = true; } catch (eSR401) { }
         if (typeof cb === 'function') cb(true, changed);
       } else if (typeof cb === 'function') cb(false, false);
     }, function () { if (typeof cb === 'function') cb(false, false); });
@@ -1408,14 +1414,22 @@
   function startOwnerHome() {
     OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); if (O.shops && O.shops.length) setMyShopIds(O.shops);
     O.step = 'home'; O.tab = 'basic'; O.form = freshForm(O.shop || {});
-    /* v397 92번: 사장 PIN 이 설정되어 있으면 잠긴 직원 모드로 시작(사장 탭 → PIN 입력 해제) · 미설정이면 자유 편집(사장 모드) */
-    try { O.role = (window.jb397Ux && window.jb397Ux.pin && window.jb397Ux.pin.has()) ? 'staff' : 'owner'; } catch (eRole0) { O.role = 'owner'; }
+    /* v397 92번: 사장 PIN 이 설정되어 있으면 잠긴 직원 모드로 시작(사장 탭 → PIN 입력 해제) · 미설정이면 자유 편집(사장 모드)
+       v401 56번: 서버 직원 계정(shop.role==='staff')은 항상 직원 모드 — 권한(perms)이 켜진 탭부터 시작 */
+    syncOwnerRole();
+    if (isServerStaff() && tabLocked(O.tab)) {
+      if (!tabLocked('basic')) O.tab = 'basic';
+      else if (!tabLocked('sections')) O.tab = 'sections';
+      else if (!tabLocked('schedule')) O.tab = 'schedule';
+    }
     O.secIdx = 0; O.counterId = ''; O.rejectId = ''; O.note = ''; O.noteKind = 'ok'; O.err = '';
     O.schedSectionId = (O.form.sections[0] && O.form.sections[0].id) || '';
     O.calMonth = todayStr().slice(0, 7) + '-01'; O.calDays = null; O.date = ''; O.slots = []; O.bookings = []; O.inboxFilter = 'all';
     renderOwner();
     /* v399 102번: 첫 화면을 먼저 그린 뒤 예약 목록은 다음 틱에 비동기로 불러온다 */
     try { setTimeout(function () { try { if (O.step === 'home') loadOwnerBookings(); } catch (eLB) { } }, 0); } catch (eLB0) { }
+    /* v401 56번: 권한 때문에 3. 시간표 탭부터 시작한 직원 계정 — 달력도 바로 불러온다 */
+    try { if (O.tab === 'schedule') setTimeout(function () { try { if (O.step === 'home' && O.tab === 'schedule' && !O.calDays) ownerLoadCal(); } catch (eC401) { } }, 0); } catch (eC401b) { }
     try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin.setShop === 'function' && O.shop) window.jb389OwnerWin.setShop(O.shop); } catch (eV) { }
   }
   /* v393 74번-4: 오너 모드 상단 지점 탭 전환 — 오너 폼과 예약 현황 창 데이터를 동시에 그 가게(shopId)로 바꿔요 */
@@ -1426,6 +1440,7 @@
     var target = findOwnerShop(shopId);
     if (!target) { toast('가게를 찾을 수 없어요'); return false; }
     O.shop = target; O.form = freshForm(target);
+    syncOwnerRole();
     if (O.tab === 'inbox') O.tab = 'basic';
     O.secIdx = 0; O.schedSectionId = (O.form.sections[0] && O.form.sections[0].id) || '';
     O.calDays = null; O.calMonth = todayStr().slice(0, 7) + '-01'; O.date = ''; O.slots = [];
@@ -1477,6 +1492,7 @@
     }
     if (!curName) curName = String((f && f.name) || '').trim() || '내 가게';
     var staff = isStaffLocked();
+    var srvStaff = isServerStaff();
     var h = '<div class="v381Head v393OwnerHead v397OwnerHead">';
     h += '<div class="v397DdWrap" id="v397ShopDd">';
     h += '<button type="button" class="v397DdBtn" id="v397ShopDdBtn" data-v397-act="ddToggle" aria-haspopup="listbox" aria-expanded="false" aria-label="가게 선택 — ' + esc(curName) + '"><span class="v397DdName" id="v397ShopDdName">' + esc(curName) + '</span><i class="v397DdCaret" aria-hidden="true">▾</i></button>';
@@ -1490,20 +1506,60 @@
     }
     h += '</div></div>';
     h += '<div class="v397HeadRight">';
-    h += '<button type="button" class="v393BranchAdd v397HeadAdd' + (staff ? ' locked' : '') + '" id="v393BranchAdd" data-v381-act="ownerShopAdd" aria-label="가게 추가" title="가게 추가"' + (staff ? ' disabled' : '') + '>+ 가게 추가</button>';
-    h += '<div class="v397RoleSeg" id="v397RoleSeg" role="group" aria-label="편집 권한 (직원 | 사장)">' +
-      '<button type="button" class="v397RoleBtn staff' + (staff ? ' on' : '') + '" id="v397RoleStaff" data-v397-act="roleStaff" aria-pressed="' + (staff ? 'true' : 'false') + '">직원</button>' +
-      '<button type="button" class="v397RoleBtn owner' + (!staff ? ' on' : '') + '" id="v397RoleOwner" data-v397-act="roleOwner" aria-pressed="' + (!staff ? 'true' : 'false') + '">사장</button></div>';
-    h += '<button type="button" class="v397LockBtn' + (staff ? ' locked' : '') + '" id="v397LockBtn" data-v397-act="lockTap" aria-label="' + (staff ? '편집 잠김 — 탭하면 PIN 입력' : '편집 잠금 (직원 모드로 전환)') + '" aria-pressed="' + (staff ? 'true' : 'false') + '">' + (staff ? '🔒' : '🔓') + '</button>';
+    if (srvStaff) {
+      /* v401 56번: 직원 계정 — 가게 추가(사장님 전용)·역할 전환·PIN 잠금을 숨기고 「직원으로 참여 중」 배지 표시 */
+      h += '<span class="v401StaffBadge" id="v401StaffBadge">직원으로 참여 중</span>';
+    } else {
+      h += '<button type="button" class="v393BranchAdd v397HeadAdd' + (staff ? ' locked' : '') + '" id="v393BranchAdd" data-v381-act="ownerShopAdd" aria-label="가게 추가" title="가게 추가"' + (staff ? ' disabled' : '') + '>+ 가게 추가</button>';
+      h += '<div class="v397RoleSeg" id="v397RoleSeg" role="group" aria-label="편집 권한 (직원 | 사장)">' +
+        '<button type="button" class="v397RoleBtn staff' + (staff ? ' on' : '') + '" id="v397RoleStaff" data-v397-act="roleStaff" aria-pressed="' + (staff ? 'true' : 'false') + '">직원</button>' +
+        '<button type="button" class="v397RoleBtn owner' + (!staff ? ' on' : '') + '" id="v397RoleOwner" data-v397-act="roleOwner" aria-pressed="' + (!staff ? 'true' : 'false') + '">사장</button></div>';
+      h += '<button type="button" class="v397LockBtn' + (staff ? ' locked' : '') + '" id="v397LockBtn" data-v397-act="lockTap" aria-label="' + (staff ? '편집 잠김 — 탭하면 PIN 입력' : '편집 잠금 (직원 모드로 전환)') + '" aria-pressed="' + (staff ? 'true' : 'false') + '">' + (staff ? '🔒' : '🔓') + '</button>';
+    }
     h += '<button type="button" class="v381X" data-v381-act="closeOwner" aria-label="닫기">✕</button>';
     h += '</div></div>';
     return h;
   }
   /* v397 92번: 직원 모드 잠금 — 3. 시간표만 수정 가능, 나머지 전면 잠김 */
   function isStaffLocked() { return String(O.role || 'owner') === 'staff'; }
+  /* v401 106·56번: 서버가 알려 준 직원 계정(shop.role === 'staff') — 권한(perms) 별로 편집 허용/잠금을 나눈다.
+     · bookings: 예약 현황·예약 대화방 / schedule: 3. 시간표 / info: 1. 기본 정보(+사진) / menu: 2. 섹션·품목 */
+  function isServerStaff() { try { return !!(O.shop && String(O.shop.role || '') === 'staff'); } catch (eSS) { return false; } }
+  function staffPerm(key) {
+    if (!isServerStaff()) return true;
+    try { if (window.jb401Staff && typeof window.jb401Staff.permOf === 'function') return !!window.jb401Staff.permOf(key, O.shop); } catch (eSP) { }
+    var p = (O.shop && O.shop.perms) || {};
+    if (typeof p[key] === 'boolean') return p[key];
+    return !!({ bookings: true, schedule: true, info: false, menu: false }[key]);
+  }
+  function tabLocked(tab) {
+    if (isServerStaff()) {
+      if (tab === 'basic') return !staffPerm('info');
+      if (tab === 'sections') return !staffPerm('menu');
+      if (tab === 'schedule') return !staffPerm('schedule');
+      if (tab === 'inbox') return !staffPerm('bookings');
+      return false;
+    }
+    return isStaffLocked() && tab !== 'schedule';
+  }
+  function syncOwnerRole() {
+    if (isServerStaff()) { O.role = 'staff'; return O.role; }
+    try { O.role = (window.jb397Ux && window.jb397Ux.pin && window.jb397Ux.pin.has()) ? 'staff' : 'owner'; } catch (eRole0) { O.role = 'owner'; }
+    return O.role;
+  }
+  function staffLockPanelHtml(tab) {
+    try { if (window.jb401Staff && typeof window.jb401Staff.lockPanelHtml === 'function') return window.jb401Staff.lockPanelHtml(tab); } catch (eLP) { }
+    return '<div class="v401LockPanel" id="v401LockPanel" role="status"><b>권한이 꺼져 있어요</b></div>';
+  }
+  function staffNoteHtml(tab) {
+    try { if (window.jb401Staff && typeof window.jb401Staff.staffNoteHtml === 'function') return window.jb401Staff.staffNoteHtml(tab); } catch (eSN) { }
+    return '';
+  }
   function countNewBookings() { var n = 0; for (var i = 0; i < O.bookings.length; i++) if (O.bookings[i].status === 'requested' || O.bookings[i].status === 'counter_proposed') n++; return n; }
   function loadOwnerBookings() {
     if (!O.shop) return;
+    /* v401 56번: bookings 권한이 꺼진 직원 계정은 예약 목록 GET 을 보내지 않는다 */
+    if (isServerStaff() && !staffPerm('bookings')) { O.bookings = []; return; }
     var sidLb = String(O.shop.shopId || '');
     var seqLb = (O._bkSeq = (Number(O._bkSeq) || 0) + 1);
     ownerBookings(sidLb, { status: 'all', limit: 100 }).then(function (r) {
@@ -1626,22 +1682,32 @@
     if (O.step === 'pin') return renderOwnerPin();
     if (O.step === 'preview') return renderOwnerPreview();
     var f = O.form || {};
+    var srvStaff = isServerStaff();
     var h = (OWNER_SECTOR.authed ? sectorBarHtml('owner') : '') + ownerHeadHtml(f);
-    h += '<div class="v381OwnerBar"><button type="button" class="v381BtnSm" id="v381OwnerPreviewBtn" data-v381-act="ownerPreview">유저 화면으로 미리 보기</button>'
-      + '<button type="button" class="v381BtnSm" id="v389OpenWinBtn" data-v389="openwin">예약 현황 창 열기<span class="v389OwnerTabBadge v393Dual" id="v389OpenWinBadge"></span></button></div>';
+    h += '<div class="v381OwnerBar"><button type="button" class="v381BtnSm" id="v381OwnerPreviewBtn" data-v381-act="ownerPreview">유저 화면으로 미리 보기</button>';
+    /* v401 56번: 직원 계정 — 예약 응대(bookings) 권한이 꺼져 있으면 예약 현황 창 입구를 숨긴다 */
+    if (!(srvStaff && !staffPerm('bookings'))) h += '<button type="button" class="v381BtnSm" id="v389OpenWinBtn" data-v389="openwin">예약 현황 창 열기<span class="v389OwnerTabBadge v393Dual" id="v389OpenWinBadge"></span></button>';
+    h += '</div>';
     /* v393 74번-8: 상단 상태 배지 = 오늘 영업 중(초록)/휴무(회색) — 내려두기(비공개)는 아래 공개 상태 박스에서 따로 관리 */
     h += '<div class="v381OwnerCard"><div class="v381ShopTop"><b>' + esc(f.name || '내 가게') + '</b>' + ownerSummaryBadgeHtml(f) + '</div>'
       + '<small>' + esc(catLabelOf(f) || '마사지 · 스파 · 네일') + (f.region ? ' · ' + esc(f.region) : '') + ' · 섹션 ' + (f.sections ? f.sections.length : 0) + '개 · 사진 ' + (f.photos ? f.photos.length : 0) + '장</small></div>';
     /* v396 P0: status === 'pending' 지점은 [승인 대기] 배지 + "운영팀 확인 후 공개됩니다" 안내(내려두기/열기 버튼 대신)
        v399 103번-4: rejected 는 사유·검토 정보 + [재신청] 버튼 */
-    if (String(f.status || '') === 'pending') h += ownerPendingBoxHtml();
-    else if (String(f.status || '') === 'rejected') h += ownerRejectedBoxHtml();
-    else h += ownerPublishBoxHtml();
+    /* v401 56번: 직원 계정에는 사장님 전용 공개 상태 박스(내려두기·다시 공개·삭제·승인 대기·반려)를 보여 주지 않는다 */
+    if (!srvStaff) {
+      if (String(f.status || '') === 'pending') h += ownerPendingBoxHtml();
+      else if (String(f.status || '') === 'rejected') h += ownerRejectedBoxHtml();
+      else h += ownerPublishBoxHtml();
+    }
     /* v396 ⑦: 오너 3탭 번호·순서 [1. 기본 정보] · [2. 섹션·품목] · [3. 시간표] */
     h += '<div class="v381Tabs v393OwnerTabs" id="v393OwnerTabs">' + tabBtn('basic', '1. 기본 정보') + tabBtn('sections', '2. 섹션·품목') + tabBtn('schedule', '3. 시간표') + '</div>';
     h += '<div class="v381Note' + (O.noteKind === 'err' ? ' err' : '') + '" id="v381OwnerNote"' + (O.note ? '' : ' hidden') + '>' + esc(O.note || '') + '</div>';
     var body = O.tab === 'sections' ? renderOwnerSectionsHtml() : (O.tab === 'schedule' ? renderOwnerScheduleHtml() : (O.tab === 'inbox' ? renderOwnerInboxHtml() : renderOwnerBasicHtml()));
-    /* v397 92번: 직원 모드 — 시간표 외 탭은 잠금 안내 배너 + 입력 전면 잠김(applyLockUi) */
+    /* v401 56번: 서버 직원 계정 — 권한(perms)이 켜진 탭만 편집 화면을 만들고 꺼진 탭은 「권한이 꺼져 있어요」 잠금 패널만 보여준다 */
+    if (srvStaff) {
+      if (tabLocked(O.tab)) body = staffLockPanelHtml(O.tab);
+      else body = staffNoteHtml(O.tab) + body;
+    } else /* v397 92번: 직원 모드 — 시간표 외 탭은 잠금 안내 배너 + 입력 전면 잠김(applyLockUi) */
     if (isStaffLocked()) {
       if (O.tab !== 'schedule') {
         body = '<div class="v397LockBanner" id="v397LockBanner" role="alert"><b>🔒 직원 모드 — 이 화면은 잠겨 있어요</b><span>직원 모드에서는 3. 시간표(예약 가능 시간 · 마감 · 휴무)만 수정할 수 있어요. 기본 정보 · 섹션·품목 · 가격/할인 · 소개글 · 가게 추가 · 비공개/삭제는 사장 모드에서만 바꿀 수 있어요.</span><button type="button" class="v397LockUnlockBtn" data-v397-act="roleOwner">사장 모드로 전환 (PIN 입력)</button></div>' + body;
@@ -1649,7 +1715,7 @@
         body = '<div class="v397StaffNote" id="v397StaffNote">직원 모드 · 3. 시간표(예약 가능 시간 · 마감 · 휴무)만 수정할 수 있어요</div>' + body;
       }
     }
-    h += '<div id="v381OwnerBody" class="' + (isStaffLocked() && O.tab !== 'schedule' ? 'v397BodyLocked' : '') + '" data-tab="' + esc(String(O.tab || 'basic')) + '">' + body + '</div>';
+    h += '<div id="v381OwnerBody" class="' + ((srvStaff && tabLocked(O.tab)) ? 'v401BodyLocked' : ((!srvStaff && isStaffLocked() && O.tab !== 'schedule') ? 'v397BodyLocked' : '')) + '" data-tab="' + esc(String(O.tab || 'basic')) + '">' + body + '</div>';
     /* v396 ⑦: 오너 모드 맨 아래 — 운영팀 문의 · 불편 접수 (1순위 BeeChat 운영자 1:1, 2순위 mailto) */
     h += '<button type="button" class="v381BtnSm v396ContactBtn" id="v396OwnerContactBtn" data-v381-act="ownerContact">운영팀 문의 · 불편 접수</button>';
     overlay('v381OwnerModal', h);
@@ -1657,6 +1723,8 @@
     try { if (window.jb389OwnerWin && jb389OwnerWin.badges && jb389OwnerWin.badges.sync) jb389OwnerWin.badges.sync(); } catch (eBz) { }
     /* v397 92번: 직원 모드면 잠금 DOM 적용(입력 disabled + 잠금 표시) */
     try { if (window.jb397Ux && typeof window.jb397Ux.applyLockUi === 'function') window.jb397Ux.applyLockUi(); } catch (eLk) { }
+    /* v401 106·56번: 오너 「직원 관리」 입구 · 직원 화면(탭 잠금 표시·배지·예약 응대 숨김) 보정 */
+    try { if (window.jb401Staff && typeof window.jb401Staff.afterOwnerRender === 'function') window.jb401Staff.afterOwnerRender(); } catch (e401) { }
   }
   function curOptions(cur) {
     var c = String(cur || 'THB').toUpperCase(), h = '', found = false;
@@ -1700,7 +1768,7 @@
     return out;
   }
   function ownerEditorSave(blocks) {
-    if (isStaffLocked()) { try { toast('🔒 직원 모드는 소개글을 수정할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL1) { } return; }
+    if (tabLocked('basic')) { try { toast(isServerStaff() ? '권한이 꺼져 있어요' : '🔒 직원 모드는 소개글을 수정할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL1) { } return; }
     if (!O.form) return;
     var bb = B385();
     var norm = bb ? bb.normalizeBlocks(blocks) : blocks;
@@ -1710,7 +1778,7 @@
     ownerBasicSave();
   }
   function openShopEditor() {
-    if (isStaffLocked()) { try { toast('🔒 직원 모드는 소개글을 수정할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL2) { } return false; }
+    if (tabLocked('basic')) { try { toast(isServerStaff() ? '권한이 꺼져 있어요' : '🔒 직원 모드는 소개글을 수정할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL2) { } return false; }
     try {
       if (!O.form) syncOwnerDom();
       var f = O.form || {};
@@ -1989,6 +2057,8 @@
     };
   }
   function applySavedShop(shop) {
+    /* v401 56번: PATCH 응답 shop 에 role/perms 가 빠져 와도 직원 신원이 풀리지 않게 유지 */
+    try { if (shop && !shop.role && O.shop && O.shop.role) { shop.role = O.shop.role; if (!shop.perms && O.shop.perms) shop.perms = O.shop.perms; } } catch (eRoleKeep) { }
     /* v393: 다중 지점 목록 유지 — 현재 가게만 교체 */
     var sid0 = String(shop && shop.shopId || '');
     var list0 = O.shops || []; var found0 = false;
@@ -2105,7 +2175,7 @@
   }
   /* v394: 취소 규정 3단 선택(제한 없음 / N시간 전까지 / 취소 불가) — 폼 상태만 바꾸고 저장 시 PUT /owner/shop */
   function ownerCancelRuleSet(mode) {
-    if (isStaffLocked()) return;
+    if (tabLocked('basic')) return;
     if (!O.form) return;
     try { syncOwnerDom(); } catch (e0) { }
     mode = String(mode || 'none');
@@ -2119,7 +2189,7 @@
     renderOwner();
   }
   function ownerCancelHoursSet(h) {
-    if (isStaffLocked()) return;
+    if (tabLocked('basic')) return;
     if (!O.form) return;
     h = Math.max(1, Math.min(720, Math.floor(Number(h) || 2)));
     O.form.cancelCutoffHours = h; O.form.cancelNoRefund = false; O.form._v394CancelHours = h;
@@ -2137,7 +2207,7 @@
     } catch (e) { }
   }
   function ownerBasicSave() {
-    if (isStaffLocked()) { try { toast('🔒 직원 모드는 시간표만 수정할 수 있어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL0) { } return; }
+    if (tabLocked('basic')) { try { toast(isServerStaff() ? '권한이 꺼져 있어요' : '🔒 직원 모드는 시간표만 수정할 수 있어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL0) { } return; }
     syncOwnerDom();
     var f = O.form;
     if (!String(f.name || '').trim()) { ownerSetNote('가게 이름을 입력해 주세요', 'err'); try { toast('가게 이름을 입력해 주세요'); } catch (eTNm) { } return; }
@@ -2325,7 +2395,7 @@
   /* v396 78번 버그 수정: multiple 5장 선택 시 1~2장만 업로드되던 문제 — Array.from 선복사 + 순차 POST /owner/media + 진행률(1/5)
      · R2 업로드 실패 시 기존 압축 base64 로 폴백(안내 토스트) · 기존 data: 사진 하위 호환 유지 */
   function handlePhotoFiles(files) {
-    if (isStaffLocked()) { try { toast('🔒 직원 모드는 사진을 바꿀 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL9) { } return; }
+    if (tabLocked('basic')) { try { toast(isServerStaff() ? '권한이 꺼져 있어요' : '🔒 직원 모드는 사진을 바꿀 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL9) { } return; }
     if (!files || !files.length || !O.form) return;
     if (!Array.isArray(O.form.photos)) O.form.photos = [];
     var all = Array.prototype.slice.call(files);
@@ -2452,7 +2522,7 @@
     return h;
   }
   function ownerRecFill() {
-    if (isStaffLocked()) { try { toast('🔒 직원 모드는 섹션·품목을 바꿀 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL10) { } return; }
+    if (tabLocked('sections')) { try { toast(isServerStaff() ? '권한이 꺼져 있어요' : '🔒 직원 모드는 섹션·품목을 바꿀 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL10) { } return; }
     syncOwnerDom();
     var secs = O.form.sections || [];
     var existing = {}; for (var i = 0; i < secs.length; i++) existing[String(secs[i].name || '').trim()] = 1;
@@ -2470,7 +2540,7 @@
     ownerSetNote(added ? ('추천 섹션 ' + added + '개를 채웠어요 — 이름·품목·가격을 고친 뒤 [섹션 · 품목 저장]을 눌러 주세요') : '이미 추천 섹션이 다 들어 있어요', 'ok');
   }
   function ownerSectionsSave() {
-    if (typeof isStaffLocked === 'function' && isStaffLocked()) { toast('🔒 직원 모드는 시간표만 수정할 수 있어요 · [사장]을 눌러 PIN을 입력해 주세요'); return; }
+    if (tabLocked('sections')) { toast(isServerStaff() ? '권한이 꺼져 있어요' : '🔒 직원 모드는 시간표만 수정할 수 있어요 · [사장]을 눌러 PIN을 입력해 주세요'); return; }
     syncOwnerDom();
     var secs = O.form.sections || [];
     function failMsg(i, msg) { O.secIdx = i; O.tab = 'sections'; renderOwner(); ownerSetNote(msg, 'err'); try { toast(msg); } catch (eTS) { } }
@@ -2585,6 +2655,8 @@
   }
   /* v393 74번-8: 날짜별 휴무([이날 휴무]) — PATCH /owner/shop {shopId, closedDates} + 그날 슬롯 open=false PUT /owner/schedule */
   function ownerSetDayOff(date, off) {
+    /* v401 56번: 날짜별 휴무(closedDates PATCH)는 schedule 권한 — 꺼져 있으면 보내지 않는다 */
+    if (isServerStaff() && !staffPerm('schedule')) { try { toast('권한이 꺼져 있어요'); } catch (eDO401) { } return; }
     if (!O.form || !validDate(date)) return;
     if (O.busy) { renderOwner(); return; }
     try { syncOwnerDom(); } catch (e0) { }
@@ -2780,7 +2852,8 @@
         if (r && r.error === 'conflict' && r.detail === 'slot_has_reservations') m = '예약이 잡힌 시간대는 뺄 수 없어요';
         else if (r && r.error === 'bad_fields' && (r.field === 'capacity' || r.detail === 'capacity')) m = '정원은 예약된 인원보다 적게 줄일 수 없어요';
         else if (r && r.error === 'bad_fields' && (r.field === 'time' || r.detail === 'time')) m = '같은 시간대를 두 번 넣을 수 없어요';
-        else if (r && r.error === 'owner_required') m = '이 업체의 사장님 계정으로만 저장할 수 있어요';
+        else if (r && r.error === 'permission_denied') m = '권한이 꺼져 있어요';
+        else if (r && r.error === 'owner_required') m = '사장님만 할 수 있어요';
         else if (r && r.error === 'bad_fields' && (r.field === 'sectionId' || r.detail === 'sectionId')) m = '섹션을 먼저 저장해 주세요';
         ownerSetNote(m, 'err'); try { toast('저장하지 못했어요 · ' + m); } catch (eTSc) { }
       }
@@ -4160,6 +4233,8 @@
   function promoOneLine(t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); n = n || 46; return t.length > n ? t.slice(0, n) + '…' : t; }
   function promoErrByCode(r, fallback) {
     if (!r) return fallback || '처리하지 못했어요';
+    if (r.error === 'permission_denied') return '권한이 꺼져 있어요';
+    if (r.error === 'owner_required') return '사장님만 할 수 있어요';
     if (r.status === 401 || r.error === 'unauthorized') return 'BeeChat 로그인이 필요해요';
     if (r.error === 'not_found') return '홍보 글을 찾을 수 없어요';
     if (r.error === 'forbidden') return '내가 올린 글만 관리할 수 있어요';
@@ -5164,7 +5239,7 @@
     renderOwner();
   }
   function ownerSecAdd() {
-    if (isStaffLocked()) return;
+    if (tabLocked('sections')) return;
     syncOwnerDom();
     var nm = String((val('v381NewSecName') || '')).trim().slice(0, 40);
     if (!nm) { ownerSetNote('새 섹션 이름을 입력해 주세요', 'err'); return; }
@@ -5176,7 +5251,7 @@
   }
   function ownerSecPick(i) { syncOwnerDom(); O.secIdx = i; renderOwner(); }
   function ownerSecDel(i) {
-    if (isStaffLocked()) return;
+    if (tabLocked('sections')) return;
     syncOwnerDom();
     var secs = O.form.sections || [];
     if (i < 0 || i >= secs.length) return;
@@ -5187,7 +5262,7 @@
     ownerSetNote('[섹션 · 품목 저장]을 눌러야 서버에 반영돼요', 'ok');
   }
   function ownerItemAdd() {
-    if (isStaffLocked()) return;
+    if (tabLocked('sections')) return;
     syncOwnerDom();
     var sec = (O.form.sections || [])[O.secIdx]; if (!sec) return;
     if (!Array.isArray(sec.items)) sec.items = [];
@@ -5196,7 +5271,7 @@
     renderOwner();
   }
   function ownerItemDel(j) {
-    if (isStaffLocked()) return;
+    if (tabLocked('sections')) return;
     syncOwnerDom();
     var sec = (O.form.sections || [])[O.secIdx]; if (!sec || !Array.isArray(sec.items)) return;
     if (j < 0 || j >= sec.items.length) return;
@@ -5204,7 +5279,7 @@
     renderOwner();
   }
   function ownerPhotoDel(i) {
-    if (isStaffLocked()) return;
+    if (tabLocked('basic')) return;
     syncOwnerDom();
     if (!O.form.photos) return;
     O.form.photos.splice(i, 1);
@@ -5213,7 +5288,7 @@
   }
   /* v388 60번: 대표 사진 선택 — 예약 홈 2열 카드 썸네일 · 상세 첫 장 고정 */
   function ownerPhotoCover(i) {
-    if (isStaffLocked()) return;
+    if (tabLocked('basic')) return;
     syncOwnerDom();
     if (!O.form || !Array.isArray(O.form.photos)) return;
     if (i < 0 || i >= O.form.photos.length) return;
@@ -5284,7 +5359,7 @@
     return '<b>' + (p.kind === 'shorts' ? '유튜브 쇼츠' : '유튜브 영상') + '</b> <small>· 앱 안 공식 플레이어로 바로 재생돼요 (' + esc(p.id) + ')</small>';
   }
   function openPromoLinkSheet() {
-    if (isStaffLocked()) return;
+    if (tabLocked('basic')) return;
     if (!O.form) syncOwnerDom();
     var f = O.form || {};
     var cur = String(f.promoVideoLink || '');
@@ -5298,7 +5373,7 @@
     return true;
   }
   function promoLinkSaveClick() {
-    if (isStaffLocked()) return;
+    if (tabLocked('basic')) return;
     try {
       var inp = el('v388PromoLinkInput'); var raw = inp ? String(inp.value || '').trim() : '';
       var u = UI386(); var n = (u && u.normalizePromoLink) ? u.normalizePromoLink(raw) : null;
@@ -5316,14 +5391,14 @@
     } catch (e) { }
   }
   function promoLinkDel() {
-    if (isStaffLocked()) return;
+    if (tabLocked('basic')) return;
     if (O.form) { O.form.promoVideoLink = ''; O.form.promoVideoKind = ''; }
     closeOverlay('v388PromoLinkSheet');
     renderOwner();
     toast('붙인 링크를 지웠어요');
   }
   function promoVideoDel() {
-    if (isStaffLocked()) return;
+    if (tabLocked('basic')) return;
     if (O.form) { O.form.promoVideo = ''; if (O.form.promoVideoKind === 'mp4') O.form.promoVideoKind = ''; }
     renderOwner();
     toast('짧은 영상을 지웠어요');

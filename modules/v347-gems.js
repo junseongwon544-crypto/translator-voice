@@ -930,3 +930,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v401-loader — index.html 스크립트 줄을 늘리지 않고 v401 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v401-staff.js : 106번 오너 직원 관리(BeeChat ID·이메일 등록 · 1탭 삭제 · 최대 10명)
+                      · 56번 직원별 권한 ON/OFF(예약 응대·시간표·기본 정보·섹션·품목) + 직원 모드 화면/저장 PATCH 분기 */
+(function v401Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v401-staff.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v401-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

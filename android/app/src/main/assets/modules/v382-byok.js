@@ -414,6 +414,22 @@
     b.querySelector('.v382BannerX').addEventListener('click', function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) { } closeErrBanner(); });
     return b;
   }
+  /* v401: AI 렌즈 상단 유리 체험 배너(#aiGlassBanner · 무료 AI 체험 D-N)와 겹치지 않게 그 아래로 내려 둔다 */
+  function positionErrBanner() {
+    try {
+      var b = el('v382ErrBanner'); if (!b || b.hidden) return;
+      var top = 0;
+      var g = el('aiGlassBanner');
+      if (g && !g.hidden) {
+        var cs = null; try { cs = window.getComputedStyle ? window.getComputedStyle(g) : null; } catch (eC) { }
+        if (!cs || (cs.display !== 'none' && cs.visibility !== 'hidden')) {
+          var r = g.getBoundingClientRect ? g.getBoundingClientRect() : null;
+          if (r && r.height > 0 && r.width > 0 && r.bottom > 0) top = Math.round(r.bottom + 8);
+        }
+      }
+      if (top > 0) b.style.top = top + 'px'; else b.style.top = '';
+    } catch (e) { }
+  }
   function showErrBanner(feature, canPublic) {
     try {
       var b = ensureErrBanner();
@@ -424,6 +440,9 @@
       b.setAttribute('data-feature', String(feature || ''));
       b.setAttribute('data-mode', canPublic ? 'public' : 'apikey');
       b.hidden = false;
+      /* v401: 체험 배너가 보이면 그 아래로 — 늦게 그려지는 경우까지 다시 맞춘다 */
+      try { positionErrBanner(); } catch (eP0) { }
+      try { setTimeout(positionErrBanner, 60); setTimeout(positionErrBanner, 320); } catch (eP1) { }
       try { if (bannerTimer) clearTimeout(bannerTimer); } catch (eT0) { }
       bannerTimer = setTimeout(function () { try { var n = el('v382ErrBanner'); if (n) n.hidden = true; } catch (eT1) { } }, 9000);
       return true;
