@@ -67,17 +67,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V396 = rd(os.path.join(ROOT, 'modules/v396-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 396 · versionName "1.0.196"',
-      re.search(r'versionCode\s*=\s*406\b', gradle) is not None and 'versionName = "1.0.206"' in gradle)
+      re.search(r'versionCode\s*=\s*407\b', gradle) is not None and 'versionName = "1.0.207"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.196 — 푸터 2곳 · V265_VERSION 196/396 · ver 폴백 196 · 1.0.195 0회 · manifest 링크 +43 B (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.206') == 2 and "var V265_VERSION = '1.0.' + '206', V265_VERSION_CODE = 406;" in html
-      and "if(!ver) ver = '1.0.' + '206';" in html and '1.0.195' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.207') == 2 and "var V265_VERSION = '1.0.' + '207', V265_VERSION_CODE = 407;" in html
+      and "if(!ver) ver = '1.0.' + '207';" in html and '1.0.195' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.196 (7) · v349 1.0.196 (7) · v342 1.0.196/396',
-      v160.count('June bee Version 1.0.206') == 7 and v349.count('June bee Version 1.0.206') == 7
-      and "var VERSION = '1.0.206', VERSION_CODE = 406;" in v342)
+      v160.count('June bee Version 1.0.207') == 7 and v349.count('June bee Version 1.0.207') == 7
+      and "var VERSION = '1.0.207', VERSION_CODE = 407;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -97,8 +97,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v396-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v406 업데이트'), ('en', 'June bee v406 Update'), ('ja', 'June bee v406 アップデート'),
-        ('zh', 'June bee v406 更新'), ('th', 'June bee v406 อัปเดต'), ('vi', 'June bee v406 cập nhật'), ('es', 'June bee v406 actualización')]
+ttls = [('ko', 'June bee v407 업데이트'), ('en', 'June bee v407 Update'), ('ja', 'June bee v407 アップデート'),
+        ('zh', 'June bee v407 更新'), ('th', 'June bee v407 อัปเดต'), ('vi', 'June bee v407 cập nhật'), ('es', 'June bee v407 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -108,7 +108,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v405'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v406'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (v400 키워드 — v406 부터 최신 카드가 여러 장이라 notices 전체에서 확인)',
@@ -527,9 +527,13 @@ with sync_playwright() as p:
     pg1.evaluate("() => { try { window.jbOpenMessenger({ tab: 'autoreserve' }); } catch(e) {} }"); pg1.wait_for_timeout(1300)
     if pg1.evaluate("() => !document.getElementById('v386Home')"):
         pg1.evaluate("() => { var j=jb381.book.state(); j.view='shops'; j.shop=null; jb381.book.paint(); }"); pg1.wait_for_timeout(700)
-    fab = json.loads(pg1.evaluate(r"""() => { const f=document.getElementById('v396OwnerFab'); const hm=document.getElementById('v386Home'); const bs=f?Array.from(f.querySelectorAll('.v396OwnerFabBtn')):[].map; const b1=document.getElementById('v396HomeManageBtn'), b2=document.getElementById('v396HomeWinBtn'); const r1=b1?b1.getBoundingClientRect():null, r2=b2?b2.getBoundingClientRect():null; return JSON.stringify({ fab: !!f, n: bs?bs.length:0, txt: bs?bs.map(b=>b.textContent):[], sameRow: (r1&&r2)?Math.abs(r1.top-r2.top)<=2:false, h: r1?Math.round(r1.height):0, padB: hm?getComputedStyle(hm).paddingBottom:null, homeCls: hm?hm.className:'' }); }"""))
-    check('⑥-1 오너 HoneyWay 홈 — 하단 플로팅 [내 가게 관리] + [예약 현황] 2버튼 나란히(같은 줄 · 높이 ≥44) · 홈 하단 여백(≥80px) 확보',
-          fab['fab'] and fab['n'] == 2 and fab['txt'] == ['내 가게 관리', '예약 현황'] and fab['sameRow'] and fab['h'] >= 44 and int(float((fab['padB'] or '0').replace('px',''))) >= 80, fab)
+    fab = json.loads(pg1.evaluate(r"""() => { const f=document.getElementById('v396OwnerFab'); const hm=document.getElementById('v386Home'); const bs=f?Array.from(f.querySelectorAll('.v396OwnerFabBtn')):[]; const b1=document.getElementById('v396HomeManageBtn'), b2=document.getElementById('v396HomeWinBtn'); const r1=b1?b1.getBoundingClientRect():null, r2=b2?b2.getBoundingClientRect():null;
+      const de=document.documentElement; const dockOn=de.classList.contains('v402DockOn'); const disp=f?getComputedStyle(f).display:'missing';
+      let offH=0, offRow=false; if (f && dockOn) { de.classList.remove('v402DockOn'); const q1=b1.getBoundingClientRect(), q2=b2.getBoundingClientRect(); offH=Math.round(q1.height); offRow=Math.abs(q1.top-q2.top)<=2; de.classList.add('v402DockOn'); }
+      return JSON.stringify({ fab: !!f, n: bs?bs.length:0, txt: bs?bs.map(b=>b.textContent):[], sameRow: (r1&&r2)?Math.abs(r1.top-r2.top)<=2:false, h: r1?Math.round(r1.height):0, padB: hm?getComputedStyle(hm).paddingBottom:null, homeCls: hm?hm.className:'', dockOn: dockOn, disp: disp, offH: offH, offRow: offRow }); }"""))
+    check('⑥-1 (v407) 오너 HoneyWay 홈 — 하단 도크 표시 중(v402DockOn)에는 2버튼(#v396OwnerFab) 숨김(display none · 도크 [오너 모드]·[예약 현황]과 중복 제거) · 도크가 없으면 [내 가게 관리] + [예약 현황] 나란히(같은 줄 · 높이 ≥44) · 홈 하단 여백(≥80px) 확보',
+          fab['fab'] and fab['n'] == 2 and fab['txt'] == ['내 가게 관리', '예약 현황'] and int(float((fab['padB'] or '0').replace('px',''))) >= 80
+          and ((fab['dockOn'] and fab['disp'] == 'none' and fab['offH'] >= 44 and fab['offRow']) or ((not fab['dockOn']) and fab['sameRow'] and fab['h'] >= 44)), fab)
     shot(pg1, 'v396_home_owner_fab_390.png')
     # 내 가게 관리 → 목록 시트 → 선택 오너 직행
     pg1.evaluate("() => { document.getElementById('v396HomeManageBtn').click(); }"); pg1.wait_for_timeout(900)

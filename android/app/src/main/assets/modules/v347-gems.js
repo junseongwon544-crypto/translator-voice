@@ -917,11 +917,12 @@
 /* ==== v402-loader — index.html 스크립트 줄을 늘리지 않고 v402 모듈을 불러온다 (async=false 로 순서 보장) ====
    · v402-tablet-desktop.js : 태블릿/PC 하단 작업 표시줄 · 창 3버튼(—/□·❐/✕) 통일 · 모서리 드래그 리사이즈
                               · bringToFront(z-index) · v400 겹침 보정(AI 렌즈 배너 · 예약 현황 알약 · 가게 칩) · v405 포스 창 UX
-   · v405-ux.js : 오너 모드 사진 전환 효과(heroEffect 12종 · heroSpeed 3종) 실시간 미리 보기 (v405) */
+   · v405-ux.js : 오너 모드 사진 전환 효과(heroEffect 12종 · heroSpeed 3종) 실시간 미리 보기 (v405)
+   · v407-ux.js : PIN 화면 [PIN 발급 · 오너 시작] 화이트리스트 자동 개통 · 즉시 회원 탈퇴 훅 · 도크 표시 중 중복 2버튼 숨김 (v407) */
 (function v402Loader(){
   try{
     if(typeof document === 'undefined') return;
-    var files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js'];
+    var files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js', 'v407-ux.js'];
     for(var i = 0; i < files.length; i++){
       var sc = document.createElement('script');
       sc.src = 'modules/' + files[i];

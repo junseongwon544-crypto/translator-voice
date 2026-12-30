@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v406 (1.0.206 / 406) QA — 실기기 피드백 9건 + 추가 3건 (사장 30분 자동 잠금 · P0 가게 0곳 오너 · 예약 취소 3단계)
-  ⓪ 정적 — 버전 1.0.206/406 · 미러 SHA-256 · esprima ES5 · v406 공지 7개 국어 · links/privacy diff 0 · v406/v381/v389/v394 표식
+June bee v407 (1.0.207 / 406) QA — 실기기 피드백 9건 + 추가 3건 (사장 30분 자동 잠금 · P0 가게 0곳 오너 · 예약 취소 3단계)
+  ⓪ 정적 — 버전 1.0.207/407 · 미러 SHA-256 · esprima ES5 · v406 공지 7개 국어 · links/privacy diff 0 · v406/v381/v389/v394 표식
   ① 1280×800 오너 — 가게 고유 색·고정 번호(1. 방콕 지겹소) · 예약 현황 칩 색 점등 · 예약 카드/HoneyWay/[가게] 방 카드 파스텔 · 3창 전역 연동
   ② 가게 전환 연동 — 예약 현황 칩 → 예약 현황·HoneyWay·오너 모드 세 창 동시 동기화 · 오너 모드 드롭다운 전환도 전역
   ③ BeeChat [가게] 전용 탭 — 오너/포스 모드 하단 탭 [친구|채팅|가게|단체방] · 예약/문의 메시지만 분리 · 개인 채팅과 분리 · 가게 방 카드 파스텔
@@ -60,7 +60,7 @@ MOCK_JS = _NS['MOCK_JS']; SEED_FN = _NS['SEED_FN']; BRIDGE = _NS['BRIDGE']; INIT
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.206/406 · 미러 SHA-256 · esprima ES5 · v406 공지 7개 국어 · links/privacy diff 0 · v406 표식]')
+print('\n[⓪ 정적 — 버전 1.0.207/407 · 미러 SHA-256 · esprima ES5 · v406 공지 7개 국어 · links/privacy diff 0 · v406 표식]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -93,25 +93,25 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v406-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 406 · versionName "1.0.206"',
-      re.search(r'versionCode\s*=\s*406\b', gradle) is not None and 'versionName = "1.0.206"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 407 · versionName "1.0.207"',
+      re.search(r'versionCode\s*=\s*407\b', gradle) is not None and 'versionName = "1.0.207"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-4 index.html 1.0.206 — 푸터 2곳 · V265_VERSION 206/406 · ver 폴백 206 · 1.0.205 0회 · 크기 변화 0 B (v405 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.206') == 2 and "var V265_VERSION = '1.0.' + '206', V265_VERSION_CODE = 406;" in html
-      and "if(!ver) ver = '1.0.' + '206';" in html and '1.0.205' not in html
+check('⓪-4 index.html 1.0.207 — 푸터 2곳 · V265_VERSION 207/407 · ver 폴백 207 · 1.0.205 0회 · 크기 변화 0 B (v405 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
+      html.count('June bee Version 1.0.207') == 2 and "var V265_VERSION = '1.0.' + '207', V265_VERSION_CODE = 407;" in html
+      and "if(!ver) ver = '1.0.' + '207';" in html and '1.0.205' not in html
       and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
-check('⓪-5 v160 1.0.206 (7) · v349 1.0.206 (7) · v342 1.0.206/406 · v397 fallback 1.0.206',
-      v160.count('June bee Version 1.0.206') == 7 and v349.count('June bee Version 1.0.206') == 7
-      and "var VERSION = '1.0.206', VERSION_CODE = 406;" in v342 and "return '1.0.206';" in v397)
+check('⓪-5 v160 1.0.207 (7) · v349 1.0.207 (7) · v342 1.0.207/407 · v397 fallback 1.0.207',
+      v160.count('June bee Version 1.0.207') == 7 and v349.count('June bee Version 1.0.207') == 7
+      and "var VERSION = '1.0.207', VERSION_CODE = 407;" in v342 and "return '1.0.207';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v406 업데이트'), ('en', 'June bee v406 Update'), ('ja', 'June bee v406 アップデート'),
-        ('zh', 'June bee v406 更新'), ('th', 'June bee v406 อัปเดต'), ('vi', 'June bee v406 cập nhật'), ('es', 'June bee v406 actualización')]
+ttls = [('ko', 'June bee v407 업데이트'), ('en', 'June bee v407 Update'), ('ja', 'June bee v407 アップデート'),
+        ('zh', 'June bee v407 更新'), ('th', 'June bee v407 อัปเดต'), ('vi', 'June bee v407 cập nhật'), ('es', 'June bee v407 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -120,11 +120,11 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v405'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v406'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v406 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v405 카드', ok_n, det_n[:5])
-check('⓪-7 v406 공지 핵심 항목 (한국어) — 가게 · 채팅 · 색 · 번호 · 영업일 · 휴무일 · 업로드 · 미리 보기 · 메인 · BeeChat · 원문 · 30분 · 자물쇠',
-      all(x in nb_ko for x in ['가게', '채팅', '색', '번호', '영업일', '휴무일', '업로드', '미리 보기', '메인', 'BeeChat', '원문', '30분', '자물쇠', '휴무', '브레이크']))
+check('⓪-7 v407 공지 핵심 항목 (한국어) — PIN 발급 · 오너 시작 · 화이트리스트 · 승인 요청 · 회원 탈퇴 · 로그아웃 · 작업 표시줄 · 내 가게 관리 · 예약 현황 · 섹션 사진 · 새로 올리기 · 새 지점',
+      all(x in nb_ko for x in ['PIN 발급', '오너 시작', '화이트리스트', '승인 요청', '회원 탈퇴', '로그아웃', '작업 표시줄', '내 가게 관리', '예약 현황', '섹션 사진', '새로 올리기', '새 지점']))
 
 def _git(*args):
     return subprocess.run(['git', '-C', ROOT] + list(args), capture_output=True, text=True, timeout=30).stdout.strip()
@@ -136,7 +136,7 @@ check('⓪-9 v406-ux.js 정적 표식 — jb406Ux · 4색 팔레트(#2563EB/#EFF
                                                      'v406DockMain', 'v406Ch3Btns', 'v406CapSrc', 'v406V389ShopHead', 'v406DayInfo', 'v406OpenSelBtn', 'v406OffSelBtn', 'v406MultiBar',
                                                      'v406UploadBtn', 'v406ShopTab', 'v406Ch3Small', 'LOCK_IDLE_MS', 'jb406shop', 'function setShop', 'function openMain',
                                                      'ownerLock', 'simulateIdle', '30 * 60 * 1000'])
-      and "files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js']" in V347
+      and "files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js', 'v407-ux.js']" in V347
       and os.path.exists(os.path.join(ASSETS, 'modules', 'v406-ux.js'))
       and 'workers.dev' not in V406 and 'fetch(' not in V406)
 check('⓪-10 v381/v389/v394 정적 표식 — ownerMeHasAccess(isOwner) · cancel_request/approve/reject · booking_cancel_request/reject · cancel_requested 상태 · [사장님께 취소 요청 보내기] · v402-tablet-desktop 무수정(VERSION 405)',

@@ -92,7 +92,7 @@ for f in mod_files:
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v402-tablet-desktop.js 포함)' % len(mod_files), not bad_es and 'v402-tablet-desktop.js' in mod_files, bad_es[:3])
 
 check('⓪-3 v402-loader — v347-gems 에 v402Loader · files=[\'v402-tablet-desktop.js\', \'v405-ux.js\'] · index.html 인라인 없음 · jb402TabletDesktop',
-      'v402Loader' in V347 and "files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js']" in V347 and 'v402-tablet-desktop.js' not in html and 'v402Css' not in html
+      'v402Loader' in V347 and "files = ['v402-tablet-desktop.js', 'v405-ux.js', 'v406-ux.js', 'v407-ux.js']" in V347 and 'v402-tablet-desktop.js' not in html and 'v402Css' not in html
       and 'window.jb402TabletDesktop' in V402 and V402.count('(function v402Loader') == 0, '')
 
 check('⓪-4 v402 모듈 정적 표식 — 작업 표시줄 · 3버튼(□/❐) · 리사이즈 핸들 · bringToFront(pointerdown capture) · v400SizeBar 숨김 · 알약/배너 보정',
@@ -458,8 +458,10 @@ with sync_playwright() as p:
     pg.evaluate("() => { var t=document.querySelector('#ch3Tabs5 [data-tab=\"autoreserve\"]'); if (t) t.click(); }"); pg.wait_for_timeout(1600)
     dockr = rect(pg, '#v402Dock'); tabs2 = rect(pg, '#ch3Tabs5'); ofab = rect(pg, '#v396OwnerFab')
     fabhit = J(pg, r"""() => { var b=document.getElementById('v396HomeManageBtn'); if (!b) return JSON.stringify({ok:false}); var r=b.getBoundingClientRect(); var e=document.elementFromPoint(Math.round(r.left + r.width/2), Math.round(r.top + r.height/2)); return JSON.stringify({ ok: !!e && !!e.closest('#v396OwnerFab') }); }""")
-    check('⑥-5 HoneyWay 홈 — [내 가게 관리]|[예약 현황] 사장님 바(#v396OwnerFab)가 탭 바·작업 표시줄 위로 겹침 0 · 버튼 클릭 가능',
-          ofab is not None and (not overlap(ofab, tabs2)) and ofab['b'] <= tabs2['y'] and (not overlap(ofab, dockr)) and fabhit.get('ok') is True, (ofab, tabs2, dockr, fabhit))
+    fabhid = J(pg, "() => { var f=document.getElementById('v396OwnerFab'); return JSON.stringify({ fab: !!f, disp: f ? getComputedStyle(f).display : 'missing', dockOn: document.documentElement.classList.contains('v402DockOn'), dockOwner: !!document.getElementById('v402DockOwner'), dockV389: !!document.getElementById('v402DockV389') }); }")
+    check('⑥-5 (v407) HoneyWay 홈 — 하단 작업 표시줄이 표시 중이면 사장님 바 #v396OwnerFab([내 가게 관리]|[예약 현황])는 숨김(도크 [오너 모드]·[예약 현황]과 중복 제거 · display none) · 탭 바·도크 겹침 0',
+          ofab is None and fabhid['fab'] is True and fabhid['disp'] == 'none' and fabhid['dockOn'] is True and fabhid['dockOwner'] and fabhid['dockV389']
+          and tabs2 is not None and dockr is not None and (not overlap(tabs2, dockr)), (ofab, tabs2, dockr, fabhid))
     shot(pg, 'v402_tablet_10_honeyway_home_ownerbar.png')
 
     # 번역 전화 다이얼 시트

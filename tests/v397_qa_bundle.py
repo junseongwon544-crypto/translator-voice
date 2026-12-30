@@ -62,17 +62,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V397 = rd(os.path.join(ROOT, 'modules/v397-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 397 · versionName "1.0.200"',
-      re.search(r'versionCode\s*=\s*406\b', gradle) is not None and 'versionName = "1.0.206"' in gradle)
+      re.search(r'versionCode\s*=\s*407\b', gradle) is not None and 'versionName = "1.0.207"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.200 — 푸터 2곳 · V265_VERSION 197/397 · ver 폴백 197 · 1.0.196 0회 · manifest 링크 +43 B (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.206') == 2 and "var V265_VERSION = '1.0.' + '206', V265_VERSION_CODE = 406;" in html
-      and "if(!ver) ver = '1.0.' + '206';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.207') == 2 and "var V265_VERSION = '1.0.' + '207', V265_VERSION_CODE = 407;" in html
+      and "if(!ver) ver = '1.0.' + '207';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes + 128 and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.200 (7) · v349 1.0.200 (7) · v342 1.0.200/397',
-      v160.count('June bee Version 1.0.206') == 7 and v349.count('June bee Version 1.0.206') == 7
-      and "var VERSION = '1.0.206', VERSION_CODE = 406;" in v342)
+      v160.count('June bee Version 1.0.207') == 7 and v349.count('June bee Version 1.0.207') == 7
+      and "var VERSION = '1.0.207', VERSION_CODE = 407;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -92,8 +92,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v397-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v406 업데이트'), ('en', 'June bee v406 Update'), ('ja', 'June bee v406 アップデート'),
-        ('zh', 'June bee v406 更新'), ('th', 'June bee v406 อัปเดต'), ('vi', 'June bee v406 cập nhật'), ('es', 'June bee v406 actualización')]
+ttls = [('ko', 'June bee v407 업데이트'), ('en', 'June bee v407 Update'), ('ja', 'June bee v407 アップデート'),
+        ('zh', 'June bee v407 更新'), ('th', 'June bee v407 อัปเดต'), ('vi', 'June bee v407 cập nhật'), ('es', 'June bee v407 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -103,7 +103,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v405'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v406'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
 check('⓪-6 notices.js 최상단 v400 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (v400 키워드 — v406 부터 최신 카드가 여러 장이라 notices 전체에서 확인)',
@@ -647,10 +647,14 @@ with sync_playwright() as p:
     w2 = json.loads(pg1.evaluate(r"""() => { const m = document.getElementById('v397WithdrawModal'); return JSON.stringify({ txt: m ? m.innerText : '', go: !!document.getElementById('v397WdGo'), no2: !!document.getElementById('v397WdNo2') }); }"""))
     check('⑨-4 [계속] → 2단계 최종 확인 모달("정말 탈퇴하시겠어요?") · [탈퇴 요청 보내기]', '정말 탈퇴하시겠어요' in w2['txt'] and w2['go'] and w2['no2'] and 'junbeesupport@gmail.com' in w2['txt'], w2)
     shot(pg1, 'v397_withdraw_confirm_390.png')
-    pg1.evaluate("() => { window.__opened = []; document.getElementById('v397WdGo').click(); }"); pg1.wait_for_timeout(600)
-    w3 = json.loads(pg1.evaluate(r"""() => { const m = document.getElementById('v397WithdrawModal'); return JSON.stringify({ opened: window.__opened.slice(), txt: m ? m.innerText : '', toast: (document.getElementById('v397Toast')||{}).textContent||'' }); }"""))
-    check('⑨-5 [탈퇴 요청 보내기] → mailto: 폴백(받는 사람 junbeesupport@gmail.com · 제목 [June bee 회원 탈퇴 요청]) 열기 + 안내 창',
-          len(w3['opened']) >= 1 and w3['opened'][0].startswith('mailto:junbeesupport@gmail.com?subject=') and ('%ED%9A%8C%EC%9B%90' in w3['opened'][0] or 'subject=' in w3['opened'][0]) and '메일' in w3['txt'] and '탈퇴' in w3['toast'], {'opened': [x[:140] for x in w3['opened']], 'toast': w3['toast']})
+    pg1.evaluate("() => { window.__opened = []; document.getElementById('v397WdGo').click(); }"); pg1.wait_for_timeout(700)
+    w3 = json.loads(pg1.evaluate(r"""() => { const m = document.getElementById('v397WithdrawModal'); return JSON.stringify({ opened: window.__opened.slice(), txt: m ? m.innerText : '', toast: (document.getElementById('v397Toast')||{}).textContent||'', openMail: !!document.getElementById('v397WdOpenMail'), hasHook: typeof window.jb397WithdrawApi === 'function' }); }"""))
+    check('⑨-5 (v407) [탈퇴 요청 보내기] → 즉시 탈퇴 API 훅(window.jb397WithdrawApi) 우선 — 세션 없는 QA 컨텍스트라 실패 → 기존 메일 안내 폴백 표시(자동 mailto 없음 · [메일 앱 다시 열기] 버튼)',
+          w3['hasHook'] and (not w3['opened']) and '탈퇴 요청을 보내지 못했어요' in w3['txt'] and 'junbeesupport@gmail.com' in w3['txt'] and w3['openMail'], {'opened': [x[:140] for x in w3['opened']], 'toast': w3['toast'], 'txt': w3['txt'][:160]})
+    pg1.evaluate("() => { window.__opened = []; document.getElementById('v397WdOpenMail').click(); }"); pg1.wait_for_timeout(450)
+    w4 = json.loads(pg1.evaluate(r"""() => { const m = document.getElementById('v397WithdrawModal'); return JSON.stringify({ opened: window.__opened.slice(), toast: (document.getElementById('v397Toast')||{}).textContent||'' }); }"""))
+    check('⑨-5b [메일 앱 다시 열기] → mailto: 폴백(받는 사람 junbeesupport@gmail.com · 제목 [June bee 회원 탈퇴 요청]) 열기',
+          len(w4['opened']) >= 1 and w4['opened'][0].startswith('mailto:junbeesupport@gmail.com?subject=') and ('%ED%9A%8C%EC%9B%90' in w4['opened'][0] or 'subject=' in w4['opened'][0]) and '탈퇴' in w4['toast'], {'opened': [x[:140] for x in w4['opened']], 'toast': w4['toast']})
     pg1.evaluate("() => { document.getElementById('v397WdClose').click(); const m = document.getElementById('setModal'); m.hidden = true; }"); pg1.wait_for_timeout(200)
     check('오너 페이지 pageerror 0 · console error 0', len(errs1) == 0 and len(cerrs1) == 0, (errs1[:3], cerrs1[:3]))
     c1.close()

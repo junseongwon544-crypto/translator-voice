@@ -258,7 +258,33 @@
      ===================================================================== */
   function curOwnerSec() {
     var O = OState(); if (!O || !O.form) return null;
-    var ss = O.form.sections || []; return ss[O.secIdx] || null;
+    var ss = O.form.sections || []; if (!ss.length) return null;
+    var i = Number(O.secIdx);
+    if (i >= 0 && i < ss.length && ss[i]) return ss[i];
+    /* v407 (실기기 04:29): secIdx 가 비었거나 범위를 벗어나면 — 화면에 열린 섹션(data-idx) → 첫 섹션 순으로 보정 */
+    try { var box = el('v398SecExtra'); if (box) { var di = Number(box.getAttribute('data-idx')); if (di >= 0 && di < ss.length && ss[di]) { O.secIdx = di; return ss[di]; } } } catch (e0) { }
+    O.secIdx = 0; return ss[0] || null;
+  }
+  /* v407 (실기기 04:29): 섹션 사진 [새로 올리기] — 실제 오너 상태 필드에서 shopId 폴백 체인으로 찾는다
+       O.form.shopId → 편집 중인 O.shop.shopId → O.shopId → O.activeShopId → (새 지점 초안이 아닐 때만)
+       O.shops[].shopId · window.__jb406ShopId · jb406Ux.currentShop() · jb406Ux.state().lastShopId
+       새 지점 초안(shopId 없음 · _draftId 있음)은 빈 값을 돌려주고 호출부가 가게를 먼저 자동 저장(createNew)한다 */
+  function ownerShopIdNow() {
+    var O = OState() || {}; var f = O.form || {};
+    function clean(v) { v = String(v == null ? '' : v).replace(/^\s+|\s+$/g, ''); return (v && v.indexOf('draft_') !== 0) ? v : ''; }
+    var v = '';
+    v = clean(f.shopId); if (v) return v;
+    try { v = clean(O.shop && O.shop.shopId); if (v) return v; } catch (e0) { }
+    v = clean(O.shopId); if (v) return v;
+    v = clean(O.activeShopId); if (v) return v;
+    var isDraft = !!(f._draftId || (O.shop && O.shop._draftId));
+    if (!isDraft) {
+      try { if (Array.isArray(O.shops)) { for (var i = 0; i < O.shops.length; i++) { v = clean(O.shops[i] && O.shops[i].shopId); if (v) return v; } } } catch (e1) { }
+      try { v = clean(window.__jb406ShopId); if (v) return v; } catch (e2) { }
+      try { var u = window.jb406Ux; if (u && typeof u.currentShop === 'function') { var cs = u.currentShop(); v = clean(cs && cs.shopId); if (v) return v; } } catch (e3) { }
+      try { var u2 = window.jb406Ux; if (u2 && typeof u2.state === 'function') { var st = u2.state(); v = clean(st && st.lastShopId); if (v) return v; } } catch (e4) { }
+    }
+    return '';
   }
   function secPhotos(sec) {
     if (!sec) return [];
@@ -389,12 +415,41 @@
     } catch (e3) { }
     viaImg();
   }
-  function uploadSectionFiles(files) {
+  function uploadSectionFiles(files, _afterSave) {
     try {
       var list = Array.prototype.slice.call(files || []); if (!list.length) return;
-      var sec = curOwnerSec(); if (!sec) return;
-      var O = OState(); var shopId = String((O && O.form && O.form.shopId) || '');
-      if (!shopId) { setSecProg(''); toast('가게를 먼저 저장한 뒤 사진을 올려 주세요'); return; }
+      var sec = curOwnerSec(); if (!sec) { setSecProg(''); toast('섹션을 먼저 추가해 주세요'); return; }
+      var shopId = ownerShopIdNow();
+      if (!shopId) {
+        /* v407 (실기기 04:29 수정): 새 지점 초안(shopId 없음) — 가게를 먼저 자동 저장(createNew)해 shopId 를 받은 뒤 이어서 올린다 */
+        if (!_afterSave) {
+          var j0 = J381();
+          if (j0 && j0.owner && typeof j0.owner.saveAll === 'function') {
+            setSecProg('가게를 먼저 저장하는 중…');
+            var doneSV = false, t0SV = Date.now();
+            try {
+              j0.owner.saveAll('저장되었습니다.', function () {
+                if (doneSV) return; doneSV = true;
+                var sid2 = ownerShopIdNow();
+                if (!sid2) { setSecProg(''); toast('가게를 저장하지 못해 사진을 올릴 수 없어요'); return; }
+                setSecProg('');
+                uploadSectionFiles(list, true);
+              });
+            } catch (eSV) { setSecProg(''); toast('가게를 먼저 저장하지 못했어요'); return; }
+            /* 저장 실패(서버 오류·권한)로 shopId 가 생기지 않으면 진행 문구를 정리한다 */
+            try {
+              var ivSV = setInterval(function () {
+                if (doneSV) { try { clearInterval(ivSV); } catch (eCV0) { } return; }
+                var O2 = OState(); var el2 = Date.now() - t0SV;
+                if (el2 > 15000) { try { clearInterval(ivSV); } catch (eCV1) { } if (!ownerShopIdNow()) setSecProg(''); return; }
+                if (O2 && !O2.busy && el2 > 400 && !ownerShopIdNow()) { try { clearInterval(ivSV); } catch (eCV2) { } setSecProg(''); toast('가게를 먼저 저장하지 못했어요'); }
+              }, 200);
+            } catch (eIV) { }
+            return;
+          }
+        }
+        setSecProg(''); toast('가게를 먼저 저장한 뒤 사진을 올려 주세요'); return;
+      }
       var ps = secPhotos(sec);
       var room = 10 - ps.length;
       if (room <= 0) { toast('섹션 사진은 최대 10장까지예요'); return; }
@@ -789,6 +844,8 @@
     allDayOn: allDayOn, isClosedDate: isClosedDate, timeText: timeText,
     openPickModal: openPickModal, paintPickModal: paintPickModal, collectShopMedia: collectShopMedia, paintSecThumbs: paintSecThumbs,
     setShowCollapsed: setShowCollapsed, enhanceDetail: window.v398EnhanceDetail,
+    /* v407 (실기기 04:29): 섹션 사진 업로드 — shopId 폴백 체인·섹션 보정·초안 자동 저장 경로 */
+    curOwnerSec: curOwnerSec, ownerShopIdNow: ownerShopIdNow, uploadSectionFiles: uploadSectionFiles,
     state: function () { return SH; }
   };
 

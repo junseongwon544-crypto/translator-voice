@@ -593,7 +593,7 @@
     } catch (e) { return false; }
   }
   var WD = { step: 0 };
-  function appVersion() { try { if (window.V265_VERSION) return String(window.V265_VERSION); } catch (e0) { } try { var j = J381(); if (j && j.version) return '1.0.' + String(j.version); } catch (e1) { } return '1.0.206'; }
+  function appVersion() { try { if (window.V265_VERSION) return String(window.V265_VERSION); } catch (e0) { } try { var j = J381(); if (j && j.version) return '1.0.' + String(j.version); } catch (e1) { } return '1.0.207'; }
   function userIdentity() {
     try {
       var m = window.JB_CH3_MESSENGER; var st = (m && m.getState) ? m.getState() : null; var pr = st && st.profile;
@@ -622,9 +622,14 @@
         '<div class="v397WdBtns"><button type="button" class="v397WdNo" id="v397WdNo1">돌아가기</button><button type="button" class="v397WdGo" id="v397WdNext">계속</button></div>';
     } else if (WD.step === 2) {
       card.innerHTML = '<b>정말 탈퇴하시겠어요?</b>' +
-        '<p>마지막 확인이에요 · [탈퇴 요청 보내기]를 누르면 탈퇴 요청을 보낼 메일 앱(또는 안내 창)이 열려요. 보낸 메일은 운영팀 확인 후 처리돼요.</p>' +
+        '<p>마지막 확인이에요 · [탈퇴 요청 보내기]를 누르면 계정과 내 가게 정보가 바로 삭제되고 로그아웃돼요. 서버에 연결하지 못하면 아래 주소로 [회원 탈퇴] 메일을 보내 주세요.</p>' +
         '<div class="v397WdInfo">받는 곳 · ' + esc(OWNER_MAIL) + '<br>제목 · [June bee 회원 탈퇴 요청] ' + esc(appVersion()) + (id.uid ? ' · ' + esc(id.uid) : '') + '</div>' +
         '<div class="v397WdBtns"><button type="button" class="v397WdNo" id="v397WdNo2">돌아가기</button><button type="button" class="v397WdGo" id="v397WdGo">탈퇴 요청 보내기</button></div>';
+    } else if (WD.step === 4) {
+      /* v407: 서버 즉시 탈퇴(DELETE /ch3/auth/account) 성공 — 로그아웃 완료 안내 */
+      card.innerHTML = '<b>탈퇴가 완료됐어요</b>' +
+        '<p>계정과 내 가게 정보가 바로 삭제됐고 로그아웃되었어요. 그동안 June bee와 함께해 주셔서 감사해요.</p>' +
+        '<div class="v397WdBtns"><button type="button" class="v397WdGo" id="v397WdClose">닫기</button></div>';
     } else {
       card.innerHTML = '<b>탈퇴 요청을 준비했어요</b>' +
         '<p id="v397WdDoneMsg">메일 앱이 열리지 않았다면 아래 주소로 [회원 탈퇴] 메일을 보내 주세요 · 운영팀이 확인 후 계정과 데이터를 삭제해요.</p>' +
@@ -638,22 +643,27 @@
     var body = 'June bee 회원 탈퇴를 요청합니다.\n\n계정: ' + (id.nick || '(닉네임 없음)') + (id.uid ? ' (' + id.uid + ')' : '') + '\n앱 버전: ' + appVersion() + '\n기기: ' + String((navigator && navigator.userAgent) || '').slice(0, 120);
     return 'mailto:' + OWNER_MAIL + '?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body);
   }
-  function withdrawConfirm() {
-    /* 실제 탈퇴 API 가 있으면 호출(설정 훅 window.jb397WithdrawApi(fn)), 없으면 mailto: / 안내 폴백 */
-    try {
-      if (typeof window.jb397WithdrawApi === 'function') {
-        window.jb397WithdrawApi(function (ok) {
-          if (ok) { WD.step = 3; renderWithdraw(); toast('회원 탈퇴 요청을 처리했어요', 'ok'); }
-          else { WD.step = 3; renderWithdraw(); var d0 = el('v397WdDoneMsg'); if (d0) d0.textContent = '탈퇴 요청을 보내지 못했어요 · 잠시 후 다시 시도하거나 아래 주소로 메일을 보내 주세요.'; }
-        });
-        return;
-      }
-    } catch (e0) { }
+  function openWithdrawMailto() {
     var url = withdrawMailto();
     var opened = false;
     try { if (window.AndroidBridge && typeof window.AndroidBridge.openExternal === 'function') { window.AndroidBridge.openExternal(url); opened = true; } } catch (e1) { }
     if (!opened) { try { window.location.href = url; opened = true; } catch (e2) { } }
     if (!opened) { try { window.open(url, '_blank'); } catch (e3) { } }
+    return opened;
+  }
+  function withdrawConfirm() {
+    /* v407: 실제 탈퇴 API 우선(설정 훅 window.jb397WithdrawApi(fn) → DELETE /ch3/auth/account → 로컬 세션 정리),
+       API 가 없거나 실패할 때만 기존 메일 안내 폴백 */
+    try {
+      if (typeof window.jb397WithdrawApi === 'function') {
+        window.jb397WithdrawApi(function (ok) {
+          if (ok) { WD.step = 4; renderWithdraw(); toast('탈퇴가 완료됐어요 · 로그아웃되었어요', 'ok'); }
+          else { WD.step = 3; renderWithdraw(); var d0 = el('v397WdDoneMsg'); if (d0) d0.textContent = '탈퇴 요청을 보내지 못했어요 · 잠시 후 다시 시도하거나 아래 주소로 메일을 보내 주세요.'; }
+        });
+        return;
+      }
+    } catch (e0) { }
+    openWithdrawMailto();
     WD.step = 3; renderWithdraw();
     toast('탈퇴 요청 메일을 열었어요 · 메일을 보내면 접수돼요', 'ok');
   }
@@ -695,7 +705,7 @@
         if (tg.closest('#v397WdNo1') || tg.closest('#v397WdNo2')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e9) { } wd.hidden = true; WD.step = 0; return; }
         if (tg.closest('#v397WdNext')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e10) { } WD.step = 2; renderWithdraw(); return; }
         if (tg.closest('#v397WdGo')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e11) { } withdrawConfirm(); return; }
-        if (tg.closest('#v397WdOpenMail')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e12) { } withdrawConfirm(); return; }
+        if (tg.closest('#v397WdOpenMail')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e12) { } openWithdrawMailto(); toast('탈퇴 요청 메일을 열었어요 · 메일을 보내면 접수돼요', 'ok'); return; }
         if (tg.closest('#v397WdClose')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e13) { } wd.hidden = true; WD.step = 0; return; }
       }
     } catch (e) { }
