@@ -233,6 +233,9 @@ with sync_playwright() as p:
     check('①-7 작업 표시줄 배지 — HoneyWay=badges.total · 예약 현황=badges.pending (미확인 0이면 숨김)',
           bdg['total'] == 2 and bdg['pending'] == 2 and bdg['hw'] == str(bdg['total']) and bdg['v389'] == str(bdg['pending']) and (bdg['unseen'] == 0 and bdg['chat'] == ''), bdg)
     shot(pg, 'v402_tablet_01_windows_side_by_side.png')
+    sector_user(pg)   # 기본 자동 오픈된 오너 모드 모달을 닫고 두 창을 나란히 (스크린샷 1번)
+    pg.wait_for_timeout(300)
+    shot(pg, 'v402_tablet_01b_windows_side_by_side_no_modal.png')
 
     # ========================================================================
     #  ② 모든 창 닫기(✕) → 작업 표시줄 유지 → 다시 열기
@@ -248,7 +251,7 @@ with sync_playwright() as p:
           r_hw is None and r_v is None and r_om is None and dock2 is not None and dock2['b'] == 768 and len(lab2) == 5 and all(not x['on'] for x in lab2[1:5]), (r_hw, r_v, r_om, dock2, lab2))
     shot(pg, 'v402_tablet_02_all_closed_dock_remains.png')
 
-    pg.click('#v402DockHw'); pg.wait_for_timeout(400)
+    pg.click('#v402DockHw'); pg.wait_for_timeout(800)
     r1 = rect(pg, '#v400HwWin')
     check('②-2 작업 표시줄 [HoneyWay] 탭 → 닫힌 HoneyWay 창 다시 열림 + 버튼 활성(.on)', r1 is not None and dock_labels(pg)[1]['on'], r1)
     pg.click('#v402DockV389'); pg.wait_for_timeout(500)
@@ -276,7 +279,7 @@ with sync_playwright() as p:
     roompill = J(pg, r"() => { var r=document.getElementById('v402DockRoom'); var b=r.getBoundingClientRect(); return JSON.stringify({ hidden:r.hidden, txt:r.textContent, w:Math.round(b.width), on:r.classList.contains('on') }); }")
     check('②-9 열린 예약 대화방 알약이 작업 표시줄에 — "대화 · 박손님" · 활성(.on)', (not roompill['hidden']) and '박손님' in roompill['txt'] and roompill['on'], roompill)
     shot(pg, 'v402_tablet_03_chat_window_dock.png')
-    pg.click('#v400ChatCloseBtn'); pg.wait_for_timeout(300)
+    pg.click('#v400ChatCloseBtn'); pg.wait_for_timeout(800)
     c_closed = (rect(pg, '#v400ChatWin') is None and (not dock_labels(pg)[3]['on']))
     pg.click('#v402DockChat'); pg.wait_for_timeout(400)
     c_opened = rect(pg, '#v400ChatWin') is not None
