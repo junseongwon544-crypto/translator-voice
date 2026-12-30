@@ -808,12 +808,12 @@
       if(foot && !v310El('v310CommFootLinks')){
         var links = document.createElement('div'); links.className = 'footlinks'; links.id = 'v310CommFootLinks';
         links.innerHTML = '<button type="button" class="footlink footmail" id="v310CommMail">이메일</button>'
-          + '<a class="footlink" id="v310CommAd" href="mailto:junseongwon544@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>'
+          + '<a class="footlink" id="v310CommAd" href="mailto:junbeesupport@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>'
           + '<button type="button" class="footlink footpro" id="v310CommPro">Pro</button>';
         var ver = v310El('v287CommVer');
         if(ver && ver.parentNode === foot) foot.insertBefore(links, ver); else foot.appendChild(links);
         var mail = v310El('v310CommMail');
-        if(mail) mail.addEventListener('click', function(){ v310OpenUrl('mailto:junseongwon544@gmail.com'); });
+        if(mail) mail.addEventListener('click', function(){ v310OpenUrl('mailto:junbeesupport@gmail.com'); });
         var pro = v310El('v310CommPro');
         if(pro) pro.addEventListener('click', function(){ try{ var b = v310El('v240TrProLink') || v310El('aiTripProBtn'); if(b && b.click) b.click(); }catch(e){} });
       }

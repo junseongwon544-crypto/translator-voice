@@ -65,13 +65,13 @@ V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 CH3 = rd(os.path.join(ROOT, 'modules/ch3-messenger.js'))
 
 check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" (v397 기준 갱신)',
-      re.search(r'versionCode\s*=\s*398\b', gradle) is not None and 'versionName = "1.0.198"' in gradle)
+      re.search(r'versionCode\s*=\s*399\b', gradle) is not None and 'versionName = "1.0.199"' in gradle)
 check('⓪-2 index.html 1.0.195 — 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.192 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.198') == 2 and "var V265_VERSION = '1.0.' + '198', V265_VERSION_CODE = 398;" in html
-      and "if(!ver) ver = '1.0.' + '198';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.199') == 2 and "var V265_VERSION = '1.0.' + '199', V265_VERSION_CODE = 399;" in html
+      and "if(!ver) ver = '1.0.' + '199';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.195 (7) · v349 1.0.195 (7) · v342 1.0.195/395 (v397 기준 갱신)',
-      v160.count('June bee Version 1.0.198') == 7 and v349.count('June bee Version 1.0.198') == 7
-      and "var VERSION = '1.0.198', VERSION_CODE = 398;" in v342)
+      v160.count('June bee Version 1.0.199') == 7 and v349.count('June bee Version 1.0.199') == 7
+      and "var VERSION = '1.0.199', VERSION_CODE = 399;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -91,8 +91,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v393-booking.js
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v398 업데이트'), ('en', 'June bee v398 Update'), ('ja', 'June bee v398 アップデート'),
-        ('zh', 'June bee v398 更新'), ('th', 'June bee v398 อัปเดต'), ('vi', 'June bee v398 cập nhật'), ('es', 'June bee v398 actualización')]
+ttls = [('ko', 'June bee v399 업데이트'), ('en', 'June bee v399 Update'), ('ja', 'June bee v399 アップデート'),
+        ('zh', 'June bee v399 更新'), ('th', 'June bee v399 อัปเดต'), ('vi', 'June bee v399 cập nhật'), ('es', 'June bee v399 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -102,9 +102,9 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v397'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v398'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[1]
-check('⓪-6 notices.js 최상단 v397 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v396 카드 (v397 기준 갱신)', ok_n, det_n[:5])
+check('⓪-6 notices.js 최상단 v399 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v398 카드 (v397 기준 갱신)', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (74번 11건 키워드)',
       all(x in nb_ko for x in ['취소·노쇼', '3버튼', '택시 부르기', 'Grab', 'Bolt', 'Xanh SM', '카카오 T', 'GO', '핀', '단축 링크', '지점 탭', '새 가게', '내 가게 관리', '예약 현황 창', '1번 가게', '2번 가게', '3번 가게', '빨강', '파랑', '기본 정보', '시간표', '섹션·품목', '영업 중', '휴무', '이날 휴무', '10:00', '디지털 명함', '1:1 예약 대화방', '수락·거절', 'BeeChat', '읽음 숫자 1']))
 try:
@@ -366,8 +366,8 @@ with sync_playwright() as p:
       const fav = document.querySelector('.v392FavBadge');
       return { badges: info, favHidden: fav ? fav.hidden : null, favDisp: fav ? getComputedStyle(fav).display : '', title: (document.getElementById('v392HomeTitle')||{}).textContent, docW: document.documentElement.scrollWidth };
     }""")
-    check('①-1 홈 카드 상단 영업 상태 배지 — 평소 "영업 중"(초록) · 오늘 휴무일(closedDates=오늘) 가게만 "휴무"(회색) · 관심 배지 0 숨김 유지',
-          h1['badges'].get('shp_bkk') and h1['badges']['shp_bkk']['t'] == '영업 중' and 'open' in h1['badges']['shp_bkk']['cls']
+    check('①-1 홈 카드 상단 배지(v399 101번) — 운영 중인 가게는 영업 중 배지 없음(null) · 오늘 휴무일(closedDates=오늘) 가게만 "휴무"(회색) · 관심 배지 0 숨김 유지',
+          h1['badges'].get('shp_bkk') is None
           and h1['badges'].get('shp_off') and h1['badges']['shp_off']['t'] == '휴무' and 'closed' in h1['badges']['shp_off']['cls']
           and h1['favHidden'] is True and h1['favDisp'] == 'none' and h1['docW'] <= 390 and h1['title'] == 'HoneyWay', h1)
     shot(pg1, 'v393_home_card_status_390.png')
@@ -448,7 +448,7 @@ with sync_playwright() as p:
     gb2 = d2['gb']
     check('②-1 360px 다크 안내 3버튼 — 같은 행·동일 너비·버튼 안 텍스트 넘침 0 · 문서 가로 넘침 0',
           len(gb2) == 3 and len(set(b['y'] for b in gb2)) == 1 and len(set(b['w'] for b in gb2)) == 1 and all(b['sw'] <= b['cw'] + 1 for b in gb2) and d2['docW'] <= 360, d2)
-    check('②-2 360px 상세 상단 영업 상태 배지 "영업 중" + pageerror 0', d2['badge'] and d2['badge']['t'] == '영업 중' and 'open' in d2['badge']['cls'] and len(errs2) == 0, (d2['badge'], errs2[:2]))
+    check('②-2 360px 상세 상단 — 운영 중인 가게는 영업 중 배지 없음(v399 101번) + pageerror 0', d2['badge'] is None and len(errs2) == 0, (d2['badge'], errs2[:2]))
     shot(pg2, 'v393_detail_guide3_360_dark.png')
     c2.close()
 
@@ -503,8 +503,8 @@ with sync_playwright() as p:
     check('③-6 오너 모드 탭 1줄 균등 3버튼 [1. 기본 정보] [2. 섹션·품목] [3. 시간표] (v396 번호·순서) · 예약 현황 탭 삭제 · 상단 예약 현황 창 열기 버튼 + 2색 배지 컨테이너',
           [b['t'] for b in ow1['ot']] == ['1. 기본 정보', '2. 섹션·품목', '3. 시간표'] and len(set(b['y'] for b in ow1['ot'])) == 1 and len(set(b['w'] for b in ow1['ot'])) == 1
           and not ow1['hasInboxTab'] and '예약 현황 창 열기' in ow1['barBtnTxt'] and ow1['dual'], ow1)
-    check('③-7 영업 상태 2종 토글 [영업 중|휴무] · 상단 카드 배지 "영업 중"(초록 v393BizBadge.open) · 공개 상태 박스 유지',
-          ow1['seg'] == ['영업 중', '휴무'] and len(set(ow1['segW'])) == 1 and ow1['badge'] and ow1['badge']['t'] == '영업 중' and 'v393BizBadge' in ow1['badge']['cls'] and 'open' in ow1['badge']['cls'] and ow1['publishBox'], ow1)
+    check('③-7 가게 상태 2종 토글 [게재 중|휴무] · 상단 카드 배지 "게재 중"(초록 v393BizBadge.open) · 공개 상태 박스 유지',
+          ow1['seg'] == ['게재 중', '휴무'] and len(set(ow1['segW'])) == 1 and ow1['badge'] and ow1['badge']['t'] == '게재 중' and 'v393BizBadge' in ow1['badge']['cls'] and 'open' in ow1['badge']['cls'] and ow1['publishBox'], ow1)
     shot(pg3, 'v393_owner_branch_tabs_390.png')
     # 영업 상태 휴무 → PATCH → 영업 중 복귀
     pg3.evaluate("() => { window.__MOCK.reqs = []; document.querySelector('#v393BizSeg [data-v=\"closed\"]').click(); }"); pg3.wait_for_timeout(1000)
@@ -514,8 +514,8 @@ with sync_playwright() as p:
           and len(bs1['reqs']) == 1 and bs1['reqs'][0].get('shopId') == 'shp_my' and bs1['reqs'][0].get('bizStatus') == 'closed', bs1)
     pg3.evaluate("() => { window.__MOCK.reqs = []; document.querySelector('#v393BizSeg [data-v=\"open\"]').click(); }"); pg3.wait_for_timeout(1000)
     bs2 = pg3.evaluate("() => { const r = (window.__MOCK.reqs||[]).filter(x => x.m==='PATCH' && x.p==='/owner/shop'); const b = document.getElementById('v392OwnerCardStatus'); return { reqs: r.map(x=>x.body), badge: b ? { t:b.textContent, cls:b.className } : null, shopBiz: window.__MOCK.shops['shp_my'].bizStatus }; }")
-    check('③-9 [영업 중] 탭 → PATCH {bizStatus:"open"} · 배지 "영업 중"(초록) 복귀',
-          bs2['badge'] and bs2['badge']['t'] == '영업 중' and 'open' in bs2['badge']['cls'] and bs2['shopBiz'] == 'open'
+    check('③-9 [게재 중] 탭 → PATCH {bizStatus:"open"} · 배지 "게재 중"(초록) 복귀',
+          bs2['badge'] and bs2['badge']['t'] == '게재 중' and 'open' in bs2['badge']['cls'] and bs2['shopBiz'] == 'open'
           and len(bs2['reqs']) == 1 and bs2['reqs'][0].get('bizStatus') == 'open', bs2)
     # 지점 탭 전환 (3번 가게 → 다시 1번)
     pg3.evaluate("() => { window.__MOCK.calls = []; document.querySelector('#v393BranchTabs .v393BranchTab[data-id=\"shp_my3\"]').click(); }"); pg3.wait_for_timeout(900)
@@ -585,8 +585,8 @@ with sync_playwright() as p:
     pg3.evaluate("() => { document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"schedule\"]').click(); }"); pg3.wait_for_timeout(1500)
     pg3.evaluate("() => { window.__MOCK.reqs = []; const el = document.getElementById('v393DayOff'); el.checked = false; el.dispatchEvent(new Event('change', {bubbles:true})); }"); pg3.wait_for_timeout(1800)
     hu = pg3.evaluate("() => { const st = window.__MOCK; const O = window.jb381.owner.state(); const ds = O.date; const cell = document.querySelector('.v381CalDay[data-day=\"'+ds+'\"]'); const badge = document.getElementById('v392OwnerCardStatus'); const patch = (st.reqs||[]).filter(x=>x.m==='PATCH'&&x.p==='/owner/shop'); return { closedDates: O.form.closedDates, shopClosed: st.shops['shp_my'].closedDates, cellTxt: cell?cell.textContent:'', cellOff: cell?cell.classList.contains('off'):null, badge: badge?badge.textContent:'', opens:(O.slots||[]).map(s=>s.open), patch: patch.map(x=>x.body) }; }")
-    check('③-18 [이날 휴무] 해제 → closedDates 빈 배열 · 달력 휴무 표시 제거 · 슬롯 open 복원 · 카드 배지 "영업 중"',
-          hu['closedDates'] == [] and hu['shopClosed'] == [] and '휴무' not in (hu['cellTxt'] or '') and not hu['cellOff'] and hu['badge'] == '영업 중'
+    check('③-18 [이날 휴무] 해제 → closedDates 빈 배열 · 달력 휴무 표시 제거 · 슬롯 open 복원 · 카드 배지 "게재 중"',
+          hu['closedDates'] == [] and hu['shopClosed'] == [] and '휴무' not in (hu['cellTxt'] or '') and not hu['cellOff'] and hu['badge'] == '게재 중'
           and all(op is True for op in hu['opens']) and len(hu['patch']) == 1 and hu['patch'][0].get('closedDates') == [], hu)
     # [예약 N석] → 손님 디지털 명함 팝업 (10:00 1명)
     pg3.evaluate("() => { document.querySelector('.v393SlotResBtn[data-time=\"10:00\"]').click(); }"); pg3.wait_for_timeout(500)

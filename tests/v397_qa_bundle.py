@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v398 (1.0.198 / 397) QA — 할인가·89~92번·82번 마감·Play 회원 탈퇴 + 워커 v82 정확 키 대조
-  ⓪ 정적 — 버전 1.0.198/397 · 미러 SHA-256 · esprima ES5 · v397 공지 7개 국어 · links.html diff 0 · v397-loader
+June bee v398 (1.0.199 / 397) QA — 할인가·89~92번·82번 마감·Play 회원 탈퇴 + 워커 v82 정확 키 대조
+  ⓪ 정적 — 버전 1.0.199/397 · 미러 SHA-256 · esprima ES5 · v397 공지 7개 국어 · links.html diff 0 · v397-loader
   ① 85번 오너 섹션·품목 할인 스위치 + 할인가↔할인율 양방향 자동 계산 + 저장 payload(discountEnabled·discountPct·salePrice)
   ② 85번 예약 카드 스냅샷 5필드(originalPrice·salePrice·discountPct·discountEnabled·discountApplied) —
      discountApplied === true 일 때만 취소선 · discountPct 재계산 금지 · 레거시 폴백(originalPrice=unitPrice)
@@ -45,7 +45,7 @@ def rd(p): return open(p, encoding='utf-8').read()
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.198/397 · 미러 SHA-256 · esprima ES5 · v397 공지 · links diff 0 · v397-loader]')
+print('\n[⓪ 정적 — 버전 1.0.199/397 · 미러 SHA-256 · esprima ES5 · v397 공지 · links diff 0 · v397-loader]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -61,18 +61,18 @@ V394 = rd(os.path.join(ROOT, 'modules/v394-booking.js'))
 V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V397 = rd(os.path.join(ROOT, 'modules/v397-ux.js'))
 
-check('⓪-1 build.gradle.kts versionCode 397 · versionName "1.0.198"',
-      re.search(r'versionCode\s*=\s*398\b', gradle) is not None and 'versionName = "1.0.198"' in gradle)
+check('⓪-1 build.gradle.kts versionCode 397 · versionName "1.0.199"',
+      re.search(r'versionCode\s*=\s*399\b', gradle) is not None and 'versionName = "1.0.199"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-2 index.html 1.0.198 — 푸터 2곳 · V265_VERSION 197/397 · ver 폴백 197 · 1.0.196 0회 · 크기 증가 0 (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.198') == 2 and "var V265_VERSION = '1.0.' + '198', V265_VERSION_CODE = 398;" in html
-      and "if(!ver) ver = '1.0.' + '198';" in html and '1.0.196' not in html and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
-check('⓪-3 v160 1.0.198 (7) · v349 1.0.198 (7) · v342 1.0.198/397',
-      v160.count('June bee Version 1.0.198') == 7 and v349.count('June bee Version 1.0.198') == 7
-      and "var VERSION = '1.0.198', VERSION_CODE = 398;" in v342)
+check('⓪-2 index.html 1.0.199 — 푸터 2곳 · V265_VERSION 197/397 · ver 폴백 197 · 1.0.196 0회 · 크기 증가 0 (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
+      html.count('June bee Version 1.0.199') == 2 and "var V265_VERSION = '1.0.' + '199', V265_VERSION_CODE = 399;" in html
+      and "if(!ver) ver = '1.0.' + '199';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes and idx_bytes <= 4300000)
+check('⓪-3 v160 1.0.199 (7) · v349 1.0.199 (7) · v342 1.0.199/397',
+      v160.count('June bee Version 1.0.199') == 7 and v349.count('June bee Version 1.0.199') == 7
+      and "var VERSION = '1.0.199', VERSION_CODE = 399;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -92,8 +92,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v397-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v398 업데이트'), ('en', 'June bee v398 Update'), ('ja', 'June bee v398 アップデート'),
-        ('zh', 'June bee v398 更新'), ('th', 'June bee v398 อัปเดต'), ('vi', 'June bee v398 cập nhật'), ('es', 'June bee v398 actualización')]
+ttls = [('ko', 'June bee v399 업데이트'), ('en', 'June bee v399 Update'), ('ja', 'June bee v399 アップデート'),
+        ('zh', 'June bee v399 更新'), ('th', 'June bee v399 อัปเดต'), ('vi', 'June bee v399 cập nhật'), ('es', 'June bee v399 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -103,11 +103,11 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v397'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v398'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
-check('⓪-6 notices.js 최상단 v397 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v396 카드', ok_n, det_n[:5])
-check('⓪-7 공지 핵심 항목 (v398 키워드)',
-      all(x in nb_ko for x in ['글씨체', '고운돋움', '하루 종일', '섹션 사진', '10장', '독립', '정원', '50명', '가게 추가', '여행자 커뮤니티', '차임', '회원 탈퇴', '개인정보처리방침']))
+check('⓪-6 notices.js 최상단 v399 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v398 카드', ok_n, det_n[:5])
+check('⓪-7 공지 핵심 항목 (v399 키워드)',
+      all(x in nb_ko for x in ['승인 대기', '도움말', '1호점', '게재 중', '승인 요청 메일', '관리자', 'junbeesupport@gmail.com']))
 try:
     d_links = subprocess.run(['git', '-C', ROOT, 'diff', '--numstat', BASE_SHA, '--', 'links.html'], capture_output=True, text=True, timeout=20).stdout.strip()
 except Exception:
@@ -645,12 +645,12 @@ with sync_playwright() as p:
     pg1.evaluate("() => { window.__opened = []; document.getElementById('v397WithdrawBtn').click(); }"); pg1.wait_for_timeout(300)
     pg1.evaluate("() => { document.getElementById('v397WdNext').click(); }"); pg1.wait_for_timeout(300)
     w2 = json.loads(pg1.evaluate(r"""() => { const m = document.getElementById('v397WithdrawModal'); return JSON.stringify({ txt: m ? m.innerText : '', go: !!document.getElementById('v397WdGo'), no2: !!document.getElementById('v397WdNo2') }); }"""))
-    check('⑨-4 [계속] → 2단계 최종 확인 모달("정말 탈퇴하시겠어요?") · [탈퇴 요청 보내기]', '정말 탈퇴하시겠어요' in w2['txt'] and w2['go'] and w2['no2'] and 'junseongwon544@gmail.com' in w2['txt'], w2)
+    check('⑨-4 [계속] → 2단계 최종 확인 모달("정말 탈퇴하시겠어요?") · [탈퇴 요청 보내기]', '정말 탈퇴하시겠어요' in w2['txt'] and w2['go'] and w2['no2'] and 'junbeesupport@gmail.com' in w2['txt'], w2)
     shot(pg1, 'v397_withdraw_confirm_390.png')
     pg1.evaluate("() => { window.__opened = []; document.getElementById('v397WdGo').click(); }"); pg1.wait_for_timeout(600)
     w3 = json.loads(pg1.evaluate(r"""() => { const m = document.getElementById('v397WithdrawModal'); return JSON.stringify({ opened: window.__opened.slice(), txt: m ? m.innerText : '', toast: (document.getElementById('v397Toast')||{}).textContent||'' }); }"""))
-    check('⑨-5 [탈퇴 요청 보내기] → mailto: 폴백(받는 사람 junseongwon544@gmail.com · 제목 [June bee 회원 탈퇴 요청]) 열기 + 안내 창',
-          len(w3['opened']) >= 1 and w3['opened'][0].startswith('mailto:junseongwon544@gmail.com?subject=') and ('%ED%9A%8C%EC%9B%90' in w3['opened'][0] or 'subject=' in w3['opened'][0]) and '메일' in w3['txt'] and '탈퇴' in w3['toast'], {'opened': [x[:140] for x in w3['opened']], 'toast': w3['toast']})
+    check('⑨-5 [탈퇴 요청 보내기] → mailto: 폴백(받는 사람 junbeesupport@gmail.com · 제목 [June bee 회원 탈퇴 요청]) 열기 + 안내 창',
+          len(w3['opened']) >= 1 and w3['opened'][0].startswith('mailto:junbeesupport@gmail.com?subject=') and ('%ED%9A%8C%EC%9B%90' in w3['opened'][0] or 'subject=' in w3['opened'][0]) and '메일' in w3['txt'] and '탈퇴' in w3['toast'], {'opened': [x[:140] for x in w3['opened']], 'toast': w3['toast']})
     pg1.evaluate("() => { document.getElementById('v397WdClose').click(); const m = document.getElementById('setModal'); m.hidden = true; }"); pg1.wait_for_timeout(200)
     check('오너 페이지 pageerror 0 · console error 0', len(errs1) == 0 and len(cerrs1) == 0, (errs1[:3], cerrs1[:3]))
     c1.close()
