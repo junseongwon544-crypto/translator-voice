@@ -14,7 +14,7 @@
   if (typeof window !== 'undefined' && window.jb397Ux) return;
   var VERSION = 397;
   var LS_PIN = 'jb397_owner_pin_v1';
-  var OWNER_MAIL = 'junseongwon544@gmail.com';
+  var OWNER_MAIL = 'junbeesupport@gmail.com';
 
   function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function qs(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
@@ -591,7 +591,7 @@
     } catch (e) { return false; }
   }
   var WD = { step: 0 };
-  function appVersion() { try { if (window.V265_VERSION) return String(window.V265_VERSION); } catch (e0) { } try { var j = J381(); if (j && j.version) return '1.0.' + String(j.version); } catch (e1) { } return '1.0.198'; }
+  function appVersion() { try { if (window.V265_VERSION) return String(window.V265_VERSION); } catch (e0) { } try { var j = J381(); if (j && j.version) return '1.0.' + String(j.version); } catch (e1) { } return '1.0.199'; }
   function userIdentity() {
     try {
       var m = window.JB_CH3_MESSENGER; var st = (m && m.getState) ? m.getState() : null; var pr = st && st.profile;

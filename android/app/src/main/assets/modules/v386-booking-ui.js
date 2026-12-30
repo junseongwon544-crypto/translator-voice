@@ -255,9 +255,9 @@
     var ar = V388_ASPECTS[(Number(idx) || 0) % V388_ASPECTS.length];
     var h = '<div class="v386Card v388Card' + (favMode ? ' v392FavCard' : '') + '" data-v381-bk="pickShop" data-shop="' + esc(s.shopId) + '" data-v388-ar="' + ar + '" role="button" tabindex="0">';
     h += '<div class="v386CardImg" style="aspect-ratio:1/' + ar + '">' + (th ? '<img src="' + esc(rmu398(th)) + '" alt="" loading="lazy" onerror="try{window.v398ImgErr(this)}catch(e){}">' : '<span class="v386CardPh" aria-hidden="true">' + esc(String(s.name || '가').charAt(0)) + '</span>');
-    /* v393 74번-8: 가게 카드 상단 배지 — 오늘이 휴무일 때만 휴무(회색), 평소 영업 중(초록) */
+    /* v399 101번: 유저 모드의 초록 [영업 중] 배지 제거 — 오늘이 휴무일 때만 휴무(회색) 배지를 보여 준다 */
     var closedNow = shopClosedToday(s);
-    h += '<span class="v393CardBizBadge ' + (closedNow ? 'closed' : 'open') + '" data-biz="' + (closedNow ? 'closed' : 'open') + '">' + (closedNow ? '휴무' : '영업 중') + '</span>';
+    if (closedNow) h += '<span class="v393CardBizBadge closed" data-biz="closed">휴무</span>';
     if (city) h += '<span class="v386CityBadge">' + esc(city) + '</span>';
     /* v392: 관심(찜) 모아 보기 카드 — 하트를 누르면 바로 찜 해제 (카드 클릭은 상세 진입 유지) */
     if (favMode) h += '<button type="button" class="v392CardFav" data-v381-bk="favRemove" data-shop="' + esc(s.shopId) + '" aria-label="관심 해제" title="관심 해제">' + SVG.heartFill + '</button>';
@@ -580,8 +580,9 @@
     if (s.category || s.categoryLabel) h += '<span class="v386Tag v393CatTag" data-cat="' + esc(String(s.category || '')) + '">' + esc(shopCatLabelOf(s, C)) + '</span>';
     if (s.region || s.city) h += '<span class="v386Tag">' + esc(s.region || s.city) + '</span>';
     if (C.isOfficial && C.isOfficial(s)) h += '<span class="v386Tag gold">공식 제휴</span>';
+    /* v399 101번: 유저 상세 칩의 초록 [영업 중] 배지 제거 — 오늘 휴무일 때만 휴무 배지 */
     var closedDtl = shopClosedToday(s);
-    h += '<span class="v393BizBadge ' + (closedDtl ? 'closed' : 'open') + '" data-biz="' + (closedDtl ? 'closed' : 'open') + '">' + (closedDtl ? '휴무' : '영업 중') + '</span>';
+    if (closedDtl) h += '<span class="v393BizBadge closed" data-biz="closed">휴무</span>';
     if (s.hours) h += '<span class="v386Tag">' + esc(String(s.hours).slice(0, 26)) + '</span>';
     h += '</div>';
     var locLine = String(s.address || s.localAddress || s.landmark || s.region || s.city || '');

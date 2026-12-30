@@ -1122,6 +1122,10 @@
       heroSpeed: normHeroSpeed((s.heroSpeed != null && s.heroSpeed !== '') ? s.heroSpeed : lc.heroSpeed),
       /* v398 94번: 하루 종일 · 시간/인원 제한 없음 (가게 전체) */
       allDayUnlimited: (s.allDayUnlimited === true || s.allDayUnlimited === 'true'),
+      /* v399 103번-4: 반려 메타 — GET /owner/shops status === 'rejected' 배너·사유 표시 */
+      reviewReason: s.reviewReason || s.rejectReason || lc.reviewReason || '',
+      reviewedAt: s.reviewedAt || lc.reviewedAt || 0,
+      reviewedBy: s.reviewedBy || lc.reviewedBy || '',
       _draftId: s._draftId || '',
       sections: JSON.parse(JSON.stringify(Array.isArray(s.sections) ? s.sections : []))
     };
@@ -1142,7 +1146,7 @@
     if (String(obj.bizStatus || '') === 'closed') return true;
     return closedDatesOf(obj).indexOf(todayStr()) >= 0;
   }
-  function bizBadgeLabel(obj) { return isClosedToday(obj) ? '휴무' : '영업 중'; }
+  function bizBadgeLabel(obj) { return isClosedToday(obj) ? '휴무' : '게재 중'; }
   function bizBadgeHtml(obj, id, extraCls) {
     var cl = isClosedToday(obj) ? 'closed' : 'open';
     return '<span class="v393BizBadge ' + cl + (extraCls ? ' ' + extraCls : '') + '"' + (id ? ' id="' + id + '"' : '') + ' data-biz="' + cl + '">' + bizBadgeLabel(obj) + '</span>';
@@ -1159,7 +1163,7 @@
       if (r && r.ok) {
         for (var i = 0; i < (O.shops || []).length; i++) if (String(O.shops[i].shopId) === String(O.form.shopId)) O.shops[i].bizStatus = v;
         if (R && Array.isArray(R.shops)) for (var j = 0; j < R.shops.length; j++) if (String(R.shops[j].shopId) === String(O.form.shopId)) R.shops[j].bizStatus = v;
-        toast(v === 'closed' ? '오늘 휴무로 바꿨어요' : '영업 중으로 바꿨어요');
+        toast(v === 'closed' ? '오늘 휴무로 바꿨어요' : '게재 중으로 바꿨어요');
         b385Haptic(20);
         if (O.step === 'home') renderOwner();
         try { if (R.shops !== null) uLoadShops(R); } catch (eL) { }
@@ -1178,7 +1182,7 @@
        · 일반 유저(PIN 인증 전): "말로 해보세요..." 바 그대로, 오너 모드 섹터 미노출
        · PIN 인증된 사장님: "말로 해보세요..." 바 숨김 → 그 자리에 2섹터 탭 + 터치/좌우 스와이프
      ===================================================================== */
-  var OWNER_SECTOR = { authed: false, checkedAt: 0, checking: false, cbs: [], shopIds: [] };
+  var OWNER_SECTOR = { authed: false, checkedAt: 0, checking: false, cbs: [], shopIds: [], syncing: false };
   function ownerAuthed() { return !!OWNER_SECTOR.authed; }
   function setMyShopIds(shops) {
     var a = [];
@@ -1224,9 +1228,10 @@
       '</div>';
   }
   function closeOwnerToUser() {
+    /* v399 102번: 아래 일반 모드 화면은 그대로 두고 모달만 닫는다 — 전체 재렌더·네트워크 대기 없음 */
     closeOverlay('v381OwnerModal');
     if (O.step === 'preview') O.step = 'home';
-    try { if (ch3M() && typeof ch3M().render === 'function') ch3M().render(); } catch (e0) { }
+    try { setTimeout(function () { try { if (window.jb395Chrome && typeof window.jb395Chrome.sync === 'function') window.jb395Chrome.sync(); } catch (eSC) { } }, 0); } catch (eSC0) { }
     try { b385Haptic(15); } catch (e1) { }
     return true;
   }
@@ -1307,29 +1312,53 @@
     for (var i = 0; i < arr.length; i++) if (arr[i] && (String(arr[i].shopId) === shopId || String(arr[i]._draftId || '') === shopId)) return arr[i];
     return null;
   }
-  /* v396 P0: 오너 진입 시 GET /owner/shops 로 동기화(active·paused·pending 포함) */
+  /* v396 P0: 오너 진입 시 GET /owner/shops 로 동기화(active·paused·pending 포함)
+     v399 102번: 화면을 먼저 그리고 동기화는 백그라운드에서 — 달라진 공개 상태만 조용히 반영한다 */
   function syncOwnerShopsNow(cb) {
     if (!isLive()) { if (typeof cb === 'function') cb(false); return; }
     ownerShopsList().then(function (r) {
       if (r && r.ok && Array.isArray(r.shops) && r.shops.length) {
         O.shops = r.shops; setMyShopIds(r.shops);
+        var changed = false;
         if (O.form && O.form.shopId) {
-          for (var i = 0; i < r.shops.length; i++) if (String(r.shops[i].shopId) === String(O.form.shopId)) { O.shop = r.shops[i]; if (String(O.form.status || '') !== String(r.shops[i].status || '')) { O.form.status = r.shops[i].status || ''; } break; }
+          for (var i = 0; i < r.shops.length; i++) if (String(r.shops[i].shopId) === String(O.form.shopId)) {
+            var freshS = r.shops[i];
+            var oldS = O.shop || {};
+            var dataDiff = false;
+            try { dataDiff = JSON.stringify(freshS) !== JSON.stringify(oldS); } catch (eDD) { dataDiff = false; }
+            O.shop = freshS;
+            if (String(O.form.status || '') !== String(freshS.status || '')) { O.form.status = freshS.status || ''; changed = true; }
+            if (freshS.reviewReason !== undefined) O.form.reviewReason = freshS.reviewReason || '';
+            if (freshS.rejectReason !== undefined) O.form.reviewReason = freshS.rejectReason || '';
+            if (freshS.reviewedAt !== undefined) O.form.reviewedAt = freshS.reviewedAt || 0;
+            if (freshS.reviewedBy !== undefined) O.form.reviewedBy = freshS.reviewedBy || '';
+            /* v399 102번: 캐시로 먼저 그린 뒤 서버 데이터가 실제로 달라졌을 때만 폼을 새 값으로 교체 */
+            if (dataDiff && O.step === 'home') { O.form = freshForm(freshS); changed = true; }
+            break;
+          }
         }
-        if (typeof cb === 'function') cb(true);
-      } else if (typeof cb === 'function') cb(false);
-    }, function () { if (typeof cb === 'function') cb(false); });
+        if (typeof cb === 'function') cb(true, changed);
+      } else if (typeof cb === 'function') cb(false, false);
+    }, function () { if (typeof cb === 'function') cb(false, false); });
   }
   function openOwner(shopId) {
     O.err = ''; O.note = ''; O.noteKind = 'ok'; O.counterId = ''; O.rejectId = ''; O.busy = false;
     if (!isLive()) { O.step = 'pin'; renderOwnerPin(); return; }
+    /* v399 102번: 이미 인증된 사장님이면 네트워크를 기다리지 않고 캐시된 가게로 즉시 화면 전환 */
+    if (OWNER_SECTOR.authed && O.shops && O.shops.length) {
+      O.shop = findOwnerShop(shopId) || O.shop || O.shops[0];
+      if (!O.shop) { O.step = 'pin'; renderOwnerPin(); return; }
+      startOwnerHome();
+      try { setTimeout(function () { try { syncOwnerShopsNow(function (okS, chg) { if (chg && O.step === 'home') renderOwner(); }); } catch (eBG) { } }, 80); } catch (eBG0) { }
+      return;
+    }
     O.step = 'pin';
     overlay('v381OwnerModal', headHtml('오너 모드', 'closeOwner') + '<div class="v381Empty">불러오는 중…</div>');
     ownerMe().then(function (r) {
       if (r && r.ok && r.owner && r.shops && r.shops.length) {
         O.shops = r.shops; O.shop = findOwnerShop(shopId) || r.shops[0];
         OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); setMyShopIds(r.shops); startOwnerHome();
-        syncOwnerShopsNow(function (okS) { if (okS) { try { if (O.step === 'home') renderOwner(); } catch (eSR) { } } });
+        try { setTimeout(function () { try { syncOwnerShopsNow(function (okS, chg) { if (chg && O.step === 'home') renderOwner(); }); } catch (eBG2) { } }, 120); } catch (eBG3) { }
       }
       else { OWNER_SECTOR.authed = false; OWNER_SECTOR.shopIds = []; renderOwnerPin(); }
     }, function () { renderOwnerPin(); });
@@ -1385,7 +1414,8 @@
     O.schedSectionId = (O.form.sections[0] && O.form.sections[0].id) || '';
     O.calMonth = todayStr().slice(0, 7) + '-01'; O.calDays = null; O.date = ''; O.slots = []; O.bookings = []; O.inboxFilter = 'all';
     renderOwner();
-    loadOwnerBookings();
+    /* v399 102번: 첫 화면을 먼저 그린 뒤 예약 목록은 다음 틱에 비동기로 불러온다 */
+    try { setTimeout(function () { try { if (O.step === 'home') loadOwnerBookings(); } catch (eLB) { } }, 0); } catch (eLB0) { }
     try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin.setShop === 'function' && O.shop) window.jb389OwnerWin.setShop(O.shop); } catch (eV) { }
   }
   /* v393 74번-4: 오너 모드 상단 지점 탭 전환 — 오너 폼과 예약 현황 창 데이터를 동시에 그 가게(shopId)로 바꿔요 */
@@ -1474,22 +1504,29 @@
   function countNewBookings() { var n = 0; for (var i = 0; i < O.bookings.length; i++) if (O.bookings[i].status === 'requested' || O.bookings[i].status === 'counter_proposed') n++; return n; }
   function loadOwnerBookings() {
     if (!O.shop) return;
-    ownerBookings(O.shop.shopId, { status: 'all', limit: 100 }).then(function (r) {
-      O.bookings = (r && r.ok && r.items) ? r.items : [];
-      if (O.step === 'home') renderOwner();
-    }, function () { O.bookings = []; });
+    var sidLb = String(O.shop.shopId || '');
+    var seqLb = (O._bkSeq = (Number(O._bkSeq) || 0) + 1);
+    ownerBookings(sidLb, { status: 'all', limit: 100 }).then(function (r) {
+      if (seqLb !== O._bkSeq) return;
+      var items = (r && r.ok && r.items) ? r.items : [];
+      var sig = items.length + '|' + ((items[0] && (items[0].bookingId + ':' + items[0].status + ':' + (items[0].updatedAt || 0))) || '');
+      var changed = sig !== O._bkSig;
+      O.bookings = items; O._bkSig = sig;
+      /* v399 102번: 예약 탭(수신함)을 보고 있을 때만 다시 그린다 — 홈 전환 렉 방지 */
+      if (changed && O.step === 'home' && O.tab === 'inbox') renderOwner();
+    }, function () { if (seqLb === O._bkSeq) O.bookings = []; });
   }
   function tabBtn(tab, label) {
     return '<button type="button" class="v381Tab' + (O.tab === tab ? ' on' : '') + '" data-v381-act="ownerTab" data-tab="' + tab + '">' + label + '</button>';
   }
   /* v392 71번: 공식 제휴사(오너 모드) 가게 공개 상태 · 내려두기/다시 공개 · 삭제(2단계 확인) */
-  function ownerStatusLabel(st) { return String(st) === 'paused' ? '내려둠 · 비공개' : '영업 중'; }
+  function ownerStatusLabel(st) { var x = String(st); return x === 'paused' ? '비공개' : (x === 'pending' ? '승인 대기' : (x === 'rejected' ? '반려됨' : '게재 중')); }
   function ownerPublishBoxHtml() {
     var f = O.form || {};
     var paused = String(f.status) === 'paused';
     var h = '<div class="v392PublishBox" id="v392PublishBox">';
     h += '<div class="v392PublishRow"><b>가게 공개 상태</b><span class="v392PubBadge ' + (paused ? 'paused' : 'active') + '" id="v392OwnerStatusBadge">' + esc(ownerStatusLabel(f.status)) + '</span></div>';
-    h += '<p class="v392PublishNote">' + (paused ? '내려둔 동안 유저 HoneyWay 목록 · 검색 · 상세에서 보이지 않아요. 다시 공개하면 바로 보여요.' : '지금 유저 HoneyWay 목록과 상세에 공개되고 있어요. 내려두면 목록과 상세에서 잠시 숨겨요.') + '</p>';
+    h += '<p class="v392PublishNote">' + (paused ? '비공개 상태예요 · 유저 HoneyWay 목록 · 검색 · 상세에서 보이지 않아요. 다시 게재하면 바로 보여요.' : '지금 유저 HoneyWay 목록과 상세에 게재 중이에요. 내려두면 목록과 상세에서 잠시 숨겨요.') + '</p>';
     h += '<div class="v392PublishBtns">';
     h += paused ? '<button type="button" class="v381BtnSm v392PubOnBtn" id="v392OwnerResumeBtn" data-v381-act="ownerResume">다시 공개</button>'
                  : '<button type="button" class="v381BtnSm v392PubOffBtn" id="v392OwnerPauseBtn" data-v381-act="ownerPause">내려두기(비공개)</button>';
@@ -1551,13 +1588,39 @@
       }
     }, function () { O.busy = false; closeOverlay('v392OwnerDelModal'); ownerSetNote('가게를 삭제하지 못했어요', 'err'); });
   }
-  function ownerPendingBoxHtml() {
+  /* v399 103번-4: 반려 상태 — 사유·검토 시각·검토자 표시 + [재신청](pending) 버튼 */
+  function ownerRejectedBoxHtml() {
     var f = O.form || {};
-    var h = '<div class="v392PublishBox v396PendingBox" id="v396PendingBox">';
-    h += '<div class="v392PublishRow"><b>가게 공개 상태</b><span class="v392PubBadge pending" id="v396OwnerPendingBadge">승인 대기</span></div>';
-    h += '<p class="v392PublishNote">운영팀 확인 후 공개됩니다 · 승인되면 유저 HoneyWay 목록과 상세에 보여요. 지금은 가게 정보를 미리 저장해 둘 수 있어요.</p>';
+    var reason = String(f.reviewReason || '').trim();
+    var when = '';
+    try { if (f.reviewedAt) { var d = new Date(Number(f.reviewedAt)); if (!isNaN(d.getTime())) when = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); } } catch (e0) { }
+    var h = '<div class="v392PublishBox v396PendingBox v399RejectedBox" id="v399RejectedBox">';
+    h += '<div class="v392PublishRow v399PendRow"><b>가게 공개 상태</b><span class="v392PubBadge rejected" id="v399OwnerRejectedBadge">반려됨</span>'
+      + '<button type="button" class="v399HelpQ" id="v399PendingHelpBtn" data-v399-act="pendingHelp" aria-label="승인 대기 도움말" aria-haspopup="dialog">?</button></div>';
+    h += '<div class="v399RejectReason" id="v399RejectReason">반려 사유 · ' + esc(reason || '사유가 적혀 있지 않아요') + '</div>';
+    if (when || f.reviewedBy) h += '<div class="v399RejectMeta">' + (when ? '검토 ' + esc(when) : '') + (f.reviewedBy ? (when ? ' · ' : '') + '검토자 ' + esc(String(f.reviewedBy)) : '') + '</div>';
+    h += '<p class="v392PublishNote">사유를 확인하고 내용을 고친 뒤 [재신청]을 누르면 다시 승인을 요청할 수 있어요. 승인 전에도 저장해 둔 내용은 그대로 남아 있어요.</p>';
+    h += '<div class="v399PendBtns"><button type="button" class="v399ReapplyBtn" id="v399ReapplyBtn" data-v399-act="reapply">재신청</button></div>';
     h += '</div>';
     return h;
+  }
+  function ownerPendingBoxHtml() {
+    var f = O.form || {};
+    var h = '<div class="v392PublishBox v396PendingBox v399PendingBox" id="v396PendingBox">';
+    h += '<div class="v392PublishRow v399PendRow"><b>가게 공개 상태</b><span class="v392PubBadge pending" id="v396OwnerPendingBadge">승인 대기</span>'
+      + '<button type="button" class="v399HelpQ" id="v399PendingHelpBtn" data-v399-act="pendingHelp" aria-label="승인 대기 도움말" aria-haspopup="dialog">?</button></div>';
+    h += '<p class="v392PublishNote">운영팀 확인 후 게재됩니다 · 승인되면 유저 HoneyWay 목록과 상세에 보여요. 지금도 가게 정보 · 사진 · 메뉴 · 시간표를 미리 저장해 둘 수 있어요.</p>';
+    h += '<div class="v399PendBtns"><button type="button" class="v381BtnSm v399ApproveMailBtn" id="v399PendingMailBtn" data-v399-act="pendingMail">승인 요청 메일 보내기</button></div>';
+    h += '</div>';
+    return h;
+  }
+  /* v399 100번: 상단 요약 카드 오른쪽 배지 — pending 이면 승인 대기, paused 면 비공개, 그 밖에는 게재 중/휴무 */
+  function ownerSummaryBadgeHtml(f) {
+    var st = String((f && f.status) || '');
+    if (st === 'pending') return '<span class="v392PubBadge pending v399SumPending" id="v392OwnerCardStatus" data-biz="pending">승인 대기</span>';
+    if (st === 'rejected') return '<span class="v392PubBadge rejected v399SumRejected" id="v392OwnerCardStatus" data-biz="rejected">반려됨</span>';
+    if (st === 'paused') return '<span class="v393BizBadge closed v381Tier v399SumPaused" id="v392OwnerCardStatus" data-biz="closed">비공개</span>';
+    return bizBadgeHtml(f, 'v392OwnerCardStatus', 'v381Tier');
   }
   function renderOwner() {
     if (O.step === 'pin') return renderOwnerPin();
@@ -1567,10 +1630,12 @@
     h += '<div class="v381OwnerBar"><button type="button" class="v381BtnSm" id="v381OwnerPreviewBtn" data-v381-act="ownerPreview">유저 화면으로 미리 보기</button>'
       + '<button type="button" class="v381BtnSm" id="v389OpenWinBtn" data-v389="openwin">예약 현황 창 열기<span class="v389OwnerTabBadge v393Dual" id="v389OpenWinBadge"></span></button></div>';
     /* v393 74번-8: 상단 상태 배지 = 오늘 영업 중(초록)/휴무(회색) — 내려두기(비공개)는 아래 공개 상태 박스에서 따로 관리 */
-    h += '<div class="v381OwnerCard"><div class="v381ShopTop"><b>' + esc(f.name || '내 가게') + '</b>' + bizBadgeHtml(f, 'v392OwnerCardStatus', 'v381Tier') + '</div>'
+    h += '<div class="v381OwnerCard"><div class="v381ShopTop"><b>' + esc(f.name || '내 가게') + '</b>' + ownerSummaryBadgeHtml(f) + '</div>'
       + '<small>' + esc(catLabelOf(f) || '마사지 · 스파 · 네일') + (f.region ? ' · ' + esc(f.region) : '') + ' · 섹션 ' + (f.sections ? f.sections.length : 0) + '개 · 사진 ' + (f.photos ? f.photos.length : 0) + '장</small></div>';
-    /* v396 P0: status === 'pending' 지점은 [승인 대기] 배지 + "운영팀 확인 후 공개됩니다" 안내(내려두기/열기 버튼 대신) */
+    /* v396 P0: status === 'pending' 지점은 [승인 대기] 배지 + "운영팀 확인 후 공개됩니다" 안내(내려두기/열기 버튼 대신)
+       v399 103번-4: rejected 는 사유·검토 정보 + [재신청] 버튼 */
     if (String(f.status || '') === 'pending') h += ownerPendingBoxHtml();
+    else if (String(f.status || '') === 'rejected') h += ownerRejectedBoxHtml();
     else h += ownerPublishBoxHtml();
     /* v396 ⑦: 오너 3탭 번호·순서 [1. 기본 정보] · [2. 섹션·품목] · [3. 시간표] */
     h += '<div class="v381Tabs v393OwnerTabs" id="v393OwnerTabs">' + tabBtn('basic', '1. 기본 정보') + tabBtn('sections', '2. 섹션·품목') + tabBtn('schedule', '3. 시간표') + '</div>';
@@ -1714,11 +1779,11 @@
     h += '<label class="v381Fld"><span>영업시간</span><input id="v381OBHours" maxlength="120" value="' + esc(f.hours || '') + '" placeholder="예: 매일 10:00–22:00 (라스트 오더 21:30)"></label>';
     /* v393 74번-8: 영업 상태 2종(영업 중=초록 / 휴무=회색) — 날짜별 휴무는 [시간표] 탭의 [이날 휴무] */
     var bz = (String(f.bizStatus || '') === 'closed') ? 'closed' : 'open';
-    h += '<div class="v381SecTtl"><b>영업 상태</b><span>오늘 가게 카드 상단 배지 · 2종</span></div>';
+    h += '<div class="v381SecTtl"><b>가게 상태</b><span>오늘 가게 카드 상단 배지 · 2종</span></div>';
     h += '<div class="v393BizSeg" id="v393BizSeg" role="group" aria-label="영업 상태">' +
-      '<button type="button" class="v393BizBtn open' + (bz === 'open' ? ' on' : '') + '" data-v381-act="ownerBizStatus" data-v="open" aria-pressed="' + (bz === 'open' ? 'true' : 'false') + '">영업 중</button>' +
+      '<button type="button" class="v393BizBtn open' + (bz === 'open' ? ' on' : '') + '" data-v381-act="ownerBizStatus" data-v="open" aria-pressed="' + (bz === 'open' ? 'true' : 'false') + '">게재 중</button>' +
       '<button type="button" class="v393BizBtn closed' + (bz === 'closed' ? ' on' : '') + '" data-v381-act="ownerBizStatus" data-v="closed" aria-pressed="' + (bz === 'closed' ? 'true' : 'false') + '">휴무</button></div>';
-    h += '<div class="v381BkNote" id="v393BizNote">' + (isClosedToday(f) ? '오늘은 휴무로 표시돼요.' : '오늘은 영업 중으로 표시돼요.') + '</div>';
+    h += '<div class="v381BkNote" id="v393BizNote">' + (isClosedToday(f) ? '오늘은 휴무로 표시돼요.' : '오늘은 게재 중으로 표시돼요.') + '</div>';
     h += '<div class="v381SecTtl"><b>위치</b><span>구글 지도 링크 · 주소에서 좌표를 자동으로 찾아요</span></div>';
     h += '<div class="v381Row2"><label class="v381Fld"><span>지역 (도시)</span><input id="v381OBRegion" maxlength="60" value="' + esc(f.region || '') + '" placeholder="예: Bangkok"></label><label class="v381Fld"><span>랜드마크 한 줄</span><input id="v381OBLandmark" maxlength="120" value="' + esc(f.landmark || '') + '" placeholder="예: 아속역 3번 출구 도보 5분"></label></div>';
     /* v397 89번: 주소 입력칸 오른쪽 [지도 검색] — 0원 무료(구글 지도 열기 + OSM Nominatim 자동 채우기) */
@@ -3482,13 +3547,13 @@
     }
     return h + '</div>';
   }
-  /* v396 ⑦: 오너 모드 맨 아래 '운영팀 문의 · 불편 접수' — 1순위 BeeChat 운영자 1:1, 2순위 mailto:junseongwon544@gmail.com */
+  /* v396 ⑦: 오너 모드 맨 아래 '운영팀 문의 · 불편 접수' — 1순위 BeeChat 운영자 1:1, 2순위 mailto:junbeesupport@gmail.com */
   function openOperatorContactSheet() {
     var h = headHtml('운영팀 문의 · 불편 접수', 'closeOpContact');
     h += '<p class="v381Sub">불편한 점이나 궁금한 점을 편한 방법으로 보내 주세요 · 영업일 기준 순서대로 답변드려요.</p>';
     h += '<div class="v396ContactList">';
     h += '<button type="button" class="v381BtnPri" id="v396ContactChat" data-v381-act="ownerContactChat">BeeChat 운영자 1:1 문의</button>';
-    h += '<button type="button" class="v381BtnSm" id="v396ContactMail" data-v381-act="ownerContactMail">이메일로 문의 · junseongwon544@gmail.com</button>';
+    h += '<button type="button" class="v381BtnSm" id="v396ContactMail" data-v381-act="ownerContactMail">이메일로 문의 · junbeesupport@gmail.com</button>';
     h += '</div>';
     h += '<button type="button" class="v381BtnSm" style="width:100%;margin-top:8px" data-v381-act="closeOpContact">닫기</button>';
     overlay('v396ContactSheet', h);
@@ -3513,7 +3578,7 @@
     return true;
   }
   function operatorContactMail(quiet) {
-    var url = 'mailto:junseongwon544@gmail.com?subject=' + enc('June bee 오너 모드 불편 접수') + '&body=' + enc('가게 이름: ' + ((O.form && O.form.name) || '') + '\n문의 내용: ');
+    var url = 'mailto:junbeesupport@gmail.com?subject=' + enc('June bee 오너 모드 불편 접수') + '&body=' + enc('가게 이름: ' + ((O.form && O.form.name) || '') + '\n문의 내용: ');
     try { openExt(url); } catch (e0) { try { location.href = url; } catch (e1) { } }
     closeOverlay('v396ContactSheet');
     if (!quiet) toast('메일 앱으로 문의를 보내면 돼요');

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v398 (1.0.198 / 397) QA — 할인가·89~92번·82번 마감·Play 회원 탈퇴 + 워커 v82 정확 키 대조
-  ⓪ 정적 — 버전 1.0.198/397 · 미러 SHA-256 · esprima ES5 · v397 공지 7개 국어 · links.html diff 0 · v397-loader
+June bee v398 (1.0.199 / 397) QA — 할인가·89~92번·82번 마감·Play 회원 탈퇴 + 워커 v82 정확 키 대조
+  ⓪ 정적 — 버전 1.0.199/397 · 미러 SHA-256 · esprima ES5 · v397 공지 7개 국어 · links.html diff 0 · v397-loader
   ① 85번 오너 섹션·품목 할인 스위치 + 할인가↔할인율 양방향 자동 계산 + 저장 payload(discountEnabled·discountPct·salePrice)
   ② 85번 예약 카드 스냅샷 5필드(originalPrice·salePrice·discountPct·discountEnabled·discountApplied) —
      discountApplied === true 일 때만 취소선 · discountPct 재계산 금지 · 레거시 폴백(originalPrice=unitPrice)
@@ -45,7 +45,7 @@ def rd(p): return open(p, encoding='utf-8').read()
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.198/397 · 미러 SHA-256 · esprima ES5 · v397 공지 · links diff 0 · v397-loader]')
+print('\n[⓪ 정적 — 버전 1.0.199/397 · 미러 SHA-256 · esprima ES5 · v397 공지 · links diff 0 · v397-loader]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -61,18 +61,18 @@ V394 = rd(os.path.join(ROOT, 'modules/v394-booking.js'))
 V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V397 = rd(os.path.join(ROOT, 'modules/v397-ux.js'))
 
-check('⓪-1 build.gradle.kts versionCode 397 · versionName "1.0.198"',
-      re.search(r'versionCode\s*=\s*398\b', gradle) is not None and 'versionName = "1.0.198"' in gradle)
+check('⓪-1 build.gradle.kts versionCode 397 · versionName "1.0.199"',
+      re.search(r'versionCode\s*=\s*399\b', gradle) is not None and 'versionName = "1.0.199"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-2 index.html 1.0.198 — 푸터 2곳 · V265_VERSION 197/397 · ver 폴백 197 · 1.0.196 0회 · 크기 증가 0 (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.198') == 2 and "var V265_VERSION = '1.0.' + '198', V265_VERSION_CODE = 398;" in html
-      and "if(!ver) ver = '1.0.' + '198';" in html and '1.0.196' not in html and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
-check('⓪-3 v160 1.0.198 (7) · v349 1.0.198 (7) · v342 1.0.198/397',
-      v160.count('June bee Version 1.0.198') == 7 and v349.count('June bee Version 1.0.198') == 7
-      and "var VERSION = '1.0.198', VERSION_CODE = 398;" in v342)
+check('⓪-2 index.html 1.0.199 — 푸터 2곳 · V265_VERSION 197/397 · ver 폴백 197 · 1.0.196 0회 · 크기 증가 0 (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
+      html.count('June bee Version 1.0.199') == 2 and "var V265_VERSION = '1.0.' + '199', V265_VERSION_CODE = 399;" in html
+      and "if(!ver) ver = '1.0.' + '199';" in html and '1.0.196' not in html and idx_bytes <= prev_idx_bytes and idx_bytes <= 4300000)
+check('⓪-3 v160 1.0.199 (7) · v349 1.0.199 (7) · v342 1.0.199/397',
+      v160.count('June bee Version 1.0.199') == 7 and v349.count('June bee Version 1.0.199') == 7
+      and "var VERSION = '1.0.199', VERSION_CODE = 399;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -92,8 +92,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v397-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v398 업데이트'), ('en', 'June bee v398 Update'), ('ja', 'June bee v398 アップデート'),
-        ('zh', 'June bee v398 更新'), ('th', 'June bee v398 อัปเดต'), ('vi', 'June bee v398 cập nhật'), ('es', 'June bee v398 actualización')]
+ttls = [('ko', 'June bee v399 업데이트'), ('en', 'June bee v399 Update'), ('ja', 'June bee v399 アップデート'),
+        ('zh', 'June bee v399 更新'), ('th', 'June bee v399 อัปเดต'), ('vi', 'June bee v399 cập nhật'), ('es', 'June bee v399 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -103,11 +103,11 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v397'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v398'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
-check('⓪-6 notices.js 최상단 v397 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v396 카드', ok_n, det_n[:5])
-check('⓪-7 공지 핵심 항목 (v398 키워드)',
-      all(x in nb_ko for x in ['글씨체', '고운돋움', '하루 종일', '섹션 사진', '10장', '독립', '정원', '50명', '가게 추가', '여행자 커뮤니티', '차임', '회원 탈퇴', '개인정보처리방침']))
+check('⓪-6 notices.js 최상단 v399 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v398 카드', ok_n, det_n[:5])
+check('⓪-7 공지 핵심 항목 (v399 키워드)',
+      all(x in nb_ko for x in ['승인 대기', '도움말', '1호점', '게재 중', '승인 요청 메일', '관리자', 'junbeesupport@gmail.com']))
 try:
     d_links = subprocess.run(['git', '-C', ROOT, 'diff', '--numstat', BASE_SHA, '--', 'links.html'], capture_output=True, text=True, timeout=20).stdout.strip()
 except Exception:
@@ -167,8 +167,8 @@ check('⓪-16 99 resolveMediaUrl 전수 — 에디터 figNode · v385 소개글 
 check('⓪-17 97/98 정적 — v371 honeywayHome398(#v366CommBtn 숨김) · v395 v395BookHome · v381 + 가게 추가 · 섹터바 static 분리',
       'honeywayHome398' in V371S and 'if (honeywayHome398()) return false;' in V371S and 'v395BookHome' in V395S and '#ch3App.v395BookHome #v366CommBtn{display:none!important}' in V395S
       and '>+ 가게 추가</button>' in V381 and 'position:relative;top:auto;z-index:6' in V381)
-check('⓪-18 privacy.html — 회원 탈퇴 · 계정 삭제 · 설정 → 회원 탈퇴 · junseongwon544@gmail.com · 1~8항 · 출시 전 placeholder 솔직 표기 · 루트=미러',
-      all(x in PRIV for x in ['회원 탈퇴', '계정 삭제', '설정 → 회원 탈퇴', 'junseongwon544@gmail.com', '6-1. 예약 시 국외 제휴 매장에 제공', '제28조의8',
+check('⓪-18 privacy.html — 회원 탈퇴 · 계정 삭제 · 설정 → 회원 탈퇴 · junbeesupport@gmail.com · 1~8항 · 출시 전 placeholder 솔직 표기 · 루트=미러',
+      all(x in PRIV for x in ['회원 탈퇴', '계정 삭제', '설정 → 회원 탈퇴', 'junbeesupport@gmail.com', '6-1. 예약 시 국외 제휴 매장에 제공', '제28조의8',
                                '[정식 출시 전 기입 예정]', '예약 요청 전송 직전 고지·동의 화면은 출시 전 반영 예정', '7. 이용자의 권리와 회원 탈퇴', '8. 개인정보 보호책임자 및 문의처'])
       and ('회원 탈퇴</b>: 앱 내 <code>설정 → 회원 탈퇴</code> 기능(출시 전 반영 예정)' not in PRIV) and PRIV == PRIV_A)
 
@@ -892,9 +892,9 @@ with sync_playwright() as p:
     pg5.on('pageerror', lambda e: errs5.append(str(e)[:300]))
     resp = pg5.goto('http://127.0.0.1:%d/privacy.html' % port, wait_until='load'); pg5.wait_for_timeout(500)
     pv = json.loads(pg5.evaluate(r"""() => { const h2 = Array.from(document.querySelectorAll('section h2')).map(x => x.textContent.trim()); const txt = document.body.innerText; const a = document.querySelector('a[href^="mailto:"]'); const sw = document.documentElement.scrollWidth; return JSON.stringify({ h2: h2, txt: txt, mail: a ? a.getAttribute('href') : '', sw: sw, innerW: window.innerWidth, title: document.title }); }"""))
-    check('⑩①-1 privacy.html HTTP 200 · 제목 · 회원 탈퇴 · 계정 삭제 · 설정 → 회원 탈퇴 · junseongwon544@gmail.com · 1~8항 모두 렌더링',
-          resp is not None and resp.status == 200 and '개인정보처리방침' in pv['title'] and all(x in pv['txt'] for x in ['회원 탈퇴', '계정 삭제', '설정 → 회원 탈퇴', 'junseongwon544@gmail.com', '1. 수집하는 개인정보 항목과 수집 방법', '6-1. 예약 시 국외 제휴 매장에 제공', '7. 이용자의 권리와 회원 탈퇴', '8. 개인정보 보호책임자 및 문의처'])
-          and pv['mail'] == 'mailto:junseongwon544@gmail.com', {'status': resp.status if resp else None, 'mail': pv['mail']})
+    check('⑩①-1 privacy.html HTTP 200 · 제목 · 회원 탈퇴 · 계정 삭제 · 설정 → 회원 탈퇴 · junbeesupport@gmail.com · 1~8항 모두 렌더링',
+          resp is not None and resp.status == 200 and '개인정보처리방침' in pv['title'] and all(x in pv['txt'] for x in ['회원 탈퇴', '계정 삭제', '설정 → 회원 탈퇴', 'junbeesupport@gmail.com', '1. 수집하는 개인정보 항목과 수집 방법', '6-1. 예약 시 국외 제휴 매장에 제공', '7. 이용자의 권리와 회원 탈퇴', '8. 개인정보 보호책임자 및 문의처'])
+          and pv['mail'] == 'mailto:junbeesupport@gmail.com', {'status': resp.status if resp else None, 'mail': pv['mail']})
     check('⑩①-2 출시 전 항목은 솔직하게 placeholder로 표기 — 시행일·사업자 정보 [정식 출시 전 기입 예정] · 6-1 동의 화면 "출시 전 반영 예정" · 회원 탈퇴는 현행 기능으로 안내(출시 전 반영 예정 문구 없음)',
           '[정식 출시 전 기입 예정]' in pv['txt'] and '예약 요청 전송 직전 고지·동의 화면은 출시 전 반영 예정' in pv['txt'] and '회원 탈퇴</b>: 앱 내 <code>설정 → 회원 탈퇴</code> 기능(출시 전 반영 예정)' not in open(os.path.join(ROOT, 'privacy.html'), encoding='utf-8').read(), pv['txt'][:120])
     check('⑩①-3 390px 모바일 반응형 — 가로 넘침 0 · 루트/미러 SHA-256 일치',

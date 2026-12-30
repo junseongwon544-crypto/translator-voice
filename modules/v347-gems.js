@@ -895,3 +895,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v399-loader — index.html 스크립트 줄을 늘리지 않고 v399 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v399-ux.js : 100번 승인 대기 ? 도움말·승인 요청 메일 · 101번 게재 중 배지 보조 · 102번 모드 전환 보조
+                  · 103번 관리자 전용 승인 대기 가게 관리(ADMIN_API 격리 · GET /admin/me 인증 게이트)
+                  · 104번 공개 지원 이메일 junbeesupport@gmail.com */
+(function v399Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v399-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v399-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

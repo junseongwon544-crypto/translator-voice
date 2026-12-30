@@ -67,17 +67,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V396 = rd(os.path.join(ROOT, 'modules/v396-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 396 · versionName "1.0.196"',
-      re.search(r'versionCode\s*=\s*398\b', gradle) is not None and 'versionName = "1.0.198"' in gradle)
+      re.search(r'versionCode\s*=\s*399\b', gradle) is not None and 'versionName = "1.0.199"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.196 — 푸터 2곳 · V265_VERSION 196/396 · ver 폴백 196 · 1.0.195 0회 · 크기 증가 0 (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.198') == 2 and "var V265_VERSION = '1.0.' + '198', V265_VERSION_CODE = 398;" in html
-      and "if(!ver) ver = '1.0.' + '198';" in html and '1.0.195' not in html and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.199') == 2 and "var V265_VERSION = '1.0.' + '199', V265_VERSION_CODE = 399;" in html
+      and "if(!ver) ver = '1.0.' + '199';" in html and '1.0.195' not in html and idx_bytes <= prev_idx_bytes and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.196 (7) · v349 1.0.196 (7) · v342 1.0.196/396',
-      v160.count('June bee Version 1.0.198') == 7 and v349.count('June bee Version 1.0.198') == 7
-      and "var VERSION = '1.0.198', VERSION_CODE = 398;" in v342)
+      v160.count('June bee Version 1.0.199') == 7 and v349.count('June bee Version 1.0.199') == 7
+      and "var VERSION = '1.0.199', VERSION_CODE = 399;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -97,8 +97,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v396-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v398 업데이트'), ('en', 'June bee v398 Update'), ('ja', 'June bee v398 アップデート'),
-        ('zh', 'June bee v398 更新'), ('th', 'June bee v398 อัปเดต'), ('vi', 'June bee v398 cập nhật'), ('es', 'June bee v398 actualización')]
+ttls = [('ko', 'June bee v399 업데이트'), ('en', 'June bee v399 Update'), ('ja', 'June bee v399 アップデート'),
+        ('zh', 'June bee v399 更新'), ('th', 'June bee v399 อัปเดต'), ('vi', 'June bee v399 cập nhật'), ('es', 'June bee v399 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -108,11 +108,11 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v397'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v398'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = v.split('</div>', 1)[0] + '</div>'
-check('⓪-6 notices.js 최상단 v397 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v396 카드', ok_n, det_n[:5])
-check('⓪-7 공지 핵심 항목 (v398 키워드)',
-      all(x in nb_ko for x in ['글씨체', '고운돋움', '하루 종일', '섹션 사진', '10장', '독립', '정원', '50명', '가게 추가', '여행자 커뮤니티', '차임', '회원 탈퇴', '개인정보처리방침']))
+check('⓪-6 notices.js 최상단 v399 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v398 카드', ok_n, det_n[:5])
+check('⓪-7 공지 핵심 항목 (v399 키워드)',
+      all(x in nb_ko for x in ['승인 대기', '도움말', '1호점', '게재 중', '승인 요청 메일', '관리자', 'junbeesupport@gmail.com']))
 try:
     d_links = subprocess.run(['git', '-C', ROOT, 'diff', '--numstat', BASE_SHA, '--', 'links.html'], capture_output=True, text=True, timeout=20).stdout.strip()
 except Exception:
@@ -121,7 +121,7 @@ check('⓪-8 links.html diff 0줄 (기준 %s)' % BASE_SHA[:8], d_links == '', d_
 check('⓪-9 v396 모듈 로더 — v347-gems 에 v396Loader · v396-ux.js 로드 · index.html 인라인 코드 0',
       'v396Loader' in V347 and "files = ['v396-ux.js']" in V347 and 'v396-ux.js' not in html and 'v396UxCss' not in html)
 check('⓪-10 정적 — v381 P0 다중 지점 · R2 · 4단 · read · audience · 섹션 탭 · 폰트',
-      all(x in V381 for x in ['ownerShopsList', 'ownerMediaUpload', 'roomRead', 'createNew', 'v396IsNew', 'ownerPendingBoxHtml', '승인 대기', '운영팀 확인 후 공개됩니다',
+      all(x in V381 for x in ['ownerShopsList', 'ownerMediaUpload', 'roomRead', 'createNew', 'v396IsNew', 'ownerPendingBoxHtml', '승인 대기', '운영팀 확인 후 게재됩니다',
                                'v396Included', 'v396Excluded', 'v396PreRequirements', 'v396TermConfirm', 'v396HowMeeting', 'v396Disclaimer',
                                '1. 기본 정보', '2. 섹션·품목', '3. 시간표', 'v396OwnerContactBtn', 'v396EdThumbs', 'v396PhotoProg',
                                'encodeR2Photo', 'uploadR2Media', 'handlePhotoFiles', 'data-v381-act=\"ownerContact\"', 'shop_limit_reached', 'approval_required'])
@@ -360,8 +360,8 @@ with sync_playwright() as p:
           any('GET /owner/shops' in x for x in p1['calls']) and p1['n'] == 3 and p1['tabs'][2]['t'].startswith('2번 가게') and p1['tabs'][2]['pend'] and ('승인 대기' in p1['tabs'][2]['t']), p1)
     pg1.evaluate("() => { document.querySelector('#v393BranchTabs .v393BranchTab[data-id=\"shp_pending\"]').click(); }"); pg1.wait_for_timeout(700)
     p2 = json.loads(pg1.evaluate(r"""() => { const O = jb381.owner.state(); const box = document.getElementById('v396PendingBox'); const badge = document.getElementById('v396OwnerPendingBadge'); return JSON.stringify({ sid: O.form.shopId, status: O.form.status, boxTxt: box ? box.innerText : '', badge: badge ? badge.textContent : '', pause: !!document.getElementById('v392OwnerPauseBtn'), del: !!document.getElementById('v392OwnerDelBtn') }); }"""))
-    check('①-2 승인 대기 지점 — [승인 대기] 배지 + "운영팀 확인 후 공개됩니다" 안내 · 내려두기/다시 공개·삭제 버튼 대신',
-          p2['sid'] == 'shp_pending' and p2['status'] == 'pending' and p2['badge'] == '승인 대기' and '운영팀 확인 후 공개됩니다' in p2['boxTxt'] and (not p2['pause']) and (not p2['del']), p2)
+    check('①-2 승인 대기 지점 — [승인 대기] 배지 + "운영팀 확인 후 게재됩니다" 안내 · 내려두기/다시 공개·삭제 버튼 대신',
+          p2['sid'] == 'shp_pending' and p2['status'] == 'pending' and p2['badge'] == '승인 대기' and '운영팀 확인 후 게재됩니다' in p2['boxTxt'] and (not p2['pause']) and (not p2['del']), p2)
     shot(pg1, 'v396_pending_tab_390.png')
     # ⑦ 오너 3탭 번호·순서
     check('⑦-1 오너 3탭 번호·순서 — [1. 기본 정보] · [2. 섹션·품목] · [3. 시간표] (같은 행 같은 너비)',
@@ -513,8 +513,8 @@ with sync_playwright() as p:
     ct2 = json.loads(pg1.evaluate("() => { const s=document.getElementById('v396ContactSheet'); return JSON.stringify({ open: s && !s.hidden, txt: s?s.innerText:'', chat: !!document.getElementById('v396ContactChat'), mail: !!document.getElementById('v396ContactMail') }); }"))
     pg1.evaluate("() => { window.__opened = []; document.getElementById('v396ContactMail').click(); }"); pg1.wait_for_timeout(350)
     ct3 = json.loads(pg1.evaluate("() => JSON.stringify({ opened: window.__opened.slice() })"))
-    check('⑦-3 오너 모드 맨 아래 [운영팀 문의 · 불편 접수] — 시트에 1순위 BeeChat 운영자 1:1 · 2순위 mailto:junseongwon544@gmail.com · 이메일 탭 시 mailto 열림',
-          ct['exists'] and '운영팀 문의' in ct['txt'] and ct2['open'] and ct2['chat'] and ct2['mail'] and 'junseongwon544@gmail.com' in ct2['txt'] and any('mailto:junseongwon544@gmail.com' in u for u in ct3['opened']), (ct, ct2, ct3))
+    check('⑦-3 오너 모드 맨 아래 [운영팀 문의 · 불편 접수] — 시트에 1순위 BeeChat 운영자 1:1 · 2순위 mailto:junbeesupport@gmail.com · 이메일 탭 시 mailto 열림',
+          ct['exists'] and '운영팀 문의' in ct['txt'] and ct2['open'] and ct2['chat'] and ct2['mail'] and 'junbeesupport@gmail.com' in ct2['txt'] and any('mailto:junbeesupport@gmail.com' in u for u in ct3['opened']), (ct, ct2, ct3))
     pg1.evaluate("() => { var c=document.querySelector('#v396ContactSheet [data-v381-act=\"closeOpContact\"]'); if (c) c.click(); }"); pg1.wait_for_timeout(200)
 
     print('\n[⑥ 오너 홈 플로팅 2버튼 · 예약 현황 지점 칩 · 대화방 지점 배지]')
