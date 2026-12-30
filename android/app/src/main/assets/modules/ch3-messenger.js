@@ -2345,8 +2345,9 @@
       try { if (window.jb342 && typeof window.jb342.notifyInApp === 'function') ok = !!window.jb342.notifyInApp(mode, String(title || 'BeeChat'), String(body || ''), String(msgId || '')); } catch (e2) {}
       if (!ok) { try { var B = window.AndroidBridge; if (B && typeof B.beechatNotifyInApp === 'function') ok = !!B.beechatNotifyInApp(mode, String(title || 'BeeChat'), String(body || ''), String(msgId || '')); } catch (e3) {} }
       if (!ok) {
-        /* 웹(브라우저) 폴백: 소리 = WebAudio 삑 · 진동 = navigator.vibrate */
-        if (mode === 'sound') { try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { var ctx = new AC(); var o = ctx.createOscillator(); var g = ctx.createGain(); o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.06; o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(function () { try { o.stop(); ctx.close(); } catch (e4) {} }, 160); } } catch (e5) {} }
+        /* 웹(브라우저) 폴백: 소리 = 부드러운 WebAudio 2음 차임 · 진동 = navigator.vibrate
+           v398 96번: 날카로운 고음 → 중음대 따뜻한 2음(523Hz → 659Hz) · 어택 0.02s · 페이드아웃 0.35s · gain 0.045 */
+        if (mode === 'sound') { try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { var ctx = new AC(); var t0c = ctx.currentTime + 0.01; var ts = [[523.25, 0, 0.35], [659.25, 0.16, 0.38]]; for (var ci = 0; ci < ts.length; ci++) { (function (fq, st, du) { var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; try { o.frequency.setValueAtTime(fq, t0c + st); } catch (eF0) { o.frequency.value = fq; } try { g.gain.setValueAtTime(0.0001, t0c + st); g.gain.linearRampToValueAtTime(0.045, t0c + st + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0c + st + du); } catch (eG0) { g.gain.value = 0.045; } o.connect(g); g.connect(ctx.destination); o.start(t0c + st); o.stop(t0c + st + du + 0.03); })(ts[ci][0], ts[ci][1], ts[ci][2]); } setTimeout(function () { try { ctx.close(); } catch (e4) {} }, 1000); } } catch (e5) {} }
         if (mode !== 'silent') { try { if (navigator.vibrate) navigator.vibrate(mode === 'vibrate' ? 260 : [120, 80, 120]); } catch (e6) {} }
       }
       return true;

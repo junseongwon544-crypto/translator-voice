@@ -1120,6 +1120,8 @@
       /* v397 82번: hero 슬라이드쇼 전환 효과 12종 + 속도 */
       heroEffect: normHeroFx((s.heroEffect != null && s.heroEffect !== '') ? s.heroEffect : lc.heroEffect),
       heroSpeed: normHeroSpeed((s.heroSpeed != null && s.heroSpeed !== '') ? s.heroSpeed : lc.heroSpeed),
+      /* v398 94번: 하루 종일 · 시간/인원 제한 없음 (가게 전체) */
+      allDayUnlimited: (s.allDayUnlimited === true || s.allDayUnlimited === 'true'),
       _draftId: s._draftId || '',
       sections: JSON.parse(JSON.stringify(Array.isArray(s.sections) ? s.sections : []))
     };
@@ -1164,6 +1166,8 @@
       } else { ownerSetNote(promoErrByCode(r, '영업 상태를 저장하지 못했어요'), 'err'); if (O.step === 'home') renderOwner(); }
     }, function () { O.busy = false; ownerSetNote('영업 상태를 저장하지 못했어요', 'err'); if (O.step === 'home') renderOwner(); });
   }
+  function t398(t) { try { if (typeof window.v398TimeText === 'function') return window.v398TimeText(t); } catch (e398t) { } return String(t == null ? '' : t); }
+  function rmu398(u) { try { if (typeof window.v398ResolveMediaUrl === 'function') return window.v398ResolveMediaUrl(u); } catch (e398r) { } return String(u == null ? '' : u); }
   function secName(id) { var ss = (O.form && O.form.sections) || []; for (var i = 0; i < ss.length; i++) if (ss[i].id === id) return ss[i].name || ''; return ''; }
   function ownerSetNote(msg, kind) {
     O.note = msg || ''; O.noteKind = kind || 'ok';
@@ -1456,7 +1460,7 @@
     }
     h += '</div></div>';
     h += '<div class="v397HeadRight">';
-    h += '<button type="button" class="v393BranchAdd v397HeadAdd' + (staff ? ' locked' : '') + '" id="v393BranchAdd" data-v381-act="ownerShopAdd" aria-label="새 가게 추가" title="새 가게 추가"' + (staff ? ' disabled' : '') + '>+</button>';
+    h += '<button type="button" class="v393BranchAdd v397HeadAdd' + (staff ? ' locked' : '') + '" id="v393BranchAdd" data-v381-act="ownerShopAdd" aria-label="가게 추가" title="가게 추가"' + (staff ? ' disabled' : '') + '>+ 가게 추가</button>';
     h += '<div class="v397RoleSeg" id="v397RoleSeg" role="group" aria-label="편집 권한 (직원 | 사장)">' +
       '<button type="button" class="v397RoleBtn staff' + (staff ? ' on' : '') + '" id="v397RoleStaff" data-v397-act="roleStaff" aria-pressed="' + (staff ? 'true' : 'false') + '">직원</button>' +
       '<button type="button" class="v397RoleBtn owner' + (!staff ? ' on' : '') + '" id="v397RoleOwner" data-v397-act="roleOwner" aria-pressed="' + (!staff ? 'true' : 'false') + '">사장</button></div>';
@@ -1665,7 +1669,7 @@
     if (!f.cover && photos.length) f.cover = photos[0];
     for (var i = 0; i < photos.length; i++) {
       var isCov = (f.cover || photos[0]) === photos[i];
-      h += '<div class="v381PhotoWrap v388PhotoWrap' + (isCov ? ' is-cover' : '') + '" data-v388-cover="' + (isCov ? '1' : '0') + '"><img class="v381Photo" src="' + esc(photos[i]) + '" alt="가게 사진 ' + (i + 1) + '">' +
+      h += '<div class="v381PhotoWrap v388PhotoWrap' + (isCov ? ' is-cover' : '') + '" data-v388-cover="' + (isCov ? '1' : '0') + '"><img class="v381Photo" src="' + esc(rmu398(photos[i])) + '" alt="가게 사진 ' + (i + 1) + '" onerror="try{window.v398ImgErr(this)}catch(e){}">' +
         '<button type="button" class="v388CoverBtn" data-v381-act="ownerPhotoCover" data-i="' + i + '" aria-label="대표 사진으로 선택">' + (isCov ? '대표' : '대표 사진') + '</button>' +
         '<button type="button" class="v381PhotoDel" data-v381-act="ownerPhotoDel" data-i="' + i + '" aria-label="사진 삭제">✕</button></div>';
     }
@@ -1704,7 +1708,7 @@
     var iph = introPhotoUrls(f.introBlocks);
     if (iph.length) {
       h += '<div class="v396EdThumbs" id="v396EdThumbs" aria-label="소개글 사진 미리보기">';
-      for (var ipi = 0; ipi < iph.length; ipi++) h += '<button type="button" class="v396EdThumb" data-v381-act="openEditor" aria-label="소개글 편집 열기 (사진 ' + (ipi + 1) + ')"><img src="' + esc(iph[ipi]) + '" alt="" loading="lazy"></button>';
+      for (var ipi = 0; ipi < iph.length; ipi++) h += '<button type="button" class="v396EdThumb" data-v381-act="openEditor" aria-label="소개글 편집 열기 (사진 ' + (ipi + 1) + ')"><img src="' + esc(rmu398(iph[ipi])) + '" alt="" loading="lazy" onerror="try{window.v398ImgErr(this)}catch(e){}"></button>';
       h += '</div>';
     }
     h += '<label class="v381Fld"><span>영업시간</span><input id="v381OBHours" maxlength="120" value="' + esc(f.hours || '') + '" placeholder="예: 매일 10:00–22:00 (라스트 오더 21:30)"></label>';
@@ -1914,7 +1918,9 @@
       termsInfo: { confirmGuide: v396Str(ciB.terms.confirm, 500), cancelRefundGuide: v396Str(ciB.terms.refund, 500) },
       howToUse: { validity: v396Str(ciB.howto.validity, 500), hours: v396Str(ciB.howto.hoursExtra, 500), voucherType: v396Str(ciB.howto.voucher, 500), meetingInfo: v396Str(ciB.howto.meeting, 500) },
       /* v397 82번: hero 전환 효과 · 속도 */
-      heroEffect: normHeroFx(f.heroEffect), heroSpeed: normHeroSpeed(f.heroSpeed)
+      heroEffect: normHeroFx(f.heroEffect), heroSpeed: normHeroSpeed(f.heroSpeed),
+      /* v398 94번: 하루 종일 · 시간/인원 제한 없음 */
+      allDayUnlimited: (f.allDayUnlimited === true)
     };
   }
   function applySavedShop(shop) {
@@ -1938,7 +1944,7 @@
         /* v392 73번: 로컬 캐시에 소개글 사진 base64(최대 12장·장당 260KB)를 직렬화하지 않는다 — 서버가 원본을 보관 */
         var locBlocks = [];
         try { var nb = bl.normalizeBlocks(O.form.introBlocks); for (var nbi = 0; nbi < nb.length; nbi++) { if (nb[nbi].type !== 'photo') locBlocks.push(nb[nbi]); } } catch (eNB) { locBlocks = []; }
-        var locObj = { hours: String(O.form.hours || ''), introBlocks: locBlocks, promoBenefitText: String(O.form.promoBenefitText || ''), promoBenefitEnabled: (O.form.promoBenefitEnabled !== false), promoDiscountPct: Math.max(0, Math.min(90, Math.round(Number(O.form.promoDiscountPct) || 0))), cancelCutoffHours: Number(O.form.cancelCutoffHours) === -1 ? -1 : Math.max(0, Math.min(720, Math.floor(Number(O.form.cancelCutoffHours) || 0))), cancelNoRefund: (Number(O.form.cancelCutoffHours) === -1), tz: String(O.form.tz || tzForCity((O.form.region || '') + ' ' + (O.form.country || '')) || ''), breakStart: String(O.form.breakStart || ''), breakEnd: String(O.form.breakEnd || ''), cover: (String(O.form.cover || '').length > 6000 ? '' : String(O.form.cover || '')), promoVideo: String(O.form.promoVideo || ''), promoVideoLink: String(O.form.promoVideoLink || ''), promoVideoKind: String(O.form.promoVideoKind || ''), bizStatus: (String(O.form.bizStatus || '') === 'closed' ? 'closed' : 'open'), closedDates: closedDatesOf(O.form).slice(), categoryLabel: cleanCategoryLabel(O.form.categoryLabel), includedList: v397List(O.form.included, 20, 120), excludedList: v397List(O.form.excluded, 20, 120), preCheck: { requirements: v396Str((O.form.precheck || {}).requirements, 500), additionalInfo: v396Str((O.form.precheck || {}).extra, 500), restrictions: v396Str((O.form.precheck || {}).rules, 500), itemsToBring: v396Str((O.form.precheck || {}).prepare, 500), accessibility: v396Str((O.form.precheck || {}).access, 500) }, termsInfo: { confirmGuide: v396Str((O.form.terms || {}).confirm, 500), cancelRefundGuide: v396Str((O.form.terms || {}).refund, 500) }, howToUse: { validity: v396Str((O.form.howto || {}).validity, 500), hours: v396Str((O.form.howto || {}).hoursExtra, 500), voucherType: v396Str((O.form.howto || {}).voucher, 500), meetingInfo: v396Str((O.form.howto || {}).meeting, 500) }, heroEffect: normHeroFx(O.form.heroEffect), heroSpeed: normHeroSpeed(O.form.heroSpeed), at: Date.now() };
+        var locObj = { hours: String(O.form.hours || ''), introBlocks: locBlocks, promoBenefitText: String(O.form.promoBenefitText || ''), promoBenefitEnabled: (O.form.promoBenefitEnabled !== false), promoDiscountPct: Math.max(0, Math.min(90, Math.round(Number(O.form.promoDiscountPct) || 0))), cancelCutoffHours: Number(O.form.cancelCutoffHours) === -1 ? -1 : Math.max(0, Math.min(720, Math.floor(Number(O.form.cancelCutoffHours) || 0))), cancelNoRefund: (Number(O.form.cancelCutoffHours) === -1), tz: String(O.form.tz || tzForCity((O.form.region || '') + ' ' + (O.form.country || '')) || ''), breakStart: String(O.form.breakStart || ''), breakEnd: String(O.form.breakEnd || ''), cover: (String(O.form.cover || '').length > 6000 ? '' : String(O.form.cover || '')), promoVideo: String(O.form.promoVideo || ''), promoVideoLink: String(O.form.promoVideoLink || ''), promoVideoKind: String(O.form.promoVideoKind || ''), bizStatus: (String(O.form.bizStatus || '') === 'closed' ? 'closed' : 'open'), closedDates: closedDatesOf(O.form).slice(), categoryLabel: cleanCategoryLabel(O.form.categoryLabel), includedList: v397List(O.form.included, 20, 120), excludedList: v397List(O.form.excluded, 20, 120), preCheck: { requirements: v396Str((O.form.precheck || {}).requirements, 500), additionalInfo: v396Str((O.form.precheck || {}).extra, 500), restrictions: v396Str((O.form.precheck || {}).rules, 500), itemsToBring: v396Str((O.form.precheck || {}).prepare, 500), accessibility: v396Str((O.form.precheck || {}).access, 500) }, termsInfo: { confirmGuide: v396Str((O.form.terms || {}).confirm, 500), cancelRefundGuide: v396Str((O.form.terms || {}).refund, 500) }, howToUse: { validity: v396Str((O.form.howto || {}).validity, 500), hours: v396Str((O.form.howto || {}).hoursExtra, 500), voucherType: v396Str((O.form.howto || {}).voucher, 500), meetingInfo: v396Str((O.form.howto || {}).meeting, 500) }, heroEffect: normHeroFx(O.form.heroEffect), heroSpeed: normHeroSpeed(O.form.heroSpeed), allDayUnlimited: (O.form.allDayUnlimited === true), at: Date.now() };
         /* v388: 큰 영상 dataURL 은 localStorage 용량을 먹을 수 있어 1.5MB 를 넘으면 로컬 캐시에는 비우고 서버 응답을 기다린다 */
         try { if (locObj.promoVideo && locObj.promoVideo.length > 2000000) locObj.promoVideo = ''; } catch (eQ) { }
         bl.writeLocalShop(O.form.shopId, locObj);
@@ -2000,6 +2006,8 @@
           if (shopR.howToUse == null) shopR.howToUse = { validity: ciKeep.howto.validity, hours: ciKeep.howto.hoursExtra, voucherType: ciKeep.howto.voucher, meetingInfo: ciKeep.howto.meeting };
           if (shopR.heroEffect == null || HERO_FX.indexOf(String(shopR.heroEffect)) < 0) shopR.heroEffect = normHeroFx(O.form.heroEffect);
           if (shopR.heroSpeed == null || HERO_SPD.indexOf(String(shopR.heroSpeed)) < 0) shopR.heroSpeed = normHeroSpeed(O.form.heroSpeed);
+          /* v398 94번: 서버가 새 필드를 비워 돌려줘도 하루 종일 설정 유지 */
+          if (shopR.allDayUnlimited == null) shopR.allDayUnlimited = (O.form.allDayUnlimited === true);
           if (shopR.shopId == null) shopR.shopId = O.form.shopId || '';
           if (shopR.status == null) shopR.status = O.form.status || 'active';
         }
@@ -2097,33 +2105,77 @@
     ownerSaveAll('저장되었습니다.');
   }
   /* ---- 오너: 사진 축소 업로드 (최대 5장 · dataURL) ---- */
-  function makeScaledPhoto(file, cb) {
+  /* v398 99번: 사진 처리 실패 원인 구분(형식·용량·단계) */
+  function photoErr398(file, err) {
+    var type = (file && file.type) || '알 수 없는 형식';
+    var name = String((file && file.name) || '');
+    var kb = Math.round((Number(file && file.size) || 0) / 1024);
+    var stage = (err && err.stage) || 'decode';
+    var why = '';
+    if (/heic|heif/i.test(type + ' ' + name)) why = 'HEIC/HEIF 형식은 읽지 못해요 · JPG나 PNG로 바꿔 주세요';
+    else if (kb > 12288) why = '파일이 너무 커요(' + Math.round(kb / 1024) + 'MB) · 12MB 이하 사진을 골라 주세요';
+    else if (stage === 'decode') why = '사진 형식을 읽지 못했어요(' + type + ')';
+    else if (stage === 'read') why = '파일을 읽지 못했어요(' + type + ')';
+    else if (stage === 'canvas') why = '사진을 줄이지 못했어요(캔버스 변환 실패)';
+    else why = '사진을 처리하지 못했어요(' + stage + ')';
+    return why + ' · ' + type + ' · ' + kb + 'KB';
+  }
+  /* v398 99번: createImageBitmap 우선 → 안드로이드 WebView 대용량 안전 리사이즈 · 미지원/실패 시 Image 폴백 */
+  function withBitmap398(file, onDraw, onFail) {
     try {
-      var fr = new FileReader();
-      fr.onload = function () {
-        var img = new Image();
-        img.onload = function () {
-          var tries = [[900, 0.72], [760, 0.62], [640, 0.55], [520, 0.5], [420, 0.45]];
-          var last = '';
-          for (var i = 0; i < tries.length; i++) {
-            var md = tries[i][0], q = tries[i][1];
-            var sc = Math.min(1, md / Math.max(img.width || md, img.height || md));
-            var w = Math.max(1, Math.round((img.width || md) * sc)), hh = Math.max(1, Math.round((img.height || md) * sc));
-            try {
-              var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
-              var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, hh);
-              last = cv.toDataURL('image/jpeg', q);
-              if (last.length <= 230000) return cb(last);
-            } catch (e0) { }
-          }
-          cb(last || '');
+      if (typeof window.createImageBitmap === 'function') {
+        var pr = window.createImageBitmap(file);
+        if (pr && typeof pr.then === 'function') {
+          pr.then(function (bmp) {
+            try { onDraw(bmp); } catch (eD) { onFail({ stage: 'decode' }); }
+            try { if (bmp && bmp.close) bmp.close(); } catch (eC) { }
+          }, function () { onFail(null); });
+          return true;
+        }
+      }
+    } catch (e0) { }
+    return false;
+  }
+  function makeScaledPhoto(file, cb) {
+    var done = false;
+    function finish(u, err) { if (done) return; done = true; cb(u, err); }
+    function viaImg() {
+      try {
+        var fr = new FileReader();
+        fr.onload = function () {
+          try {
+            var img = new Image();
+            img.onload = function () { draw(img); };
+            img.onerror = function () { finish('', { stage: 'decode' }); };
+            img.src = fr.result;
+          } catch (eI) { finish('', { stage: 'decode' }); }
         };
-        img.onerror = function () { cb(''); };
-        img.src = fr.result;
-      };
-      fr.onerror = function () { cb(''); };
-      fr.readAsDataURL(file);
-    } catch (e1) { cb(''); }
+        fr.onerror = function () { finish('', { stage: 'read' }); };
+        fr.readAsDataURL(file);
+      } catch (e1) { finish('', { stage: 'read' }); }
+    }
+    function draw(src) {
+      try {
+        var w0 = Number(src && (src.width || src.naturalWidth)) || 0, h0 = Number(src && (src.height || src.naturalHeight)) || 0;
+        if (!(w0 > 0 && h0 > 0)) { finish('', { stage: 'canvas' }); return; }
+        var tries = [[900, 0.72], [760, 0.62], [640, 0.55], [520, 0.5], [420, 0.45]];
+        var last = '';
+        for (var i = 0; i < tries.length; i++) {
+          var md = tries[i][0], q = tries[i][1];
+          var sc = Math.min(1, md / Math.max(w0, h0));
+          var w = Math.max(1, Math.round(w0 * sc)), hh = Math.max(1, Math.round(h0 * sc));
+          try {
+            var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+            var cx = cv.getContext('2d'); cx.drawImage(src, 0, 0, w, hh);
+            last = cv.toDataURL('image/jpeg', q);
+            if (last.length <= 230000) { finish(last, null); return; }
+          } catch (e0) { }
+        }
+        if (last) finish(last, null); else finish('', { stage: 'canvas' });
+      } catch (e2) { finish('', { stage: 'canvas' }); }
+    }
+    if (withBitmap398(file, draw, function () { viaImg(); })) return;
+    viaImg();
   }
   function isGifFile(file) {
     try { return !!file && (file.type === 'image/gif' || /\.gif$/i.test(String(file.name || ''))); } catch (e) { return false; }
@@ -2143,43 +2195,59 @@
   function webpSupported() {
     try { var cv = document.createElement('canvas'); cv.width = 2; cv.height = 2; return cv.toDataURL('image/webp', 0.8).indexOf('data:image/webp') === 0; } catch (e) { return false; }
   }
-  /* 긴 변 1600px 로 리사이즈 → WebP(없으면 JPEG) q .86 — 2.5MB 이하 */
+  /* 긴 변 1600px 로 리사이즈 → WebP(없으면 JPEG) q .86 — 2.5MB 이하 · v398 99번 createImageBitmap 폴백 + 실패 단계 반환 */
   function encodeR2Photo(file, cb) {
-    try {
-      var fr = new FileReader();
-      fr.onload = function () {
-        var img = new Image();
-        img.onload = function () {
-          var useW = webpSupported(); var mime = useW ? 'image/webp' : 'image/jpeg';
-          var tries = useW ? [[1600, 0.88], [1600, 0.85], [1440, 0.85], [1280, 0.82], [1080, 0.8]] : [[1600, 0.88], [1600, 0.85], [1440, 0.84], [1280, 0.82], [1080, 0.8]];
-          var last = '';
-          for (var i = 0; i < tries.length; i++) {
-            var md = tries[i][0], q = tries[i][1];
-            var sc = Math.min(1, md / Math.max(img.width || md, img.height || md));
-            var w = Math.max(1, Math.round((img.width || md) * sc)), hh = Math.max(1, Math.round((img.height || md) * sc));
-            try {
-              var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
-              cv.getContext('2d').drawImage(img, 0, 0, w, hh);
-              last = cv.toDataURL(mime, q);
-              if (last.length * 0.75 <= R2_MAX_BYTES) { cb({ dataUrl: last, mime: mime, w: w, h: hh }); return; }
-            } catch (e0) { }
-          }
-          if (last) cb({ dataUrl: last, mime: last.indexOf('data:image/webp') === 0 ? 'image/webp' : 'image/jpeg', w: 0, h: 0 });
-          else cb(null);
+    var done = false;
+    function finish(enc, err) { if (done) return; done = true; cb(enc, err); }
+    function draw(src) {
+      try {
+        var w0 = Number(src && (src.width || src.naturalWidth)) || 0, h0 = Number(src && (src.height || src.naturalHeight)) || 0;
+        if (!(w0 > 0 && h0 > 0)) { finish(null, { stage: 'canvas' }); return; }
+        var useW = webpSupported(); var mime = useW ? 'image/webp' : 'image/jpeg';
+        var tries = useW ? [[1600, 0.88], [1600, 0.85], [1440, 0.85], [1280, 0.82], [1080, 0.8]] : [[1600, 0.88], [1600, 0.85], [1440, 0.84], [1280, 0.82], [1080, 0.8]];
+        var last = '';
+        for (var i = 0; i < tries.length; i++) {
+          var md = tries[i][0], q = tries[i][1];
+          var sc = Math.min(1, md / Math.max(w0, h0));
+          var w = Math.max(1, Math.round(w0 * sc)), hh = Math.max(1, Math.round(h0 * sc));
+          try {
+            var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+            var cx = cv.getContext('2d');
+            try { cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; } catch (eQ) { }
+            cx.drawImage(src, 0, 0, w, hh);
+            last = cv.toDataURL(mime, q);
+            if (last.length * 0.75 <= R2_MAX_BYTES) { finish({ dataUrl: last, mime: mime, w: w, h: hh }, null); return; }
+          } catch (e0) { }
+        }
+        if (last) finish({ dataUrl: last, mime: last.indexOf('data:image/webp') === 0 ? 'image/webp' : 'image/jpeg', w: 0, h: 0 }, null);
+        else finish(null, { stage: 'canvas' });
+      } catch (e1) { finish(null, { stage: 'canvas' }); }
+    }
+    function viaImg() {
+      try {
+        var fr = new FileReader();
+        fr.onload = function () {
+          try {
+            var img = new Image();
+            img.onload = function () { draw(img); };
+            img.onerror = function () { finish(null, { stage: 'decode' }); };
+            img.src = fr.result;
+          } catch (eI) { finish(null, { stage: 'decode' }); }
         };
-        img.onerror = function () { cb(null); };
-        img.src = fr.result;
-      };
-      fr.onerror = function () { cb(null); };
-      fr.readAsDataURL(file);
-    } catch (e1) { cb(null); }
+        fr.onerror = function () { finish(null, { stage: 'read' }); };
+        fr.readAsDataURL(file);
+      } catch (e2) { finish(null, { stage: 'read' }); }
+    }
+    if (withBitmap398(file, draw, function () { viaImg(); })) return;
+    viaImg();
   }
   function uploadR2Media(dataUrl, meta, cb) {
     var sid = String((O.form && O.form.shopId) || '');
-    if (!sid || !isLive()) { cb(null); return; }
+    if (!sid) { cb(null, 'no_shop'); return; }   /* v398 99번: 새 지점 작성 중(shopId 없음) 실패 원인 구분 */
+    if (!isLive()) { cb(null, 'offline'); return; }
     ownerMediaUpload(sid, dataUrl, meta || {}).then(function (r) {
-      if (r && r.ok && r.url) cb(String(r.url)); else cb(null);
-    }, function () { cb(null); });
+      if (r && r.ok && r.url) cb(String(r.url), ''); else cb(null, 'upload_failed');
+    }, function () { cb(null, 'network'); });
   }
   function setPhotoProg(txt) {
     try {
@@ -2213,9 +2281,9 @@
           fr.onload = function () {
             var u = String(fr.result || '');
             if (u.indexOf('data:image/gif') !== 0) { toast('GIF를 읽지 못했어요 — 다른 파일로 다시 시도해 주세요'); next(); return; }
-            uploadR2Media(u, { mime: 'image/gif', kind: 'gif', name: file.name || '' }, function (url) {
+            uploadR2Media(u, { mime: 'image/gif', kind: 'gif', name: file.name || '' }, function (url, whyR) {
               if (url) { if (O.form.photos.length < 5) O.form.photos.push(url); }
-              else if (u.length <= GIF_MAX_CHARS) { if (O.form.photos.length < 5) O.form.photos.push(u); toast('R2 업로드에 실패해 기존 방식으로 저장했어요'); }
+              else if (u.length <= GIF_MAX_CHARS) { if (O.form.photos.length < 5) O.form.photos.push(u); toast(whyR === 'no_shop' ? '가게를 먼저 저장하면 고화질로 올라가요 · 지금은 압축 사진으로 담았어요' : 'R2 업로드에 실패해 기존 방식으로 저장했어요'); }
               else toast('GIF는 3MB 이하만 올릴 수 있어요 · 이 GIF는 ' + gifSizeLabel(file.size) + '예요');
               doneOne(); next();
             });
@@ -2225,24 +2293,30 @@
         } catch (eG) { toast('GIF를 읽지 못했어요 — 다른 파일로 다시 시도해 주세요'); next(); }
         return;
       }
-      encodeR2Photo(file, function (enc) {
+      encodeR2Photo(file, function (enc, encErr) {
         if (enc && enc.dataUrl) {
-          uploadR2Media(enc.dataUrl, { mime: enc.mime, kind: 'photo', name: file.name || '' }, function (url) {
+          uploadR2Media(enc.dataUrl, { mime: enc.mime, kind: 'photo', name: file.name || '' }, function (url, whyR) {
             if (url) {
               if (O.form.photos.length < 5) O.form.photos.push(url);
               doneOne(); next(); return;
             }
-            /* R2 실패 → 기존 축소 base64 폴백 */
-            makeScaledPhoto(file, function (legacy) {
-              if (legacy && legacy.indexOf('data:image/') === 0 && legacy.length <= 250000) { if (O.form.photos.length < 5) O.form.photos.push(legacy); toast('R2 업로드에 실패해 기존 압축 사진으로 저장했어요'); }
-              else toast('사진을 올리지 못했어요 — 다른 사진으로 다시 시도해 주세요');
+            /* R2 실패 → 기존 축소 base64 폴백 · v398 99번 실패 원인 구분 안내 */
+            makeScaledPhoto(file, function (legacy, legErr) {
+              if (legacy && legacy.indexOf('data:image/') === 0 && legacy.length <= 250000) {
+                if (O.form.photos.length < 5) O.form.photos.push(legacy);
+                if (whyR === 'no_shop') toast('가게를 먼저 저장하면 고화질로 올라가요 · 지금은 압축 사진으로 담았어요');
+                else toast('R2 업로드에 실패해 기존 압축 사진으로 저장했어요');
+              } else {
+                if (whyR === 'no_shop') toast('사진을 올리지 못했어요 · 가게를 먼저 저장한 뒤 다시 시도해 주세요 (' + photoErr398(file, legErr || encErr) + ')');
+                else toast('사진을 올리지 못했어요 · ' + photoErr398(file, legErr || encErr));
+              }
               doneOne(); next();
             });
           });
         } else {
-          makeScaledPhoto(file, function (url) {
+          makeScaledPhoto(file, function (url, legErr) {
             if (url && url.indexOf('data:image/') === 0 && url.length <= 250000) { if (O.form.photos.length < 5) O.form.photos.push(url); }
-            else toast('사진을 줄이지 못했어요 — 다른 사진으로 다시 시도해 주세요');
+            else toast('사진을 줄이지 못했어요 · ' + photoErr398(file, legErr || encErr));
             doneOne(); next();
           });
         }
@@ -2281,6 +2355,8 @@
       h += '<div class="v381SecEditor">';
       h += '<div class="v381Row2"><label class="v381Fld"><span>섹션 이름</span><input id="v381OSecName" maxlength="40" value="' + esc(sec.name || '') + '"></label><label class="v381Chk" style="margin-top:20px"><input type="checkbox" id="v381OSecEnabled"' + (sec.enabled !== false ? ' checked' : '') + '><span>유저에게 보여 주기 (ON)</span></label></div>';
       h += '<button type="button" class="v381BtnXs" data-v381-act="ownerSecDel" data-i="' + O.secIdx + '" style="align-self:flex-end">이 섹션 삭제</button>';
+      /* v398 95번: 섹션 전용 사진(최대 10장) · 섹션 한줄 설명 · 예약 방식 override */
+      try { if (typeof window.v398OwnerSecHtml === 'function') h += window.v398OwnerSecHtml(sec, O.secIdx); } catch (eSX0) { }
       h += '<div class="v381SecTtl" style="margin-top:8px"><b>품목 · 가격</b><span>' + items.length + '개</span></div>';
       for (var j = 0; j < items.length; j++) {
         var it = items[j];
@@ -2387,9 +2463,12 @@
   function renderOwnerScheduleHtml() {
     var secs = O.form.sections || [];
     if (!secs.length) return '<div class="v381Empty">먼저 [섹션 · 품목] 탭에서 섹션을 만들어 주세요</div><button type="button" class="v381BtnSm" data-v381-act="ownerTab" data-tab="sections">섹션 만들러 가기</button>';
+    var h = '';
+    /* v398 94번: 가게 전체 [하루 종일 · 시간/인원 제한 없음] 토글 */
+    try { if (typeof window.v398OwnerAllDayHtml === 'function') h += window.v398OwnerAllDayHtml(O.form); } catch (eAD0) { }
     var okS = false; for (var k = 0; k < secs.length; k++) if (secs[k].id === O.schedSectionId) okS = true;
     if (!okS) O.schedSectionId = secs[0].id;
-    var h = '<div class="v381ChipRow">';
+    h += '<div class="v381ChipRow">';
     for (var i = 0; i < secs.length; i++) h += '<button type="button" class="v381SecChip' + (secs[i].id === O.schedSectionId ? ' on' : '') + '" data-v381-act="ownerSchedSec" data-id="' + esc(secs[i].id) + '">' + esc(secs[i].name || '') + '</button>';
     h += '</div>';
     var cm = O.calMonth || (todayStr().slice(0, 7) + '-01');
@@ -2422,7 +2501,7 @@
         var x = sl[s]; var rn = Number(x.reserved) || 0;
         h += '<div class="v381SlotRow" data-idx="' + s + '" data-reserved="' + rn + '" data-time="' + esc(x.time) + '" data-full="' + (x.full ? '1' : '0') + '">'
           + '<input type="time" class="v381SlotTime" value="' + esc(x.time) + '" aria-label="시간">'
-          + '<label>정원 <input type="number" class="v381SlotCap" min="1" max="20" value="' + esc(String(x.capacity)) + '"></label>'
+          + '<label>정원 <input type="number" class="v381SlotCap" min="1" max="100" value="' + esc(String(x.capacity)) + '"></label>'
           + '<label><input type="checkbox" class="v381SlotOpen"' + (x.open !== false ? ' checked' : '') + '> 예약 받기</label>'
           + '<button type="button" class="v381BtnXs v394FullBtn' + (x.full ? ' on' : '') + '" data-v381-act="ownerSlotFull" data-idx="' + s + '" aria-pressed="' + (x.full ? 'true' : 'false') + '" aria-label="' + esc(x.time) + ' ' + (x.full ? '예약 마감(FULL) 해제' : '예약 마감(FULL)으로 막기') + '">' + (x.full ? '마감(Full)' : '예약 Full') + '</button>'
           + '<button type="button" class="v381SlotRes v393SlotResBtn' + (rn > 0 ? ' has' : ' empty') + '" data-v381-act="ownerSlotGuests" data-idx="' + s + '" data-time="' + esc(x.time) + '" aria-label="' + esc(x.time) + ' 예약 ' + rn + '석 손님 명함 보기">예약 ' + rn + '석</button>'
@@ -2433,7 +2512,7 @@
       /* v394 D2: 브레이크 타임(점심시간) 제외 자동 생성 — 선택 구간은 시간대를 만들지 않는다 */
       h += '<div class="v394BreakRow" id="v394BreakRow">';
       h += '<div class="v394BreakHead"><b>브레이크 타임</b><span>선택 · 자동 생성할 때 이 구간은 시간대를 만들지 않아요</span></div>';
-      h += '<div class="v394BreakIn"><input type="time" id="v394BreakStart" value="' + esc(O.form.breakStart || '') + '" aria-label="브레이크 타임 시작"><em>~</em><input type="time" id="v394BreakEnd" value="' + esc(O.form.breakEnd || '') + '" aria-label="브레이크 타임 끝"><label class="v394AutoCapIn">정원 <input type="number" id="v394AutoCap" min="1" max="20" value="' + esc(String(O.form._autoCap || 2)) + '"></label></div>';
+      h += '<div class="v394BreakIn"><input type="time" id="v394BreakStart" value="' + esc(O.form.breakStart || '') + '" aria-label="브레이크 타임 시작"><em>~</em><input type="time" id="v394BreakEnd" value="' + esc(O.form.breakEnd || '') + '" aria-label="브레이크 타임 끝"><label class="v394AutoCapIn">정원 <input type="number" id="v394AutoCap" min="1" max="100" value="' + esc(String(O.form._autoCap || 2)) + '"></label></div>';
       h += '<div class="v394BreakBtns"><button type="button" class="v381BtnSm" id="v381OwnerAddSlot" data-v381-act="ownerSlotAdd">＋ 시간대 추가</button><button type="button" class="v381BtnSm v394AutoBtn" id="v394AutoGenBtn" data-v381-act="ownerSlotAuto">브레이크 제외 · 10~19시 자동 생성</button></div></div>';
       h += '<div class="v381Row3 v394SaveRow"><button type="button" class="v381BtnSm" data-v381-act="ownerSlotFill">10~19시 1시간 간격 채우기</button><button type="button" class="v381BtnPri sm" id="v381OwnerSave" data-v381-act="ownerSave">시간표 저장</button></div>';
     }
@@ -2501,7 +2580,7 @@
     h += '<div class="v393GuestLine"><span>인원</span><b>' + esc(String(b.partySize || 1)) + '명</b></div>';
     h += '<div class="v393GuestLine"><span>예약번호</span><b>' + esc(b.bookingNo || '-') + '</b></div>';
     h += '<div class="v393GuestLine"><span>품목</span><b>' + esc(b.sectionName || '예약') + (b.itemName ? ' · ' + esc(b.itemName) : '') + '</b></div>';
-    h += '<div class="v393GuestLine"><span>일시</span><b>' + esc(b.date || '') + ' ' + esc(b.time || '') + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + '</b></div>';
+    h += '<div class="v393GuestLine"><span>일시</span><b>' + esc(b.date || '') + ' ' + esc(t398(b.time || '')) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(t398(b.endTime)) : '') + '</b></div>';
     if (hasCard) h += userCardBox(uc);
     h += '<div class="v393GuestActs">';
     if (b.roomId) h += '<button type="button" class="v381BtnSm msg" data-v381-act="guestCardChat" data-id="' + esc(b.bookingId) + '" data-room="' + esc(b.roomId) + '">1:1 예약 대화방</button>';
@@ -2578,7 +2657,7 @@
     readOwnerSlots();
     var br = breakRangeNow();
     var capEl = el('v394AutoCap'); var cap = capEl ? Number(capEl.value) : 2;
-    if (!(cap >= 1 && cap <= 20) || Math.floor(cap) !== cap) { ownerSetNote('정원은 1~20 사이로 정해 주세요', 'err'); return; }
+    if (!(cap >= 1 && cap <= 100) || Math.floor(cap) !== cap) { ownerSetNote('정원은 1~100 사이로 정해 주세요', 'err'); return; }
     O.form._autoCap = cap;
     var used = {}; for (var i = 0; i < O.slots.length; i++) if (validTime(O.slots[i].time)) used[O.slots[i].time] = 1;
     var added = 0;
@@ -2618,7 +2697,7 @@
       if (seen[s.time]) { schFail('같은 시간대를 두 번 넣을 수 없어요'); return; }
       seen[s.time] = 1;
       var cap = Number(s.capacity);
-      if (!(cap >= 1 && cap <= 20) || Math.floor(cap) !== cap) { schFail('정원은 1~20 사이로 정해 주세요'); return; }
+      if (!(cap >= 1 && cap <= 100) || Math.floor(cap) !== cap) { schFail('정원은 1~100 사이로 정해 주세요'); return; }
       if (cap < Number(s.reserved || 0)) { schFail('정원은 예약된 인원보다 적게 줄일 수 없어요'); return; }
       slots.push({ time: s.time, capacity: cap, open: s.open !== false, full: !!s.full });
     }
@@ -2679,7 +2758,7 @@
         + '<div class="v381BkTop"><b>' + esc(uc.name || '손님') + '</b><span class="v381Status st-' + esc(b.status) + '">' + esc(STATUS_LAB[b.status] || b.status) + '</span></div>'
         + userCardBox(uc)
         + '<div class="v381BkNote"><b>' + esc(b.sectionName || '예약') + (b.itemName ? ' · ' + esc(b.itemName) : '') + '</b> · ' + esc(String(b.durationMin || 0)) + '분</div>'
-        + '<div class="v381BkNote">' + esc(b.date) + ' ' + esc(b.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + ' · ' + esc(String(b.partySize)) + '명</div>'
+        + '<div class="v381BkNote">' + esc(b.date) + ' ' + esc(t398(b.time)) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(t398(b.endTime)) : '') + ' · ' + esc(String(b.partySize)) + '명</div>'
         + '<div class="v381BkNote v397PriceLine" data-disc-applied="' + (discAppliedOf(b) ? '1' : '0') + '">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + discPriceHtml(b))) + ' · 현장 결제</div>'
         + (b.memo ? '<div class="v381BkNote">요청 메모: ' + esc(b.memo) + '</div>' : '')
         + (b.proposedTime ? '<div class="v381CardLine">제안한 시간: ' + esc(b.proposedDate) + ' ' + esc(b.proposedTime) + (b.proposedNote ? ' · ' + esc(b.proposedNote) : '') + '</div>' : '')
@@ -2891,6 +2970,7 @@
       main.innerHTML = secH + '<div id="v381BookRoot" class="v381BookRoot' + (OWNER_SECTOR.authed ? ' v385HasSector' : '') + '">' + uHtml(R) + '</div>';
       main.setAttribute('data-v381-book', '1');
       ensureAutoFab(main);
+      try { if (typeof window.v398EnhanceDetail === 'function') window.v398EnhanceDetail(); } catch (e398e) { }
       /* v386: 상세 사진 슬라이더 배지(갤러리 1/N) 동기화 */
       try { var sc = el('v381BkPhotos'); if (sc) onHeroScroll(sc); } catch (eSC) { }
       return true;
@@ -2955,7 +3035,7 @@
       S: S, esc: esc, money: money, comma: comma,
       isOfficial: isOfficialShop, catLabel: function (c) { return catLabelOf(c); },
       minPrice: function (s) { return bb ? bb.minPriceOf(s) : null; },
-      thumb: function (s) { return bb ? bb.thumbOf(s) : ''; },
+      thumb: function (s) { var th0 = bb ? bb.thumbOf(s) : ''; try { if (typeof window.v398ResolveMediaUrl === 'function') return window.v398ResolveMediaUrl(th0); } catch (eTh398) { } return th0; },
       withLocal: function (s) { return bb ? bb.withLocalShop(s) : s; },
       promoBanner: function (t, p) { return bb ? bb.promoBannerHtml(t, p) : ''; },
       renderBlocks: function (b) { return bb ? bb.renderBlocks(b) : ''; },
@@ -3052,7 +3132,9 @@
     h += '</div></div>';
     /* 시간 칩 */
     var daySlots = (S.days && S.days[S.date]) || [];
-    h += '<div class="v381SecTtl"><b>' + esc(S.date ? fmtSlotDate(S.date) : '날짜 선택') + ' 시간</b><span>잔여 자리 기준</span></div>';
+    var adB = false; try { if (typeof window.v398AllDayOn === 'function') adB = !!window.v398AllDayOn(s, sec); } catch (eAD9) { }
+    h += '<div class="v381SecTtl"><b>' + esc(S.date ? fmtSlotDate(S.date) : '날짜 선택') + (adB ? ' · 하루 종일' : ' 시간') + '</b><span>' + (adB ? '시간/인원 제한 없음' : '잔여 자리 기준') + '</span></div>';
+    if (adB) h += '<div class="v398AllDayNote" id="v398AllDayNoteB">하루 종일 예약 가능 · 시간/인원 제한 없음</div>';
     h += '<div class="v381Slots" id="v381BkSlots">';
     if (S.schedLoading) h += '<div class="v381Empty" style="grid-column:1/-1">시간표를 불러오는 중…</div>';
     else if (!daySlots.length) h += '<div class="v381Empty" style="grid-column:1/-1">이 날은 예약 가능한 시간이 없어요</div>';
@@ -3067,7 +3149,7 @@
     }
     h += '</div>';
     /* 인원 */
-    h += '<div class="v381PartyRow"><span>인원</span><button type="button" data-v381-bk="uPartyMinus" aria-label="인원 줄이기">-</button><b id="v381BkParty">' + S.party + '명</b><button type="button" data-v381-bk="uPartyPlus" aria-label="인원 늘리기">+</button><span class="v381PartyHint">최대 10명</span></div>';
+    h += '<div class="v381PartyRow"><span>인원</span><button type="button" data-v381-bk="uPartyMinus" aria-label="인원 줄이기">-</button><b id="v381BkParty">' + S.party + '명</b><button type="button" data-v381-bk="uPartyPlus" aria-label="인원 늘리기">+</button><span class="v381PartyHint">최대 50명</span></div>';
     /* 품목 */
     if (items.length) {
       h += '<div class="v381SecTtl"><b>' + esc(sec.name || '') + ' 품목</b><span>' + items.length + '개 · 금액은 인원수 기준</span></div><div class="v381ItemPick" id="v381BkItems">';
@@ -3140,7 +3222,7 @@
       var b = mineShow[i];
       h += '<div class="v381MineItem" data-bk="' + esc(b.bookingId) + '">'
         + '<div class="v381BkTop"><b>' + esc(b.shopName || '') + '</b><span class="v381Status st-' + esc(b.status) + '">' + esc(STATUS_LAB[b.status] || b.status) + '</span></div>'
-        + '<div class="v381BkNote">' + (b.bookingNo ? esc(b.bookingNo) + ' · ' : '') + esc(b.date) + ' ' + esc(b.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + ' · ' + esc(String(b.partySize)) + '명</div>'
+        + '<div class="v381BkNote">' + (b.bookingNo ? esc(b.bookingNo) + ' · ' : '') + esc(b.date) + ' ' + esc(t398(b.time)) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(t398(b.endTime)) : '') + ' · ' + esc(String(b.partySize)) + '명</div>'
         + (b.sectionName || b.itemName ? '<div class="v381BkNote">' + esc(b.sectionName || '') + (b.itemName ? ' · ' + esc(b.itemName) : '') + ' · ' + esc(String(b.durationMin || 0)) + '분</div>' : '')
         + '<div class="v381BkNote v397PriceLine" data-disc-applied="' + (discAppliedOf(b) ? '1' : '0') + '">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + discPriceHtml(b))) + ' · 현장 결제</div>'
         + (b.memo ? '<div class="v381BkNote">요청 메모: ' + esc(b.memo) + '</div>' : '')
@@ -3175,7 +3257,7 @@
       if (f === 'itemId') return '품목을 골라 주세요.';
       if (f === 'time') return '시간을 골라 주세요.';
       if (f === 'date') return '날짜를 골라 주세요.';
-      if (f === 'partySize') return '인원은 1~10명까지예요.';
+      if (f === 'partySize') return '인원은 1~50명까지예요.';
       return '예약 내용을 다시 확인해 주세요.';
     }
     return '예약 요청을 보내지 못했어요.';
@@ -3250,10 +3332,18 @@
     S.needLogin = false;
     var sec = curSection(S), it = curItem(S);
     var items = sec ? (sec.items || []) : [];
+    /* v398 94번: 하루 종일 · 시간/인원 제한 없음 — time 'ALL_DAY' 전송 · 휴무일은 차단 */
+    var allDay398 = false;
+    try { if (typeof window.v398AllDayOn === 'function') allDay398 = !!window.v398AllDayOn(s, sec); } catch (eAD1) { }
     if (!S.date || !validDate(S.date)) { S.err = '날짜를 골라 주세요'; uPaint(S); return; }
+    if (allDay398) {
+      var closed398 = false; try { if (typeof window.v398IsClosedDate === 'function') closed398 = !!window.v398IsClosedDate(s, S.date); } catch (eAD2) { }
+      if (closed398) { S.err = '이 날은 휴무예요 · 다른 날짜를 골라 주세요'; uPaint(S); return; }
+      S.time = 'ALL_DAY';
+    }
     if (!S.time) { S.err = '시간을 골라 주세요'; uPaint(S); return; }
     if (items.length && !it) { S.err = '품목을 골라 주세요'; uPaint(S); return; }
-    var endTime = (it && it.durationMin) ? addMinutes(S.time, it.durationMin) : S.time;
+    var endTime = allDay398 ? 'ALL_DAY' : ((it && it.durationMin) ? addMinutes(S.time, it.durationMin) : S.time);
     var unitPrice = (it && !it.quoteOnly) ? itemSalePrice(it) : 0;
     var payload = {
       shopId: s.shopId, sectionId: sec ? sec.id : (S.sectionId || ''), sectionName: sec ? (sec.name || '') : '',
@@ -3268,7 +3358,7 @@
       S.busy = false;
       if (r && r.ok && r.booking) {
         var b = r.booking;
-        S.msg = '예약 요청을 보냈어요 · ' + (b.date || S.date) + ' ' + (b.time || S.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + b.endTime : '') + ' · 1:1 예약 대화방이 열렸어요';
+        S.msg = '예약 요청을 보냈어요 · ' + (b.date || S.date) + ' ' + t398(b.time || S.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + t398(b.endTime) : '') + ' · 1:1 예약 대화방이 열렸어요';
         S.msgKind = 'ok'; S.err = ''; S.time = ''; S.note = ''; S.view = 'mine'; S.detailBk = null; S.v394MineTab = 'upcoming';
         toast('예약 요청을 보냈어요 · 1:1 예약 대화방이 열렸어요'); b385Haptic(25);
         uLoadMine(S);
@@ -3349,7 +3439,7 @@
         h += '<div class="v386RevItem"><b>' + esc(rvw.name || '여행자') + ' <span>★ ' + (Number(rvw.rating) || 0) + '</span></b><p>' + esc(rvw.text || '') + '</p>';
         if (Array.isArray(rvw.photos) && rvw.photos.length) {
           var ph = rvw.photos.filter(function (x) { return !!x; }).slice(0, 3);
-          if (ph.length) { h += '<div class="v386RevPhotos" data-n="' + ph.length + '">'; for (var k = 0; k < ph.length; k++) h += '<img src="' + esc(ph[k]) + '" alt="">'; h += '</div>'; }
+          if (ph.length) { h += '<div class="v386RevPhotos" data-n="' + ph.length + '">'; for (var k = 0; k < ph.length; k++) h += '<img src="' + esc(rmu398(ph[k])) + '" alt="" onerror="try{window.v398ImgErr(this)}catch(e){}">'; h += '</div>'; }
         }
         h += '</div>';
       }
@@ -3652,7 +3742,7 @@
     if (act === 'uDay') { syncUInputs(S); S.date = String(node.getAttribute('data-day') || S.date); S.time = ''; S.msg = ''; S.err = ''; S.calOpen = false; uPaint(S); return; }
     if (act === 'uSlot') { if (node.disabled) return; syncUInputs(S); S.time = String(node.getAttribute('data-time') || ''); S.msg = ''; S.err = ''; uPaint(S); return; }
     if (act === 'uPartyMinus') { syncUInputs(S); S.party = Math.max(1, S.party - 1); S.time = ''; uPaint(S); return; }
-    if (act === 'uPartyPlus') { syncUInputs(S); S.party = Math.min(10, S.party + 1); S.time = ''; uPaint(S); return; }
+    if (act === 'uPartyPlus') { syncUInputs(S); S.party = Math.min(50, S.party + 1); S.time = ''; uPaint(S); return; }
     if (act === 'uItem') { syncUInputs(S); S.itemId = String(node.getAttribute('data-id') || ''); S.msg = ''; S.err = ''; uPaint(S); return; }
     if (act === 'uSubmit') { try { if (window.jb394 && typeof window.jb394.beforeSubmit === 'function' && window.jb394.beforeSubmit(S)) return; } catch (e394b) { } uSubmit(S); return; }
     if (act === 'mine') { syncUInputs(S); S.view = 'mine'; S.msg = ''; S.err = ''; S.msgKind = 'ok'; uPaint(S); uLoadMine(S); return; }
@@ -3784,7 +3874,7 @@
   }
   function peerAvatarHtml(prof, big) {
     var cls = 'ch3-av ' + (big ? 'v393RoomHeadAv' : 'ch3-av-xs v393RoomMav') + (prof && prof.src ? ' ch3-av-photo' : '');
-    if (prof && prof.src) return '<span class="' + cls + '"><img src="' + esc(prof.src) + '" alt=""></span>';
+    if (prof && prof.src) return '<span class="' + cls + '"><img src="' + esc(rmu398(prof.src)) + '" alt="" onerror="try{window.v398ImgErr(this)}catch(e){}"></span>';
     return '<span class="' + cls + '">' + esc((prof && prof.initial) || '?') + '</span>';
   }
   function roomPeerLastSeq() {
@@ -3820,7 +3910,7 @@
   function scrollRoomBottom() { try { var box = el('v381RoomMsgs'); if (box) box.scrollTop = box.scrollHeight; } catch (e0) { } }
   function roomSummaryHtml(b) {
     var h = '<div class="v381RoomSummary"><div class="v381BkTop"><b>' + esc(b.shopName || '') + '</b><span class="v381Status st-' + esc(b.status) + '">' + esc(STATUS_LAB[b.status] || b.status) + '</span></div>'
-      + '<div class="v381BkNote">' + (b.bookingNo ? esc(b.bookingNo) + ' · ' : '') + esc(b.date) + ' ' + esc(b.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + ' · ' + esc(String(b.partySize)) + '명'
+      + '<div class="v381BkNote">' + (b.bookingNo ? esc(b.bookingNo) + ' · ' : '') + esc(b.date) + ' ' + esc(t398(b.time)) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(t398(b.endTime)) : '') + ' · ' + esc(String(b.partySize)) + '명'
       + (b.sectionName ? ' · ' + esc(b.sectionName) : '') + (b.itemName ? ' · ' + esc(b.itemName) : '') + '</div>'
       + '<div class="v381BkNote v397PriceLine" data-disc-applied="' + (discAppliedOf(b) ? '1' : '0') + '">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + discPriceHtml(b))) + ' · 현장 결제 · 지금 결제 없음</div>';
     if (b.status === 'approved') {
@@ -4131,7 +4221,7 @@
   function promoCardHtml(it) {
     var ph = it.photos && it.photos[0];
     var h = '<button type="button" class="v392PromoCard" data-v381-act="promoOpen" data-id="' + esc(it.id) + '">';
-    h += '<span class="v392PromoThumb">' + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy">' : '<em>' + esc(String(it.name || '홍').charAt(0)) + '</em>') + '</span>';
+    h += '<span class="v392PromoThumb">' + (ph ? '<img src="' + esc(rmu398(ph)) + '" alt="" loading="lazy" onerror="try{window.v398ImgErr(this)}catch(e){}">' : '<em>' + esc(String(it.name || '홍').charAt(0)) + '</em>') + '</span>';
     h += '<span class="v392PromoInfo">';
     h += '<b class="v392PromoName">' + esc(it.name || '업체') + '</b>';
     h += '<span class="v392PromoRegion">' + esc(it.region || '지역 미입력') + '</span>';
@@ -4254,7 +4344,7 @@
   function promoFormPhotosHtml() {
     var h = '';
     for (var i = 0; i < PR.formPhotos.length; i++) {
-      h += '<span class="v392PfThumb"><img src="' + esc(PR.formPhotos[i]) + '" alt="홍보 사진 ' + (i + 1) + '"><button type="button" data-v381-act="promoPhotoDel" data-i="' + i + '" aria-label="사진 삭제">✕</button></span>';
+      h += '<span class="v392PfThumb"><img src="' + esc(rmu398(PR.formPhotos[i])) + '" alt="홍보 사진 ' + (i + 1) + '" onerror="try{window.v398ImgErr(this)}catch(e){}"><button type="button" data-v381-act="promoPhotoDel" data-i="' + i + '" aria-label="사진 삭제">✕</button></span>';
     }
     if (PR.formPhotos.length < 3) h += '<label class="v392PfAdd" id="v392PfAddLabel">+ 사진 추가 (' + PR.formPhotos.length + '/3)<input type="file" id="v392PromoPhotos" accept="image/*" multiple hidden></label>';
     return h;
@@ -4359,7 +4449,7 @@
     if (!p) return h + '<div class="v381Empty">홍보 글을 찾을 수 없어요</div>';
     var phs = p.photos || [];
     h += '<div class="v392PromoGallery" id="v392PromoGallery" data-n="' + phs.length + '">';
-    if (phs.length) { for (var i = 0; i < phs.length; i++) h += '<div class="v392PromoShot"><img src="' + esc(phs[i]) + '" alt="홍보 사진 ' + (i + 1) + '"></div>'; }
+    if (phs.length) { for (var i = 0; i < phs.length; i++) h += '<div class="v392PromoShot"><img src="' + esc(rmu398(phs[i])) + '" alt="홍보 사진 ' + (i + 1) + '" onerror="try{window.v398ImgErr(this)}catch(e){}"></div>'; }
     else h += '<div class="v392PromoShot v392PromoShotPh"><em>' + esc(String(p.name || '홍').charAt(0)) + '</em></div>';
     h += '</div>';
     h += '<div class="v392PromoDHead"><h3 id="v392PromoDName">' + esc(p.name || '업체') + '</h3><span class="v392PromoRegion">' + esc(p.region || '지역 미입력') + '</span><span class="v393PromoCat v393PromoCatD" data-cat="' + esc(String(p.category || '')) + '">' + esc(promoCatOf(p)) + '</span></div>';
@@ -4854,7 +4944,7 @@
         'html[data-theme=\"dark\"] .v385FairLine{color:#86efac}' +
         'html[data-theme=\"dark\"] .v385FairLine.high{color:#fde68a}' +
         /* 36 sector */
-        '.v385SectorBar{display:flex;gap:4px;padding:4px;border-radius:13px;background:rgba(128,128,128,.14);position:sticky;top:0;z-index:6;margin-bottom:6px;box-sizing:border-box}' +
+        '.v385SectorBar{display:flex;gap:4px;padding:4px;border-radius:13px;background:rgba(128,128,128,.14);position:relative;top:auto;z-index:6;margin-bottom:6px;box-sizing:border-box;flex:none}' +
         '.v385SectorBtn{flex:1 1 0;min-height:36px;border-radius:10px;border:0;background:transparent;color:#5B6472;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}' +
         '.v385SectorBtn.on{background:linear-gradient(135deg,#FFD43B,#F59E0B);color:#2B1D00;box-shadow:0 1.5px 0 rgba(43,33,16,.4)}' +
         'html[data-theme=\"dark\"] .v385SectorBtn{color:#BAC2CF}' +
@@ -5492,7 +5582,7 @@
       createScheduleMsg: createScheduleMsg, listScheduleMsgs: listScheduleMsgs, listRoomScheduleMsgs: listRoomScheduleMsgs, cancelScheduleMsg: cancelScheduleMsg,
       isLive: isLive
     },
-    owner: { open: openOwner, state: function () { return O; }, preview: ownerEnterPreview, recFill: ownerRecFill, render: renderOwner, setRole: function (r) { O.role = (String(r) === 'staff') ? 'staff' : 'owner'; try { if (O.step === 'home') renderOwner(); } catch (eRl) { } return O.role; }, isStaffLocked: isStaffLocked },
+    owner: { open: openOwner, state: function () { return O; }, preview: ownerEnterPreview, recFill: ownerRecFill, render: renderOwner, saveAll: ownerSaveAll, setRole: function (r) { O.role = (String(r) === 'staff') ? 'staff' : 'owner'; try { if (O.step === 'home') renderOwner(); } catch (eRl) { } return O.role; }, isStaffLocked: isStaffLocked },
     msg: { open: openReserveMsg, state: function () { return M; } },
     book: { state: function () { return R; }, previewState: function () { return P; }, paint: paintBookTab, refresh: ensureBookData, openShop: function (id) { uOpenShop(R, id); },
       paintState: function (st) { try { return uPaint(st || R); } catch (ePS) { return false; } },

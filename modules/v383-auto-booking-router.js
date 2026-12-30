@@ -368,7 +368,7 @@
   }
   function numParty(n) {
     if (!isFinite(n) || n < 1) return { partySize: null, source: '' };
-    if (n > 10) return { partySize: 10, clamped: true, source: 'num' };
+    if (n > 50) return { partySize: 50, clamped: true, source: 'num' };
     return { partySize: Math.floor(n), source: 'num' };
   }
 

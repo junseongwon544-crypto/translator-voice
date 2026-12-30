@@ -221,7 +221,8 @@
     f._origUrl = String(url || '');
     f._adj = { b: 100, c: 100, s: 100 };
     f._baked = false;
-    f.innerHTML = '<img src="' + esc(url) + '" alt="소개 사진" draggable="false">' +
+    var rmuUrl386 = url; try { if (typeof window.v398ResolveMediaUrl === 'function') rmuUrl386 = window.v398ResolveMediaUrl(url); } catch (eRM386) { }
+    f.innerHTML = '<img src="' + esc(rmuUrl386) + '" alt="소개 사진" draggable="false" onerror="try{window.v398ImgErr(this)}catch(e){}">' +
       '<span class="v386EdFigHint">사진을 누르면 편집 툴바 · 귀퉁이를 끌어 크기 조절</span>' +
       '<span class="v386EdFigHandle" data-v386-handle="1" aria-hidden="true"></span>';
     return f;

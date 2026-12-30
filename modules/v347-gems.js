@@ -878,3 +878,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v398-loader — index.html 스크립트 줄을 늘리지 않고 v398 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v398-ux.js : 93번 글씨체 5종 · 94번 하루 종일 무제한 UI · 95번 섹션별 사진/설명/2단 독립 스크롤 · 97번 HoneyWay 홈 겹침 CSS
+                   · 98번 [+ 가게 추가] · 99번 resolveMediaUrl/이미지 실패 플레이스홀더 · 사진 리사이즈 원인 안내 */
+(function v398Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v398-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v398-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

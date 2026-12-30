@@ -241,10 +241,20 @@
     }catch(e){}
     return false;
   }
+  /* v398 97번: HoneyWay 홈 화면에서는 여행자 커뮤니티 플로팅 버튼 숨김 — 오너 홈 하단 [내 가게 관리]·[예약 현황] 바 가림 해소 */
+  function honeywayHome398(){
+    try{
+      var st = null; try { st = (window.JB_CH3_MESSENGER && JB_CH3_MESSENGER.getState) ? JB_CH3_MESSENGER.getState() : null; } catch(e0){}
+      if(!(st && st.open && st.view === 'tabs' && st.tab === 'autoreserve' && !st.sheet)) return false;
+      var j = window.jb381; var r = (j && j.book && j.book.state) ? j.book.state() : null;
+      return !!(r && r.view === 'shops' && !r.preview);
+    }catch(e){ return false; }
+  }
   /* 🌏 여행자 커뮤니티 플로팅 버튼 표시 조건 = BeeChat 메인 탭 화면 + 모달·시트·대화방 없음 */
   function floatingAllowed(hideAll){
     /* v390 ⚡ sync() 가 구한 overlayOpen() 결과를 그대로 쓴다 (같은 동기화 안에서 3~4번 다시 스캔하던 것 제거) */
     var hide = (typeof hideAll === 'boolean') ? hideAll : overlayOpen();
+    if (honeywayHome398()) return false;
     return currentScreen() === 'beechat' && !hide && !beechatOverlayBlocked();
   }
   function overlayOpen(){

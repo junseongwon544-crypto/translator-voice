@@ -14,7 +14,7 @@ INDEX = os.path.join(ROOT, 'index.html')
 ASSETS = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets')
 SHOTS = '/workspace/work/v392-shots'
 EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
-BASE_SHA = 'ab855c2a7cfb2cbd32f07671f45f578d3ce62736'
+BASE_SHA = '42f4297add35b0d02c6d5c59bb1f6b27fc9bd5c6'
 os.makedirs(SHOTS, exist_ok=True)
 
 PASS = 0; FAIL = 0; FAILS = []
@@ -56,13 +56,13 @@ V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 CH3 = rd(os.path.join(ROOT, 'modules/ch3-messenger.js'))
 
 check('⓪-1 build.gradle.kts versionCode 395 · versionName "1.0.195" (v397 기준 갱신)',
-      re.search(r'versionCode\s*=\s*397\b', gradle) is not None and 'versionName = "1.0.197"' in gradle)
+      re.search(r'versionCode\s*=\s*398\b', gradle) is not None and 'versionName = "1.0.198"' in gradle)
 check('⓪-2 index.html 1.0.195 — 푸터 2곳 · V265_VERSION 195/395 · ver 폴백 195 · 1.0.192 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.197') == 2 and "var V265_VERSION = '1.0.' + '197', V265_VERSION_CODE = 397;" in html
-      and "if(!ver) ver = '1.0.' + '197';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.198') == 2 and "var V265_VERSION = '1.0.' + '198', V265_VERSION_CODE = 398;" in html
+      and "if(!ver) ver = '1.0.' + '198';" in html and '1.0.192' not in html and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.195 (7) · v349 1.0.195 (7) · v342 1.0.195/395 (v397 기준 갱신)',
-      v160.count('June bee Version 1.0.197') == 7 and v349.count('June bee Version 1.0.197') == 7
-      and "var VERSION = '1.0.197', VERSION_CODE = 397;" in v342)
+      v160.count('June bee Version 1.0.198') == 7 and v349.count('June bee Version 1.0.198') == 7
+      and "var VERSION = '1.0.198', VERSION_CODE = 398;" in v342)
 
 # 미러 SHA-256 100%
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
@@ -85,8 +85,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개)' % len(mod_files)
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v397 업데이트'), ('en', 'June bee v397 Update'), ('ja', 'June bee v397 アップデート'),
-        ('zh', 'June bee v397 更新'), ('th', 'June bee v397 อัปเดต'), ('vi', 'June bee v397 cập nhật'), ('es', 'June bee v397 actualización')]
+ttls = [('ko', 'June bee v398 업데이트'), ('en', 'June bee v398 Update'), ('ja', 'June bee v398 アップデート'),
+        ('zh', 'June bee v398 更新'), ('th', 'June bee v398 อัปเดต'), ('vi', 'June bee v398 cập nhật'), ('es', 'June bee v398 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -97,8 +97,8 @@ for lg, ttl in ttls:
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
     rest = v.split('</div>', 1)[1]
-    if not rest.startswith('<div class="ncard"><b class="nttl">June bee v396'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = rest.split('</div>', 5)[0] + '</div>' + rest.split('</div>', 5)[1] + '</div>' + rest.split('</div>', 5)[2] + '</div>' + rest.split('</div>', 5)[3] + '</div>' + rest.split('</div>', 5)[4] + '</div>'  # v397 기준: v396 + v395 + v394 + v393 + v392 카드
+    if not rest.startswith('<div class="ncard"><b class="nttl">June bee v397'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = rest.split('</div>', 6)[0] + '</div>' + rest.split('</div>', 6)[1] + '</div>' + rest.split('</div>', 6)[2] + '</div>' + rest.split('</div>', 6)[3] + '</div>' + rest.split('</div>', 6)[4] + '</div>' + rest.split('</div>', 6)[5] + '</div>'  # v398 기준: v397 + v396 + v395 + v394 + v393 + v392 카드
 check('⓪-6 notices.js 최상단 v397 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v396 카드 (v397 기준 갱신)', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (HoneyWay · 관심 · 내려두기 · 다시 공개 · 삭제 · 무료 홍보 게시판 · 금액 · 잘라내기 · 보정 · 원본 복원 · 둥근 · 고딕 · 명조 · 이모지 · 2x2)',
       all(x in nb_ko for x in ['HoneyWay', '관심', '내려두기', '다시 공개', '삭제', '무료 홍보 게시판', '금액', '잘라내기', '보정', '원본 복원', '둥근', '고딕', '명조', '이모지', '2x2']))

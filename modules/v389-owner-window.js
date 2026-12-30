@@ -563,6 +563,14 @@
 
   /* ---- 폴링(diff) → 새 예약/새 메시지 알림 ---- */
   function bookingName(b) { return (b && b.userCard && (b.userCard.name || b.userCard.nickname)) || (b && b.userName) || '손님'; }
+  function t398(t) { try { if (typeof window.v398TimeText === 'function') return window.v398TimeText(t); } catch (e398t) { } return String(t == null ? '' : t); }
+  function cancelKind398(txt, isSys) {
+    var t = String(txt || '');
+    if (/취소\s*불가\s*시간|취소\s*불가\s*메시지|cancel_blocked/i.test(t)) return 'cancel_blocked';
+    if (isSys && /취소\s*요청/.test(t)) return 'cancel_request';
+    if (!isSys && /취소\s*요청|예약\s*취소|취소\s*할게|취소\s*하고\s*싶|취소\s*해\s*주|취소\s*부탁/.test(t)) return 'cancel_request';
+    return '';
+  }
   /* v396 81번: 시스템 안내(role:'system') 수신 대상 구분 — audience 우선, 기존(v79) 데이터는 문구 패턴 폴백.
      · 유저용: "취소 가능 시간이 지나 취소할 수 없습니다. 예약 노쇼 시 불이익을 당할 수 있습니다."
      · 사장님용: "취소 불가 시간에 취소 요청이 들어왔으나 취소 불가 메시지가 발송되었습니다. 고객 노쇼를 대비하세요." */
@@ -596,7 +604,7 @@
       if (allowAlert) {
         fresh.sort(function (x, y) { return (Number(y.createdAt) || 0) - (Number(x.createdAt) || 0); });
         var top = fresh[0];
-        var body = bookingName(top) + ' 님이 예약을 요청했어요 · ' + String(top.date || '') + ' ' + String(top.time || '') + ' · ' + String(top.partySize || 1) + '명' + (top.sectionName ? ' · ' + top.sectionName : '');
+        var body = bookingName(top) + ' 님이 예약을 요청했어요 · ' + String(top.date || '') + ' ' + t398(top.time) + ' · ' + String(top.partySize || 1) + '명' + (top.sectionName ? ' · ' + top.sectionName : '');
         alertOwner('새 예약 요청 · ' + (top.shopName || (W.shop && W.shop.name) || '내 가게'), body, { roomId: top.roomId || '', bookingId: top.bookingId || '', kind: 'booking' });
       }
     }
@@ -621,7 +629,7 @@
       a.roomMessages(rid).then(function (r) {
         try {
           if (r && r.ok && Array.isArray(r.messages)) {
-            var lastSeq = 0, lastTxt = '', lastAnyTxt = '', lastAnyAt = 0;
+            var lastSeq = 0, lastTxt = '', lastAnyTxt = '', lastAnyAt = 0, lastKind398 = '';
             for (var k = 0; k < r.messages.length; k++) {
               var m = r.messages[k] || {};
               var ty = String(m.type || 'text');
@@ -632,7 +640,7 @@
               if (ty === 'user_card' || ty === 'booking_request' || ty === 'booking_confirm' || ty === 'booking_suggest' || ty === 'booking_cancel' || ty === 'booking_reject' || ty === 'booking_complete') continue;
               if ((ty === 'text' || isSysMsg) && m.text) { lastAnyTxt = String(m.text); lastAnyAt = Number(m.at) || 0; }
               var sq = Number(m.seq) || 0;
-              if (sq >= lastSeq) { lastSeq = sq; lastTxt = String(m.text || ''); }
+              if (sq >= lastSeq) { lastSeq = sq; lastTxt = String(m.text || ''); lastKind398 = cancelKind398(m.text, isSysMsg); }
             }
             if (lastAnyTxt) W.msgLast[rid] = { text: lastAnyTxt, at: lastAnyAt || (Number(b.updatedAt) || Date.now()) };
             var prev = W.seen.rooms[rid];
@@ -643,7 +651,7 @@
               var rmEl = el('v381RoomModal'); var viewing = !!(rmEl && !rmEl.hidden && oRoom === rid);
               if (!viewing) {
                 W.msgUnseen[rid] = { bookingId: b.bookingId || '', name: bookingName(b), text: String(lastTxt || '').slice(0, 80), at: Date.now(), shopId: String(b.shopId || '') };
-                alertOwner(bookingName(b) + ' 님의 새 메시지', lastTxt || '새 메시지가 도착했어요', { roomId: rid, bookingId: b.bookingId || '', kind: 'message' });
+                alertOwner(bookingName(b) + ' 님의 새 메시지', lastTxt || '새 메시지가 도착했어요', { roomId: rid, bookingId: b.bookingId || '', kind: lastKind398 || 'message' });
               }
             }
           }
@@ -670,19 +678,27 @@
   /* =====================================================================
      알림 (소리·진동·큰 배너)
      ===================================================================== */
+  /* v398 96번: 부드러운 기본 차임음 — 중음대의 따뜻한 2음(523Hz → 659Hz) · 어택 0.02s · 긴 페이드아웃 0.35s · gain 0.045 */
   function chime() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
       var ctx = new AC();
       if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (eS) { } }
+      var t0 = ctx.currentTime + 0.01;
       function tone(f, st, dur) {
         var o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'sine'; o.frequency.value = f; g.gain.value = 0.09;
+        o.type = 'sine';
+        try { o.frequency.setValueAtTime(f, t0 + st); } catch (eF) { o.frequency.value = f; }
+        try {
+          g.gain.setValueAtTime(0.0001, t0 + st);
+          g.gain.linearRampToValueAtTime(0.045, t0 + st + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + st + dur);
+        } catch (eG) { g.gain.value = 0.045; }
         o.connect(g); g.connect(ctx.destination);
-        o.start(ctx.currentTime + st); o.stop(ctx.currentTime + st + dur);
+        o.start(t0 + st); o.stop(t0 + st + dur + 0.03);
       }
-      tone(880, 0, 0.12); tone(1320, 0.14, 0.16);
-      setTimeout(function () { try { ctx.close(); } catch (eC) { } }, 700);
+      tone(523.25, 0, 0.35); tone(659.25, 0.16, 0.38);
+      setTimeout(function () { try { ctx.close(); } catch (eC) { } }, 1000);
       return true;
     } catch (e) { return false; }
   }
@@ -742,11 +758,58 @@
     } catch (e0) { }
     openFull();
   }
+  /* v398 96번: 오너 알림 음성 안내 — 부드러운 차임 직후 기기 무료 내장 TTS로 한 줄 읽어 주기
+     · 새 예약 요청 / 취소 요청 / 취소 불가 시간(cancel_blocked) 3종만 · 무음(silent)·진동(vibrate) 모드에서는 미재생 · 같은 방·종류 6초 쿨다운 */
+  var OWNER_SPEECH_398 = { booking: '예약 요청이 들어왔습니다.', cancel_request: '취소 요청이 들어왔습니다.', cancel_blocked: '취소 불가 시간에 취소 요청이 들어왔습니다.' };
+  function notifyMode398() {
+    try { if (window.jb342 && typeof window.jb342.notifMode === 'function') { var m = window.jb342.notifMode(); if (m === 'sound' || m === 'vibrate' || m === 'silent') return m; } } catch (e0) { }
+    try { var m2 = localStorage.getItem('jb_ch3_notify_mode'); if (m2 === 'sound' || m2 === 'vibrate' || m2 === 'silent') return m2; } catch (e1) { }
+    try { if (window.JB_CH3_MESSENGER && typeof window.JB_CH3_MESSENGER.getNotifyMode === 'function') { var m3 = window.JB_CH3_MESSENGER.getNotifyMode(); if (m3 === 'sound' || m3 === 'vibrate' || m3 === 'silent') return m3; } } catch (e2) { }
+    return 'sound';
+  }
+  function ttsLog398(kind, text, ok, why) {
+    W.ttsLog = W.ttsLog || [];
+    W.ttsLog.push({ kind: kind, text: text, ok: !!ok, why: why || '', at: Date.now() });
+    if (W.ttsLog.length > 30) W.ttsLog.shift();
+    try { window.__v389OwnerTtsLog = W.ttsLog; } catch (e0) { }
+  }
+  function speakOwner398(kind, ctx) {
+    try {
+      var text = OWNER_SPEECH_398[String(kind || '')]; if (!text) return false;
+      var mode = notifyMode398();
+      if (mode === 'silent' || mode === 'vibrate') { ttsLog398(kind, text, false, 'skipped_mode_' + mode); return false; }
+      var key = String(kind) + '|' + String((ctx && (ctx.roomId || ctx.bookingId)) || '');
+      var now = Date.now();
+      W.spoken398 = W.spoken398 || {};
+      if (W.spoken398[key] && (now - W.spoken398[key]) < 6000) { ttsLog398(kind, text, false, 'cooldown'); return false; }
+      W.spoken398[key] = now;
+      var done = false, why = '';
+      try {
+        var B = window.AndroidBridge;
+        if (B && typeof B.speak === 'function') {
+          var r = ''; try { r = B.speak(text, 'ko-KR', true); } catch (eB1) { try { r = B.speak(text, 'ko-KR'); } catch (eB2) { r = ''; } }
+          if (r !== '' && r !== undefined && r !== null) { done = true; why = 'bridge'; }
+        }
+      } catch (eBr) { }
+      if (!done) {
+        try {
+          if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined') {
+            var u = new window.SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 1.0; u.pitch = 1.0;
+            window.speechSynthesis.speak(u); done = true; why = 'web';
+          }
+        } catch (eWeb) { }
+      }
+      ttsLog398(kind, text, done, done ? why : 'no_tts');
+      return done;
+    } catch (e) { return false; }
+  }
   function alertOwner(title, body, ctx) {
     if (!W.owner) return false;
     var cOk = chime();
     var vOk = vibrateAlert();
     showBanner(title, body, ctx);
+    var spKind = String((ctx && ctx.kind) || 'booking');
+    if (OWNER_SPEECH_398[spKind]) { try { setTimeout(function () { speakOwner398(spKind, ctx || {}); }, 360); } catch (eSp) { } }
     var rec = { title: title, body: body, roomId: (ctx && ctx.roomId) || '', kind: (ctx && ctx.kind) || 'booking', chime: cOk, vibrated: vOk, at: Date.now() };
     W.alertLog.push(rec); if (W.alertLog.length > 30) W.alertLog.shift();
     try { window.__v389AlertLog = W.alertLog; } catch (e) { }
@@ -924,7 +987,7 @@
     var h = '<div class="v389Bk st-' + esc(st) + '" data-v389-bk="' + esc(b.bookingId) + '" data-status="' + esc(st) + '" data-time="' + esc(b.time) + '">';
     h += '<div class="v389BkTop"><b>' + esc(name) + '</b><span class="v389St st-' + esc(st) + '">' + esc(STATUS_LAB[st] || st) + '</span></div>';
     h += '<div class="v389BkLine"><b>' + esc(b.sectionName || '예약') + (b.itemName ? ' · ' + esc(b.itemName) : '') + '</b>' + (Number(b.durationMin) > 0 ? ' · ' + esc(String(b.durationMin)) + '분' : '') + '</div>';
-    h += '<div class="v389BkLine">' + esc(b.date) + ' ' + esc(b.time) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + ' · ' + esc(String(b.partySize || 1)) + '명</div>';
+    h += '<div class="v389BkLine">' + esc(b.date) + ' ' + esc(t398(b.time)) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(t398(b.endTime)) : '') + ' · ' + esc(String(b.partySize || 1)) + '명</div>';
     /* v397 85번: 오너 예약 현황 카드 — 서버 스냅샷 discountApplied === true 일 때만 취소선 + 할인가 강조 */
     var dApp389 = false, dHtml389 = esc(money(b.totalPrice, b.currency));
     try { var DU389 = window.jb381 && jb381.util; if (DU389 && DU389.discAppliedOf) { dApp389 = DU389.discAppliedOf(b); dHtml389 = DU389.discPriceHtml(b); } } catch (eD389) { }
@@ -1221,7 +1284,7 @@
       var html = '<b class="v389CfTtl" id="v389CfTtl">' + esc(title) + '</b>' +
         '<div class="v389CfInfo">' +
           '<div class="v389CfRow">손님 <b>' + esc(bookingName(b)) + '</b></div>' +
-          '<div class="v389CfRow">예약 일시 <b>' + esc(b.date || '-') + ' ' + esc(b.time || '') + '</b>' + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(b.endTime) : '') + '</div>' +
+          '<div class="v389CfRow">예약 일시 <b>' + esc(b.date || '-') + ' ' + esc(t398(b.time || '')) + '</b>' + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(t398(b.endTime)) : '') + '</div>' +
           '<div class="v389CfRow">인원 <b>' + esc(String(b.partySize || 1)) + '명</b></div>' +
           '<div class="v389CfRow">메뉴 <b>' + esc(menu) + '</b></div>' +
         '</div>' +

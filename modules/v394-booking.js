@@ -46,6 +46,7 @@
 
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function t398(t) { try { if (typeof window.v398TimeText === 'function') return window.v398TimeText(t); } catch (e398t) { } return String(t == null ? '' : t); }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function parseYmd(s) { var p = String(s || '').split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
   function dateShort(dateStr) {
@@ -282,7 +283,7 @@
     var muted = isMutedStatus(st);
     var opt = [b.sectionName || '', b.itemName || ''].filter(function (x) { return !!x; }).join(' · ');
     var dur = Number(b.durationMin) > 0 ? (' · ' + Number(b.durationMin) + '분') : '';
-    var dateTxt = dateShort(b.date) + ' ' + String(b.time || '') + (b.endTime && b.endTime !== b.time ? ' ~ ' + String(b.endTime) : '');
+    var dateTxt = dateShort(b.date) + ' ' + t398(b.time || '') + (b.endTime && b.endTime !== b.time ? ' ~ ' + t398(b.endTime) : '');
     /* v397 85번: 서버 스냅샷 discountApplied === true 일 때만 originalPrice 취소선 + totalPrice 강조 */
     var discApplied = false, discPriceIn = esc(money(b.totalPrice, b.currency));
     try { var DU = window.jb381 && jb381.util; if (DU && DU.discAppliedOf) { discApplied = DU.discAppliedOf(b); discPriceIn = DU.discPriceHtml(b); } } catch (eDU) { }
@@ -341,9 +342,10 @@
     return { rule: cr, line: txt, deadlineMs: dl, passed: Date.now() > dl };
   }
   function dateTimeBoxHtml(b, meta, tz) {
-    var startTxt = dateShort(b.date) + ' ' + String(b.time || '') + (b.endTime && b.endTime !== b.time ? ' ~ ' + String(b.endTime) : '');
+    var allDayT = String(b.time || '') === 'ALL_DAY';
+    var startTxt = dateShort(b.date) + ' ' + t398(b.time || '') + (!allDayT && b.endTime && b.endTime !== b.time ? ' ~ ' + t398(b.endTime) : '');
     var h = '<div class="v394GLine"><span>날짜 · 시간</span><b>' + esc(startTxt) + '</b></div>';
-    if (tz) {
+    if (tz && !allDayT) {
       h += '<div class="v394GSub v394GSubTz"><em>' + esc(tzLabel(tz)) + '</em></div>';
       var ms = wallToMs(tz, b.date, b.time);
       var ut = userTz();
@@ -542,13 +544,22 @@
     var sel = selectedOptionOf(S);
     var daySlots = (S.days && S.days[S.date]) || [];
     var dateTxt = dateShort(S.date);
+    /* v398 94번: 하루 종일 · 시간/인원 제한 없음 — 시간 칩 없이 안내 · ALL_DAY 전송 · 휴무일 차단 */
+    var allDay398 = false; try { if (typeof window.v398AllDayOn === 'function') allDay398 = !!window.v398AllDayOn(shop, sel ? sel.sec : null); } catch (eAD394) { }
+    var allDayClosed398 = false; try { if (allDay398 && typeof window.v398IsClosedDate === 'function') allDayClosed398 = !!window.v398IsClosedDate(shop, S.date); } catch (eAD394b) { }
+    if (allDay398) S.time = allDayClosed398 ? '' : 'ALL_DAY';
     var h = '<div class="v394ModalHead"><b>예약 확인</b><button type="button" class="v381X" data-v394="sumClose" aria-label="닫기">✕</button></div>';
     h += '<div class="v394ModalBody" id="v394SummaryBody">';
     h += '<div class="v394ModalShop">' + esc(shop.name || '') + '</div>';
     if (sel) h += '<div class="v394SumOpt">' + esc(sel.sec.name || '') + ' · <b>' + esc(sel.it.name || '') + '</b>' + (Number(sel.it.durationMin) > 0 ? ' · ' + Number(sel.it.durationMin) + '분' : '') + '</div>';
     else h += '<div class="v394SumOpt">옵션을 골라 주세요</div>';
     h += '<div class="v394SumLine"><span>날짜</span><b>' + esc(dateTxt) + '</b></div>';
-    h += '<div class="v394SumLine"><span>시간</span><b>' + (S.time ? esc(S.time) : '시간을 골라 주세요') + '</b></div>';
+    h += '<div class="v394SumLine"><span>시간</span><b>' + (S.time ? esc(t398(S.time)) : '시간을 골라 주세요') + '</b></div>';
+    if (allDay398) {
+      h += allDayClosed398
+        ? '<div class="v398ClosedNote" id="v394AllDayClosed">이 날은 휴무예요 · 다른 날짜를 골라 주세요</div>'
+        : '<div class="v398AllDayNote" id="v394AllDayNote">하루 종일 예약 가능 · 시간/인원 제한 없음</div>';
+    } else {
     h += '<div class="v394SumSlots" id="v394SumSlots">';
     if (!daySlots.length) h += '<div class="v394SumNoSlot">이 날은 예약 가능한 시간이 없어요 · 다른 날짜를 골라 주세요</div>';
     for (var i = 0; i < daySlots.length; i++) {
@@ -558,6 +569,7 @@
       h += '<button type="button" class="v394SumSlot' + (S.time === sl.time ? ' on' : '') + (full ? ' full' : '') + '" data-v394="sumTime" data-time="' + esc(sl.time) + '"' + (can ? '' : ' disabled') + '>' + esc(sl.time) + '<small>' + (full ? '예약 마감(Full)' : (closed ? '마감' : (rem <= 0 ? '만석' : '잔여 ' + rem))) + '</small></button>';
     }
     h += '</div>';
+    }
     h += '<div class="v394SumParty"><span>인원</span><button type="button" class="v394StepBtn" data-v394="sumParty" data-d="-1" aria-label="인원 줄이기">-</button><b id="v394SumPartyN">' + esc(String(S.party || 1)) + '명</b><button type="button" class="v394StepBtn" data-v394="sumParty" data-d="1" aria-label="인원 늘리기">+</button></div>';
     h += '<label class="v381Fld v394SumMemo"><span>요청 메모 (선택 · 200자)</span><input type="text" id="v394SumMemo" maxlength="200" value="' + esc(S.note || '') + '" placeholder="예: 아이 동반 · 조용한 자리"></label>';
     h += '<div class="v394SumPrice"><span>최종 금액</span><b>' + summaryPriceHtml(S, sel) + '</b><em>현장 결제 · 지금 결제 없음</em></div>';
@@ -572,6 +584,13 @@
     if (!S.date || !/^\d{4}-\d{2}-\d{2}$/.test(String(S.date))) S.date = todayStr();
     var sel = selectedOptionOf(S);
     if (!sel && S.itemId) S.itemId = '';
+    /* v398 94번: 하루 종일 — 시간 선택 없이 바로 예약 확인 · 휴무일은 차단 */
+    var allDayS = false; try { if (typeof window.v398AllDayOn === 'function') allDayS = !!window.v398AllDayOn(S.shop || {}, sel ? sel.sec : null); } catch (eADS394) { }
+    if (allDayS) {
+      var closedS = false; try { closedS = !!(window.v398IsClosedDate && window.v398IsClosedDate(S.shop || {}, S.date)); } catch (eCS394) { }
+      if (closedS) { S.time = ''; toast('이 날은 휴무예요 · 다른 날짜를 골라 주세요'); return true; }
+      S.time = 'ALL_DAY'; openSummaryModal(S); return true;
+    }
     if (!S.time) {
       var slots = (S.days && S.days[S.date]) || [];
       for (var i = 0; i < slots.length; i++) { var sl = slots[i] || {}; if (sl.open !== false && !sl.full && (Number(sl.remaining) || 0) >= (S.party || 1)) { S.time = String(sl.time); break; } }
@@ -667,7 +686,10 @@
     if (act === 'sumParty') {
       var d = Number(node.getAttribute('data-d')) || 0;
       var memoEl = el('v394SumMemo'); if (memoEl) S.note = String(memoEl.value || '').slice(0, 200);
-      S.party = Math.max(1, Math.min(10, (Number(S.party) || 2) + d));
+      S.party = Math.max(1, Math.min(50, (Number(S.party) || 2) + d));
+      /* v398 94번: 하루 종일이면 인원을 바꿔도 시간 유지 */
+      var allDayP = false; try { if (typeof window.v398AllDayOn === 'function') { var selP = selectedOptionOf(S); allDayP = !!window.v398AllDayOn(S.shop || {}, selP ? selP.sec : null); } } catch (eADP394) { }
+      if (allDayP) { openSummaryModal(S); return; }
       var slots3 = (S.days && S.days[S.date]) || []; var okT2 = false;
       for (var q = 0; q < slots3.length; q++) { var s4 = slots3[q] || {}; if (String(s4.time) === String(S.time) && s4.open !== false && !s4.full && (Number(s4.remaining) || 0) >= S.party) okT2 = true; }
       if (!okT2) S.time = '';
