@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v412 (1.0.214 / 412) QA — 131번 음성 인식 오류 안내 수정 · 132번 사장님 AI TTS + 무터치 음성 확인/취소
-  ⓪ 정적 — 버전 1.0.214/412 · 미러 SHA-256 · esprima ES5 · v412 공지 7개 국어 · links/privacy diff 0 · 변경 모듈 범위 · v412 표식
+June bee v412 (1.0.215 / 412) QA — 131번 음성 인식 오류 안내 수정 · 132번 사장님 AI TTS + 무터치 음성 확인/취소
+  ⓪ 정적 — 버전 1.0.215/412 · 미러 SHA-256 · esprima ES5 · v412 공지 7개 국어 · links/privacy diff 0 · 변경 모듈 범위 · v412 표식
   ① 131번 — srError 코드별 안내(권한 · 무음 · 네트워크 · 바쁨 · 미지원) · 빈 srFinal 은 무음 안내 · stopVoice() 후 '듣고 있어요' 힌트 잔존 없음 · 진짜 미지원에서만 aiNoVoice
   ② 132번 — 음성 요청 → 확인 카드 → TTS 낭독(요약 + "수락을 원하시면 확인이라고 말씀해 주세요. 거절을 원하시면 취소라고 말씀해 주세요.") → TTS 완료 후 마이크 자동 재오픈
      → 말로 확인/취소 → 자동 적용/취소 + 결과 TTS · 수동 버튼/닫기/새 요청 시 즉시 정리 · 무음 1회 재질문 후 수동 버튼 안내(무한 루프 없음)
@@ -78,7 +78,7 @@ KO_TAP = '버튼으로 [적용] 또는 [취소]를 눌러 주세요'
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.214/412 · 미러 SHA-256 · esprima ES5 · v412 공지 7개 국어 · links/privacy diff 0 · 변경 모듈 범위]')
+print('\n[⓪ 정적 — 버전 1.0.215/412 · 미러 SHA-256 · esprima ES5 · v412 공지 7개 국어 · links/privacy diff 0 · 변경 모듈 범위]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -107,23 +107,23 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v410-ai.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 414 · versionName "1.0.214"',
-      re.search(r'versionCode\s*=\s*414\b', gradle) is not None and 'versionName = "1.0.214"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 415 · versionName "1.0.215"',
+      re.search(r'versionCode\s*=\s*415\b', gradle) is not None and 'versionName = "1.0.215"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-4 index.html 1.0.214 — 푸터 2곳 · V265_VERSION 214/414 · ver 폴백 214 · 1.0.211 0회 · v413 다이어트 반영 %d B · 이전 %d B · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.214') == 2 and "var V265_VERSION = '1.0.' + '214', V265_VERSION_CODE = 414;" in html
-      and "if(!ver) ver = '1.0.' + '214';" in html and '1.0.211' not in html
+check('⓪-4 index.html 1.0.215 — 푸터 2곳 · V265_VERSION 214/414 · ver 폴백 214 · 1.0.211 0회 · v413 다이어트 반영 %d B · 이전 %d B · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
+      html.count('June bee Version 1.0.215') == 2 and "var V265_VERSION = '1.0.' + '215', V265_VERSION_CODE = 415;" in html
+      and "if(!ver) ver = '1.0.' + '215';" in html and '1.0.211' not in html
       and idx_bytes < prev_idx_bytes and idx_bytes <= 4300000)
-check('⓪-5 v160 1.0.214 (7) · v349 1.0.214 (7) · v342 1.0.214/414 · v397 fallback 1.0.214',
-      v160.count('June bee Version 1.0.214') == 7 and v349.count('June bee Version 1.0.214') == 7
-      and "var VERSION = '1.0.214', VERSION_CODE = 414;" in v342 and "return '1.0.214'; }" in v397)
+check('⓪-5 v160 1.0.215 (7) · v349 1.0.215 (7) · v342 1.0.215/414 · v397 fallback 1.0.215',
+      v160.count('June bee Version 1.0.215') == 7 and v349.count('June bee Version 1.0.215') == 7
+      and "var VERSION = '1.0.215', VERSION_CODE = 415;" in v342 and "return '1.0.215'; }" in v397)
 
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v414 업데이트'), ('en', 'June bee v414 Update'), ('ja', 'June bee v414 アップデート'),
-        ('zh', 'June bee v414 更新'), ('th', 'June bee v414 อัปเดต'), ('vi', 'June bee v414 cập nhật'), ('es', 'June bee v414 actualización')]
+ttls = [('ko', 'June bee v415 업데이트'), ('en', 'June bee v415 Update'), ('ja', 'June bee v415 アップデート'),
+        ('zh', 'June bee v415 更新'), ('th', 'June bee v415 อัปเดต'), ('vi', 'June bee v415 cập nhật'), ('es', 'June bee v415 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -132,7 +132,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v413'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v414'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = head
 check('⓪-6 notices.js 최상단 v414 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v413 카드 (v413 구조 유지)', ok_n, det_n[:6])
 check('⓪-7 v414 공지 핵심 항목 (한국어) — 다시 말해 · 마이크 권한 · "수락을 원하시면 확인이라고 말씀해 주세요" · "거절을 원하시면 취소라고 말씀해 주세요" · 음성 · 7개 국어',

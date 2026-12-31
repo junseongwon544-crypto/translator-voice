@@ -322,8 +322,12 @@
     try { if (window.jb389OwnerWin && jb389OwnerWin.summaryLine) sumLine = jb389OwnerWin.summaryLine(today); } catch (e0) { }
     var bk = (W && Array.isArray(W.bookings)) ? W.bookings : [];
     var list = [];
+    var wf415 = ''; try { var wst415 = W389(); wf415 = wst415 ? String(wst415.shopFilter || '') : ''; } catch (eWf) { }
     for (var i = 0; i < bk.length; i++) {
       var b = bk[i]; if (!b) continue;
+      /* v415: 지점별 정확 귀속 — 선택한 가게의 예약만 보여 준다(전체 지점이면 모두) */
+      var bs415 = ''; try { bs415 = (window.jb389OwnerWin && jb389OwnerWin.shopIdOfBooking) ? String(jb389OwnerWin.shopIdOfBooking(b) || '') : String(b.shopId || ''); } catch (eBs) { bs415 = String(b.shopId || ''); }
+      if (wf415 && bs415 !== wf415) continue;
       var st = String(b.status || '');
       if (st === 'requested' || st === 'counter_proposed' || String(b.date || '') === today) list.push(b);
     }
@@ -381,6 +385,8 @@
     var n = el('v400ChatSub'); if (n) n.textContent = txt;
     var pb = el('v400ChatPillBadge'); if (pb) { pb.textContent = txt ? txt.slice(0, 6) : ''; pb.hidden = !txt; }
   }
+  function splitOn415() { try { var t = window.jb402TabletDesktop; return !!(t && t.isSplit && t.isSplit()); } catch (e) { return false; } }
+  function chatTop415() { try { var t = window.jb402TabletDesktop; if (t && t.chatTop) t.chatTop(); } catch (e) { } }
   function attachRoom(rm) {
     if (!rm || rm.__v400Hosted) return;
     ensureDom();
@@ -394,9 +400,11 @@
     var title = ''; try { var tt = qs('#v393RoomTitle', rm); if (tt) title = String(tt.textContent || '').trim(); } catch (e2) { }
     setChatSub(title || '대화 중');
     if (S.chat.state !== 'open') { S.chat.state = 'open'; }
-    /* 390px 폰에서 두 창이 서로 가리지 않게 — 대화방을 열면 HoneyWay 창은 알약으로 접어 둔다 */
-    if (S.hw.state === 'open') S.hw.state = 'min';
+    /* 390px 폰에서 두 창이 서로 가리지 않게 — 대화방을 열면 HoneyWay 창은 알약으로 접어 둔다
+       v415 ③ 139번: 3분할(고정 슬롯)에서는 HoneyWay 칸을 접지 않고 대화방 창만 분할 위 최상단으로 연다 */
+    if (S.hw.state === 'open' && !splitOn415()) S.hw.state = 'min';
     applyLayout();
+    chatTop415();
   }
   function detachRoom(rm) {
     if (!rm) return;
@@ -417,6 +425,7 @@
       if (tt) setChatSub(tt);
       var st = ''; try { var s = J381() && J381().room && J381().room.state ? J381().room.state() : null; if (s) st = String(s.roomId || ''); } catch (e1) { }
       if (st) S.chat.roomId = st;
+      if (splitOn415()) chatTop415();
     }
   }
   function openChat(roomId) {
@@ -424,6 +433,8 @@
     if (roomId) {
       try { var j = J381(); if (j && j.room && j.room.open) j.room.open(String(roomId)); else return false; } catch (e0) { return false; }
       checkRoomAttach();
+      chatTop415();
+      if (splitOn415()) { try { var t2 = window.jb402TabletDesktop; if (t2 && t2.bringToFront) t2.bringToFront('chat'); } catch (e2) { } }
       return true;
     }
     return false;

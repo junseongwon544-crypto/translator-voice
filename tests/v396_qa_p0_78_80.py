@@ -67,17 +67,17 @@ V389 = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 V396 = rd(os.path.join(ROOT, 'modules/v396-ux.js'))
 
 check('⓪-1 build.gradle.kts versionCode 396 · versionName "1.0.196"',
-      re.search(r'versionCode\s*=\s*414\b', gradle) is not None and 'versionName = "1.0.214"' in gradle)
+      re.search(r'versionCode\s*=\s*415\b', gradle) is not None and 'versionName = "1.0.215"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 index.html 1.0.196 — 푸터 2곳 · V265_VERSION 196/396 · ver 폴백 196 · 1.0.195 0회 · manifest 링크 +43 B (이전 %d B → %d B) · ≤ 4,300,000 B' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.214') == 2 and "var V265_VERSION = '1.0.' + '214', V265_VERSION_CODE = 414;" in html
-      and "if(!ver) ver = '1.0.' + '214';" in html and '1.0.195' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.215') == 2 and "var V265_VERSION = '1.0.' + '215', V265_VERSION_CODE = 415;" in html
+      and "if(!ver) ver = '1.0.' + '215';" in html and '1.0.195' not in html and idx_bytes <= 4300000)
 check('⓪-3 v160 1.0.196 (7) · v349 1.0.196 (7) · v342 1.0.196/396',
-      v160.count('June bee Version 1.0.214') == 7 and v349.count('June bee Version 1.0.214') == 7
-      and "var VERSION = '1.0.214', VERSION_CODE = 414;" in v342)
+      v160.count('June bee Version 1.0.215') == 7 and v349.count('June bee Version 1.0.215') == 7
+      and "var VERSION = '1.0.215', VERSION_CODE = 415;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -97,8 +97,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v396-ux.js 포�
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v414 업데이트'), ('en', 'June bee v414 Update'), ('ja', 'June bee v414 アップデート'),
-        ('zh', 'June bee v414 更新'), ('th', 'June bee v414 อัปเดต'), ('vi', 'June bee v414 cập nhật'), ('es', 'June bee v414 actualización')]
+ttls = [('ko', 'June bee v415 업데이트'), ('en', 'June bee v415 Update'), ('ja', 'June bee v415 アップデート'),
+        ('zh', 'June bee v415 更新'), ('th', 'June bee v415 อัปเดต'), ('vi', 'June bee v415 cập nhật'), ('es', 'June bee v415 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -108,7 +108,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v413'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v414'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v414 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v399 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (v400 키워드 — v406 부터 최신 카드가 여러 장이라 notices 전체에서 확인)',
@@ -396,11 +396,11 @@ with sync_playwright() as p:
     seed0 = json.loads(pg1.evaluate("() => { const w=jb389OwnerWin.state(); return JSON.stringify({ unseen: Object.keys(w.msgUnseen||{}), pending: jb389OwnerWin.badges.pending(), chatBadge: (document.querySelector('#ch3Tabs5 .ch3-tab[data-tab=\"chats\"] .ch3-badge')||{}).textContent || '' }); }"))
     # 2) legacy(무 audience) 시스템 2건 추가: seq3 사장님용 · seq4 유저용 → 오너에게는 seq3 만 보여야
     pg1.evaluate("() => { var r=window.__MOCK.broom['br_req1']; r.seq=4; r.messages.push({id:'bm_r3',seq:3,at:Date.now()-50,role:'system',type:'notice',text:'취소 불가 시간에 취소 요청이 들어왔으나 취소 불가 메시지가 발송되었습니다. 고객 노쇼를 대비하세요.'}); r.messages.push({id:'bm_r4',seq:4,at:Date.now(),role:'system',type:'notice',text:'취소 가능 시간이 지나 취소할 수 없습니다. 예약 노쇼 시 불이익을 당할 수 있습니다.'}); window.__v389AlertLog && (window.__v389AlertLog.length=0); window.jb389OwnerWin.pollNow(); }"); pg1.wait_for_timeout(1600)
-    a1 = json.loads(pg1.evaluate(r"""() => { const w=jb389OwnerWin.state(); const b=document.getElementById('v389OwnerBanner'); const chatT=document.querySelector('#ch3Tabs5 .ch3-tab[data-tab="chats"]'); const cb=chatT?chatT.querySelector('.ch3-badge'):null; return JSON.stringify({ unseen: Object.keys(w.msgUnseen||{}), last: (w.msgLast['br_req1']||{}).text||'', bannerHidden: b?b.hidden:true, banner: (document.getElementById('v389BnBody')||{}).textContent||'', log: (w.alertLog||[]).map(x=>({k:x.kind, rid:x.roomId, body:x.body})), chatBadge: cb?cb.textContent:'', chatBase: cb?cb.getAttribute('data-v396-base'):null }); }"""))
+    a1 = json.loads(pg1.evaluate(r"""() => { const w=jb389OwnerWin.state(); const b=document.getElementById('v389OwnerBanner'); const chatT=document.querySelector('#ch3Tabs5 .ch3-tab[data-tab="chats"]'); const cb=chatT?chatT.querySelector('.ch3-badge'):null; return JSON.stringify({ unseen: Object.keys(w.msgUnseen||{}), last: (w.msgLast['br_req1']||{}).text||'', bannerHidden: b?b.hidden:true, banner: (document.getElementById('v389BnBody')||{}).textContent||'', log: (w.alertLog||[]).map(x=>({k:x.kind, rid:x.roomId, body:x.body})), chatBadge: cb?cb.textContent:'', chatBase: cb?cb.getAttribute('data-v396-base'):null, shopBadge: (function(){ var sb=document.getElementById('v415ShopTabBadge'); return sb && !sb.hidden ? sb.textContent : ''; })() }); }"""))
     check('③-1 무 audience legacy 시스템 2건 — 오너 poll 은 사장님용(seq3)만 집계: 미확인 1 · 상단 팝업 배너에 "고객 노쇼를 대비하세요" · 유저용 문구는 배너/최근메시지에 없음',
           'br_req1' in a1['unseen'] and a1['last'].find('고객 노쇼를 대비하세요') >= 0 and (not a1['bannerHidden']) and ('고객 노쇼를 대비하세요' in a1['banner']) and ('취소 가능 시간이 지나 취소할 수 없습니다' not in a1['banner']) and any(x['rid'] == 'br_req1' for x in a1['log']), a1)
-    check('③-2 채팅 탭 숫자 배지에 예약 대화방 안 읽은 건수 합산 — 기존 1:1 배지(2) + 예약 1 = 3 (data-v396-base 보존)',
-          a1['chatBase'] == '2' and a1['chatBadge'] == '3', a1)
+    check('③-2 (v415 139번 수정) 채팅 탭 배지는 개인 1:1/단독방 미읽음만(2 유지) · 예약 대화방 안 읽음 1은 가게 탭 배지(#v415ShopTabBadge)에만',
+          a1['chatBase'] == '2' and a1['chatBadge'] == '2' and a1['shopBadge'] == '1', a1)
     # 3) 오너 대화방 열기 → 시스템 안내는 사장님용 1건만 · POST /read 호출
     pg1.evaluate("() => { window.__MOCK.readCalls = []; window.jb381.room.open('br_req1'); }"); pg1.wait_for_timeout(1400)
     r1 = json.loads(pg1.evaluate(r"""() => { const m=document.getElementById('v381RoomModal'); const ns=Array.from(m.querySelectorAll('.v394SysNotice')).map(x=>({txt:x.innerText, aud:x.getAttribute('data-aud')})); return JSON.stringify({ open: !m.hidden, role: jb381.room.state().role, notices: ns, read: window.__MOCK.readCalls.slice() }); }"""))

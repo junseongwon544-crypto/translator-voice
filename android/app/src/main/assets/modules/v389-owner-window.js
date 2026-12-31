@@ -297,7 +297,25 @@
         '#ch3App .v393ChatChip.approved{background:#DCFCE7;color:#166534}' +
         '#ch3App .v393ChatChip.rejected{background:#FEE2E2;color:#991B1B}' +
         'html[data-theme="dark"] #ch3App .v393ChatChip.approved{background:#052e16;color:#bbf7d0}' +
-        'html[data-theme="dark"] #ch3App .v393ChatChip.rejected{background:#3b0a0a;color:#fecaca}';
+        'html[data-theme="dark"] #ch3App .v393ChatChip.rejected{background:#3b0a0a;color:#fecaca}' +
+        '#ch3App .v393ChatChip.pending{background:#FEF3C7;color:#92400E}' +
+        'html[data-theme="dark"] #ch3App .v393ChatChip.pending{background:#4A3506;color:#FDE68A}' +
+        /* v415 ① 139번: BeeChat [가게] 탭 배지 — 예약 대화방·가게 문의 미읽음 전용 */
+        '#ch3Tabs5 .v406TabShop .v415ShopTabBadge{position:absolute;top:3px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#D92D20;color:#fff;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #fff;line-height:1}' +
+        '#ch3Tabs5 .v406TabShop .v415ShopTabBadge[hidden]{display:none !important}' +
+        'html[data-theme="dark"] #ch3Tabs5 .v406TabShop .v415ShopTabBadge{border-color:#16191F}' +
+        /* v415 ① 139번: 예약 현황 새 요청(전체 날짜) 안내·날짜 배지 */
+        '.v415NewBar{display:flex;align-items:center;gap:6px;margin:0 0 6px;padding:7px 9px;border-radius:11px;background:#FEF3C7;border:1.5px solid #F59E0B;color:#78350F;font-size:11.5px;font-weight:900;line-height:1.35}' +
+        'html[data-theme="dark"] .v415NewBar{background:#3B2A05;border-color:#D97706;color:#FDE68A}' +
+        '.v415NewBar b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+        '.v415NewBar button{flex:none;min-height:30px;padding:0 10px;border-radius:9px;border:1.5px solid #B45309;background:#FFD43B;color:#2B1D00;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer}' +
+        '.v415BkDate{display:inline-flex;align-items:center;flex:none;padding:2px 7px;border-radius:999px;background:#2563EB;color:#FFFFFF;font-size:9.5px;font-weight:900;white-space:nowrap}' +
+        '.v415BkDate.today{background:#64748B}' +
+        '.v415BkDate.past{background:#94A3B8}' +
+        '.v415BkBr{display:inline-flex;align-items:center;flex:none;padding:2px 7px;border-radius:999px;background:#E2E8F0;color:#334155;font-size:9.5px;font-weight:900;white-space:nowrap}' +
+        'html[data-theme="dark"] .v415BkBr{background:#334155;color:#E2E8F0}' +
+        '.v415PendHead{display:flex;align-items:center;gap:6px;margin:2px 0 6px;font-size:11.5px;font-weight:900;color:#92400E}' +
+        'html[data-theme="dark"] .v415PendHead{color:#FDE68A}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) { }
   }
@@ -446,45 +464,112 @@
   }
   /* v401 56번: 직원 계정에서 예약 응대(bookings) 권한이 꺼져 있으면 예약 현황·예약 대화는 열지 않는다 (요청도 보내지 않음) */
   function bookingsBlocked401() { try { return !!(window.jb401Staff && typeof window.jb401Staff.blocked === 'function' && window.jb401Staff.blocked('bookings')); } catch (e) { return false; } }
+  function shopObj415(sid) { var arr = ownerShopsArr(); for (var i = 0; i < arr.length; i++) if (arr[i] && String(arr[i].shopId || '') === String(sid)) return arr[i]; return null; }
+  function shopScoped415(list) {
+    var f = String(W.shopFilter || ''); var L = list || [];
+    if (!f) return L;
+    var out = [];
+    for (var i = 0; i < L.length; i++) { var b = L[i]; if (!b) continue; if (String(shopIdOfBooking415(b) || '') === f) out.push(b); }
+    return out;
+  }
   function fetchBookingsItems(done) {
     var a = api(); if (!a || !isLive() || bookingsBlocked401()) { done([]); return; }
-    var arr = ownerShopsArr();
-    var useAll = (W.shopFilter === '' && arr.length > 1);
-    if (!useAll) {
-      a.ownerBookings(W.shopId, { status: 'all', limit: 100 }).then(function (r) {
+    /* v415 ① 139번: 지점별 배지·목록 정확 귀속 — 오너 가게가 여러 곳이면 선택한 지점과 무관하게 모든 지점의 예약을 받아
+       각 예약을 올바른 shopId 로 정규화해 둔다(배지·전체/새 요청·가게 탭 동기화의 기반) */
+    var arr = ownerShopsArr(); var ids = [];
+    for (var i = 0; i < arr.length; i++) { var s0 = arr[i] || {}; var id0 = String(s0.shopId || ''); if (id0 && ids.indexOf(id0) < 0) ids.push(id0); }
+    if (!ids.length && W.shopId) ids.push(String(W.shopId));
+    if (!ids.length) { done([]); return; }
+    if (ids.length === 1) {
+      a.ownerBookings(ids[0], { status: 'all', limit: 100 }).then(function (r) {
         done((r && r.ok && Array.isArray(r.items)) ? r.items : []);
       }, function () { done([]); });
       return;
     }
-    var lists = [], left = arr.length;
+    var lists = [], left = ids.length;
     function fin() {
       left--; if (left > 0) return;
-      var out = [];
-      for (var i = 0; i < lists.length; i++) out = out.concat(lists[i] || []);
+      var out = [], seen = {};
+      for (var i = 0; i < lists.length; i++) {
+        var L = lists[i] || [];
+        for (var j = 0; j < L.length; j++) {
+          var b = L[j] || {}; var bid = String(b.bookingId || '');
+          if (bid && seen[bid]) continue;
+          if (bid) seen[bid] = 1;
+          out.push(b);
+        }
+      }
       out.sort(function (x, y) { return (Number(y.createdAt) || 0) - (Number(x.createdAt) || 0); });
       done(out);
     }
-    for (var si = 0; si < arr.length; si++) {
-      (function (sh) {
-        var sid = String((sh && sh.shopId) || '');
-        if (!sid) { lists.push([]); fin(); return; }
+    for (var si = 0; si < ids.length; si++) {
+      (function (sid) {
+        var sh = shopObj415(sid);
         a.ownerBookings(sid, { status: 'all', limit: 100 }).then(function (r) {
           var its = (r && r.ok && Array.isArray(r.items)) ? r.items : [];
-          for (var k = 0; k < its.length; k++) { var b = its[k] || {}; if (!b.shopId) b.shopId = sid; if (!b.shopName) b.shopName = String((sh && sh.name) || ''); }
+          for (var k = 0; k < its.length; k++) {
+            var b = its[k] || {};
+            var nmSid = shopIdByName415(b.shopName);
+            if (!b.shopId || (nmSid && nmSid !== String(b.shopId))) b.shopId = nmSid || String(b.shopId || sid);
+            if (!b.shopName) b.shopName = String((sh && sh.name) || '');
+          }
           lists.push(its); fin();
         }, function () { lists.push([]); fin(); });
-      })(arr[si]);
+      })(ids[si]);
     }
   }
   function loadBookings(cb, silent) {
     var a = api(); if (!a || !isLive() || !W.shopId) { if (cb) cb(false); return; }
     fetchBookingsItems(function (items) {
-      W.bookings = items || []; W.bookingsAt = Date.now();
+      W.bookings = normalizeBookings415(items || []); W.bookingsAt = Date.now();
       processBookings(W.bookings, !silent);
       syncBadges();
       renderWin();
+      announceSync415();
       if (cb) cb(true);
     });
+  }
+  /* v415 ① 139번: 지점별 배지 귀속 — 예약의 shopName 이 오너 가게 이름과 정확히 하나로 일치하면 그 가게로 귀속(서버 shopId 가 어긴 경우 보정)
+     · 이름 불일치/중복이면 서버 shopId → 없으면 '' (다른 가게로 절대 둔갑하지 않게) */
+  function shopIdByName415(name) {
+    var nm = String(name || '').replace(/^\s+|\s+$/g, ''); if (!nm) return '';
+    var arr = ownerShopsArr(); var hit = '', cnt = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var s = arr[i] || {}; var sn = String(s.name || '').replace(/^\s+|\s+$/g, '');
+      if (sn && sn === nm && s.shopId) { hit = String(s.shopId); cnt++; }
+    }
+    return cnt === 1 ? hit : '';
+  }
+  function shopIdOfBooking415(b) {
+    if (!b) return '';
+    var byName = shopIdByName415(b.shopName);
+    if (byName) return byName;
+    var sid = String(b.shopId || (b.shop && b.shop.shopId) || '');
+    if (sid) return sid;
+    var rid = String(b.roomId || '');
+    if (rid && W.msgUnseen && W.msgUnseen[rid] && W.msgUnseen[rid].shopId) return String(W.msgUnseen[rid].shopId);
+    return '';
+  }
+  function normalizeBookings415(items) {
+    items = items || [];
+    for (var i = 0; i < items.length; i++) {
+      var b = items[i]; if (!b) continue;
+      var sid = shopIdOfBooking415(b);
+      if (sid) b.shopId = sid;
+    }
+    return items;
+  }
+  /* v415 ① 139번: 예약 목록이 바뀌면 BeeChat [가게] 탭 등 다른 창도 즉시 다시 그리게 알림 */
+  var syncBurst415 = { at: 0, timer: 0 };
+  function announceSync415() {
+    try {
+      var now = Date.now();
+      if (now - syncBurst415.at < 60) { if (!syncBurst415.timer) syncBurst415.timer = setTimeout(function () { syncBurst415.timer = 0; announceSync415(); }, 70); return; }
+      syncBurst415.at = now;
+      var ev = null;
+      try { ev = new CustomEvent('jb415sync', { detail: { at: now } }); } catch (e0) { ev = document.createEvent('CustomEvent'); ev.initCustomEvent('jb415sync', true, false, { at: now }); }
+      document.dispatchEvent(ev);
+    } catch (e1) { }
   }
   /* v394 P1-6: 예약 현황 창 시간대 칩·잔여 자리는 이 가게의 모든 섹션(마사지·스파·네일…)을 합산한다 */
   function shopSectionIds() {
@@ -609,7 +694,7 @@
         fresh.sort(function (x, y) { return (Number(y.createdAt) || 0) - (Number(x.createdAt) || 0); });
         var top = fresh[0];
         var body = bookingName(top) + ' 님이 예약을 요청했어요 · ' + String(top.date || '') + ' ' + t398(top.time) + ' · ' + String(top.partySize || 1) + '명' + (top.sectionName ? ' · ' + top.sectionName : '');
-        alertOwner('새 예약 요청 · ' + (top.shopName || (W.shop && W.shop.name) || '내 가게'), body, { roomId: top.roomId || '', bookingId: top.bookingId || '', kind: 'booking', shopName: String(top.shopName || (W.shop && W.shop.name) || ''), shopId: String(top.shopId || '') });
+        alertOwner('새 예약 요청 · ' + (top.shopName || (W.shop && W.shop.name) || '내 가게'), body, { roomId: top.roomId || '', bookingId: top.bookingId || '', kind: 'booking', shopName: String(top.shopName || (W.shop && W.shop.name) || ''), shopId: String(top.shopId || ''), evtId: 'bk:' + String(top.bookingId || '') });
       }
     }
     pollRoomMessages(items, allowAlert);
@@ -627,12 +712,14 @@
     cands = cands.slice(0, 8);
     var seq = 0;
     function next() {
-      if (seq >= cands.length) { syncBadges(); return; }
+      if (seq >= cands.length) { syncBadges(); announceSync415(); return; }
       var b = cands[seq++];
       var rid = String(b.roomId);
       a.roomMessages(rid).then(function (r) {
         try {
           if (r && r.ok && Array.isArray(r.messages)) {
+            var sidMsg415 = shopIdByName415(r.shopName) || String(r.shopId || (r.booking && r.booking.shopId) || '') || shopIdOfBooking415(b);
+            if (sidMsg415 && b && String(b.shopId || '') !== String(sidMsg415)) b.shopId = sidMsg415;
             var lastSeq = 0, lastTxt = '', lastAnyTxt = '', lastAnyAt = 0, lastKind398 = '';
             for (var k = 0; k < r.messages.length; k++) {
               var m = r.messages[k] || {};
@@ -654,8 +741,8 @@
               var oRoom = ''; try { oRoom = String((window.jb381 && window.jb381.room && window.jb381.room.state && window.jb381.room.state().roomId) || ''); } catch (eR0) { }
               var rmEl = el('v381RoomModal'); var viewing = !!(rmEl && !rmEl.hidden && oRoom === rid);
               if (!viewing) {
-                W.msgUnseen[rid] = { bookingId: b.bookingId || '', name: bookingName(b), text: String(lastTxt || '').slice(0, 80), at: Date.now(), shopId: String(b.shopId || '') };
-                alertOwner(bookingName(b) + ' 님의 새 메시지', lastTxt || '새 메시지가 도착했어요', { roomId: rid, bookingId: b.bookingId || '', kind: lastKind398 || 'message', shopName: String(b.shopName || (W.shop && W.shop.name) || ''), shopId: String(b.shopId || '') });
+                W.msgUnseen[rid] = { bookingId: b.bookingId || '', name: bookingName(b), text: String(lastTxt || '').slice(0, 80), at: Date.now(), shopId: String(sidMsg415 || b.shopId || '') };
+                alertOwner(bookingName(b) + ' 님의 새 메시지', lastTxt || '새 메시지가 도착했어요', { roomId: rid, bookingId: b.bookingId || '', kind: lastKind398 || 'message', shopName: String(r.shopName || b.shopName || (W.shop && W.shop.name) || ''), shopId: String(sidMsg415 || b.shopId || ''), evtId: 'msg:' + rid + ':' + String(lastSeq) });
               }
             }
           }
@@ -672,10 +759,11 @@
     W.pollBusy = true; W.pollAt = Date.now();
     fetchBookingsItems(function (items) {
       W.pollBusy = false;
-      W.bookings = items || []; W.bookingsAt = Date.now();
+      W.bookings = normalizeBookings415(items || []); W.bookingsAt = Date.now();
       processBookings(W.bookings, true);
       syncBadges();
       renderWinIfChanged();
+      announceSync415();
     });
   }
 
@@ -768,7 +856,103 @@
      · B 목소리 ko-kr-storyteller-9 (차분한 여성 톤) — 브리지 speakVoice 가 있으면 그 목소리, 웹은 여성 한국어 음성 + 낮은 톤 */
   var OWNER_VOICE_B = 'ko-kr-storyteller-9';
   var OWNER_SPEECH_398 = { booking: 1, cancel_request: 1, cancel_blocked: 1, inquiry: 1 };
-  function ownerTtsOn408() {
+  /* v415 ④: 시안 B 목소리(ko-kr-storyteller-9) 고정 멘트 4종 mp3 — modules/alerts/ (+ android assets 미러)
+     · [읽어주기] ON 일 때만 재생 · 같은 이벤트 ID 는 한 번만(중복 재생 방지) · Audio 실패/차단 시 기존 TTS 브리지로 안전 폴백 */
+  var OWNER_ALERT_MP3 = {
+    inquiry: 'modules/alerts/alert-inquiry.mp3',
+    booking: 'modules/alerts/alert-booking.mp3',
+    cancel_request: 'modules/alerts/alert-cancel_request.mp3',
+    cancel_blocked: 'modules/alerts/alert-cancel_blocked.mp3'
+  };
+  var OWNER_ALERT_PHRASE_415 = {
+    inquiry: '새 문의가 도착했어요.',
+    booking: '새 예약 요청이 들어왔어요.',
+    cancel_request: '예약 취소 요청이 들어왔어요.',
+    cancel_blocked: '취소 불가 안내가 발송됐어요.'
+  };
+  function audioLog415(kind, url, ok, why, evtId) {
+    W.alertAudioLog = W.alertAudioLog || [];
+    W.alertAudioLog.push({ kind: String(kind || ''), url: String(url || ''), ok: !!ok, why: String(why || ''), evtId: String(evtId || ''), at: Date.now() });
+    if (W.alertAudioLog.length > 30) W.alertAudioLog.shift();
+    try { window.__v415AlertAudioLog = W.alertAudioLog; } catch (e0) { }
+  }
+  function stopAlertAudio415() {
+    try { var el0 = W.alertAudio && W.alertAudio.el; if (el0 && typeof el0.pause === 'function') el0.pause(); } catch (e0) { }
+  }
+  function alertMp3Url415(kind) { return OWNER_ALERT_MP3[String(kind || '')] || ''; }
+  /* Audio 재생 — 성공(true) 이면 그대로, 실패(오류·차단) 시 speakOwnerTTS398 로 폴백 */
+  function playAlertMp3_415(kind, ctx, evtId) {
+    var k = String(kind || '');
+    var url = alertMp3Url415(k); if (!url) return false;
+    try {
+      var A = window.Audio; if (typeof A !== 'function') return false;
+      try { stopAlertAudio415(); } catch (eS) { }
+      var au = new A(url);
+      try { au.preload = 'auto'; } catch (eP) { }
+      try { au.volume = 1; } catch (eV) { }
+      W.alertAudio = W.alertAudio || {};
+      W.alertAudio.el = au; W.alertAudio.kind = k; W.alertAudio.at = Date.now(); W.alertAudio.evt = String(evtId || '');
+      var settled = false;
+      function fail(reason) {
+        if (settled) return; settled = true;
+        audioLog415(k, url, false, String(reason || 'audio_fail'), evtId);
+        try { speakOwnerTTS398(k, ctx, evtId); } catch (eF) { }
+      }
+      try {
+        if (au.addEventListener) {
+          au.addEventListener('error', function () { fail('audio_error'); }, false);
+          au.addEventListener('ended', function () { try { if (typeof au.pause === 'function') au.pause(); } catch (eE0) { } }, false);
+        }
+      } catch (eL) { }
+      var p = null;
+      try { p = au.play(); } catch (eCall) { audioLog415(k, url, false, 'audio_throw', evtId); return false; }
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          if (settled) return; settled = true;
+          audioLog415(k, url, true, 'audio_mp3', evtId);
+        }, function (err) {
+          var nm = (err && err.name) ? String(err.name) : 'reject';
+          fail('audio_blocked_' + nm);
+        });
+        return true;
+      }
+      settled = true; audioLog415(k, url, true, 'audio_mp3', evtId);
+      return true;
+    } catch (e) { return false; }
+  }
+  /* TTS 폴백 — AndroidBridge.speakVoice → AndroidBridge.speak → 웹 speechSynthesis */
+  function speakOwnerTTS398(kind, ctx, evtId) {
+    try {
+      var text = ownerSpeechText408(kind, ctx); if (!text) return false;
+      var done = false, why = '';
+      try {
+        var B = window.AndroidBridge;
+        if (B && typeof B.speakVoice === 'function') {
+          var rv = ''; try { rv = B.speakVoice(text, 'ko-KR', OWNER_VOICE_B, true); } catch (eBV) { rv = ''; }
+          if (rv !== '' && rv !== undefined && rv !== null) { done = true; why = 'bridge_voice_B'; }
+        }
+        if (!done && B && typeof B.speak === 'function') {
+          var r = ''; try { r = B.speak(text, 'ko-KR', true); } catch (eB1) { try { r = B.speak(text, 'ko-KR'); } catch (eB2) { r = ''; } }
+          if (r !== '' && r !== undefined && r !== null) { done = true; why = 'bridge'; }
+        }
+      } catch (eBr) { }
+      if (!done) {
+        try {
+          if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined') {
+            var u = new window.SpeechSynthesisUtterance(text); u.lang = 'ko-KR';
+            /* B 톤 — 차분한 여성 한국어 음성 + 조금 낮은 톤 · 여유 있는 속도 */
+            u.rate = 0.94; u.pitch = 1.06;
+            var vv = pickVoiceB408(); if (vv) { try { u.voice = vv; } catch (eV) { } }
+            try { if (typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (eC) { }
+            window.speechSynthesis.speak(u); done = true; why = 'web_voice_B';
+          }
+        } catch (eWeb) { }
+      }
+      ttsLog398(kind, text, done, done ? why : 'no_tts');
+      return done;
+    } catch (e) { return false; }
+  }
+  function ownerTtsOn408() { 
     try { var t = window.jb402TabletDesktop; var st = (t && typeof t.state === 'function') ? t.state() : null; return !!(st && st.tts); } catch (e0) { }
     return false;
   }
@@ -832,35 +1016,26 @@
       if (mode === 'silent' || mode === 'vibrate') { ttsLog398(kind, text, false, 'skipped_mode_' + mode); return false; }
       var key = String(kind) + '|' + String((ctx && (ctx.roomId || ctx.bookingId)) || '');
       var now = Date.now();
+      var evtId = String((ctx && ctx.evtId) || '');
       W.spoken398 = W.spoken398 || {};
+      W.playedEvt415 = W.playedEvt415 || {};
+      /* v415 ④: 같은 이벤트 ID 는 두 번 재생하지 않는다 */
+      if (evtId) {
+        var pe = W.playedEvt415[evtId];
+        if (pe && (now - pe) < 120000) { ttsLog398(kind, text, false, 'dup_event'); return false; }
+      }
       if (W.spoken398[key] && (now - W.spoken398[key]) < 6000) { ttsLog398(kind, text, false, 'cooldown'); return false; }
       W.spoken398[key] = now;
-      var done = false, why = '';
-      try {
-        var B = window.AndroidBridge;
-        if (B && typeof B.speakVoice === 'function') {
-          var rv = ''; try { rv = B.speakVoice(text, 'ko-KR', OWNER_VOICE_B, true); } catch (eBV) { rv = ''; }
-          if (rv !== '' && rv !== undefined && rv !== null) { done = true; why = 'bridge_voice_B'; }
-        }
-        if (!done && B && typeof B.speak === 'function') {
-          var r = ''; try { r = B.speak(text, 'ko-KR', true); } catch (eB1) { try { r = B.speak(text, 'ko-KR'); } catch (eB2) { r = ''; } }
-          if (r !== '' && r !== undefined && r !== null) { done = true; why = 'bridge'; }
-        }
-      } catch (eBr) { }
-      if (!done) {
-        try {
-          if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined') {
-            var u = new window.SpeechSynthesisUtterance(text); u.lang = 'ko-KR';
-            /* B 톤 — 차분한 여성 한국어 음성 + 조금 낮은 톤 · 여유 있는 속도 */
-            u.rate = 0.94; u.pitch = 1.06;
-            var vv = pickVoiceB408(); if (vv) { try { u.voice = vv; } catch (eV) { } }
-            try { if (typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (eC) { }
-            window.speechSynthesis.speak(u); done = true; why = 'web_voice_B';
-          }
-        } catch (eWeb) { }
+      if (evtId) {
+        var keys = []; for (var kk in W.playedEvt415) if (Object.prototype.hasOwnProperty.call(W.playedEvt415, kk)) keys.push(kk);
+        if (keys.length > 60) { keys.sort(function (a, b) { return W.playedEvt415[a] - W.playedEvt415[b]; }); for (var i0 = 0; i0 < keys.length - 40; i0++) delete W.playedEvt415[keys[i0]]; }
+        W.playedEvt415[evtId] = now;
       }
-      ttsLog398(kind, text, done, done ? why : 'no_tts');
-      return done;
+      W.lastSpeech415 = { kind: kind, text: text, evtId: evtId, at: now };
+      var audioOk = false;
+      try { audioOk = playAlertMp3_415(kind, ctx || {}, evtId); } catch (eA) { audioOk = false; }
+      if (!audioOk) { try { return speakOwnerTTS398(kind, ctx || {}, evtId); } catch (eT) { return false; } }
+      return true;
     } catch (e) { return false; }
   }
   function alertOwner(title, body, ctx) {
@@ -884,6 +1059,49 @@
     var out = []; for (var i = 0; i < W.bookings.length; i++) { var b = W.bookings[i]; if (b && (b.status === 'requested' || b.status === 'counter_proposed' || b.status === 'cancel_requested')) out.push(b); } return out;
   }
   function pendingCount() { return pendingList().length; }
+  /* v415 ① 139번: 선택한 날짜와 무관하게 전체 날짜의 미처리 요청(requested · counter_proposed · cancel_requested) */
+  function pendingAllList() {
+    var out = []; for (var i = 0; i < W.bookings.length; i++) { var b = W.bookings[i]; if (b && (b.status === 'requested' || b.status === 'counter_proposed' || b.status === 'cancel_requested') && validDate(b.date)) out.push(b); }
+    out.sort(function (x, y) {
+      var rx = orderRank(x), ry = orderRank(y); if (rx !== ry) return rx - ry;
+      /* 최신에 들어온 요청이 맨 위로 */
+      var cx = Number(x.createdAt) || Number(x.updatedAt) || 0, cy = Number(y.createdAt) || Number(y.updatedAt) || 0;
+      if (cx !== cy) return cy - cx;
+      var dx = String(x.date || ''), dy = String(y.date || ''); if (dx !== dy) return dx < dy ? -1 : 1;
+      var tx = String(x.time || ''), ty = String(y.time || ''); if (tx !== ty) return tx < ty ? -1 : 1;
+      return 0;
+    });
+    return out;
+  }
+  function pendingAllCount() { return pendingAllList().length; }
+  /* 날짜 배지 라벨: 오늘 12/31 · 내일 01/01 · 어제 12/30 · 1/2 (금) */
+  function dayTag415(ds) {
+    ds = String(ds || ''); if (!validDate(ds)) return '';
+    var t0 = todayStr();
+    var d0 = parseYmd(t0).getTime(), d = parseYmd(ds).getTime();
+    var diff = Math.round((d - d0) / 86400000);
+    var mmdd = String(ds).slice(5, 7) + '/' + String(ds).slice(8, 10);
+    var wd = WD[parseYmd(ds).getDay()];
+    if (diff === 0) return '오늘 ' + mmdd;
+    if (diff === 1) return '내일 ' + mmdd;
+    if (diff === -1) return '어제 ' + mmdd;
+    return (parseYmd(ds).getMonth() + 1) + '/' + parseYmd(ds).getDate() + ' (' + wd + ')';
+  }
+  function dayTagCls415(ds) {
+    var t0 = todayStr(); var d0 = parseYmd(t0).getTime(), d = parseYmd(String(ds || '')).getTime();
+    if (d === d0) return ' today'; if (d < d0) return ' past'; return '';
+  }
+  function pendingOtherDates(ds) {
+    var list = pendingAllList(); var out = [];
+    for (var i = 0; i < list.length; i++) if (String(list[i].date) !== String(ds)) out.push(list[i]);
+    return out;
+  }
+  function branchLab415(b) {
+    var arr = ownerShopsArr(); if (arr.length < 2) return '';
+    var sid = shopIdOfBooking415(b); if (!sid) return '';
+    for (var i = 0; i < arr.length; i++) if (arr[i] && String(arr[i].shopId || '') === String(sid)) return (i + 1) + '. ' + String(arr[i].name || '');
+    return '';
+  }
   function unseenMsgCount() { var n = 0; for (var k in W.msgUnseen) if (Object.prototype.hasOwnProperty.call(W.msgUnseen, k)) n++; return n; }
   function badgeTotal() { return pendingCount() + unseenMsgCount(); }
   function setBadge(id, n) { var e = el(id); if (!e) return; if (n > 0) { setText(e, n > 99 ? '99+' : String(n)); e.hidden = false; } else { setText(e, '0'); e.hidden = true; } }
@@ -910,7 +1128,10 @@
       return b;
     } catch (e) { return null; }
   }
-  /* v396 81번: 채팅 탭 숫자 배지에 예약 대화방 안 읽은 건수 합산 — 기존 1:1 방 배지(base)는 data-v396-base 로 보존 */
+  /* v415 ① 139번: 채팅 탭 배지 오배치 수정 —
+     · v396 81번의 '예약 대화방 안 읽은 건수 → 채팅 탭 배지 합산'을 되돌린다
+       (채팅 탭 배지 = ch3 자체 계산인 개인 1:1/단체 채팅 미읽음만)
+     · 예약 대화방·가게 문의 미읽음은 BeeChat [가게] 탭 배지(#v415ShopTabBadge)에만 집계한다 */
   function bookingChatUnread() {
     var n = W.owner ? unseenMsgCount() : 0;
     var mr = W.mineRooms || [];
@@ -922,22 +1143,43 @@
     }
     return n;
   }
-  function syncChatTabBadge(bk) {
+  function syncChatTabBadge() {
     try {
       var tab = qs('#ch3Tabs5 .ch3-tab[data-tab="chats"]'); if (!tab) return;
-      var b = tab.querySelector('.ch3-badge');
-      if (!b) {
-        if ((bk || 0) > 0) {
-          b = document.createElement('span'); b.className = 'ch3-badge v396ChatBkBadge'; b.id = 'v396ChatBkBadge';
-          b.setAttribute('data-v396-base', '0'); b.textContent = bk > 99 ? '99+' : String(bk); tab.appendChild(b);
-        }
-        return;
-      }
+      var b = tab.querySelector('.ch3-badge'); if (!b) return;
       var baseA = b.getAttribute('data-v396-base');
-      if (baseA == null) { var bt = parseInt(String(b.textContent || '0'), 10) || 0; b.setAttribute('data-v396-base', String(bt)); baseA = String(bt); }
-      var base = parseInt(baseA, 10) || 0; var sum = base + (bk || 0);
-      if (sum > 0) { b.hidden = false; var lab = sum > 99 ? '99+' : String(sum); if (b.textContent !== lab) b.textContent = lab; }
-      else { b.hidden = true; b.textContent = String(base); }
+      if (baseA == null) return;
+      var base = parseInt(baseA, 10) || 0;
+      if (b.id === 'v396ChatBkBadge' || String(b.className || '').indexOf('v396ChatBkBadge') >= 0) {
+        if (base > 0) { b.removeAttribute('id'); b.className = 'ch3-badge'; b.removeAttribute('data-v396-base'); b.textContent = base > 99 ? '99+' : String(base); b.hidden = false; }
+        else if (b.parentNode) b.parentNode.removeChild(b);
+      } else {
+        b.removeAttribute('data-v396-base');
+        if (base > 0) { b.textContent = base > 99 ? '99+' : String(base); b.hidden = false; }
+        else { b.textContent = '0'; b.hidden = true; }
+      }
+    } catch (e) { }
+  }
+  /* v415 ①: BeeChat [가게] 탭 배지 — 예약 대화방·가게 문의 미읽음만 */
+  function ensureShopTabBadge() {
+    try {
+      var tab = qs('#ch3Tabs5 .v406TabShop'); if (!tab) tab = qs('#ch3Tabs5 [data-v406-tab="shop"]');
+      if (!tab) return null;
+      var b = el('v415ShopTabBadge');
+      if (!b || b.parentNode !== tab) {
+        if (b && b.parentNode) b.parentNode.removeChild(b);
+        b = document.createElement('span'); b.id = 'v415ShopTabBadge'; b.className = 'ch3-badge v415ShopTabBadge'; b.hidden = true; b.setAttribute('aria-hidden', 'true');
+        tab.appendChild(b);
+      }
+      return b;
+    } catch (e) { return null; }
+  }
+  function syncShopTabBadge() {
+    try {
+      var b = ensureShopTabBadge(); if (!b) return;
+      var n = W.owner ? bookingChatUnread() : 0;
+      if (n > 0) { var t = n > 99 ? '99+' : String(n); if (b.textContent !== t) b.textContent = t; if (b.hidden) b.hidden = false; }
+      else { if (!b.hidden) b.hidden = true; if (b.textContent !== '0') b.textContent = '0'; }
     } catch (e) { }
   }
   function syncBadges() {
@@ -950,7 +1192,8 @@
     paintDualBadge(el('v389OpenWinBadge'), red, blue);
     var tb = ensureTabBadge();
     if (tb) paintDualBadge(tb, red, blue);
-    try { syncChatTabBadge(bookingChatUnread()); } catch (eCB) { }
+    try { syncChatTabBadge(); } catch (eCB) { }
+    try { syncShopTabBadge(); } catch (eSB) { }
     /* 오너 탭 「예약 현황」 라벨의 · 새 N 표시도 함께 정리 (v393: 탭 삭제됨) */
     try {
       var ot = qs('#v381OwnerModal .v381Tab[data-tab="inbox"]');
@@ -967,7 +1210,7 @@
     return null;
   }
   function summaryFor(dateStr) {
-    var list = W.bookings || [];
+    var list = shopScoped415(W.bookings || []);
     var total = 0, appr = 0, pend = 0, closed = 0;
     for (var i = 0; i < list.length; i++) {
       var b = list[i]; if (!b || String(b.date) !== dateStr) continue;
@@ -1023,12 +1266,13 @@
   }
   function filteredBookings(dateStr) {
     var out = [];
-    var list = W.bookings || [];
+    var sf = W.statusFilter || 'all';
+    /* v415 ① 139번: [새 요청] 필터는 선택한 날짜를 무시하고 전체 날짜(오늘·내일·미래)의 미처리 요청을 최상단에 보여 준다 */
+    if (sf === 'new') { var pa = pendingAllList(); for (var p = 0; p < pa.length; p++) out.push(pa[p]); return out; }
+    var list = shopScoped415(W.bookings || []);
     for (var i = 0; i < list.length; i++) {
       var b = list[i]; if (!b || String(b.date) !== dateStr) continue;
       if (W.slotFilter && String(b.time) !== W.slotFilter) continue;
-      var sf = W.statusFilter || 'all';
-      if (sf === 'new' && !(b.status === 'requested' || b.status === 'counter_proposed' || b.status === 'cancel_requested')) continue;
       if (sf === 'approved' && b.status !== 'approved') continue;
       if (sf === 'closed' && !(b.status === 'rejected' || b.status === 'cancelled' || b.status === 'completed')) continue;
       out.push(b);
@@ -1045,8 +1289,12 @@
   function bookingCardHtml(b) {
     var name = bookingName(b);
     var st = String(b.status || '');
-    var h = '<div class="v389Bk st-' + esc(st) + '" data-v389-bk="' + esc(b.bookingId) + '" data-status="' + esc(st) + '" data-time="' + esc(b.time) + '">';
-    h += '<div class="v389BkTop"><b>' + esc(name) + '</b><span class="v389St st-' + esc(st) + '">' + esc(STATUS_LAB[st] || st) + '</span></div>';
+    var showDateTag = validDate(b.date) && ((W.statusFilter || 'all') === 'new' || String(b.date) !== String(W.dateSel));
+    var sfNow415 = W.statusFilter || 'all';
+    var brLab415 = '';
+    try { if ((sfNow415 === 'new' || String(shopIdOfBooking415(b) || '') !== String(W.shopFilter || '')) && ownerShopsArr().length > 1) brLab415 = branchLab415(b); } catch (eBr415) { }
+    var h = '<div class="v389Bk st-' + esc(st) + '" data-v389-bk="' + esc(b.bookingId) + '" data-status="' + esc(st) + '" data-time="' + esc(b.time) + '" data-date="' + esc(b.date || '') + '" data-shop-id="' + esc(shopIdOfBooking415(b) || '') + '">';
+    h += '<div class="v389BkTop"><b>' + esc(name) + '</b>' + (brLab415 ? '<span class="v415BkBr">' + esc(brLab415) + '</span>' : '') + (showDateTag ? '<span class="v415BkDate' + dayTagCls415(b.date) + '">' + esc(dayTag415(b.date)) + '</span>' : '') + '<span class="v389St st-' + esc(st) + '">' + esc(STATUS_LAB[st] || st) + '</span></div>';
     h += '<div class="v389BkLine"><b>' + esc(b.sectionName || '예약') + (b.itemName ? ' · ' + esc(b.itemName) : '') + '</b>' + (Number(b.durationMin) > 0 ? ' · ' + esc(String(b.durationMin)) + '분' : '') + '</div>';
     h += '<div class="v389BkLine">' + esc(b.date) + ' ' + esc(t398(b.time)) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(t398(b.endTime)) : '') + ' · ' + esc(String(b.partySize || 1)) + '명</div>';
     /* v397 85번: 오너 예약 현황 카드 — 서버 스냅샷 discountApplied === true 일 때만 취소선 + 할인가 강조 */
@@ -1093,8 +1341,9 @@
     var t0 = todayStr();
     /* 날짜별 대기/승인 집계 */
     var cnt = {};
-    for (var i = 0; i < W.bookings.length; i++) {
-      var b = W.bookings[i]; if (!b || !b.date) continue;
+    var calList415 = shopScoped415(W.bookings || []);
+    for (var i = 0; i < calList415.length; i++) {
+      var b = calList415[i]; if (!b || !b.date) continue;
       var d = String(b.date); if (!cnt[d]) cnt[d] = { p: 0, a: 0 };
       if (b.status === 'requested' || b.status === 'counter_proposed') cnt[d].p++;
       else if (b.status === 'approved') cnt[d].a++;
@@ -1126,7 +1375,7 @@
   }
   function shopBadgeCount(sid) {
     var n = 0, list = W.bookings || [];
-    for (var i = 0; i < list.length; i++) { var b = list[i]; if (b && String(b.shopId || '') === String(sid) && (b.status === 'requested' || b.status === 'counter_proposed')) n++; }
+    for (var i = 0; i < list.length; i++) { var b = list[i]; if (b && String(shopIdOfBooking415(b) || '') === String(sid) && (b.status === 'requested' || b.status === 'counter_proposed' || b.status === 'cancel_requested')) n++; }
     for (var k in W.msgUnseen) if (Object.prototype.hasOwnProperty.call(W.msgUnseen, k)) { var u = W.msgUnseen[k]; if (u && String(u.shopId || '') === String(sid)) n++; }
     return n;
   }
@@ -1166,22 +1415,33 @@
     h += '<div class="v389Sum" id="v389Summary">' + esc(summaryLine(ds)) + '</div>';
     h += slotsHtml(ds);
     var allForDate = 0, pN = 0, aN = 0, cN = 0;
-    for (var i = 0; i < W.bookings.length; i++) {
-      var b = W.bookings[i]; if (!b || String(b.date) !== ds) continue;
+    var dayList415 = shopScoped415(W.bookings || []);
+    for (var i = 0; i < dayList415.length; i++) {
+      var b = dayList415[i]; if (!b || String(b.date) !== ds) continue;
       if (b.status === 'requested' || b.status === 'counter_proposed') pN++;
       else if (b.status === 'approved') aN++;
       else cN++;
     }
     var sf = W.statusFilter || 'all';
+    /* v415 ① 139번: [새 요청]은 전체 날짜 기준 — 날짜 필터(오늘 등)에 숨어도 상단 미처리 알림으로 보여 준다 */
+    var paAll = pendingAllList(); var paN = paAll.length;
+    var paOther = pendingOtherDates(ds);
+    if (paN > 0 && sf !== 'new' && paOther.length) {
+      var topP = paOther[0];
+      var topPBr = branchLab415(topP);
+      h += '<div class="v415NewBar" id="v415NewBar"><b>새 예약 요청 ' + paN + '건 · ' + (topPBr ? esc(topPBr) + ' · ' : '') + esc(dayTag415(topP.date)) + ' ' + esc(t398(topP.time)) + ' · ' + esc(bookingName(topP)) + '</b>' +
+        '<button type="button" data-v389="sfilter" data-f="new">새 요청 보기</button></div>';
+    }
     h += '<div class="v389Fchips" id="v389Fchips">' +
       '<button type="button" class="v389Fchip' + (sf === 'all' ? ' on' : '') + '" data-v389="sfilter" data-f="all">전체 ' + (pN + aN + cN) + '</button>' +
-      '<button type="button" class="v389Fchip' + (sf === 'new' ? ' on' : '') + '" data-v389="sfilter" data-f="new">새 요청 ' + pN + '</button>' +
+      '<button type="button" class="v389Fchip' + (sf === 'new' ? ' on' : '') + '" data-v389="sfilter" data-f="new">새 요청 ' + paN + '</button>' +
       '<button type="button" class="v389Fchip' + (sf === 'approved' ? ' on' : '') + '" data-v389="sfilter" data-f="approved">승인 ' + aN + '</button>' +
       '<button type="button" class="v389Fchip' + (sf === 'closed' ? ' on' : '') + '" data-v389="sfilter" data-f="closed">종료 ' + cN + '</button>' +
       '</div>';
+    if (sf === 'new') h += '<div class="v415PendHead" id="v415PendHead">새 요청 ' + paN + '건 · 전체 날짜(오늘·내일·미래) 미처리 요청</div>';
     var list = filteredBookings(ds);
     if (!list.length) {
-      h += '<div class="v389Empty" id="v389BkEmpty">' + (W.slotFilter ? (W.slotFilter + ' 시간대에는 예약이 없어요') : (W.bookings.length ? '이 날은 예약이 없어요' : '아직 들어온 예약이 없어요')) + '</div>';
+      h += '<div class="v389Empty" id="v389BkEmpty">' + (sf === 'new' ? '새 요청이 없어요' : (W.slotFilter ? (W.slotFilter + ' 시간대에는 예약이 없어요') : (dayList415.length ? '이 날은 예약이 없어요' : '아직 들어온 예약이 없어요'))) + '</div>';
     } else {
       h += '<div id="v389BkList">';
       for (var j = 0; j < list.length; j++) h += bookingCardHtml(list[j]);
@@ -1401,6 +1661,8 @@
         loadBookings(null, true);
         loadSchedule(W.dateSel, true);
         renderWin();
+        syncBadges();
+        announceSync415();
       } else { toast(actionErrText(r, act)); }
     }, function () { W._acting = false; toast('처리하지 못했어요'); });
   }
@@ -1418,6 +1680,11 @@
         W.msgUnseen[String(b.roomId)] = null; delete W.msgUnseen[String(b.roomId)];
       } catch (e0) { }
       syncBadges();
+      /* v415 ③ 139번: 어느 창에서든 [대화] → 숨겨진 예약 대화방(#v400ChatWin)을 분할 창 위 최상단으로 연다 */
+      try {
+        var p4 = window.jb400OwnerPip;
+        if (p4 && typeof p4.openChat === 'function' && p4.openChat(String(b.roomId))) return;
+      } catch (eP4) { }
       try { var j = JB(); if (j && j.room && j.room.open) { j.room.open(String(b.roomId)); return; } } catch (e1) { }
     }
     toast('예약 대화 방을 찾을 수 없어요');
@@ -1503,8 +1770,10 @@
     var hid = hiddenMap();
     var out = [];
     if (W.owner && W.bookings && W.bookings.length) {
-      for (var i = 0; i < W.bookings.length; i++) {
-        var b = W.bookings[i]; if (!b || !b.roomId) continue;
+      /* v415: 가게 탭 방 목록도 선택한 지점 기준(전체 지점이면 모두) */
+      var ownList415 = shopScoped415(W.bookings);
+      for (var i = 0; i < ownList415.length; i++) {
+        var b = ownList415[i]; if (!b || !b.roomId) continue;
         if (['rejected', 'cancelled'].indexOf(b.status) >= 0 && (Date.now() - (Number(b.updatedAt) || 0)) > 7 * 86400000) continue;
         var gprof = guestProfile389(b.userUid || b.userId);
         var gnm = (gprof && gprof.nickname) || bookingName(b);
@@ -1512,7 +1781,7 @@
         var rid = String(b.roomId); var last = W.msgLast[rid] || null;
         var prev = (last && last.text) ? String(last.text) : ((b.date || '') + ' ' + (b.time || '') + ' · ' + (b.partySize || 1) + '명' + (b.itemName ? ' · ' + b.itemName : ''));
         var at = Math.max(Number(last && last.at) || 0, Number(b.updatedAt) || Number(b.createdAt) || 0);
-        out.push({ roomId: rid, name: gnm, displayName: gnm, avatarSrc: gav, status: String(b.status || ''), date: b.date, time: b.time, party: b.partySize, preview: prev, unread: W.msgUnseen[rid] ? 1 : (Number(b.unread || b.unreadCount || 0) || 0), at: at, mine: false, shopId: String(b.shopId || W.shopId || ''), shopName: String(b.shopName || ''), branch: branchLabelOf(b.shopId || W.shopId || '', b.shopName || '') });
+        out.push({ roomId: rid, name: gnm, displayName: gnm, avatarSrc: gav, status: String(b.status || ''), date: b.date, time: b.time, party: b.partySize, preview: prev, unread: W.msgUnseen[rid] ? 1 : (Number(b.unread || b.unreadCount || 0) || 0), at: at, mine: false, shopId: String(shopIdOfBooking415(b) || ''), shopName: String(b.shopName || ''), branch: branchLabelOf(shopIdOfBooking415(b) || '', b.shopName || '') });
       }
     }
     if (W.mineRooms && W.mineRooms.length) {
@@ -1529,8 +1798,9 @@
         out.push({ roomId: rid2, name: m.shopName || '예약 대화', displayName: m.shopName || '예약 대화', avatarSrc: cov, status: String(m.status || ''), date: m.date, time: m.time, party: m.partySize, preview: prev2, unread: Number(m.unread || m.unreadCount || m.userUnread || 0) || 0, at: at2, mine: true });
       }
     }
-    /* roomId 중복 제거 + 최신순 + 최대 8개 */
-    out.sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+    /* roomId 중복 제거 + 최신순 + 최대 8개 — v415 ①: 미처리(new) 방을 최상단에 우선 노출 */
+    function pendRank415(b) { var s = String(b && b.status || ''); return (s === 'requested' || s === 'counter_proposed' || s === 'cancel_requested') ? 0 : 1; }
+    out.sort(function (x, y) { var rx = pendRank415(x), ry = pendRank415(y); if (rx !== ry) return rx - ry; return (y.at || 0) - (x.at || 0); });
     var seen = {}, res = [];
     for (var z = 0; z < out.length && res.length < 8; z++) { if (seen[out[z].roomId]) continue; seen[out[z].roomId] = 1; res.push(out[z]); }
     return res;
@@ -1539,6 +1809,7 @@
     var chip = ''; var stt = String(it.status || '');
     /* 상태 칩은 승인됨/거절됨만 작은 칩으로 */
     if (stt === 'cancel_requested') chip = '<span class="v393ChatChip pending">취소 요청</span>';
+    else if (stt === 'requested' || stt === 'counter_proposed') chip = '<span class="v393ChatChip pending">새 요청</span>';
     else if (stt === 'approved') chip = '<span class="v393ChatChip approved">승인됨</span>';
     else if (stt === 'rejected') chip = '<span class="v393ChatChip rejected">거절됨</span>';
     var av;
@@ -1747,9 +2018,12 @@
     refresh: refreshAll, refreshBookings: function () { loadBookings(null, true); },
     pollNow: pollNow, checkAuth: checkAuth,
     confirmAction: confirmAction, closeConfirm: closeConfirm,
-    badges: { total: badgeTotal, pending: pendingCount, unseen: unseenMsgCount, sync: syncBadges },
+    badges: { total: badgeTotal, pending: pendingCount, pendingAll: pendingAllCount, unseen: unseenMsgCount, shopUnread: bookingChatUnread, sync: syncBadges },
     summary: summaryFor, summaryLine: summaryLine,
+    pendingAll: pendingAllList, dayTag: dayTag415, shopIdOfBooking: shopIdOfBooking415, shopIdByName: shopIdByName415,
     alerts: function () { return W.alertLog; },
+    alertAudio: { urls: OWNER_ALERT_MP3, phrases: OWNER_ALERT_PHRASE_415, voice: OWNER_VOICE_B, log: function () { return (W.alertAudioLog || []).slice(); }, last: function () { return W.lastSpeech415 || null; }, stop: stopAlertAudio415 },
+    _speak: speakOwner398, _playAlertMp3: playAlertMp3_415,
     chatRooms: { items: chatBookingItems, rows: chatBookingRows, rowHtml: chatBookingRowHtml, render: renderChatBookingRooms, reload: function () { loadMineRooms(true); }, sig: function () { return chatRoomsSig(chatBookingItems()); } },
     _setDate: function (d) { if (validDate(d)) { W.dateSel = d; W.view = 'today'; renderWin(); loadSchedule(d, false); return true; } return false; },
     _setView: function (v) { W.view = (v === 'calendar') ? 'calendar' : 'today'; renderWin(); return W.view; },

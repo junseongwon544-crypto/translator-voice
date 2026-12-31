@@ -144,7 +144,8 @@
     split: false, splitAt: 0, splitChatMin: false, ch3Auto: false,
     preset: '', stack: false, posHome: false,
     hands: false, tts: false, ttsSeen: {}, ttsAt: 0, ttsLog: [], speakLog: [], lastPending: -1, compact: null,
-    chatPane: false, capText: '', capAt: 0, capArmed: false, capObs: false, landCls: ''
+    chatPane: false, capText: '', capAt: 0, capArmed: false, capObs: false, landCls: '',
+    qrOn: false, ownerSlot: ''
   };
 
   /* =====================================================================
@@ -246,7 +247,8 @@
       '@media (min-width:900px){#v381OwnerModal.v402OwnerMax .v381Sheet > #v381OwnerBody #v381OBBasicSave{max-width:720px;margin-left:auto;margin-right:auto}}',
       /* ---------- ⑧ v404 상호작용 시트는 항상 창·작업 표시줄 위 (P0: [바로 예약] 확인 모달이 BeeChat·분할 창 뒤로 가리던 문제) ---------- */
       '.v381Overlay{z-index:100069 !important}',
-      '#v357QrScan{z-index:100069 !important}',
+      /* v415 ① 140번: QR 스캔 오버레이를 분할 창·시트·작업 표시줄보다 항상 위 최상위로(100500) */
+      '#v357QrScan{z-index:100500 !important}',
       /* ---------- ⑨ v404 2분할(가로) — 예약 현황 50% | HoneyWay 50% ---------- */
       'html.v403Split.v404Split2 #v389Win{width:50% !important;border-right:1px solid #CDB25C !important}',
       'html.v403Split.v404Split2 #v400HwWin{left:50% !important;width:50% !important;border-left:1px solid #CDB25C !important;border-right:0 !important}',
@@ -287,7 +289,38 @@
       /* v405 핸즈프리 정중앙 큰 글씨 투명 자막 — 터치 통과(pointer-events none) */
       '#v405Cap{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:100067;pointer-events:none;text-align:center;padding:0 12px;box-sizing:border-box;display:none}',
       '#v405Cap.on{display:block}',
-      '#v405Cap i{display:-webkit-box;margin:0 auto;max-width:100%;font-style:normal;font-weight:900;font-size:clamp(26px,6.4vw,70px);line-height:1.18;letter-spacing:-.6px;color:#FFFFFF;text-shadow:0 3px 16px rgba(0,0,0,.92),0 1px 5px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.95);word-break:keep-all;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;text-align:center}'
+      '#v405Cap i{display:-webkit-box;margin:0 auto;max-width:100%;font-style:normal;font-weight:900;font-size:clamp(26px,6.4vw,70px);line-height:1.18;letter-spacing:-.6px;color:#FFFFFF;text-shadow:0 3px 16px rgba(0,0,0,.92),0 1px 5px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.95);word-break:keep-all;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;text-align:center}',
+      /* ---------- ⑭ v415 ① 140번: QR 스캔 ON/OFF 토글 — 스캔 중에도 하단 바의 [QR 스캔] 을 다시 누를 수 있게 ---------- */
+      'html.v415QrOn #v402Dock{z-index:100600 !important}',
+      'html.v415QrOn #v402Dock #v402DockQr{background:linear-gradient(135deg,#FFB347,#F97316);color:#2B1200;border-color:#7C2D12}',
+      /* ---------- ⑮ v415 ② 141번: 태블릿 3분할 고정 슬롯 타일링 — 닫힌 칸은 빈 슬롯, 하단 바에서 자동 도킹 ---------- */
+      '.v415Slot{position:fixed;top:0;height:calc(100dvh - var(--v402DockH,0px));z-index:100060;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;background:#F8FAFC;border-right:1px solid #CDB25C;color:#64748B;font-family:-apple-system,system-ui,"Roboto","Noto Sans KR",sans-serif;text-align:center;padding:12px}',
+      'html[data-theme="dark"] .v415Slot{background:#12151C;color:#94A3B8}',
+      '.v415Slot[hidden]{display:none !important}',
+      '.v415Slot[data-v415-slot="A"]{left:0;width:33.3333%}',
+      '.v415Slot[data-v415-slot="B"]{left:33.3333%;width:33.3333%}',
+      '.v415Slot[data-v415-slot="C"]{left:66.6666%;width:33.3334%;border-right:0}',
+      'html.v404Stack .v415Slot{left:0 !important;right:0 !important;width:auto !important;border-right:0 !important;border-bottom:1px solid #CDB25C;height:var(--v404Unit)}',
+      'html.v404Stack .v415Slot[data-v415-slot="A"]{top:0}',
+      'html.v404Stack .v415Slot[data-v415-slot="B"]{top:var(--v404Unit)}',
+      'html.v404Stack .v415Slot[data-v415-slot="C"]{top:calc(var(--v404Unit) * 2);border-bottom:0}',
+      '.v415Slot b{font-size:13px;font-weight:900;letter-spacing:-.2px;color:#475569}',
+      'html[data-theme="dark"] .v415Slot b{color:#CBD5E1}',
+      '.v415Slot span{font-size:11.5px;font-weight:700;line-height:1.45;word-break:keep-all}',
+      '.v415Slot button{min-height:36px;padding:0 14px;border-radius:10px;border:1.5px solid #94A3B8;background:#FFFFFF;color:#1F2937;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer}',
+      'html[data-theme="dark"] .v415Slot button{background:#1C2028;color:#F2F4F8;border-color:#475569}',
+      /* v415 ③ 139번: 3분할에서 [대화] 로 연 예약 대화방 창(#v400ChatWin)은 분할 창 위 · 작업 표시줄 아래 최상단 */
+      'html.v403Split #v400ChatWin{z-index:100066 !important}',
+      /* v415 ②: 오너 모드 창을 빈 슬롯에 타일로 도킹 */
+      'html[data-v415-owner-slot] #v381OwnerModal{left:0 !important;top:0 !important;bottom:var(--v402DockH,0px) !important;padding:0 !important;background:transparent !important;justify-content:stretch !important;align-items:stretch !important;z-index:100062 !important}',
+      'html[data-v415-owner-slot="A"] #v381OwnerModal{left:0 !important;right:auto !important;width:33.3333% !important}',
+      'html[data-v415-owner-slot="B"] #v381OwnerModal{left:33.3333% !important;right:auto !important;width:33.3333% !important}',
+      'html[data-v415-owner-slot="C"] #v381OwnerModal{left:66.6666% !important;right:auto !important;width:33.3334% !important}',
+      'html.v404Stack[data-v415-owner-slot] #v381OwnerModal{left:0 !important;right:0 !important;width:auto !important;height:var(--v404Unit) !important;bottom:auto !important}',
+      'html.v404Stack[data-v415-owner-slot="A"] #v381OwnerModal{top:0 !important}',
+      'html.v404Stack[data-v415-owner-slot="B"] #v381OwnerModal{top:var(--v404Unit) !important}',
+      'html.v404Stack[data-v415-owner-slot="C"] #v381OwnerModal{top:calc(var(--v404Unit) * 2) !important}',
+      'html[data-v415-owner-slot] #v381OwnerModal .v381Sheet{width:100% !important;max-width:none !important;height:100% !important;max-height:none !important;border-radius:0 !important;border:1px solid #CDB25C;box-sizing:border-box}'
     ].join('\n');
   }
   function injectCss() {
@@ -599,7 +632,7 @@
     if (!total && (pending || unseen)) total = pending + unseen;
     var roomOn = (chatOpen || chatMin) && !!chatName;
     var sig = [hwOpen ? 1 : 0, v389State, chatOpen ? 1 : 0, chatMin ? 1 : 0, chatName, ownerOpen ? 1 : 0, ch3Open ? 1 : 0, pending, unseen, total,
-      S.split ? 1 : 0, S.preset, S.posHome ? 1 : 0, handsOn() ? 1 : 0, S.tts ? 1 : 0, isPhoneWidth() ? 1 : 0].join('|');
+      S.split ? 1 : 0, S.preset, S.posHome ? 1 : 0, handsOn() ? 1 : 0, S.tts ? 1 : 0, isPhoneWidth() ? 1 : 0, qrScanVisible() ? 1 : 0].join('|');
     setOn('v402DockHw', hwOpen);
     setOn('v402DockV389', v389State === 'open' || v389State === 'max');
     setOn('v402DockChat', chatOpen);
@@ -607,8 +640,10 @@
     setOn('v402DockCh3', ch3Open || (S.split && S.preset === '3'));
     setOn('v402DockHands', handsOn());
     setOn('v402DockTts', !!S.tts);
+    setOn('v402DockQr', qrScanVisible());
     setPressed('v402DockHands', handsOn());
     setPressed('v402DockTts', !!S.tts);
+    setPressed('v402DockQr', qrScanVisible());
     setDockBadge('v402DockHwBadge', total);
     setDockBadge('v402DockV389Badge', pending);
     setDockBadge('v402DockChatBadge', unseen);
@@ -801,19 +836,177 @@
     S.ttsAt = now;
     try { markTtsSeen(); } catch (eM) { }
   }
+  /* v415 ① 140번: QR 스캔 오버레이 — 분할 창보다 항상 위(100500) + 하단 바 [QR 스캔] ON/OFF 토글 */
+  function qrScanVisible() { try { var ov = el('v357QrScan'); return !!(ov && !ov.hidden); } catch (e) { return false; } }
+  function qrForceTop415() {
+    try {
+      var ov = el('v357QrScan'); if (!ov) return false;
+      var b = document.body || document.documentElement;
+      if (ov.parentNode !== b) b.appendChild(ov);
+      try { ov.style.setProperty('z-index', '100500', 'important'); } catch (e0) { ov.style.zIndex = '100500'; }
+      try { document.documentElement.classList.add('v415QrOn'); } catch (e1) { }
+      S.qrOn = true;
+      return true;
+    } catch (e) { return false; }
+  }
+  function qrScanClose415() {
+    try {
+      var c = window.jb347Ch3;
+      if (c && typeof c.stopQrScan === 'function') c.stopQrScan();
+      else { var ov = el('v357QrScan'); if (ov) { ov.hidden = true; var v = ov.querySelector('video'); if (v) try { v.srcObject = null; } catch (e0) { } } }
+    } catch (e1) { }
+    try { document.documentElement.classList.remove('v415QrOn'); } catch (e2) { }
+    S.qrOn = false;
+    setOn('v402DockQr', false); setPressed('v402DockQr', false);
+    return true;
+  }
   function qrScanOpen() {
     try {
       var c = window.jb347Ch3;
       if (c && typeof c.scanInviteQr === 'function') {
         var ok = false;
         try { ok = !!c.scanInviteQr(); } catch (e0) { ok = false; }
-        if (ok) { try { var ov = el('v357QrScan'); if (ov) ov.style.zIndex = '100069'; } catch (eZ) { } return true; }
+        if (ok) { qrForceTop415(); setOn('v402DockQr', true); setPressed('v402DockQr', true); return true; }
       }
       var alt = window.jbVoucherQrScan || window.jb392VoucherQr || window.jb389VoucherQr;
-      if (typeof alt === 'function') { if (alt()) return true; }
+      if (typeof alt === 'function') { if (alt()) { qrForceTop415(); setOn('v402DockQr', true); setPressed('v402DockQr', true); return true; } }
     } catch (e1) { }
     toast('QR 스캔을 열 수 없어요 · 카메라가 있는 기기에서 열려요');
     return false;
+  }
+  /* 하단 바 [QR 스캔] 토글 — 켜진 상태에서 다시 누르면 닫힘 */
+  function qrScanToggle() {
+    if (qrScanVisible()) return qrScanClose415();
+    return qrScanOpen();
+  }
+
+  /* =====================================================================
+     ⑭ v415 ② 141번 — 태블릿 3분할 고정 슬롯 타일링
+        · 창 하나를 닫아도 나머지 칸은 고정 유지 · 닫힌 칸만 빈 슬롯(.v415Slot)으로 비워 둠
+        · 하단 바에서 창을 누르면 그 빈 슬롯에 자동 도킹 (오너 모드는 빈 슬롯에 타일로 도킹)
+     ===================================================================== */
+  function esc415(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function h3open415() { try { var m = window.JB_CH3_MESSENGER; return !!(m && typeof m.getState === 'function' && m.getState().open && isShown(el('ch3App'))); } catch (e) { return false; } }
+  function ownerOpen415() { var om = el('v381OwnerModal'); return !!(om && !om.hidden); }
+  function slotKindB415() { return (S.stack && S.chatPane) ? 'chat' : 'hw'; }
+  function slotWinShown415(kind) {
+    if (kind === 'v389') return !!(winVis('v389') && !hasClass(el('v389Win'), 'v389Max'));
+    if (kind === 'hw') return !!(winVis('hw') && !hasClass(el('v400HwWin'), 'v400Full'));
+    if (kind === 'chat') return !!winVis('chat');
+    if (kind === 'ch3') return h3open415();
+    if (kind === 'owner') return ownerOpen415();
+    return false;
+  }
+  function slotOccupant415(slot) {
+    if (S.ownerSlot === slot && ownerOpen415()) return 'owner';
+    if (slot === 'A') return 'v389';
+    if (slot === 'B') return slotKindB415();
+    if (slot === 'C') return 'ch3';
+    return '';
+  }
+  function slotLabel415(kind) {
+    if (kind === 'v389') return '예약 현황';
+    if (kind === 'hw') return 'HoneyWay';
+    if (kind === 'chat') return '예약 대화';
+    if (kind === 'ch3') return 'BeeChat';
+    if (kind === 'owner') return '오너 모드';
+    return '';
+  }
+  function slotEmptyList415() {
+    var out = [];
+    if (!(S.split && S.preset === '3' && !S.posHome)) return out;
+    var arr = ['A', 'B', 'C'];
+    for (var i = 0; i < arr.length; i++) {
+      var k = slotOccupant415(arr[i]); if (!k) continue;
+      if (!slotWinShown415(k)) out.push(arr[i]);
+    }
+    return out;
+  }
+  function slotWrap415() {
+    var w = el('v415Slots'); if (w) return w;
+    w = document.createElement('div'); w.id = 'v415Slots';
+    w.innerHTML = '<div class="v415Slot" data-v415-slot="A" id="v415SlotA" hidden></div>' +
+                  '<div class="v415Slot" data-v415-slot="B" id="v415SlotB" hidden></div>' +
+                  '<div class="v415Slot" data-v415-slot="C" id="v415SlotC" hidden></div>';
+    (document.body || document.documentElement).appendChild(w);
+    return w;
+  }
+  function paintSlots415() {
+    try {
+      var root = document.documentElement;
+      var active = !!(S.split && S.preset === '3' && !S.posHome);
+      if (!active) {
+        var old = el('v415Slots'); if (old) { var oc = old.children; for (var c0 = 0; c0 < oc.length; c0++) oc[c0].hidden = true; }
+        if (root.getAttribute('data-v415-owner-slot')) root.removeAttribute('data-v415-owner-slot');
+        if (S.ownerSlot) S.ownerSlot = '';
+        return;
+      }
+      if (S.ownerSlot && !ownerOpen415()) { S.ownerSlot = ''; }
+      if (S.ownerSlot && ownerOpen415()) { if (root.getAttribute('data-v415-owner-slot') !== S.ownerSlot) root.setAttribute('data-v415-owner-slot', S.ownerSlot); }
+      else if (root.getAttribute('data-v415-owner-slot')) root.removeAttribute('data-v415-owner-slot');
+      slotWrap415();
+      var arr = ['A', 'B', 'C'];
+      for (var i = 0; i < arr.length; i++) {
+        var slot = arr[i]; var elS = el('v415Slot' + slot); if (!elS) continue;
+        var k = slotOccupant415(slot); var empty = !slotWinShown415(k);
+        if (empty) {
+          var lab = slotLabel415(k);
+          if (elS.getAttribute('data-v415-for') !== lab) {
+            elS.innerHTML = '<b>' + esc415(lab) + ' 자리</b><span>지금 비어 있어요<br>하단 바에서 다른 창을 누르면 이 자리에 열려요</span><button type="button" data-v415-slot-open="' + slot + '">' + esc415(lab) + ' 열기</button>';
+            elS.setAttribute('data-v415-for', lab);
+          }
+          elS.setAttribute('data-v415-kind', k);
+          if (elS.hidden) elS.hidden = false;
+        } else if (!elS.hidden) { elS.hidden = true; }
+      }
+    } catch (e) { }
+  }
+  function dockWindow415(kind) {
+    try {
+      if (kind === 'v389') {
+        var w = W389(); if (!w) return false;
+        var s = w.state();
+        if (s.win === 'min' || s.win === 'max') { if (w.restore) w.restore(); }
+        else if (w.openMini) w.openMini();
+        bringToFront('v389');
+      } else if (kind === 'hw') {
+        var p = P400(); if (!p) return false;
+        try { if (typeof p.restore === 'function') p.restore('hw'); } catch (eR) { }
+        bringToFront('hw');
+      } else if (kind === 'chat') {
+        var p2 = P400(); if (!p2) return false;
+        try {
+          var stC = p2.state ? p2.state() : null;
+          if (stC && stC.chat && stC.chat.state === 'min' && p2.restore) p2.restore('chat');
+          else if (!(stC && stC.chat && stC.chat.state === 'open')) tryOpenChatPane();
+        } catch (eC) { }
+        bringToFront('chat');
+      } else if (kind === 'ch3') {
+        if (!h3open415()) { try { if (typeof window.jbOpenMessenger === 'function') window.jbOpenMessenger({ tab: 'chats' }); } catch (eM) { } }
+        try { ensureCh3SplitChrome(); } catch (eCh) { }
+      }
+      paintSlots415(); updateSplitBtn();
+      return true;
+    } catch (e) { return false; }
+  }
+  function ownerDockOpen415(slot) {
+    if (!slot) return false;
+    S.ownerSlot = slot;
+    try { document.documentElement.setAttribute('data-v415-owner-slot', slot); } catch (e0) { }
+    try { var p = P400(); if (p && p.ownerMode && p.ownerMode.setOptOut) p.ownerMode.setOptOut(false); } catch (e1) { }
+    try { var om = el('v381OwnerModal'); if (!om || om.hidden) { var j = J381(); if (j && j.owner && typeof j.owner.open === 'function') j.owner.open(); } } catch (e2) { }
+    try { ensureOwnerChrome(); } catch (e3) { }
+    paintSlots415();
+    return true;
+  }
+  function ownerUndock415() {
+    S.ownerSlot = '';
+    try { document.documentElement.removeAttribute('data-v415-owner-slot'); } catch (e0) { }
+  }
+  function openSlot415(slot) {
+    var k = slotOccupant415(slot); if (!k) return false;
+    if (k === 'owner') return ownerDockOpen415(slot);
+    return dockWindow415(k);
   }
   /* 핸즈프리가 켜지면 읽어주기는 자동으로 꺼진다 (동시에 켜질 수 없음) */
   function syncActionState() {
@@ -878,7 +1071,7 @@
     if (act === 'split') { toggleSplit(true); return; }
     if (act === 'split2') { toggleSplit2(true); return; }
     if (act === 'hands') { toggleHands(); return; }
-    if (act === 'qr') { qrScanOpen(); return; }
+    if (act === 'qr') { qrScanToggle(); return; }
     if (act === 'tts') { toggleTts(); return; }
     closeDialerIfOpen();
     S.posHome = false;
@@ -893,14 +1086,26 @@
           else { var om0 = el('v381OwnerModal'); if (om0) om0.hidden = true; }
         } catch (eOC) { }
         try { var pm0 = P400(); if (pm0 && pm0.ownerMode && pm0.ownerMode.setOptOut) pm0.ownerMode.setOptOut(true); } catch (eOO) { }
+        try { ownerUndock415(); } catch (eOU) { }
         try { reapplyLayouts(); } catch (eOR) { }
-      } else { openOwnerFromDock(); }
+        try { paintSlots415(); } catch (eOP) { }
+      } else {
+        /* v415 ②: 3분할에 빈 슬롯이 있으면 오너 모드를 그 슬롯에 타일로 도킹 */
+        var emptiesO = (S.split && S.preset === '3') ? slotEmptyList415() : [];
+        if (emptiesO.length) { ownerDockOpen415(emptiesO[0]); }
+        else { openOwnerFromDock(); }
+      }
       updateHomeBtn();
       return;
     }
     if (act === 'ch3') {
       if (S.split) {
-        if (S.preset === '3' && winVis('ch3')) { setPreset('2'); updateHomeBtn(); return; }   /* v405: 3분할 BeeChat 칸 닫기 → 2분할 자연 전환 */
+        if (S.preset === '3') {
+          /* v415 ② 141번: 3분할 — BeeChat 칸을 닫아도 나머지 칸 고정, 그 칸만 빈 슬롯 */
+          if (h3open415()) { try { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); } catch (eC3b) { } paintSlots415(); }
+          else { dockWindow415('ch3'); }
+          updateHomeBtn(); return;
+        }
         if (S.preset === '2') { setPreset('3'); updateHomeBtn(); return; }                     /* 2분할 → 3분할에 BeeChat 열기 */
         bringToFront('ch3'); updateHomeBtn(); return;
       }
@@ -919,6 +1124,12 @@
       try {
         var hwVis = winVis('hw');
         if (S.split) {
+          if (S.preset === '3') {
+            /* v415 ② 141번: 보이는 창을 다시 누르면 그 칸만 닫힘 · 닫힌 뒤 누르면 같은 슬롯에 자동 도킹 */
+            if (hwVis) { p.minimize('hw'); paintSlots415(); }
+            else { if (S.ownerSlot && ownerOpen415() && S.ownerSlot === slotOfKind415('hw')) ownerUndock415(); dockWindow415('hw'); }
+            updateHomeBtn(); return;
+          }
           if (hwVis) { exitSplit(true, true); p.minimize('hw'); }   /* 분할 칸만 홀로 닫힘 — 나머지 창 유지 */
           else { p.restore('hw'); bringToFront('hw'); }
           updateHomeBtn(); return;
@@ -936,6 +1147,11 @@
         var s = w.state();
         var vis = (s.win === 'open' || s.win === 'max') && isShown(el('v389Win'));
         if (S.split) {
+          if (S.preset === '3') {
+            if (vis) { w.minimize(); paintSlots415(); }
+            else { if (S.ownerSlot && ownerOpen415() && S.ownerSlot === slotOfKind415('v389')) ownerUndock415(); dockWindow415('v389'); }
+            updateHomeBtn(); return;
+          }
           if (vis) { exitSplit(true, true); w.minimize(); }
           else if (s.win === 'min') { w.restore(); bringToFront('v389'); }
           else { w.openMini(); bringToFront('v389'); }
@@ -954,6 +1170,28 @@
       try {
         var chatVis = winVis('chat');
         if (S.split) {
+          if (S.preset === '3') {
+            /* v415 ② 141번: 3분할에서는 칸을 유지한 채 예약 대화 칸을 열고 닫는다 */
+            if (S.stack) {
+              if (S.chatPane) {
+                if (chatVis) { p2.minimize('chat'); }
+                else { if (!tryOpenChatPane()) { } }
+              } else {
+                if (tryOpenChatPane()) {
+                  S.chatPane = true;
+                  var stH3 = p2.state(); if (stH3 && stH3.hw && stH3.hw.state === 'open') p2.minimize('hw');
+                }
+              }
+              applySplitClasses(); try { reapplyLayouts(); } catch (eR3) { }
+              paintSlots415(); updateHomeBtn(); return;
+            }
+            /* 가로 포스 창(예약 대화는 3분할 칸이 아님): 빈 슬롯이 있으면 대화 창을 그 슬롯 위에 띄운다 */
+            if (chatVis) { p2.minimize('chat'); paintSlots415(); updateHomeBtn(); return; }
+            var st2g0 = p2.state();
+            if (!(st2g0 && st2g0.chat && st2g0.chat.state === 'min' && p2.restore('chat'))) { try { p2.openLatestChat(); } catch (eOG0) { } }
+            bringToFront('chat'); try { chatTop415(); } catch (eCT) { }
+            paintSlots415(); updateHomeBtn(); return;
+          }
           if (S.stack) {
             if (S.chatPane && chatVis) {
               /* v405: 세로 포스 창 [예약 대화] 칸만 닫힘 — 예약 현황은 자유 창으로 유지 */
@@ -986,6 +1224,23 @@
       updateHomeBtn();
       return;
     }
+  }
+  function slotOfKind415(kind) {
+    if (kind === 'v389') return 'A';
+    if (kind === 'ch3') return 'C';
+    if (kind === 'hw' || kind === 'chat') return 'B';
+    return '';
+  }
+  /* v415 ③ 139번: 3분할에서 [대화] 로 연 예약 대화방 창을 분할 창 위 최상단으로 */
+  function chatTop415() {
+    try {
+      var cw = el('v400ChatWin'); if (!cw || cw.hidden) return false;
+      var root = document.documentElement;
+      if (!hasClass(root, 'v403Split')) return false;
+      var z = '100066';
+      try { if (cw.style.getPropertyValue('z-index') !== z) cw.style.setProperty('z-index', z, 'important'); } catch (e0) { cw.style.zIndex = z; }
+      return true;
+    } catch (e) { return false; }
   }
   /* =====================================================================
      ② 오너 모드 머리글 — / □·❐ / ✕
@@ -1024,6 +1279,16 @@
   function onDocClick(ev) {
     try {
       var tg = ev && ev.target; if (!tg || !tg.closest) return;
+      /* v415 ② 141번: 빈 슬롯의 [열기] 버튼 → 그 슬롯에 창을 다시 연다 */
+      var sb415 = tg.closest('[data-v415-slot-open]');
+      if (sb415) {
+        try { ev.preventDefault(); } catch (eSB0) { }
+        try { ev.stopPropagation(); } catch (eSB1) { }
+        try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (eSB2) { }
+        openSlot415(String(sb415.getAttribute('data-v415-slot-open') || ''));
+        updateHomeBtn();
+        return;
+      }
       /* v403 3분할 · v405: 머리글 버튼(— □ ✕)을 누르면 — 는 2분할로 자연 전환(그 칸만 닫힘) · □ 는 분할을 풀고 자유 창 */
       if (S.split) {
         var ch3b = tg.closest('[data-v403-ch3]');
@@ -1033,19 +1298,25 @@
           try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (eS2) { }
           var act3 = String(ch3b.getAttribute('data-v403-ch3') || '');
           if (act3 === 'min') {
-            /* v405: 3분할에서 BeeChat 칸 닫기·최소화 → #ch3App 깔끔히 숨기고 2분할로 자연 전환 */
-            if (S.preset === '3') { setPreset('2'); }
-            else { exitSplit(true, true); try { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); } catch (eS3) { } }
+            if (S.preset === '3') {
+              /* v415 ② 141번: 3분할에서는 BeeChat 칸만 닫고 나머지 칸은 고정 — 그 칸은 빈 슬롯 */
+              try { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); else { var a3 = el('ch3App'); if (a3) a3.hidden = true; } } catch (eS3) { }
+              paintSlots415();
+            } else { exitSplit(true, true); try { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); } catch (eS3b) { } }
           } else { exitSplit(true, true); }
           return;
         }
-        /* v405: BeeChat 자체 닫기 버튼도 3분할에서는 2분할로 자연 전환 */
+        /* v405: BeeChat 자체 닫기 버튼 — v415: 3분할에서는 2분할로 바꾸지 않고 그 칸만 빈 슬롯으로 */
         if (tg.closest('#ch3App .ch3-header [data-act="close"]')) {
-          if (S.preset === '3') { setPreset('2'); }
           return;   /* BeeChat 자체 닫기 핸들러가 그대로 이어서 실행된다 */
         }
-        if (tg.closest('#v400HwMaxBtn') || tg.closest('#v400HwMinBtn') || tg.closest('#v400HwCloseBtn') || tg.closest('#v389MaxBtn') || tg.closest('#v389MinBtn') || tg.closest('#v389CloseBtn')) {
+        if (tg.closest('#v400HwMaxBtn') || tg.closest('#v389MaxBtn')) {
           exitSplit(true, true);
+          return;   /* 최대화 버튼 핸들러가 그대로 이어서 실행된다 */
+        }
+        if (tg.closest('#v400HwMinBtn') || tg.closest('#v400HwCloseBtn') || tg.closest('#v389MinBtn') || tg.closest('#v389CloseBtn')) {
+          /* v415 ② 141번: 3분할에서는 그 칸만 닫힘(나머지 칸 고정 · 빈 슬롯) — 2분할은 기존처럼 자유 창으로 */
+          if (S.preset !== '3') exitSplit(true, true);
           return;   /* 원래 버튼 핸들러(최대화·접기·닫기)가 그대로 이어서 실행된다 */
         }
       }
@@ -1272,6 +1543,7 @@
     if (p !== '2' && p !== '3') return false;
     var changed = (S.preset !== p);
     S.preset = p; savePreset(p);
+    if (changed) { S.ownerSlot = ''; try { document.documentElement.removeAttribute('data-v415-owner-slot'); } catch (eOS2) { } }
     if (S.split) {
       try { resetFloatForSplit(); } catch (eRF0) { }
       applySplitClasses();
@@ -1279,6 +1551,7 @@
       else if (changed) closeCh3ForSplit();
       S.splitAt = Date.now();
       try { reapplyLayouts(); } catch (e1) { }
+      try { paintSlots415(); } catch (eP02) { }
     }
     updateSplitBtn();
     return true;
@@ -1288,6 +1561,8 @@
     if (!splitEligible()) return false;
     if (manual) setSplitOptOut(false);
     S.preset = (preset === '2' || preset === '3') ? preset : loadPreset();
+    S.ownerSlot = '';
+    try { document.documentElement.removeAttribute('data-v415-owner-slot'); } catch (eOS0) { }
     try { resetFloatForSplit(); } catch (eRF1) { }
     S.split = true; S.splitAt = Date.now(); S.posHome = false; S.chatPane = false;
     /* 오너 모드 모달이 화면을 덮고 있으면 접는다 — 포스 창이 기본 화면이다 */
@@ -1344,7 +1619,10 @@
   function exitSplit(optOut, keepCh3) {
     if (!S.split) return false;
     S.split = false;
+    S.ownerSlot = '';
+    try { document.documentElement.removeAttribute('data-v415-owner-slot'); } catch (eOS1) { }
     applySplitClasses();
+    try { paintSlots415(); } catch (ePS1) { }
     S.chatPane = false;
     if (optOut) setSplitOptOut(true);
     /* 3분할이 자동으로 열어 둔 BeeChat 은 분할을 끌 때 함께 닫아 원래 화면으로 돌린다 (창 버튼으로 빠져나올 때는 유지) */
@@ -1419,14 +1697,24 @@
       } catch (eCPt) { }
     }
     /* 전환 직후 잠시(자동으로 열리는 오너 모드 모달·창 로딩)는 그대로 둔다 — 자동으로 열린 오너 모드 모달은 접는다 */
-    if (Date.now() - S.splitAt < 2400) {
+    if (Date.now() - S.splitAt < 2400 && !S.ownerSlot) {
       try { var om0 = el('v381OwnerModal'); if (om0 && !om0.hidden) om0.hidden = true; } catch (e0) { }
       return;
     }
-    /* 사용자가 창을 닫거나 최대화해서 분할이 깨지면 → 자유 창 모드로 풀어 준다(세션 동안 다시 강제하지 않음) */
     var om = el('v381OwnerModal');
-    if (om && !om.hidden) { exitSplit(true, true); return; }
+    if (om && !om.hidden) {
+      if (S.preset === '3' && S.ownerSlot) { /* v415: 빈 슬롯에 도킹한 오너 모드 — 분할 유지 */ }
+      else { exitSplit(true, true); return; }
+    }
     var v = el('v389Win'), h = el('v400HwWin'), c = el('ch3App'), ch = el('v400ChatWin');
+    if (S.preset === '3') {
+      /* v415 ② 141번: 창 하나가 닫혀도 나머지 칸은 고정 유지 — 닫힌 칸만 빈 슬롯으로 비워 둔다(자동 해제 안 함) */
+      if (hasClass(v, 'v389Max') || hasClass(h, 'v400Full') || hasClass(ch, 'v400Full')) { exitSplit(true, true); return; }
+      if (isShown(c)) ensureCh3SplitChrome();
+      paintSlots415();
+      return;
+    }
+    /* 사용자가 창을 닫거나 최대화해서 분할이 깨지면 → 자유 창 모드로 풀어 준다(세션 동안 다시 강제하지 않음) */
     var bad = !isShown(v) || hasClass(v, 'v389Max');
     if (S.stack && S.chatPane) bad = bad || !isShown(ch);
     else bad = bad || !isShown(h) || hasClass(h, 'v400Full');
@@ -1447,6 +1735,8 @@
     try { syncDock(); } catch (e0) { }
     try { applyDockOrientation(); } catch (eDO) { }
     try { tickSplit(); } catch (eS) { }
+    try { paintSlots415(); } catch (ePS0) { }
+    try { if (S.split && S.preset === '3' && winVis('chat')) chatTop415(); } catch (eCT0) { }
     if (S.dockVisible) { try { renderDock(); } catch (e1) { } try { syncDockZ(); } catch (e1z) { } }
     try { syncActionState(); } catch (eA) { }
     try { captionSync(); } catch (eC) { }
@@ -1494,6 +1784,9 @@
     setPreset: setPreset, preset: function () { return S.preset; }, posHome: function () { return !!S.posHome; },
     chatPane: function () { return !!S.chatPane; },
     handsOn: handsOn, toggleHands: toggleHands, toggleTts: toggleTts, setTts: setTts, speak: speak, qrScanOpen: qrScanOpen,
+    qrScanToggle: qrScanToggle, qrScanClose: qrScanClose415, qrScanVisible: qrScanVisible, qrForceTop: qrForceTop415,
+    slots: { empty: slotEmptyList415, occupant: slotOccupant415, open: openSlot415, paint: paintSlots415, ownerSlot: function () { return S.ownerSlot || ''; } },
+    chatTop: chatTop415,
     ttsSupported: ttsSupported, stopSpeak: stopSpeak,
     ttsLog: function () { return S.ttsLog.slice(); }, speakLog: function () { return S.speakLog.slice(); },
     caption: captionShow, captionHide: captionHide, captionText: function () { return S.capText || ''; },

@@ -885,6 +885,8 @@
           shopTab.innerHTML = '<i>' + SHOP_ICO + '</i><span class="ch3-tablab">가게</span>';
           var grp = tabs.querySelector('[data-tab="groups"]');
           if (grp && grp.parentNode === tabs) tabs.insertBefore(shopTab, grp); else tabs.appendChild(shopTab);
+          /* v415 ①: 139번 — [가게] 탭 배지(예약 대화방·가게 문의 미읽음)를 탭이 새로 생길 때마다 바로 다시 붙인다 */
+          try { if (window.jb389OwnerWin && jb389OwnerWin.badges && jb389OwnerWin.badges.sync) jb389OwnerWin.badges.sync(); } catch (eSB0) { }
         }
         if (auto) auto.style.display = 'none';
         var onShop = st.view === 'tabs' && st.tab === 'shop';
@@ -1189,6 +1191,8 @@
     try { document.addEventListener('scroll', noteActivity, true); } catch (e8) { }
     try { window.addEventListener('resize', function () { try { syncCapSrc(); } catch (eR) { } }, false); } catch (e9) { }
     try { document.addEventListener('jb406shop', function () { try { decorateAll(); } catch (eD) { } }, false); } catch (e10) { }
+    /* v415 ①: 139번 — 예약 목록/상태 변경(jb415sync) 시 BeeChat [가게] 탭 목록을 즉시 다시 그린다 */
+    try { document.addEventListener('jb415sync', function () { try { decorateBeechat(); } catch (e15) { } }, false); } catch (e15b) { }
     try { setInterval(tick, 420); } catch (e11) { }
     try { setTimeout(tick, 500); } catch (e12) { }
     try { setTimeout(tick, 1400); } catch (e13) { }

@@ -91,25 +91,25 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v408-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 414 · versionName "1.0.214" (v411 갱신)',
-      re.search(r'versionCode\s*=\s*414\b', gradle) is not None and 'versionName = "1.0.214"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 415 · versionName "1.0.215" (v411 갱신)',
+      re.search(r'versionCode\s*=\s*415\b', gradle) is not None and 'versionName = "1.0.215"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.211 — 푸터 2곳 · V265_VERSION 211/411 · ver 폴백 211 · 1.0.210 0회 · 크기 변화 0 B (v407 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B (v411 갱신)' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.214') == 2 and "var V265_VERSION = '1.0.' + '214', V265_VERSION_CODE = 414;" in html
-      and "if(!ver) ver = '1.0.' + '214';" in html and '1.0.211' not in html
+      html.count('June bee Version 1.0.215') == 2 and "var V265_VERSION = '1.0.' + '215', V265_VERSION_CODE = 415;" in html
+      and "if(!ver) ver = '1.0.' + '215';" in html and '1.0.211' not in html
       and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.211 (7) · v349 1.0.211 (7) · v342 1.0.211/411 · v397 fallback 1.0.211 (v411 갱신)',
-      v160.count('June bee Version 1.0.214') == 7 and v349.count('June bee Version 1.0.214') == 7
-      and "var VERSION = '1.0.214', VERSION_CODE = 414;" in v342 and "return '1.0.214'; }" in v397)
+      v160.count('June bee Version 1.0.215') == 7 and v349.count('June bee Version 1.0.215') == 7
+      and "var VERSION = '1.0.215', VERSION_CODE = 415;" in v342 and "return '1.0.215'; }" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v414 업데이트'), ('en', 'June bee v414 Update'), ('ja', 'June bee v414 アップデート'),
-        ('zh', 'June bee v414 更新'), ('th', 'June bee v414 อัปเดต'), ('vi', 'June bee v414 cập nhật'), ('es', 'June bee v414 actualización')]
+ttls = [('ko', 'June bee v415 업데이트'), ('en', 'June bee v415 Update'), ('ja', 'June bee v415 アップデート'),
+        ('zh', 'June bee v415 更新'), ('th', 'June bee v415 อัปเดต'), ('vi', 'June bee v415 cập nhật'), ('es', 'June bee v415 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -118,7 +118,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v413'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v414'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v414 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v411 카드 (v411 갱신)', ok_n, det_n[:5])
 check('⓪-7 v408 공지 핵심 항목 (한국어) — 달력 · 드래그 · 저장되었습니다 · BeeChat · 문의 · 읽어주기 · 전환 효과 · 밝기 · 글씨체 34종 · 작업 표시줄',
@@ -145,7 +145,7 @@ check('⓪-10 패치 표식 — v381: 17종 효과·분위기 9종·버튼 라�
       and all(x in v405 for x in ['curtain', 'iris', 'diag_wipe', 'rot_zoom', 'vslide', 'MOOD_LAB', 'data-mood']))
 chg = _git('diff', '--name-only', BASE_SHA, '--', 'modules/')
 chg_set = set([x for x in chg.splitlines() if x.strip()])
-V413_CHG = {'modules/notices.js', 'modules/v160-i18n.js', 'modules/v310-polish.js', 'modules/v318-stereo-tier.js', 'modules/v337-mode-and-keepalive.js', 'modules/v341-qr-share.js', 'modules/v342-beechat-error-report.js', 'modules/v346-polish.js', 'modules/v347-gems.js', 'modules/v347-quick-sheet.js', 'modules/v349-fixes.js', 'modules/v366-beechat-clean.js', 'modules/v371-screen-modes.js', 'modules/v372-icons.js', 'modules/v381-booking.js', 'modules/v386-booking-ui.js', 'modules/v389-owner-window.js', 'modules/v394-booking.js', 'modules/v396-ux.js', 'modules/v397-ux.js', 'modules/v400-owner-pip.js', 'modules/v402-tablet-desktop.js', 'modules/v405-ux.js', 'modules/v408-ux.js', 'modules/v410-ai.js', 'modules/v411-owner-ai.js', 'modules/notices-archive.js'}
+V413_CHG = {'modules/notices-archive.js', 'modules/notices.js', 'modules/v160-i18n.js', 'modules/v310-polish.js', 'modules/v318-stereo-tier.js', 'modules/v337-mode-and-keepalive.js', 'modules/v341-qr-share.js', 'modules/v342-beechat-error-report.js', 'modules/v346-polish.js', 'modules/v347-gems.js', 'modules/v347-quick-sheet.js', 'modules/v349-fixes.js', 'modules/v366-beechat-clean.js', 'modules/v371-screen-modes.js', 'modules/v372-icons.js', 'modules/v381-booking.js', 'modules/v386-booking-ui.js', 'modules/v389-owner-window.js', 'modules/v394-booking.js', 'modules/v396-ux.js', 'modules/v397-ux.js', 'modules/v400-owner-pip.js', 'modules/v402-tablet-desktop.js', 'modules/v405-ux.js', 'modules/v406-ux.js', 'modules/v408-ux.js', 'modules/v410-ai.js', 'modules/v411-owner-ai.js'}
 check('⓪-11 (v413 갱신) 변경 모듈 범위 — v408~v413 변경분만 (그 외 무변경)',
       chg_set == V413_CHG, sorted(chg_set ^ V413_CHG))
 
@@ -425,6 +425,9 @@ with sync_playwright() as p:
     pg5, errs5, cerrs5 = boot(c5)
     pg5.evaluate("""() => {
       window.__speakCalls = [];
+      /* v415: 알림 음성 4종은 시안 B 목소리 mp3(Audio) 먼저 → 실패 시 TTS 폴백. 여기서는 Audio 차단을 흉내 내 폴백 TTS 문구를 검증한다 */
+      window.__audioCalls = [];
+      (function(){ var OA = window.Audio; window.Audio = function(src){ window.__audioCalls.push(String(src)); var a = new OA(src); a.play = function(){ return Promise.reject(new Error('blocked_for_tts_fallback_test')); }; return a; }; })();
       window.AndroidBridge.speak = function(t, lang, duck){ window.__speakCalls.push([String(t), String(lang), duck]); return 'tts_1'; };
       window.AndroidBridge.beechatNotifMode = function(){ return 'sound'; };
       window.__v389OwnerTtsLog && (window.__v389OwnerTtsLog.length = 0);
@@ -438,8 +441,8 @@ with sync_playwright() as p:
     # ① 예약
     pg5.evaluate("""() => { const st = window.__MOCK; const now = Date.now(); const b = Object.assign({}, st.bookings['bk_req1'], { bookingId: 'bk_tts_new', bookingNo: 'JB-TTS', status: 'requested', time: '14:00', partySize: 2, createdAt: now, updatedAt: now, roomId: 'br_tts_new', shopName: '방콕 지겹소' }); st.bookings['bk_tts_new'] = b; st.rooms['br_tts_new'] = { roomId: 'br_tts_new', bookingId: 'bk_tts_new', shopId: b.shopId, ownerUid: b.ownerUid, userUid: b.userUid, status: 'requested' }; st.broom['br_tts_new'] = { seq: 0, messages: [] }; (st.order||[]).unshift('bk_tts_new'); window.__speakCalls = []; window.jb389OwnerWin.pollNow(); }""")
     pg5.wait_for_timeout(1400)
-    a1 = J(pg5, "() => JSON.stringify({ speaks: window.__speakCalls.slice(), log: (window.__v389OwnerTtsLog||[]).slice(-2) })")
-    check('⑦-2 새 예약 → "방콕 지겹소에 새로운 예약 요청이 도착했습니다." · kind booking · ok', any(s[0] == '방콕 지겹소에 새로운 예약 요청이 도착했습니다.' for s in a1['speaks']) and any(x['kind'] == 'booking' and x['ok'] for x in a1['log']), a1)
+    a1 = J(pg5, "() => JSON.stringify({ speaks: window.__speakCalls.slice(), audio: window.__audioCalls.slice(), log: (window.__v389OwnerTtsLog||[]).slice(-2) })")
+    check('⑦-2 새 예약 → mp3(alert-booking.mp3) 시도 후 차단 폴백 TTS "방콕 지겹소에 새로운 예약 요청이 도착했습니다." · kind booking · ok', any(s[0] == '방콕 지겹소에 새로운 예약 요청이 도착했습니다.' for s in a1['speaks']) and any(x['kind'] == 'booking' and x['ok'] for x in a1['log']) and any('alert-booking.mp3' in x for x in a1['audio']), a1)
     # ② 취소 요청
     pg5.evaluate("""() => { const r = window.__MOCK.broom['br_req1']; r.seq = 3; r.messages.push({ id: 'bm_c1', seq: 3, at: Date.now(), role: 'user', type: 'text', text: '예약 취소 요청드려요' }); window.__speakCalls = []; window.jb389OwnerWin.pollNow(); }""")
     pg5.wait_for_timeout(1400)
