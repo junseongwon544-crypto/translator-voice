@@ -288,6 +288,10 @@ with sync_playwright() as p:
           ra['b'] and ra['b']['name'] == '전화 손님 A' and ra['b']['status'] == 'approved' and ra['b']['party'] == 2 and ra['b']['total'] == 800 and ra['b']['manual'] and ra['chips'][0] == '전체 %d' % ra['cards'] and ra['cards'] == rb['nBook'] + 1, ra)
     check('①-3 시간표 잔여석 자동 차감 — 로컬 10:00 잔여 %d→%d · 예약 %d→%d · 워커 PUT /owner/schedule (dates[0].slots 10:00 잔여 %s)' % (rb['rem'], ra['rem'], rb['res'], ra['res'], (ra['putSlot'] or {}).get('remaining')),
           ra['rem'] == rb['rem'] - 2 and ra['res'] == rb['res'] + 2 and ra['putN'] >= 1 and ra['putSlot'] and ra['putSlot']['remaining'] == rb['rem'] - 2, (ra['putN'], ra['putSlot']))
+    # 로컬 저장분 재병합 — 서버 재조회로 W.bookings 가 비워져도 수동 예약이 다시 붙는다
+    pg.evaluate("() => { var w=jb389OwnerWin.state(); w.bookings = w.bookings.filter(function(b){ return !b.manual; }); }"); pg.wait_for_timeout(900)
+    rm1 = J(pg, "(function(){ var w=jb389OwnerWin.state(); var m=w.bookings.filter(function(b){ return b.manual; }); return { manual: m.length, name: m.length? m[0].userName : '' }; })()")
+    check('①-4 로컬 저장분 재병합 — 서버 재조회로 목록이 비워져도 수동 예약(전화 손님 A)이 예약 현황에 다시 나타남', rm1['manual'] == 1 and rm1['name'] == '전화 손님 A', rm1)
     pg.evaluate("() => { document.querySelector('#v389Fchips [data-f=\"all\"]').click(); }"); pg.wait_for_timeout(700)
     ra2 = J(pg, """(function(){ var cards=document.querySelectorAll('#v389BkList .v389Bk').length; var manual=document.querySelector('#v389BkList .v389Bk[data-v389-bk]'); return { cards: cards, hasManual: Array.prototype.some.call(document.querySelectorAll('#v389BkList .v389Bk'), function(c){ var t=c.querySelector('.v419BkItem'); return false; }) }; })()""")
     shot(pg, 'v421_07_pos_manual_reservation_1280.png')

@@ -857,8 +857,24 @@
      주기 동기화
      ===================================================================== */
   var lastTickAt = 0;
+  /* ① POS 수동 예약(전화·워크인) — 로컬 저장분을 예약 현황(W.bookings)에 유지·재병합 (새로고침·서버 재조회 뒤에도 보이게) */
+  var LS_MANUAL421 = 'jb421_pos_manual_bookings_v1';
+  function mergeManual421() {
+    try {
+      var w = W389S(); if (!w || Object.prototype.toString.call(w.bookings) !== '[object Array]') return;
+      var arr = []; try { arr = JSON.parse(localStorage.getItem(LS_MANUAL421) || '[]') || []; } catch (e0) { arr = []; }
+      if (Object.prototype.toString.call(arr) !== '[object Array]' || !arr.length) return;
+      var has = {}; for (var i = 0; i < w.bookings.length; i++) if (w.bookings[i]) has[String(w.bookings[i].bookingId)] = 1;
+      for (var k = 0; k < arr.length; k++) {
+        var b = arr[k]; if (!b || !b.bookingId) continue;
+        if (!has[String(b.bookingId)]) { w.bookings.push(b); has[String(b.bookingId)] = 1; }
+      }
+    } catch (e1) { }
+  }
+
   function tick() {
     try { if (document.hidden) return; } catch (eH) { }
+    try { mergeManual421(); } catch (eM421) { }
     try { watchModals421(); } catch (eW0) { }
     try { var l = lang421(); if (l !== LAST_LANG) { LAST_LANG = l; onLangChange421(); } } catch (e0) { }
     try { wrapApplyLang(); } catch (e1) { }
@@ -919,6 +935,7 @@
       classify: classifyShop421, visible: rowVisible421, timeKey: timeKey421, DAY24: DAY24
     },
     onBookingFilter: onBookingFilter, onSelectBooking: onSelectBooking, statusFilterOfBooking: statusFilterOfBooking421,
+    mergeManual: mergeManual421, LS_MANUAL: LS_MANUAL421,
     addShop: { warn: openAddShopWarn421, close: closeAddShopWarn421, go: doAddShop421, isStaff: isStaffMode421 },
     theme: { branchIndex: branchIdx421, apply: applyBranchTheme421 },
     slides: {
