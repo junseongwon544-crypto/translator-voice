@@ -6240,8 +6240,9 @@ window.addEventListener('unhandledrejection', function(e){
   #v279VerdictCard,
   #v281HubCard{
     background:var(--v282-glass-bg);
-    -webkit-backdrop-filter:blur(10px);
-    backdrop-filter:blur(10px);
+    /* v413 ⚡ 유리 카드 블러 10px → 6px (큰 반투명 판의 GPU 비용 절감 · 배경 alpha 그대로라 모양 동일) */
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
     border:1px solid var(--v282-glass-border);
     box-shadow:var(--v282-glass-shadow);
   }
@@ -7270,7 +7271,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junbeesupport@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.211</div>
+    <div class="footver">June bee Version 1.0.213</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8448,7 +8449,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junbeesupport@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.211</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.213</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -21000,7 +21001,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '211';
+    if(!ver) ver = '1.0.' + '213';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -24209,6 +24210,7 @@ window.addEventListener('unhandledrejection', function(e){
       var v292Own = { swipeHintTransit:1, swipeHintLeft:1, swipeHintRight:1, v224EdgeRail:1, v291TrCommTab:1 };
       var obs = new MutationObserver(function(recs){
         if(_v292Painting) return;
+        try{ if(document.hidden) return; }catch(eHid){}   /* v413 ⚡ 화면이 꺼져 있으면 그리지 않는다 */
         try{
           if(recs && recs.length){
             var v292Need = false;
@@ -33251,7 +33253,7 @@ window.addEventListener('unhandledrejection', function(e){
     });
     try{
       if(typeof MutationObserver !== 'undefined' && document.body){
-        var obs = new MutationObserver(function(){ try{ paintAiGlassBanner(); }catch(e){} });
+        var obs = new MutationObserver(function(){ try{ if(document.hidden) return; }catch(eHid0){} try{ paintAiGlassBanner(); }catch(e){} });
         obs.observe(document.body, { attributes:true, attributeFilter:['hidden'], subtree:true });
       }
     }catch(e){}
@@ -33284,14 +33286,50 @@ window.addEventListener('unhandledrejection', function(e){
     /* v295: 이 화면 언어로 그렸다고 표시 (숨은 동안 같은 언어 재파싱을 건너뛰는 표식) */
     try{ if(typeof b.setAttribute === 'function' && typeof v160UiLang === 'function') b.setAttribute('data-v295-lang', v160UiLang()); }catch(e295n2){}
     var btn = v168El('noticeMoreBtn');
-    if(btn && btn.addEventListener) btn.addEventListener('click', function(){ v267NoticeOldOpen = !v267NoticeOldOpen; v267NoticeApply(); return false; });
+    if(btn && btn.addEventListener) btn.addEventListener('click', function(){
+      v267NoticeOldOpen = !v267NoticeOldOpen;
+      v267NoticeApply();
+      /* v413 ⚡ 옛 공지(modules/notices-archive.js · 약 1.4MB)는 「이전 공지 더 보기」를 열 때만 불러와 이어 붙인다 */
+      try{ if(v267NoticeOldOpen && typeof v290NoticeArchiveEnsure === 'function'){ v290NoticeArchiveEnsure(function(ok){ if(ok){ try{ v267NoticeApply(); }catch(eA){} } }); } }catch(eB){}
+      return false;
+    });
     return true;
   }
   try{ if(typeof window !== 'undefined'){ window.jbNoticeApply = v267NoticeApply; window.v267Notice = { apply:v267NoticeApply, show:v267NoticeShow, isOpen:function(){ return v267NoticeOldOpen; } }; } }catch(eN267){}
   /* v290: 📢 공지 본문(7개 국어 · 약 669KB)은 modules/notices.js — 공지사항을 열 때만 불러온다 */
+  /* v413 ⚡ 공지 경량화 — notices.js 에는 최근 10판(v411~v402) + 새 v413 공지만 두고(약 90KB),
+     옛 공지 215장(약 1.4MB)은 modules/notices-archive.js 로 분리해 「이전 공지 더 보기」를 누를 때만 불러와 이어 붙인다 */
   function v290NoticeFill(){
-    try{ if(window.JB290_NOTICES && window.JB290_NOTICES.noticeBody && window.V160_T) window.V160_T.noticeBody = window.JB290_NOTICES.noticeBody; }catch(e0){}
+    try{
+      if(!window.V160_T) return;
+      if(window.JB290_NOTICES_FULL) window.V160_T.noticeBody = window.JB290_NOTICES_FULL;
+      else if(window.JB290_NOTICES && window.JB290_NOTICES.noticeBody) window.V160_T.noticeBody = window.JB290_NOTICES.noticeBody;
+    }catch(e0){}
   }
+  function v290NoticeArchiveMerge(){
+    try{
+      if(window.JB290_NOTICES_FULL && window.V160_T){ window.V160_T.noticeBody = window.JB290_NOTICES_FULL; return true; }
+      var A = window.JB290_NOTICES_ARCHIVE && window.JB290_NOTICES_ARCHIVE.noticeBody;
+      var C = window.JB290_NOTICES && window.JB290_NOTICES.noticeBody;
+      if(!A || !C || !window.V160_T) return false;
+      var out = {}, k = '';
+      for(k in C){ if(Object.prototype.hasOwnProperty.call(C, k)) out[k] = String(C[k] || '') + String(A[k] || ''); }
+      for(k in A){ if(Object.prototype.hasOwnProperty.call(A, k) && out[k] == null) out[k] = String(A[k] || ''); }
+      window.JB290_NOTICES_FULL = out;
+      window.V160_T.noticeBody = out;
+      return true;
+    }catch(e0){ return false; }
+  }
+  function v290NoticeArchiveEnsure(cb){
+    try{
+      if(window.JB290_NOTICES_FULL && window.V160_T){ window.V160_T.noticeBody = window.JB290_NOTICES_FULL; if(typeof cb === 'function'){ try{ cb(true); }catch(eA0){} } return true; }
+      if(window.JB290_NOTICES_ARCHIVE && v290NoticeArchiveMerge()){ if(typeof cb === 'function'){ try{ cb(true); }catch(eA1){} } return true; }
+      if(typeof window.jb290Ensure !== 'function') return false;
+      window.jb290Ensure('noticesArchive', function(ok){ var m = ok ? v290NoticeArchiveMerge() : false; if(typeof cb === 'function'){ try{ cb(!!m); }catch(eA2){} } });
+    }catch(e0){}
+    return false;
+  }
+  try{ if(typeof window !== 'undefined'){ window.v290NoticeArchiveEnsure = v290NoticeArchiveEnsure; window.v290NoticeArchiveMerge = v290NoticeArchiveMerge; } }catch(e290na){}
   function noticeOpen(){
     var m = v168El('noticeModal'); if(!m) return false;
     m.hidden = false;
@@ -33302,6 +33340,8 @@ window.addEventListener('unhandledrejection', function(e){
       window.jb290Ensure('notices', function(ok){ if(ok){ v290NoticeFill(); paint(); } });
     }
     paint();
+    /* v413 ⚡ 첫 공지 5장이 그려진 뒤 한가할 때 옛 공지 아카이브를 미리 받아 둔다 — 「이전 공지 더 보기」가 기다림 없이 열린다 */
+    try{ setTimeout(function(){ try{ if(typeof v290NoticeArchiveEnsure === 'function') v290NoticeArchiveEnsure(function(ok){ try{ if(ok && v267NoticeOldOpen){ v267NoticeApply(); } }catch(eA){} }); }catch(eB2){} }, 600); }catch(eB3){}
     return true;
   }
   function noticeClose(){ var m = v168El('noticeModal'); if(!m) return false; m.hidden = true; return true; }
@@ -59637,7 +59677,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '211', V265_VERSION_CODE = 411;
+  var V265_VERSION = '1.0.' + '213', V265_VERSION_CODE = 413;
   window.__jb346h={d:function(){return v265Diary;},ds:v265DiaryStart,dc:v265DiaryClose,dr:v265DiaryRender,oa:openAiModal,ca:closeAiModal,oc:v276OpenCommunity,cb:v276CommBack,ct:v283CommToTranslator,cf:v285OpenCommunityFromTranslator,ch:v275CoachHide,ts:toast};
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
@@ -65015,12 +65055,12 @@ try{ v206ApplyLang(); }catch(e206L){}
         /* 비서 모드 ON: 번역기 오른쪽 비서 탭 숨김(오른쪽→왼쪽 스와이프도 차단). OFF: 기존 비서 탭 표시 */
         var aHide = hide || (mode === 'assistant');
         if(assist.hidden !== aHide){ try{ assist.hidden = aHide; }catch(e2){} }
-        if(assist.style){ try{ assist.style.display = aHide ? 'none' : ''; }catch(e3){} }
+        if(assist.style){ try{ var aDv = aHide ? 'none' : ''; if(assist.style.display !== aDv) assist.style.display = aDv; }catch(e3){} }
       }
       if(trcomm){
         var tHide = hide;   /* v344: 두 모드 모두 왼쪽 🌏 커뮤니티(비서 모드 번역기 화면에선 🧳 비서) 탭 */
         if(trcomm.hidden !== tHide){ try{ trcomm.hidden = tHide; }catch(e4){} }
-        if(trcomm.style){ try{ trcomm.style.display = tHide ? 'none' : ''; }catch(e5){} }
+        if(trcomm.style){ try{ var tDv = tHide ? 'none' : ''; if(trcomm.style.display !== tDv) trcomm.style.display = tDv; }catch(e5){} }
       }
       var lbl = document.getElementById('v291TrCommTabLab'); if(lbl){ var s0 = v291T(mode === 'assistant' ? 'tabTrip' : 'tabCommunity'); if(lbl.textContent !== s0) lbl.textContent = s0; }
       var l1 = document.getElementById('v291CommTripTabLab'); if(l1){ var s1 = v291T('tabTrip'); if(l1.textContent !== s1) l1.textContent = s1; }
@@ -65029,10 +65069,14 @@ try{ v206ApplyLang(); }catch(e206L){}
       var l3 = document.getElementById('v283CommTabLab'); var s3 = v291T(mode === 'assistant' ? 'tabTranslator' : 'tabCommunity'); if(l3 && l3.textContent !== s3) l3.textContent = s3;
       var ic3 = document.querySelector ? document.querySelector('#v283CommTab .v283commtabIco') : null; if(ic3){ var g3 = mode === 'assistant' ? '🎙️' : '🌏'; if(ic3.textContent !== g3) ic3.textContent = g3; }
       var ic4 = document.querySelector ? document.querySelector('#v291TrCommTab .v283commtabIco') : null; if(ic4){ var g4 = mode === 'assistant' ? '🧳' : '🌏'; if(ic4.textContent !== g4) ic4.textContent = g4; }
-      var a1 = document.getElementById('v291CommTripTab'); if(a1){ try{ a1.setAttribute('aria-label', v291T('tabTripAria')); a1.title = v291T('tabTripAria'); }catch(e6){} }
-      var a2 = document.getElementById('v291CommTrTab'); if(a2){ try{ a2.setAttribute('aria-label', v291T('tabTrAria')); a2.title = v291T('tabTrAria'); }catch(e7){} }
-      var a3 = document.getElementById('v291TrCommTab'); if(a3){ try{ var t3 = v291T(mode === 'assistant' ? 'tabTripAria' : 'tabCommAria'); a3.setAttribute('aria-label', t3); a3.title = t3; }catch(e8){} }
-      var a4 = document.getElementById('v283CommTab'); if(a4){ try{ var t4 = v291T(mode === 'assistant' ? 'tabTrAria' : 'tabCommAria'); a4.setAttribute('aria-label', t4); a4.title = t4; }catch(e81){} }
+      /* v413 ⚡ 같은 값을 다시 쓰면 속성 변경 이벤트가 매번 나 body 전체 MutationObserver 들이 깨어난다 → 값이 다를 때만 쓴다
+         · 엣지 탭의 aria-label·title 은 v371(jb371Modes)이 독점 관리하므로(엣지 탭 라벨·아이콘과 같은 주인) v371 이 있으면 여기서 쓰지 않는다 — 두 쪽이 매번 다른 문구로 덮어 쓰던 변이 왕복 제거 */
+      if(!(typeof window !== 'undefined' && window.jb371Modes)){
+        var a1 = document.getElementById('v291CommTripTab'); if(a1){ try{ var q1 = v291T('tabTripAria'); if(a1.getAttribute('aria-label') !== q1) a1.setAttribute('aria-label', q1); if(a1.title !== q1) a1.title = q1; }catch(e6){} }
+        var a2 = document.getElementById('v291CommTrTab'); if(a2){ try{ var q2 = v291T('tabTrAria'); if(a2.getAttribute('aria-label') !== q2) a2.setAttribute('aria-label', q2); if(a2.title !== q2) a2.title = q2; }catch(e7){} }
+        var a3 = document.getElementById('v291TrCommTab'); if(a3){ try{ var t3 = v291T(mode === 'assistant' ? 'tabTripAria' : 'tabCommAria'); if(a3.getAttribute('aria-label') !== t3) a3.setAttribute('aria-label', t3); if(a3.title !== t3) a3.title = t3; }catch(e8){} }
+        var a4 = document.getElementById('v283CommTab'); if(a4){ try{ var t4 = v291T(mode === 'assistant' ? 'tabTrAria' : 'tabCommAria'); if(a4.getAttribute('aria-label') !== t4) a4.setAttribute('aria-label', t4); if(a4.title !== t4) a4.title = t4; }catch(e81){} }
+      }
     }catch(e9){ return false; }
     return true;
   }
@@ -65225,6 +65269,7 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(typeof window === 'undefined') return;
     var MAP = {
       notices: 'modules/notices.js',
+      noticesArchive: 'modules/notices-archive.js',
       tools:   'modules/jb215-data.js',
       help:    'modules/help.js',
       tips:    'modules/tips.js',

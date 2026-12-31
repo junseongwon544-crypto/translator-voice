@@ -156,6 +156,7 @@
         window.__jb346hCoachObs = true;
         var wasHidden = true, aiAtShow = false;
         var obs = new MutationObserver(function(muts){
+          try{ if(document.hidden) return; }catch(eHid0){}   /* v413 ⚡ 화면이 꺼져 있으면 쉼 */
           /* v390 ⚡ BeeChat 내부(#ch3App 자손) 변화는 이 안내와 무관 — body 전체 관찰자 호출을 줄인다 */
           try{ var app0 = q('ch3App'); if(app0 && muts && muts.length){ var allIn = true; for(var mi=0;mi<muts.length;mi++){ var mt = muts[mi] && muts[mi].target; if(!mt || mt === app0 || !app0.contains(mt)){ allIn = false; break; } } if(allIn) return; } }catch(eCm){}
           var o = q('v275Coach'); if(!o) return;
@@ -691,6 +692,7 @@
       if(typeof MutationObserver === 'function' && !window.__jb346hBodyObs){
         window.__jb346hBodyObs = true;
         var obs = new MutationObserver(function(muts){
+          try{ if(document.hidden) return; }catch(eHid1){}   /* v413 ⚡ 화면이 꺼져 있으면 쉼 */
           /* v390 ⚡ #ch3App 내부 DOM 재조립(탭 전환·render)은 launcher·커뮤니티 상세와 무관 — body 전체 관찰자 패스 */
           try{ var app0 = document.getElementById('ch3App'); if(app0 && muts && muts.length){ var allIn = true; for(var mi=0;mi<muts.length;mi++){ var mt = muts[mi] && muts[mi].target; if(!mt || mt === app0 || !app0.contains(mt)){ allIn = false; break; } } if(allIn) return; } }catch(eBf){}
           scheduleBodyTick();

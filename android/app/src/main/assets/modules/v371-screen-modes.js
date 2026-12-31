@@ -286,21 +286,25 @@
     }catch(e0){}
   }
   function setText(e, tx){ try{ if(e && e.textContent !== tx) e.textContent = tx; }catch(e0){} }
+  /* v413 ⚡ 같은 값을 다시 쓰지 않는다 — aria-label·title 도 setAttribute 로 쓰면 값이 같아도 변이를 일으켜 body 전역 MutationObserver 들을 깨운다 */
+  function setAriaTitle(e, lab){ try{ if(e.getAttribute('aria-label') !== lab) e.setAttribute('aria-label', lab); if(e.title !== lab) e.title = lab; }catch(e0){} }
   function showPillTab(e, target, labFallbackId){
     var meta = tabMeta(target);
-    e.hidden = false; if(e.style) e.style.display = '';
+    if(e.hidden) e.hidden = false;
+    if(e.style && e.style.display !== '') e.style.display = '';
     var ico = e.querySelector ? e.querySelector('.v283commtabIco') : null;
     if(ico) setText(ico, meta.ico);
     var lab = (e.querySelector ? e.querySelector('.v283commtabLab') : null) || (labFallbackId ? el(labFallbackId) : null);
     if(lab) setText(lab, meta.label);
-    try{ e.setAttribute('aria-label', meta.label); e.title = meta.label; }catch(e1){}
+    setAriaTitle(e, meta.label);
   }
   function showSwipeHintRight(e, target){
     var meta = tabMeta(target);
-    e.hidden = false; if(e.style) e.style.display = '';
+    if(e.hidden) e.hidden = false;
+    if(e.style && e.style.display !== '') e.style.display = '';
     var lab = e.querySelector ? e.querySelector('.v178alabel') : null;
     if(lab) setText(lab, meta.label);
-    try{ e.setAttribute('aria-label', meta.label); e.title = meta.label; }catch(e1){}
+    setAriaTitle(e, meta.label);
   }
   function showTrEdge(e, target){
     var meta = tabMeta(target);
@@ -309,8 +313,9 @@
       e.setAttribute('data-v371-edge', sig);
       e.innerHTML = '<span class="v366TrEdgeIco" aria-hidden="true">' + meta.ico + '</span>' + escHtml(meta.label);
     }
-    e.hidden = false; if(e.style) e.style.display = '';
-    try{ e.setAttribute('aria-label', meta.label); e.title = meta.label; }catch(e1){}
+    if(e.hidden) e.hidden = false;
+    if(e.style && e.style.display !== '') e.style.display = '';
+    setAriaTitle(e, meta.label);
   }
   function syncEdges(hideAllArg){
     try{
@@ -401,39 +406,50 @@
       try{ if(l.__v371origAria != null) l.setAttribute('aria-label', l.__v371origAria); if(l.__v371origTitle != null) l.title = l.__v371origTitle; }catch(e2){}
     }
   }
-  /* 번역기 화면의 BeeChat 알약이 「원터치 말하기」 버튼(#v334TapSrc·#v334TapTgt)을 가리지 않게 위로 올린다 */
+  /* 번역기 화면의 BeeChat 알약이 「원터치 말하기」 버튼(#v334TapSrc·#v334TapTgt)을 가리지 않게 위로 올린다
+     v413 ⚡ 매번 style.bottom="" 로 지우고 다시 쓰면(같은 값이어도) 속성 변이가 생겨 body 전역 MutationObserver 들이 300ms 마다 깨어났다 →
+     bottom 이 없는 기본 위치 사각형을 한 번만 재어 캐시(l.__v371def)해 두고, 그 사각형이 버튼과 겹칠 때만 · 값이 다를 때만 쓴다.
+     캐시는 화면 폭·높이나 알약 크기가 바뀌면(회전 등) 다시 잰다 */
   function adjustLauncher(l, screen){
     try{
       if(!l) return;
-      var saved = l.style ? l.style.bottom : '';
-      if(l.style) l.style.bottom = '';
-      if(screen !== 'translator'){ if(l.getAttribute('data-v371-avoid')) l.removeAttribute('data-v371-avoid'); return; }
-      var lr = l.getBoundingClientRect();
-      if(!lr || lr.width < 2 || lr.height < 2){
-        if(saved && l.getAttribute('data-v371-avoid')) l.style.bottom = saved;
+      var cur = l.style ? String(l.style.bottom || '') : '';
+      var vw = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0;
+      var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+      if(screen !== 'translator'){
+        if(cur !== '' && l.style) l.style.bottom = '';
+        if(l.getAttribute('data-v371-avoid')) l.removeAttribute('data-v371-avoid');
         return;
       }
-      var ids = ['v334TapSrc', 'v334TapTgt'];
+      var c = l.__v371def;
+      if(!c || c.vw !== vw || c.vh !== vh || c.w !== l.offsetWidth || c.h !== l.offsetHeight){
+        if(cur !== '' && l.style) l.style.bottom = '';
+        var r0 = l.getBoundingClientRect();
+        if(!r0 || r0.width < 2 || r0.height < 2){ if(cur !== '' && l.style) l.style.bottom = cur; return; }
+        c = l.__v371def = { vw:vw, vh:vh, w:l.offsetWidth, h:l.offsetHeight, left:r0.left, top:r0.top, right:r0.right, bottom:r0.bottom };
+        if(cur !== '' && l.style && l.style.bottom !== cur) l.style.bottom = cur;
+      }
       var minTop = 0;
+      var ids = ['v334TapSrc', 'v334TapTgt'];
       for(var i = 0; i < ids.length; i++){
         var r = visibleRect(el(ids[i]));
         if(!r) continue;
-        var ix = Math.min(lr.right, r.right) - Math.max(lr.left, r.left);
-        var iy = Math.min(lr.bottom, r.bottom) - Math.max(lr.top, r.top);
+        var ix = Math.min(c.right, r.right) - Math.max(c.left, r.left);
+        var iy = Math.min(c.bottom, r.bottom) - Math.max(c.top, r.top);
         if(ix > 0 && iy > 0){ if(!minTop || r.top < minTop) minTop = r.top; }
       }
-      if(minTop){
-        var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
-        if(vh){
-          var b = Math.round(vh - (minTop - 8));
-          if(b > 40 && b < vh){
-            l.style.bottom = b + 'px';
-            l.setAttribute('data-v371-avoid', '1');
-            return;
-          }
-        }
+      var want = '';
+      if(minTop && vh){
+        var b = Math.round(vh - (minTop - 8));
+        if(b > 40 && b < vh) want = b + 'px';
       }
-      if(l.getAttribute('data-v371-avoid')) l.removeAttribute('data-v371-avoid');
+      if(want){
+        if(l.style && l.style.bottom !== want) l.style.bottom = want;
+        if(l.getAttribute('data-v371-avoid') !== '1') l.setAttribute('data-v371-avoid', '1');
+      } else {
+        if(cur !== '' && l.style) l.style.bottom = '';
+        if(l.getAttribute('data-v371-avoid')) l.removeAttribute('data-v371-avoid');
+      }
     }catch(e){}
   }
   function syncFloating(hideAllArg){

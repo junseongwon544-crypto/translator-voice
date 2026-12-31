@@ -1035,7 +1035,7 @@
         /* ===== v388 63·65번: 카드 둥근 모서리(16px) · 좌하단 반투명 지역 배지 · 메이슨리 2열 · 새로고침 ===== */
         '.v388Card{border-radius:16px}' +
         '.v388Card .v386CardImg{border-radius:16px 16px 0 0;overflow:hidden}' +
-        '.v386CityBadge{left:8px;top:auto;bottom:8px;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 9px;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}' +
+        '.v386CityBadge{left:8px;top:auto;bottom:8px;background:rgba(0,0,0,.58);border-radius:999px;padding:3px 9px}' +
         '.v388Masonry{display:flex;gap:9px;align-items:flex-start;padding-bottom:8px}' +
         '.v388Col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px}' +
         '.v388RefreshBtn{margin-left:auto;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(128,128,128,.28);background:transparent;color:inherit;font-family:inherit;font-size:17px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}' +

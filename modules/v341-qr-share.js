@@ -170,7 +170,7 @@
       '.v341qrHint::before{content:"";position:absolute;left:18px;top:-7px;width:12px;height:12px;border-left:1.5px solid #E7C978;border-top:1.5px solid #E7C978;background:#FFFDF4;transform:rotate(45deg);border-radius:2px 0 0 0}' +
       '@keyframes v341HintIn{0%{opacity:0;transform:translateY(-8px) scale(.86)}100%{opacity:1;transform:none}}' +
       /* ③ QR 화면 */
-      '.v341qrM{position:fixed;inset:0;z-index:3300;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;background:rgba(26,18,4,.64);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}' +
+      '.v341qrM{position:fixed;inset:0;z-index:3300;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;background:rgba(26,18,4,.76)}' +   /* v413 ⚡ 전체 화면 덮개 blur(3px) 제거 · alpha 보정 */
       '.v341qrM[hidden]{display:none!important}' +
       '.v341qrCard{position:relative;width:min(94vw,382px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;box-sizing:border-box;padding:10px 12px 14px;border-radius:26px;border:2px solid #F1D992;background:#FFF9E8;color:#3a2a05;text-align:center;font-family:Pretendard,system-ui,sans-serif;box-shadow:0 24px 60px rgba(40,25,0,.42);animation:v341CardIn .26s ease-out both}' +
       '@keyframes v341CardIn{0%{opacity:0;transform:translateY(16px) scale(.95)}100%{opacity:1;transform:none}}' +

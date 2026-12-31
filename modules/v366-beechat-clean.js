@@ -662,17 +662,23 @@
   }
 
   /* ---------- #32 여행자 커뮤니티 상위 메뉴 「자동 예약」 ---------- */
+  /* v413 ⚡ 예약 탭 이름은 v381/v392 에서 HoneyWay 로 바뀌었다 — v366 자체 T 는 「자동 예약」이라 600ms 마다 라벨을 되돌려
+     childList 변이를 계속 만들고 커뮤니티 모달을 보는 5개 MutationObserver 를 깨웠다 → 메신저의 최신 문자열을 우선한다 */
+  function autoReserveLabel(){
+    try{ var mm = M(); if(mm && typeof mm.t === 'function'){ var s0 = mm.t('tabAutoReserve'); if(s0 && s0 !== 'tabAutoReserve') return String(s0); } }catch(e0){}
+    return t('tabAutoReserve');
+  }
   function ensureCommunityAuto(){
     try{
       var grid = el('v276Grid'); if(!grid) return;
       var b = el('v276IcoAutoReserve');
       if(!b){
         b = document.createElement('button'); b.type = 'button'; b.className = 'v276item'; b.id = 'v276IcoAutoReserve';
-        b.innerHTML = '<span class="v276ico v276icoAuto" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#111318" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 14h2M13.5 14h2M8.5 17.2h2"/></svg><span class="v366commPrem">PRO</span></span><span class="v276lab" id="v276LabAuto">' + esc(t('tabAutoReserve')) + '</span>';
+        b.innerHTML = '<span class="v276ico v276icoAuto" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#111318" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 14h2M13.5 14h2M8.5 17.2h2"/></svg><span class="v366commPrem">PRO</span></span><span class="v276lab" id="v276LabAuto">' + esc(autoReserveLabel()) + '</span>';
         b.addEventListener('click', function(ev){ try{ if(ev && ev.preventDefault) ev.preventDefault(); ev.stopPropagation(); }catch(e0){} toast(t('autoReserveSoon')); });
         grid.appendChild(b);
       } else {
-        var lab = el('v276LabAuto'); if(lab && lab.textContent !== t('tabAutoReserve')) lab.textContent = t('tabAutoReserve');
+        var lab = el('v276LabAuto'); var wantAuto = autoReserveLabel(); if(lab && lab.textContent !== wantAuto) lab.textContent = wantAuto;
       }
     }catch(e){}
   }

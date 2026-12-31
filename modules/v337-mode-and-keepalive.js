@@ -132,7 +132,7 @@
         /* 바텀시트 3칸 선택 창 */
         '#v337Sheet{position:fixed;inset:0;z-index:100060;display:none}' +
         '#v337Sheet.on{display:block}' +
-        '#v337Sheet .v337sheetBg{position:absolute;inset:0;background:rgba(8,10,16,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}' +
+        '#v337Sheet .v337sheetBg{position:absolute;inset:0;background:rgba(8,10,16,.68)}' +   /* v413 ⚡ 전체 화면 덮개 blur 제거 · alpha 보정 */
         '#v337Sheet .v337sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,480px);max-height:92vh;overflow-y:auto;box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#111);border-radius:22px 22px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.35);font-family:inherit;animation:v337Up .18s ease-out}' +
         '@keyframes v337Up{from{transform:translate(-50%,26px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}' +
         '#v337Sheet .v337shHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 12px}' +
@@ -161,7 +161,7 @@
         '#v337Sheet .v337card .v337info:active{transform:scale(.94)}' +
         '#v337Info{position:fixed;inset:0;z-index:100070;display:none}' +
         '#v337Info.on{display:block}' +
-        '#v337Info .v337infBg{position:absolute;inset:0;background:rgba(8,10,16,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}' +
+        '#v337Info .v337infBg{position:absolute;inset:0;background:rgba(8,10,16,.68)}' +   /* v413 ⚡ 전체 화면 덮개 blur 제거 · alpha 보정 */
         '#v337Info .v337infPn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,420px);max-height:80vh;overflow-y:auto;box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#111);border-radius:20px;padding:16px 15px;box-shadow:0 12px 40px rgba(0,0,0,.4);font-family:inherit}' +
         '#v337Info .v337infHead{display:flex;align-items:center;gap:8px;margin-bottom:8px}' +
         '#v337Info .v337infIco{flex:0 0 40px;width:40px;height:40px;border-radius:13px;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1}' +

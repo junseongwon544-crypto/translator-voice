@@ -335,7 +335,7 @@
         /* A1 설정 안 위젯 버튼 */
         + '#v234SetWidget.v310setw{grid-column:1 / -1}'
         /* A5 동행·번개 현지 도시 잠금 */
-        + '#v310MeetLock{position:fixed;inset:0;z-index:2280;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,12,20,.62);backdrop-filter:blur(3px)}'
+        + '#v310MeetLock{position:fixed;inset:0;z-index:2280;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,12,20,.74)}'   /* v413 ⚡ 전체 화면 덮개 blur(3px) 제거 · alpha 보정 */
         + '#v310MeetLock[hidden]{display:none!important}'
         + '#v310MeetLock .v310mlCard{width:100%;max-width:360px;box-sizing:border-box;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:20px 18px 16px;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.3)}'
         + '#v310MeetLock .v310mlIco{font-size:42px;line-height:1;margin-bottom:8px}'

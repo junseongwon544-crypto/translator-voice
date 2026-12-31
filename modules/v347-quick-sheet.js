@@ -166,7 +166,7 @@
         '#v347SheetBackdrop{position:absolute;inset:0;background:rgba(8,12,22,.30);opacity:0;transition:opacity .22s ease;pointer-events:auto;-webkit-tap-highlight-color:transparent}' +
         '#v347SheetRoot.show #v347SheetBackdrop{opacity:1}' +
         '#v347Sheet{position:absolute;left:0;right:0;bottom:0;max-height:76vh;max-height:76dvh;box-sizing:border-box;border-radius:22px 22px 0 0;' +
-          'background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);' +
+          'background:rgba(255,255,255,.97);' +   /* v413 ⚡ 큰 바텀시트 blur(18px) saturate 제거 — 흰 배경 97% 로 거의 불투명해 보임은 같고 스크롤 GPU 비용만 줄인다 */
           'border-top:1px solid rgba(255,255,255,.75);box-shadow:0 -12px 40px rgba(15,23,42,.22);' +
           'transform:translate3d(0,100%,0);transition:transform .26s cubic-bezier(.22,.72,.2,1);will-change:transform;' +
           'display:flex;flex-direction:column;pointer-events:auto;touch-action:pan-y;padding:0 0 calc(12px + env(safe-area-inset-bottom,0px))}' +
@@ -174,7 +174,7 @@
         /* v348: 손가락 스와이프로 닫기 — 잡는 손잡이(#v347SheetGrab)·머리(#v347SheetHead)는 touch-action:none 이라야 pointercancel 없이 pointermove 가 온다 (본문은 pan-y 스크롤 유지) */
         '#v347SheetGrab,#v347SheetHead{touch-action:none}' +
         '#v347Sheet.dragging{transition:none}' +
-        'html[data-theme="dark"] #v347Sheet{background:rgba(24,28,36,.90);border-top-color:rgba(255,255,255,.12);box-shadow:0 -12px 40px rgba(0,0,0,.55)}' +
+        'html[data-theme="dark"] #v347Sheet{background:rgba(24,28,36,.97);border-top-color:rgba(255,255,255,.12);box-shadow:0 -12px 40px rgba(0,0,0,.55)}' +
         '#v347SheetGrab{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:8px 0 2px;cursor:grab}' +
         '#v347SheetGrab i{display:block;width:42px;height:4px;border-radius:999px;background:rgba(100,116,139,.55)}' +
         '#v347SheetHead{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:4px 14px 8px}' +
