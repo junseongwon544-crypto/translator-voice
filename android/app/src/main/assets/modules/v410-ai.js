@@ -1060,7 +1060,7 @@
       if (!el('v410AiSheet')) {
         var sh = document.createElement('div'); sh.id = 'v410AiSheet'; sh.className = 'v410Sheet'; sh.hidden = true;
         sh.innerHTML = '<div class="v410Card" role="dialog" aria-modal="true" aria-labelledby="v410AiTitle">' +
-          '<div class="v410Head"><b id="v410AiTitle"></b><button type="button" class="v410X" id="v410AiClose" data-v410="aiClose" aria-label="닫기">✕</button></div>' +
+          '<div class="v410Head"><b id="v410AiTitle"></b><button type="button" class="v410X v418AiHelp" id="v418AiHelp" data-v410="dockHelp" aria-label="도움말" title="도움말">?</button><button type="button" class="v410X" id="v410AiClose" data-v410="aiClose" aria-label="닫기">✕</button></div>' +
           '<p class="v410Sub" id="v410AiSub"></p>' +
           '<div class="v410InRow"><input type="text" class="v410In" id="v410AiIn" autocomplete="off"><button type="button" class="v410MicBtn" id="v410AiMic" data-v410="aiMic"></button><button type="button" class="v410GoBtn" id="v410AiSend" data-v410="aiSend"></button></div>' +
           '<p class="v410Hint" id="v410AiHint" hidden></p>' +
@@ -1786,12 +1786,8 @@
         ai.innerHTML = '<span class="v404Lb">AI</span>';
         if (toggle && toggle.parentNode === dock) dock.insertBefore(ai, toggle); else dock.appendChild(ai);
       }
-      if (!hp) {
-        hp = document.createElement('button'); hp.type = 'button'; hp.id = 'v410DockHelp'; hp.className = 'v402DockBtn v410DockHelp';
-        hp.setAttribute('data-v410', 'dockHelp'); hp.setAttribute('data-ic', '?'); hp.setAttribute('aria-label', tr('helpTitle')); hp.title = tr('helpTitle');
-        hp.innerHTML = '<span class="v404Lb">?</span>';
-        if (toggle && toggle.parentNode === dock) dock.insertBefore(hp, toggle); else dock.appendChild(hp);
-      }
+      /* v418 ⑤(137번): 하단 바 ? 버튼 → 사장님 AI 시트 안쪽 ? 버튼(#v418AiHelp)으로 이동 */
+      if (hp && hp.parentNode) hp.parentNode.removeChild(hp);
     } catch (e) { }
   }
   function ensureVoiceBookBtn() {

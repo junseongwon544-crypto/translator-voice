@@ -61,7 +61,7 @@
          'html[data-font-scale] body{font-size:calc(16px * var(--v417fz,1))}';
     /* 주 화면 컨테이너 — 안쪽 내용을 배율만큼 키우고 폭을 되돌려 가로 넘침 0 */
     s += 'html[data-font-scale] body > .wrap{zoom:var(--v417fz,1);width:calc(100% / var(--v417fz,1));max-width:calc(560px / var(--v417fz,1));box-sizing:border-box}' +
-         'html[data-font-scale] #ch3App .ch3-main{zoom:var(--v417fz,1);width:calc(100% / var(--v417fz,1))}' +
+         'html[data-font-scale] #ch3App .ch3-main{zoom:var(--v417fz,1);width:100%}' +
          'html[data-font-scale] #ch3App .ch3-roomtop{flex-wrap:wrap;row-gap:2px}' +
          'html[data-font-scale] #ch3App .ch3-roomtop b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
          'html[data-font-scale] #ch3App .ch3-roomtop .v406RoomShop,html[data-font-scale] #ch3App .ch3-roomtop .v396BranchChip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}' +
@@ -288,7 +288,13 @@
     if (!b) return { amt: 0, cur: '' };
     if (b.quoteOnly) return { amt: 0, cur: String(b.currency || ''), quote: true };
     var c = b.card || {};
-    var n = (b.salePrice != null) ? Number(b.salePrice) : ((c.salePrice != null) ? Number(c.salePrice) : ((b.totalPrice != null) ? Number(b.totalPrice) : ((c.totalPrice != null) ? Number(c.totalPrice) : 0)));
+    /* v418: 합계(totalPrice) 우선 — salePrice 는 1인 할인 단가(스냅샷)라 합계로 쓰면 인원수만큼 적게 나온다 */
+    var partyB = Math.max(1, Number(b.partySize) || 1);
+    var n = 0;
+    if (b.totalPrice != null) n = Number(b.totalPrice);
+    else if (c.totalPrice != null) n = Number(c.totalPrice);
+    else if (b.salePrice != null && Number(b.salePrice) > 0) n = Number(b.salePrice) * partyB;
+    else if (c.salePrice != null && Number(c.salePrice) > 0) n = Number(c.salePrice) * partyB;
     var cur = String(b.currency || c.currency || '');
     return { amt: isNaN(n) ? 0 : n, cur: cur };
   }
@@ -311,10 +317,18 @@
       var rec = L.b[bid] || {};
       var am = bookingAmount(b);
       var status = rec.status || 'unpaid';
+      /* v418 ①: 영수증 메시지 카드용 — 예약 대화방 id · 원가/할인/단가/할인율 */
+      var ds418 = null; try { var jj418 = J381(); if (jj418 && jj418.util && typeof jj418.util.discSnap === 'function') ds418 = jj418.util.discSnap(b); } catch (eDS418) { }
+      var party418 = Number(b.partySize) || 1;
+      var orig418 = (ds418 && ds418.show && Number(ds418.origTotal) > 0) ? Number(ds418.origTotal) : (Number(b.originalPrice || 0) > 0 ? Number(b.originalPrice) * party418 : am.amt);
+      var disc418 = (ds418 && ds418.show && orig418 > am.amt) ? (orig418 - am.amt) : 0;
+      var unit418 = (ds418 && ds418.show && Number(ds418.unitPrice) > 0) ? Number(ds418.unitPrice) : (Number(b.unitPrice) > 0 ? Number(b.unitPrice) : am.amt);
       out.push({
         key: 'b:' + bid, kind: 'booking', bookingId: bid, name: String((b.userCard && (b.userCard.name || b.userCard.nickname)) || b.userName || b.guestName || '손님'),
-        time: String(b.time || ''), item: String(b.itemName || b.sectionName || ''), party: Number(b.partySize) || 1,
+        time: String(b.time || ''), item: String(b.itemName || b.sectionName || ''), party: party418,
         amount: am.amt, currency: am.cur, quote: !!am.quote,
+        orig: orig418, discount: disc418, unit: unit418, pct: (ds418 && ds418.show) ? (Math.round(Number(ds418.discountPct) || 0)) : 0,
+        roomId: String(b.roomId || ''),
         payMethod: rec.payMethod || 'cash', receiptNo: rec.receiptNo || '', terminalRef: rec.terminalRef || '', status: status
       });
     }
@@ -324,6 +338,7 @@
         key: 'w:' + String(w.id), kind: 'walkin', bookingId: '', name: String(w.name || '현장 손님'),
         time: String(w.time || ''), item: '워크인 현장 접수', party: Number(w.party) || 1,
         amount: Number(w.amount) || 0, currency: String(w.currency || (out[0] && out[0].currency) || ''), quote: false,
+        orig: Number(w.amount) || 0, discount: 0, unit: Number(w.amount) || 0, pct: 0, roomId: '',
         payMethod: String(w.payMethod || 'onsite'), receiptNo: String(w.receiptNo || ''), terminalRef: String(w.terminalRef || ''), status: String(w.status || 'unpaid')
       });
     }
@@ -484,7 +499,10 @@
       '<div class="v417PosRcRow"><span>결제 방법</span><b>' + esc(t.payMethod) + '</b></div>' +
       '<div class="v417PosRcRow"><span>상태</span><b>' + esc(t.status) + ' · ' + esc(payLabelSt(t.status)) + '</b></div>' +
       '<div class="v417PosRcRow"><span>영수증 번호</span><b id="v417PosRcNo">' + esc(rno) + '</b></div>' +
-      '<div class="v417PosRcRow"><span>단말기 참조</span><b>' + esc(t.terminalRef || '-') + '</b></div>';
+      '<div class="v417PosRcRow"><span>단말기 참조</span><b>' + esc(t.terminalRef || '-') + '</b></div>' +
+      /* v418 ①: 영수증 카드 아래 [손님 대화방에 보내기] 1탭 버튼 (예약 손님만 — 워크인은 대화방 없음) */
+      '<button type="button" class="v418RcSend" id="v418RcSend" data-v418-rc-send="' + esc(key) + '"' + (t.roomId ? '' : ' disabled aria-disabled="true" title="예약 대화방이 없어 보낼 수 없어요"') + '>손님 대화방에 보내기</button>' +
+      (t.roomId ? '' : '<div class="v418RcSendNote" id="v418RcSendNote">예약 손님만 대화방으로 보낼 수 있어요</div>');
     var bd = el('v417PosRcBody'); if (bd) bd.innerHTML = html;
     rc.hidden = false;
     return true;

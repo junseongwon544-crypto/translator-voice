@@ -204,7 +204,7 @@
       if (b) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) { } pinAutoRequest(); return; }
     } catch (e) { }
   }
-  function tick() { try { ensurePinAutoBtn(); } catch (e) { } }
+  function tick() { try { if (document.hidden) return; } catch (eH407) { } try { ensurePinAutoBtn(); } catch (e) { } }   /* v418 ⑥ 유휴 가드 */
 
   function init() {
     try { injectCss(); } catch (e0) { }

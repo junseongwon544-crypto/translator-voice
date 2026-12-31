@@ -418,6 +418,23 @@
     return out;
   }
   function ymdShort(ds) { var p = String(ds || '').split('-'); if (p.length < 3) return ''; return Number(p[1]) + '/' + Number(p[2]); }
+  /* v418 ④(135번): 오늘 날짜에서 이미 지나간 시간 슬롯 판별 (기기 현재 시각 기준) */
+  function nowMin418() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function slotPast418(dateStr, timeStr, todayStr) {
+    if (!todayStr || String(dateStr) !== String(todayStr)) return false;
+    var m = String(timeStr || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return false;
+    return (Number(m[1]) * 60 + Number(m[2])) <= nowMin418();
+  }
+  function slotBookable418(sl, dateStr, todayStr, party) {
+    if (!sl || sl.open === false || sl.full) return false;
+    if (slotPast418(dateStr, sl.time, todayStr)) return false;
+    return (Number(sl.remaining) || 0) >= (Number(party) || 1);
+  }
+  function bookableCount418(S, dateStr, todayStr) {
+    var slots = (S.days && S.days[dateStr]) || []; var n = 0;
+    for (var i = 0; i < slots.length; i++) if (slotBookable418(slots[i], dateStr, todayStr, S.party)) n++;
+    return n;
+  }
   function starsHtml(rate) {
     var full = Math.round(Number(rate) || 0), s = '';
     for (var i = 1; i <= 5; i++) s += (i <= full) ? '★' : '☆';
@@ -437,7 +454,7 @@
     for (var d = 1; d <= dim; d++) {
       var ds = y + '-' + (m + 1 < 10 ? '0' : '') + (m + 1) + '-' + (d < 10 ? '0' : '') + d;
       var slots = (S.days && S.days[ds]) || []; var has = false, avail = false;
-      for (var q = 0; q < slots.length; q++) { if (slots[q] && slots[q].open !== false) { has = true; if ((Number(slots[q].remaining) || 0) >= (S.party || 1)) avail = true; } }
+      for (var q = 0; q < slots.length; q++) { if (slots[q] && slots[q].open !== false) { if (slotPast418(ds, slots[q].time, today)) continue; has = true; if (!slots[q].full && (Number(slots[q].remaining) || 0) >= (S.party || 1)) avail = true; } }
       var off = (t0 && ds < t0) || (tMax && ds > tMax);
       var isOff = closedDates.indexOf(ds) >= 0;
       if (isOff) avail = false;
@@ -516,6 +533,7 @@
     if (!slides.length) slides.push({ k: 'ph' });
     var today = C.today(), tomorrow = C.addDays(today, 1);
     S._today = today; S._tmax = C.addDays(today, 30);
+    var closedDates = Array.isArray(s.closedDates) ? s.closedDates : [];
     var secs = (s.sections || []).filter(function (x) { return x && x.enabled !== false; });
     var opts = optionsOf(s);
     var sel = null;
@@ -623,6 +641,12 @@
     } else {
       var isToday = S.date === today, isTom = S.date === tomorrow;
       var pickLabel = (S.date && !isToday && !isTom) ? ('날짜 선택 · ' + ymdShort(S.date)) : '날짜 선택';
+      /* v418 ④: 오늘 남은 예약 가능 시간대 0개 → '오늘 예약 불가' 안내 + [내일 보기] */
+      var todayClosed418 = closedDates.indexOf(today) >= 0;
+      var todayLeft418 = bookableCount418(S, today, today);
+      var todayNone418 = !allDay398 && !todayClosed418 && todayLeft418 === 0;
+      var todayNoneShown418 = todayNone418 && (!S.date || S.date === today);
+      var noDate418 = !S.date;
       /* v396 ⑤: 섹션 탭/칩 — 섹션 2개 이상일 때 상단에 표시, 탭하면 그 섹션 품목만 */
       if (secs.length > 1) {
         h += '<div class="v396SecTabs" id="v396SecTabs" role="tablist" aria-label="섹션 선택">';
@@ -636,10 +660,12 @@
       var show398 = ''; try { if (typeof window.v398SecShowHtml === 'function') show398 = window.v398SecShowHtml(s, dSecId); } catch (eSH386) { }
       h += show398;
       h += '<div class="v386DateChips" id="v386DateChips">' +
-        '<button type="button" class="v386DateChip' + (isToday ? ' on' : '') + '" data-v381-bk="dateChip" data-d="today">오늘 ' + ymdShort(today) + '</button>' +
+        '<button type="button" class="v386DateChip' + (isToday ? ' on' : '') + (todayNone418 ? ' v418ChipOff' : '') + '" data-v381-bk="dateChip" data-d="today">오늘 ' + ymdShort(today) + '</button>' +
         '<button type="button" class="v386DateChip' + (isTom ? ' on' : '') + '" data-v381-bk="dateChip" data-d="tomorrow">내일 ' + ymdShort(tomorrow) + '</button>' +
         '<button type="button" class="v386DateChip' + (S.calOpen || (S.date && !isToday && !isTom) ? ' on' : '') + '" data-v381-bk="dateChip" data-d="pick">' + esc(pickLabel) + '</button>' +
         '</div>';
+      if (todayNoneShown418) h += '<div class="v418TodayNone" id="v418TodayNone"><b>오늘 예약 불가</b><span>오늘은 남은 예약 시간이 없어요</span><button type="button" class="v381BtnSm" id="v418GoTomorrow" data-v381-bk="dateChip" data-d="tomorrow">내일 보기</button></div>';
+      if (noDate418) h += '<div class="v418PickHint" id="v418PickHint">날짜를 선택하면 예약 가능한 시간과 예약 버튼이 펼쳐져요</div>';
       if (S.calOpen) h += calendarHtml(S);
       /* v398 94번: 하루 종일이면 시간 칩 없이 안내 표시 · 휴무일이면 예약 불가 안내 */
       if (allDay398) h += allDayClosed398 ? '<div class="v398ClosedNote" id="v398ClosedNote">이 날은 휴무예요 · 다른 날짜를 선택해 주세요</div>' : '<div class="v398AllDayNote" id="v398AllDayNote">하루 종일 예약 가능 · 시간/인원 제한 없음</div>';
@@ -648,7 +674,7 @@
         var o = opts[k], it = o.it;
         var firstT = '';
         var dslots = (S.days && S.days[S.date]) || [];
-        for (var z = 0; z < dslots.length; z++) { if (dslots[z] && dslots[z].open !== false && !dslots[z].full && (Number(dslots[z].remaining) || 0) >= (S.party || 1)) { firstT = dslots[z].time; break; } }
+        if (!noDate418) for (var z = 0; z < dslots.length; z++) { if (dslots[z] && slotBookable418(dslots[z], S.date, today, S.party)) { firstT = dslots[z].time; break; } }
         var optDisc = itemDiscOf(it);
         var optPriceHtml = it.quoteOnly ? '상담 후 견적' : (optDisc.on ? itemDiscHtml(it, C) : (pd.on && pd.pct > 0
           ? '<s class="v394Orig">' + esc(C.money(it.price, it.currency)) + '</s> <b class="v394Final">' + esc(discMoney(C, it.price, it.currency, pd.pct)) + '</b>'
@@ -657,7 +683,7 @@
           '<span class="v386OptSec">' + esc(o.sec.name || '옵션') + '</span>' +
           '<b>' + esc(it.name || '') + '</b>' +
           '<small>' + esc(String(it.durationMin || 0)) + '분 · ' + optPriceHtml + (!optDisc.on && pd.on && pd.pct > 0 && !it.quoteOnly ? ' <em class="v394PctChip">PREMIUM -' + pd.pct + '%</em>' : '') + '</small>' +
-          (allDay398 ? (allDayClosed398 ? '<em class="off">이 날은 휴무예요</em>' : '<em class="v398AllDayTag">하루 종일 예약 가능</em>') : (firstT ? '<em>' + esc(firstT) + '~ 가능</em>' : '<em class="off">이 날은 시간 없음</em>')) +
+          (noDate418 ? '<em class="v418NeedDate" id="v418NeedDate">날짜를 선택하세요</em>' : (allDay398 ? (allDayClosed398 ? '<em class="off">이 날은 휴무예요</em>' : '<em class="v398AllDayTag">하루 종일 예약 가능</em>') : (firstT ? '<em>' + esc(firstT) + '~ 가능</em>' : '<em class="off">' + (isToday && todayNone418 ? '오늘 예약 불가' : '이 날은 시간 없음') + '</em>'))) +
           '</button>';
       }
       h += '</div>';
@@ -804,7 +830,7 @@
       h += '<div class="v386CtaPrice' + (pd.on && pd.pct > 0 && sel && !sel.it.quoteOnly ? ' v394CtaDisc' : '') + '" id="v386CtaPrice"><small>' + priceSubHtml + '</small><b>' + priceMainHtml + '</b></div>';
       h += '<div class="v386CtaRight">' +
         '<button type="button" class="v386CtaChat" id="v386CtaChat" data-v381-bk="chatShop">문의하기</button>' +
-        '<button type="button" class="v386CtaBook' + (allDayClosed398 ? ' v398Disabled' : '') + '" id="v386CtaBook" data-v381-bk="startBook"' + (allDayClosed398 ? ' disabled aria-disabled="true"' : '') + '>바로 예약</button>' +
+        '<button type="button" class="v386CtaBook' + ((allDayClosed398 || noDate418) ? ' v398Disabled' : '') + '" id="v386CtaBook" data-v381-bk="startBook"' + ((allDayClosed398 || noDate418) ? ' disabled aria-disabled="true"' : '') + '>' + (noDate418 ? '날짜 선택' : '바로 예약') + '</button>' +
         '</div>';
     }
     h += '</div>';

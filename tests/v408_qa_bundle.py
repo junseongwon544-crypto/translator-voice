@@ -99,19 +99,19 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v408-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 417 · versionName "1.0.217" (v411 갱신)',
-      re.search(r'versionCode\s*=\s*417\b', gradle) is not None and 'versionName = "1.0.217"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 418 · versionName "1.0.218" (v411 갱신)',
+      re.search(r'versionCode\s*=\s*418\b', gradle) is not None and 'versionName = "1.0.218"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.211 — 푸터 2곳 · V265_VERSION 211/411 · ver 폴백 211 · 1.0.210 0회 · 크기 변화 0 B (v407 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B (v411 갱신)' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.217') == 2 and "var V265_VERSION = '1.0.' + '217', V265_VERSION_CODE = 417;" in html
-      and "if(!ver) ver = '1.0.' + '217';" in html and '1.0.215' not in html
+      html.count('June bee Version 1.0.218') == 2 and "var V265_VERSION = '1.0.' + '218', V265_VERSION_CODE = 418;" in html
+      and "if(!ver) ver = '1.0.' + '218';" in html and '1.0.215' not in html
       and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.211 (7) · v349 1.0.211 (7) · v342 1.0.211/411 · v397 fallback 1.0.211 (v411 갱신)',
-      v160.count('June bee Version 1.0.217') == 7 and v349.count('June bee Version 1.0.217') == 7
-      and "var VERSION = '1.0.217', VERSION_CODE = 417;" in v342 and "return '1.0.217'; }" in v397)
+      v160.count('June bee Version 1.0.218') == 7 and v349.count('June bee Version 1.0.218') == 7
+      and "var VERSION = '1.0.218', VERSION_CODE = 418;" in v342 and "return '1.0.218'; }" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
@@ -154,6 +154,7 @@ check('⓪-10 패치 표식 — v381: 17종 효과·분위기 9종·버튼 라�
 chg = _git('diff', '--name-only', BASE_SHA, '--', 'modules/')
 chg_set = set([x for x in chg.splitlines() if x.strip()])
 V413_CHG = {'modules/alerts/alert-booking.mp3', 'modules/alerts/alert-cancel_blocked.mp3', 'modules/alerts/alert-cancel_request.mp3', 'modules/alerts/alert-inquiry.mp3', 'modules/ch3-messenger.js', 'modules/notices-archive.js', 'modules/notices.js', 'modules/v160-i18n.js', 'modules/v310-polish.js', 'modules/v318-stereo-tier.js', 'modules/v337-mode-and-keepalive.js', 'modules/v341-qr-share.js', 'modules/v342-beechat-error-report.js', 'modules/v346-polish.js', 'modules/v347-gems.js', 'modules/v347-quick-sheet.js', 'modules/v349-fixes.js', 'modules/v366-beechat-clean.js', 'modules/v371-screen-modes.js', 'modules/v372-icons.js', 'modules/v381-booking.js', 'modules/v386-booking-ui.js', 'modules/v389-owner-window.js', 'modules/v394-booking.js', 'modules/v396-ux.js', 'modules/v397-ux.js', 'modules/v400-owner-pip.js', 'modules/v402-tablet-desktop.js', 'modules/v405-ux.js', 'modules/v406-ux.js', 'modules/v408-ux.js', 'modules/v410-ai.js', 'modules/v411-owner-ai.js', 'modules/v417-ux.js'}
+V413_CHG |= {'modules/v160-i18n.js','modules/v341-qr-bee.gif','modules/v341-qr-bee.webp','modules/v341-qr-share.js','modules/v342-beechat-error-report.js','modules/v347-gems.js','modules/v349-fixes.js','modules/v354-quick-translate.js','modules/v356-pricing.js','modules/v370-profile.js','modules/v374-ui.js','modules/v381-booking.js','modules/v386-booking-ui.js','modules/v394-booking.js','modules/v397-ux.js','modules/v402-tablet-desktop.js','modules/v405-ux.js','modules/v407-ux.js','modules/v410-ai.js','modules/v417-ux.js','modules/v418-ux.js'}   # v418: 편의·다이어트·긴급 수정
 check('⓪-11 (v413 갱신) 변경 모듈 범위 — v408~v413 변경분만 (그 외 무변경)',
       chg_set == V413_CHG, sorted(chg_set ^ V413_CHG))
 

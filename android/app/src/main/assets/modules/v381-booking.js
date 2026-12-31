@@ -2683,6 +2683,11 @@
           + '</div>';
       }
       h += '</div>';
+      /* v418 ②: 모든 섹션에 동일 적용 · 기존 날짜 시간표 복사 (날짜 선택 시) */
+      h += '<div class="v381Row2 v418SchedActs" id="v418SchedActs">' +
+        '<button type="button" class="v381BtnSm" id="v418AllSecApply" data-v381-act="ownerAllSecApply"' + (O.busy ? ' disabled' : '') + '>모든 섹션에 동일 적용</button>' +
+        '<button type="button" class="v381BtnSm" id="v418PrevCopy" data-v381-act="ownerPrevCopy">' + esc(prevCopyLabel418()) + '</button>' +
+        '</div>';
       /* v394 D2: 브레이크 타임(점심시간) 제외 자동 생성 — 선택 구간은 시간대를 만들지 않는다 */
       h += '<div class="v394BreakRow" id="v394BreakRow">';
       h += '<div class="v394BreakHead"><b>브레이크 타임</b><span>선택 · 자동 생성할 때 이 구간은 시간대를 만들지 않아요</span></div>';
@@ -2793,15 +2798,106 @@
     return out;
   }
   function ownerSlotAdd() {
+    /* v418 ③: 맨 아래에 빈 시간 설정 칸을 추가하고 그 칸으로 스크롤 · 시간 입력에 포커스 (저장 시 자동 정렬·중복 체크) */
     readOwnerSlots();
     if (O.slots.length >= 48) { ownerSetNote('하루에는 최대 48개 시간대까지 넣을 수 있어요', 'err'); return; }
-    var used = {}; for (var i = 0; i < O.slots.length; i++) used[O.slots[i].time] = 1;
-    var m = 10 * 60, t = '';
-    while (m <= 22 * 60) { var c = pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); if (!used[c]) { t = c; break; } m += 30; }
-    if (!t) { ownerSetNote('더 넣을 수 있는 시간대가 없어요', 'err'); return; }
-    O.slots.push({ time: t, capacity: 2, reserved: 0, open: true, full: false });
-    O.slots.sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
+    O.slots.push({ time: '', capacity: 2, reserved: 0, open: true, full: false });
+    O._tpl416 = null;
     renderOwner();
+    try {
+      var box = el('v381OwnerSlots');
+      var rows = box ? qsa('.v381SlotRow', box) : [];
+      var last = rows.length ? rows[rows.length - 1] : null;
+      if (last) {
+        try { if (last.scrollIntoView) last.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eSI) { try { last.scrollIntoView(); } catch (eSI2) { } }
+        var ti = qs('.v381SlotTime', last);
+        if (ti) { try { ti.focus(); } catch (eF) { } }
+      }
+    } catch (eA) { }
+    ownerSetNote('맨 아래에 빈 시간 칸을 추가했어요 — 시간을 고른 뒤 [저장 · 미리 보기]를 눌러 주세요', 'ok');
+  }
+  /* v418 ②-b: 기존 날짜 시간표 복사 — 이미 저장된 다른 날짜(어제·가장 최근 영업일)를 고른다 */
+  function prevTplDate418() {
+    var map = O.calDays || {}; var cur = O.date || ''; var before = '', after = '';
+    for (var k in map) if (Object.prototype.hasOwnProperty.call(map, k)) {
+      if (k === cur) continue;
+      var sl = map[k] || []; var has = false;
+      for (var i = 0; i < sl.length; i++) if (sl[i] && validTime(sl[i].time)) { has = true; break; }
+      if (!has) continue;
+      if (!before || (k < cur && k > before)) before = k;
+      if (k > cur && (!after || k < after)) after = k;
+      if (!cur && k > (before || '')) before = k;
+    }
+    if (before) return before;
+    return after || '';
+  }
+  function prevCopyLabel418() {
+    var src = prevTplDate418();
+    if (!src) return '기존 날짜 시간표 복사';
+    var p = src.split('-'); return '기존 날짜 시간표 복사 (' + Number(p[1]) + '/' + Number(p[2]) + ')';
+  }
+  function ownerPrevCopy() {
+    readOwnerSlots();
+    var src = prevTplDate418();
+    if (!src) { ownerSetNote('복사할 다른 날짜 시간표가 없어요 — 먼저 다른 날짜에 시간표를 저장해 주세요', 'err'); return; }
+    var arr = (O.calDays && O.calDays[src]) || [];
+    O.slots = arr.map(function (x) { return { time: x.time, capacity: x.capacity, reserved: 0, open: x.open !== false, full: !!x.full }; });
+    O._tpl416 = null;
+    renderOwner();
+    ownerSetNote(src + ' 시간표를 복사했어요 — [저장 · 미리 보기]를 눌러 이 날에 저장하세요', 'ok');
+  }
+  /* v418 ②-a: 현재 섹션의 시간표 템플릿을 같은 가게의 다른 모든 섹션에 dates[] 일괄 PUT(31일 청크 · 순차 240ms)으로 복사 */
+  function ownerAllSecApply() {
+    if (!O.form || !O.form.shopId) { ownerSetNote('가게를 먼저 저장해 주세요', 'err'); return; }
+    if (O.busy) return;
+    var allSecs = O.form.sections || [];
+    var secs = []; for (var si0 = 0; si0 < allSecs.length; si0++) if (allSecs[si0] && allSecs[si0].id && allSecs[si0].id !== O.schedSectionId) secs.push(allSecs[si0]);
+    if (!secs.length) { ownerSetNote('다른 섹션이 없어요 — [섹션 · 품목] 탭에서 섹션을 추가해 주세요', 'err'); return; }
+    readOwnerSlots();
+    var dates = {}, map = O.calDays || {};
+    for (var k in map) if (Object.prototype.hasOwnProperty.call(map, k)) {
+      var sl = map[k] || []; var out = [];
+      for (var i = 0; i < sl.length; i++) if (sl[i] && validTime(sl[i].time)) out.push({ time: sl[i].time, capacity: Number(sl[i].capacity) || 1, open: sl[i].open !== false, full: !!sl[i].full });
+      if (out.length) dates[k] = out;
+    }
+    if (O.date && validDate(O.date)) {
+      var cur = [];
+      for (var j = 0; j < O.slots.length; j++) { var x = O.slots[j]; if (validTime(x.time)) cur.push({ time: x.time, capacity: Number(x.capacity) || 1, open: x.open !== false, full: !!x.full }); }
+      if (cur.length) dates[O.date] = cur;
+    }
+    var dkeys = []; for (var d in dates) if (Object.prototype.hasOwnProperty.call(dates, d)) dkeys.push(d);
+    dkeys.sort();
+    if (!dkeys.length) { ownerSetNote('먼저 이 섹션에 시간표를 만들어 저장해 주세요', 'err'); return; }
+    var shopId = O.form.shopId;
+    var okSec = 0, failSec = 0, lastErr = '';
+    O.busy = true; ownerSetNote('모든 섹션에 동일 적용 중… (' + dkeys.length + '일 × ' + secs.length + '개 섹션)', 'ok');
+    if (O.step === 'home' && O.tab === 'schedule') renderOwner();
+    var si = 0;
+    function finish418() {
+      O.busy = false;
+      if (failSec) { ownerSetNote('일부 섹션에 적용하지 못했어요 · ' + lastErr, 'err'); try { toast('일부 섹션에 적용하지 못했어요 · ' + lastErr); } catch (eTF) { } }
+      else { ownerSetNote(secs.length + '개 섹션 · ' + dkeys.length + '일 시간표를 동일 적용했어요', 'ok'); try { toast(secs.length + '개 섹션에 동일 적용했어요'); } catch (eTO) { } }
+      /* 적용 중 편집 중이던 현재 섹션 시간표(O.slots)는 그대로 유지 — 달력만 새로고침 */
+      var snapFin = (O.slots || []).map(function (x) { return { time: x.time, capacity: x.capacity, reserved: x.reserved || 0, open: x.open !== false, full: !!x.full }; });
+      ownerLoadCal(function () { O.slots = snapFin; renderOwner(); });
+      renderOwner();
+    }
+    function nextSec418() {
+      if (si >= secs.length) { finish418(); return; }
+      var sec = secs[si++]; var entries = [];
+      for (var q = 0; q < dkeys.length; q++) {
+        var src = dates[dkeys[q]]; var cp = [];
+        for (var z = 0; z < src.length; z++) cp.push({ time: src[z].time, capacity: src[z].capacity, open: src[z].open, full: src[z].full });
+        entries.push({ date: dkeys[q], slots: cp });
+      }
+      var ch = entries.slice(0, 31);
+      var retry = function () { try { setTimeout(nextSec418, 240); } catch (eST) { nextSec418(); } };
+      putSchedule(shopId, sec.id, ch).then(function (r) {
+        if (r && r.ok) okSec++; else { failSec++; lastErr = apiErrText(r, '시간표를 저장하지 못했어요'); }
+        retry();
+      }, function () { failSec++; lastErr = '인터넷 연결을 확인해 주세요'; retry(); });
+    }
+    try { nextSec418(); } catch (eStart) { O.busy = false; ownerSetNote('모든 섹션에 적용하지 못했어요', 'err'); renderOwner(); }
   }
   function breakRangeNow() {
     var bs = el('v394BreakStart'), be = el('v394BreakEnd');
@@ -2866,9 +2962,15 @@
     readOwnerSlots();
     function schFail(msg) { ownerSetNote(msg, 'err'); try { toast(msg); } catch (eTS2) { } }
     if (!O.date || !validDate(O.date)) { schFail('달력에서 날짜를 먼저 골라 주세요'); return; }
+    /* v418 ③: 맨 아래 빈 칸으로 추가한 시간도 저장 시 오름차순으로 자동 정렬 */
+    var arrS = O.slots || [];
+    for (var sa = 0; sa < arrS.length; sa++) for (var sb = sa + 1; sb < arrS.length; sb++) {
+      if (String(arrS[sb].time || '').localeCompare(String(arrS[sa].time || '')) < 0) { var tmpS = arrS[sa]; arrS[sa] = arrS[sb]; arrS[sb] = tmpS; }
+    }
     var seen = {}, slots = [];
     for (var i = 0; i < O.slots.length; i++) {
       var s = O.slots[i];
+      if (!s.time) { schFail('빈 시간 칸에 시간을 넣어 주세요'); return; }
       if (!validTime(s.time)) { schFail('시간은 HH:MM 형식으로 넣어 주세요'); return; }
       if (seen[s.time]) { schFail('같은 시간대를 두 번 넣을 수 없어요'); return; }
       seen[s.time] = 1;
@@ -3190,18 +3292,12 @@
     getSchedule(S.shop.shopId, S.sectionId || '', from, to).then(function (r) {
       S.schedLoading = false;
       if (r && r.ok && Array.isArray(r.days)) {
-        var map = {}; var pick = '';
-        for (var i = 0; i < r.days.length; i++) {
-          var slots = r.days[i].slots || [];
-          map[r.days[i].date] = slots;
-          if (!pick) for (var k = 0; k < slots.length; k++) if (slots[k].open !== false && !slots[k].full && (Number(slots[k].remaining) || 0) >= S.party) { pick = r.days[i].date; break; }
-        }
-        if (!pick) for (var j = 0; j < r.days.length; j++) if ((r.days[j].slots || []).length) { pick = r.days[j].date; break; }
-        if (!pick) pick = from;
-        /* v386: 상세에서 고른 날짜가 있으면 그대로 유지 */
-        var keep = (S.date && validDate(S.date) && map[S.date]) ? S.date : '';
-        var finalPick = keep || pick;
-        S.days = map; S.date = finalPick; S.calMonth = finalPick.slice(0, 7) + '-01'; S.err = '';
+        var map = {};
+        for (var i = 0; i < r.days.length; i++) map[r.days[i].date] = r.days[i].slots || [];
+        /* v418 ④(138번): 가게 상세 첫 진입 날짜는 기본 미선택(OFF) — 날짜를 눌러야 시간표·예약 버튼이 펼쳐진다
+           (v386: 상세에서 이미 고른 날짜가 있으면 그대로 유지) */
+        var keep = (S.date && validDate(S.date)) ? S.date : '';
+        S.days = map; S.date = keep; S.calMonth = (keep || from).slice(0, 7) + '-01'; S.err = '';
         if (S.view !== 'shop') S.time = '';
       } else { S.days = {}; S.err = apiErrText(r, '시간표를 불러오지 못했어요'); }
       uPaint(S);
@@ -4176,6 +4272,31 @@
     if (!myRole) return true;
     return String(myRole) === a;
   }
+  function roomReceiptCardHtml(m) {
+    try {
+      var tx = String(m.text || ''); var ix = tx.indexOf('[[JBRECEIPT]]'); if (ix < 0) return '';
+      var raw = tx.slice(ix + '[[JBRECEIPT]]'.length).trim();
+      var o = JSON.parse(raw); if (!o || typeof o !== 'object') return '';
+      var cur = String(o.cur || o.currency || ''); var fm = function (n) { return money(Number(n) || 0, cur); };
+      var payN = { cash: '현금', card: '카드', qr: 'QR 결제', onsite: '현장 결제' };
+      var h = '<div class="v418RcMsg" data-v418-rcmsg="1"><div class="v418RcCard">';
+      h += '<div class="v418RcHead"><b>영수증</b><span>' + esc(o.shop || '') + '</span></div>';
+      var nmRc = String(o.name || '손님'); if (!/님$/.test(nmRc)) nmRc += '님';
+      h += '<div class="v418RcMeta">' + esc(nmRc) + ' · ' + esc(o.date || '') + ' ' + esc(o.time || '') + '</div>';
+      var items = Array.isArray(o.items) ? o.items : [];
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i] || {};
+        h += '<div class="v418RcRow v418RcItem"><span>' + esc(it.n || '예약') + ' × ' + esc(String(it.q != null ? it.q : 1)) + '</span><b>' + esc(fm(it.a)) + '</b></div>';
+      }
+      var disc = Number(o.discount) || 0;
+      if (disc > 0) h += '<div class="v418RcRow v418RcDisc"><span>할인' + (Number(o.pct) > 0 ? ' (' + esc(String(o.pct)) + '%)' : '') + '</span><b>-' + esc(fm(disc)) + '</b></div>';
+      h += '<div class="v418RcRow"><span>결제 수단</span><b>' + esc(payN[String(o.pay || '')] || String(o.pay || '-')) + '</b></div>';
+      h += '<div class="v418RcRow"><span>영수증 번호</span><b>' + esc(o.receiptNo || '-') + '</b></div>';
+      h += '<div class="v418RcRow v418RcTotal"><span>합계</span><b>' + esc(fm(o.total)) + '</b></div>';
+      h += '</div></div>';
+      return h;
+    } catch (e0) { return ''; }
+  }
   function roomMessagesHtml() {
     if (!RM.messages || !RM.messages.length) return '<div class="v381Empty">아직 메시지가 없어요</div>';
     var h = ''; var peer = peerProfileNow(); var myRole = String(RM.role || '');
@@ -4191,6 +4312,11 @@
       if (m.type === 'user_card') {
         h += '<div class="v381UserCardMsg">' + userCardBox(m.card || {}) + '<div class="v381MsgMeta">유저 디지털 명함이 자동으로 전달됐어요</div></div>';
         continue;
+      }
+      /* v418 ①: 간편 POS 영수증 메시지 카드 ([[JBRECEIPT]]{json} 마커) */
+      if (String(m.text || '').indexOf('[[JBRECEIPT]]') >= 0) {
+        var rcH = roomReceiptCardHtml(m);
+        if (rcH) { h += rcH; continue; }
       }
       if (m.type === 'booking_request' || m.type === 'booking_confirm' || m.type === 'booking_suggest') { h += '<div class="v393RoomCardWrap">' + bookingCardHtml(m.card || {}, m.type) + '</div>'; continue; }
       /* v397 85번: 확정·제안뿐 아니라 거절·취소·완료 카드에도 서버 스냅샷(5필드) 금액을 같은 규칙으로 렌더 */
@@ -5593,6 +5719,8 @@
     if (act === 'ownerCalNext') { ownerCalShift(1); return; }
     if (act === 'ownerCalDay') { ownerCalDayPick(String(node.getAttribute('data-day') || '')); return; }
     if (act === 'ownerSlotAdd') { ownerSlotAdd(); return; }
+    if (act === 'ownerAllSecApply') { ownerAllSecApply(); return; }
+    if (act === 'ownerPrevCopy') { ownerPrevCopy(); return; }
     if (act === 'ownerSlotFill') { ownerSlotFill(); return; }
     if (act === 'ownerSlotDel') { ownerSlotDel(Number(node.getAttribute('data-idx'))); return; }
     if (act === 'ownerSlotFull') { ownerSlotFull(Number(node.getAttribute('data-idx'))); return; }

@@ -1021,3 +1021,22 @@
     }
   }catch(e){}
 })();
+
+/* ==== v418-loader — index.html 스크립트 줄을 늘리지 않고 v418 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v418-ux.js : ① 간편 POS 영수증 [손님 대화방에 보내기] 확인창·영수증 메시지 카드 CSS
+                   ④ 135번 지난 시간 슬롯 회색 비활성 · 138번 날짜 OFF 안내 CSS
+                   ⑤ 137번 접기 손잡이 v 바 위쪽 탭 · 143번 가로 분할 중복 큰 버튼 숨김 · AI 시트 ? 버튼
+                   긴급: BeeChat 토스트 z-index 100140(분할·도크 위) · HoneyWay 모바일 X 헤더 줄 합침 (v418) */
+(function v418Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v418-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v418-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

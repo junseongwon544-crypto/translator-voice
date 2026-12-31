@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v416 (1.0.217 / versionCode 417) QA — 안정화 전용 패치 6건
+June bee v416 (1.0.217 / versionCode 418) QA — 안정화 전용 패치 6건
   ⓪ 정적 — 버전 1.0.217/416 · 미러 SHA-256 · esprima ES5 · 공지 v416 7개 국어(14장) · 표식 · links/privacy diff 0 · index.html 크기 유지
   ① 다중 날짜 월 넘김 — 12/31 → (자동 월 넘김) 1/1 → 1/2 드래그: 편집칸·시간표 템플릿 유지 → [영업일로 적용] PUT 1건(dates[] 3일) 저장 ·
      31일 청크(40일 = PUT 2건: 31+9) · 429 rate_limited → 실제 오류 배너·실패 날짜 유지 · [저장 · 미리 보기] 429 실제 오류 배너
@@ -103,14 +103,14 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 417 · versionName "1.0.217"',
-      re.search(r'versionCode\s*=\s*417\b', gradle) is not None and 'versionName = "1.0.217"' in gradle)
+check('⓪-4 build.gradle.kts versionCode 418 · versionName "1.0.218"',
+      re.search(r'versionCode\s*=\s*418\b', gradle) is not None and 'versionName = "1.0.218"' in gradle)
 check('⓪-5 index.html 1.0.217 — 푸터 2곳 · V265_VERSION 217/417 · ver 폴백 216 · 1.0.215 0회 · 크기 v415 그대로 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.217') == 2 and "var V265_VERSION = '1.0.' + '217', V265_VERSION_CODE = 417;" in html
-      and "if(!ver) ver = '1.0.' + '217';" in html and '1.0.215' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.218') == 2 and "var V265_VERSION = '1.0.' + '218', V265_VERSION_CODE = 418;" in html
+      and "if(!ver) ver = '1.0.' + '218';" in html and '1.0.215' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.217 (7) · v349 1.0.217 (7) · v342 1.0.217/416 · v397 fallback 1.0.217',
-      v160.count('June bee Version 1.0.217') == 7 and v349.count('June bee Version 1.0.217') == 7
-      and "var VERSION = '1.0.217', VERSION_CODE = 417;" in v342 and "return '1.0.217'; }" in v397)
+      v160.count('June bee Version 1.0.218') == 7 and v349.count('June bee Version 1.0.218') == 7
+      and "var VERSION = '1.0.218', VERSION_CODE = 418;" in v342 and "return '1.0.218'; }" in v397)
 
 core = parse_notice_langs(notices)
 core_n = {lg: count_cards(core[lg]) for lg in L7}

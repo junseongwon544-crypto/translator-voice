@@ -98,6 +98,7 @@
     }catch(e){ return false; }
   }
   function tick(){
+    try{ if(document.hidden) return; }catch(eH356){}   /* v418 ⑥ 유휴 가드 */
     var m = el('proModal'); if(!m || m.hidden) return;
     var head = el('proNoticeHead');
     if(!head || head.textContent !== t('trialHead')) rewrite();

@@ -80,6 +80,7 @@
     }catch(e){ return false; }
   }
   function tick(){
+    try{ if(document.hidden) return; }catch(eH354){}   /* v418 ⑥ 유휴 가드 */
     try{ if(typeof window.v338PollSkip === 'function' && window.v338PollSkip('v354Quick')) return; }catch(e0){}
     try{ ensureBtn(); }catch(e1){}
   }

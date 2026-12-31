@@ -141,7 +141,7 @@
     ownerMax: false,
     dockSig: '', badgeSig: '',
     glassAttached: {}, obsOwner: false,
-    split: false, splitAt: 0, splitChatMin: false, ch3Auto: false,
+    split: false, splitAt: 0, splitChatMin: false, ch3Auto: false, presetManual: false,
     preset: '', stack: false, posHome: false,
     hands: false, tts: false, ttsSeen: {}, ttsAt: 0, ttsLog: [], speakLog: [], lastPending: -1, compact: null,
     chatPane: false, capText: '', capAt: 0, capArmed: false, capObs: false, landCls: '',
@@ -1614,10 +1614,10 @@
     try { if (window.jb408Ux && typeof window.jb408Ux.clearCh3Float === 'function') window.jb408Ux.clearCh3Float(); } catch (eR4) { }
     try { var ps = el('v417Pos'); if (ps) { ps.style.left = ''; ps.style.top = ''; ps.style.width = ''; ps.style.height = ''; ps.style.right = ''; ps.style.bottom = ''; } } catch (eR5) { }
   }
-  function setPreset(p) {
+  function setPreset(p, auto) {
     if (p !== '2' && p !== '3') return false;
     var changed = (S.preset !== p);
-    S.preset = p; savePreset(p);
+    S.preset = p; if (!auto) { S.presetManual = true; savePreset(p); }
     if (S.split) {
       try { resetFloatForSplit(); } catch (eRF0) { }
       S.slotOff = {}; S.slotAt = Date.now();
@@ -1636,8 +1636,9 @@
   function enterSplit(manual, preset) {
     if (S.split) { if (preset === '2' || preset === '3') setPreset(preset); return true; }
     if (!splitEligible()) return false;
-    if (manual) setSplitOptOut(false);
-    S.preset = (preset === '2' || preset === '3') ? preset : loadPreset();
+    if (manual) { setSplitOptOut(false); S.presetManual = true; }
+    /* v418 ⑤(136번): 자동 진입은 화면 방향 기본값 — 태블릿 가로 3분할 · 세로(세로·폰) 2분할 */
+    S.preset = (preset === '2' || preset === '3') ? preset : (manual ? loadPreset() : defaultPreset());
     S.ownerSlot = '';
     try { document.documentElement.removeAttribute('data-v415-owner-slot'); } catch (eOS0) { }
     try { resetFloatForSplit(); } catch (eRF1) { }
@@ -1710,6 +1711,8 @@
 
     if (isStacked() !== S.stack) {
       S.stack = isStacked();
+      /* v418 ⑤(136번): 회전 시 사용자가 직접 고른 적이 없으면 방향 기본값으로 (가로 3분할 · 세로 2분할) */
+      if (!S.presetManual && S.preset !== defaultPreset()) { try { setPreset(defaultPreset(), true); } catch (eRotP) { } }
       applySplitClasses(); try { reapplyLayouts(); } catch (eRot) { }
       layoutSlots417();
     }

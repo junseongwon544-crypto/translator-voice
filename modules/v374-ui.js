@@ -561,6 +561,7 @@
      ===================================================================== */
   var lastTick = 0;
   function tick() {
+    try { if (document.hidden) return; } catch (eH374) { }   /* v418 ⑥ 유휴 가드 */
     var now = Date.now();
     if (now - lastTick < 700) return; lastTick = now;
     try { decorateBottomIcons(); } catch (e0) { }

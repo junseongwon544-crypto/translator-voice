@@ -92,7 +92,7 @@ for m in os.listdir(MOD_DIR):
     if not (os.path.exists(b) and sha(a) == sha(b)):
         bad_m.append(m)
 check('modules 전체(%d개 js + 자산) ↔ assets/modules 바이트 동일 SHA-256 (v341-qr-share.js · gif · png 포함)' % len(all_mods),
-      not bad_m and 'v341-qr-share.js' in all_mods and os.path.exists(os.path.join(ASSETS_DIR, 'modules', 'v341-qr-bee.gif'))
+      not bad_m and 'v341-qr-share.js' in all_mods and os.path.exists(os.path.join(ASSETS_DIR, 'modules', 'v341-qr-bee.webp'))
       and os.path.exists(os.path.join(ASSETS_DIR, 'modules', 'v341-qr-face.png')), str(bad_m))
 bad_e = []
 for nm in all_mods:
@@ -103,8 +103,8 @@ for nm in all_mods:
 check('esprima — modules 전체 문법 통과 (v341-qr-share.js 포함)', not bad_e, str(bad_e))
 check('v341-qr-share.js 부트 로드 — v339-keep-and-layout.js 다음 · </body> 바로 앞',
       '<script src="modules/v339-keep-and-layout.js"></script>\n<script src="modules/v341-qr-share.js"></script>\n<script src="modules/v341-final-fixes.js"></script>\n<script src="modules/ch3-messenger.js"></script>\n<script src="modules/v344-freeboard.js"></script>\n</body>' in html)
-check('v341 자산 파일 — modules/v341-qr-bee.gif · modules/v341-qr-face.png 존재(0바이트 아님)',
-      os.path.getsize(os.path.join(MOD_DIR, 'v341-qr-bee.gif')) > 100000
+check('v341 자산 파일 — modules/v341-qr-bee.webp · modules/v341-qr-face.png 존재(0바이트 아님)',
+      os.path.getsize(os.path.join(MOD_DIR, 'v341-qr-bee.webp')) > 80000
       and os.path.getsize(os.path.join(MOD_DIR, 'v341-qr-face.png')) > 10000)
 
 # ======================================================================
@@ -119,9 +119,9 @@ check('상수 — QR_URL https://play.google.com/store/apps/details?id=com.junse
       "var QR_URL = 'https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice';" in V341 and "var LS_HINT = 'jb341_qr_hint_v1';" in V341
       and 'var LP_MS = 600, MOVE_PX = 10, HINT_MS = 6500;' in V341
       and "var QZ = 4, BACK = 660, ECL = 'H', FACE_R = 4.7;" in V341)
-check('QR 색·자산 — INK #3a2a05 · CREAM #FFF9E8 · modules/v341-qr-face.png · modules/v341-qr-bee.gif',
+check('QR 색·자산 — INK #3a2a05 · CREAM #FFF9E8 · modules/v341-qr-face.png · modules/v341-qr-bee.webp',
       "var INK = '#3a2a05', CREAM = '#FFF9E8';" in V341
-      and "var FACE_SRC = 'modules/v341-qr-face.png', BEE_SRC = 'modules/v341-qr-bee.gif';" in V341)
+      and "var FACE_SRC = 'modules/v341-qr-face.png', BEE_SRC = 'modules/v341-qr-bee.webp';" in V341)
 check('뱃지 — id v341QrBadge · textContent 「▦ QR」 · aria-label = t(\'aria\') · .brandline 안 #proBtn 바로 뒤(insertBefore anchor.nextSibling)',
       "b.id = 'v341QrBadge'; b.className = 'v341qrb';" in V341 and "b.textContent = '▦ QR';" in V341
       and "b.setAttribute('aria-label', t('aria')); b.title = t('aria');" in V341
@@ -158,7 +158,7 @@ check('밝기 — AndroidNative.setScreenBrightness(1/-1) 우선 · 없으면 se
       "if(typeof N.setScreenBrightness === 'function'){ N.setScreenBrightness(want ? 1 : -1); brightOn = want; return true; }" in V341
       and "if(typeof N.setBrightness === 'function'){ N.setBrightness(want ? 100 : -1); brightOn = want; return true; }" in V341
       and 'setBright(true);' in V341 and 'if(openState) setBright(false);' in V341)
-check('날아오는 애니메이션 — bee img src modules/v341-qr-bee.gif · .v341play .v341qrFly animation v341FlyIn · .v341qrBee v341Bob · reduced-motion 끔',
+check('날아오는 애니메이션 — bee img src modules/v341-qr-bee.webp · .v341play .v341qrFly animation v341FlyIn · .v341qrBee v341Bob · reduced-motion 끔',
       "bee.src = BEE_SRC;" in V341 and "@keyframes v341FlyIn{" in V341 and "@keyframes v341Bob{" in V341
       and '.v341qrM.v341play .v341qrFly{animation:v341FlyIn .95s' in V341
       and '.v341qrM.v341play .v341qrBee{animation:v341Bob 2.4s' in V341
@@ -437,9 +437,9 @@ check('quickjs: 모달 — hidden true · role dialog · aria-modal true · aria
 check('quickjs: 모달 문구(ko) — 제목 「친구에게 June bee 보내기」 · 안내 「카메라로 찍으면 설치 페이지가 열려요」 · 닫기 「닫기」 · ✕ aria 「닫기」',
       r1['title'] == '친구에게 June bee 보내기' and r1['guide'] == '카메라로 찍으면 설치 페이지가 열려요'
       and r1['close'] == '닫기' and r1['xal'] == '닫기')
-check('quickjs: 링크 — href·표시 모두 https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice · 캔버스 660×660 · GIF src modules/v341-qr-bee.gif · 얼굴 PNG 미리 읽기(modules/v341-qr-face.png)',
+check('quickjs: 링크 — href·표시 모두 https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice · 캔버스 660×660 · GIF src modules/v341-qr-bee.webp · 얼굴 PNG 미리 읽기(modules/v341-qr-face.png)',
       r1['href'] == 'https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice' and r1['ltxt'] == 'https://play.google.com/store/apps/details?id=com.junseongwon.translatorvoice'
-      and r1['cw'] == 660 and r1['ch'] == 660 and r1['bee'] == 'modules/v341-qr-bee.gif'
+      and r1['cw'] == 660 and r1['ch'] == 660 and r1['bee'] == 'modules/v341-qr-bee.webp'
       and r1['imgs'] == 1 and r1['isrc'] == 'modules/v341-qr-face.png')
 check('quickjs: 설정 더보기 — #v341QrSetBtn 「📤 친구에게 June bee 보내기」 · v234setbtn3 v341qrSet · .v234setgrid 자식',
       r1['setrow'] == '📤 친구에게 June bee 보내기' and 'v234setbtn3' in r1['setcls'] and 'v341qrSet' in r1['setcls'] and r1['gridok'] is True)
@@ -582,9 +582,9 @@ try:
     small = full.resize((310, 310), Image.LANCZOS)
     v_small = det.detectAndDecode(cv2.cvtColor(np.array(small), cv2.COLOR_RGB2BGR))[0]
     check('cv2 디코딩(폰 화면 크기 310px 로 줄인 상태 — 360px 폭 실표시 크기) — %s' % cfg['URL'], v_small == cfg['URL'], repr(v_small))
-    gif = Image.open(os.path.join(MOD_DIR, 'v341-qr-bee.gif'))
-    check('애니메이션 GIF — %s · %d프레임 · %.0f KB (2.16MB 원본 → 최적화)' % (gif.size, gif.n_frames, os.path.getsize(os.path.join(MOD_DIR, 'v341-qr-bee.gif')) / 1024.0),
-          gif.size[0] == 360 and gif.size[1] == 360 and gif.n_frames >= 8 and os.path.getsize(os.path.join(MOD_DIR, 'v341-qr-bee.gif')) < 1200000)
+    gif = Image.open(os.path.join(MOD_DIR, 'v341-qr-bee.webp'))
+    check('애니메이션 WebP — %s · %d프레임 · %.0f KB (2.16MB 원본 → 최적화)' % (gif.size, getattr(gif, 'n_frames', 1), os.path.getsize(os.path.join(MOD_DIR, 'v341-qr-bee.webp')) / 1024.0),
+          gif.size[0] == 240 and gif.size[1] == 240 and getattr(gif, 'n_frames', 1) >= 8 and os.path.getsize(os.path.join(MOD_DIR, 'v341-qr-bee.webp')) < 200000)
     fp = Image.open(os.path.join(MOD_DIR, 'v341-qr-face.png'))
     check('준비 얼굴 PNG — 192×192 RGBA · 모서리 투명(원형 크롭) · 가운데 불투명', fp.size == (192, 192) and fp.mode == 'RGBA'
           and fp.getpixel((0, 0))[3] == 0 and fp.getpixel((96, 96))[3] == 255)

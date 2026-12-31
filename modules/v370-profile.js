@@ -398,6 +398,7 @@
   }
 
   function tick() {
+    try { if (document.hidden) return; } catch (eH370) { }   /* v418 ⑥ 유휴 가드 */
     try { if (typeof window.v338PollSkip === 'function' && window.v338PollSkip('v370Nearby')) return; } catch (e0) { }
     try { var m = el('v363Add'); if (m && !m.hidden) injectNearby(); } catch (e1) { }
   }

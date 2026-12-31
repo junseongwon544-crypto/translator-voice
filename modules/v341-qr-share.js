@@ -23,7 +23,7 @@
   var LP_MS = 600, MOVE_PX = 10, HINT_MS = 6500;
   var QZ = 4, BACK = 660, ECL = 'H', FACE_R = 4.7;
   var INK = '#3a2a05', CREAM = '#FFF9E8';
-  var FACE_SRC = 'modules/v341-qr-face.png', BEE_SRC = 'modules/v341-qr-bee.gif';
+  var FACE_SRC = 'modules/v341-qr-face.png', BEE_SRC = 'modules/v341-qr-bee.webp';
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var T = {
     aria: {

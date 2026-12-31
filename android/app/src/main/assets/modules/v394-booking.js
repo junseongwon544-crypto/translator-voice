@@ -119,6 +119,13 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function t398(t) { try { if (typeof window.v398TimeText === 'function') return window.v398TimeText(t); } catch (e398t) { } return String(t == null ? '' : t); }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  /* v418 ④(135번): 오늘 이미 지나간 시간 슬롯은 회색 비활성 */
+  function slotPast394(dateStr, timeStr) {
+    if (String(dateStr) !== todayStr()) return false;
+    var m = String(timeStr || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return false;
+    var d = new Date(); var nowM = d.getHours() * 60 + d.getMinutes();
+    return (Number(m[1]) * 60 + Number(m[2])) <= nowM;
+  }
   function parseYmd(s) { var p = String(s || '').split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
   function dateShort(dateStr) {
     try { var d = parseYmd(dateStr); if (isNaN(d.getTime())) return String(dateStr || ''); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')'; } catch (e) { return String(dateStr || ''); }
@@ -753,9 +760,10 @@
     for (var i = 0; i < daySlots.length; i++) {
       var sl = daySlots[i] || {};
       var full = !!sl.full, closed = sl.open === false, rem = Number(sl.remaining) || 0;
-      var can = !closed && !full && rem >= (S.party || 1);
-      var subTxt = full ? tr394('slotFull') : (closed ? tr394('slotClosed') : (rem <= 0 ? tr394('slotSold') : tr394('slotLeft', { n: rem })));
-      h += '<button type="button" class="v394SumSlot' + (S.time === sl.time ? ' on' : '') + (full ? ' full' : '') + '" data-v394="sumTime" data-time="' + esc(sl.time) + '"' + (can ? '' : ' disabled') + '>' + esc(sl.time) + '<small>' + esc(subTxt) + '</small></button>';
+      var past = slotPast394(S.date, sl.time);
+      var can = !closed && !full && !past && rem >= (S.party || 1);
+      var subTxt = past ? '지난 시간' : (full ? tr394('slotFull') : (closed ? tr394('slotClosed') : (rem <= 0 ? tr394('slotSold') : tr394('slotLeft', { n: rem }))));
+      h += '<button type="button" class="v394SumSlot' + (S.time === sl.time ? ' on' : '') + (full ? ' full' : '') + (past ? ' past' : '') + '" data-v394="sumTime" data-time="' + esc(sl.time) + '" data-past="' + (past ? '1' : '0') + '"' + (can ? '' : ' disabled') + '>' + esc(sl.time) + '<small>' + esc(subTxt) + '</small></button>';
     }
     h += '</div>';
     }
@@ -770,7 +778,8 @@
   }
   function startFromDetail(S) {
     if (!S || !S.shop) return false;
-    if (!S.date || !/^\d{4}-\d{2}-\d{2}$/.test(String(S.date))) S.date = todayStr();
+    /* v418 ④(138번): 날짜를 고르기 전에는 예약을 열지 않는다 */
+    if (!S.date || !/^\d{4}-\d{2}-\d{2}$/.test(String(S.date))) { S.calOpen = true; try { toast('날짜를 먼저 선택해 주세요'); } catch (eNd) { } try { paintState(S); } catch (eNd2) { } return true; }
     var sel = selectedOptionOf(S);
     if (!sel && S.itemId) S.itemId = '';
     /* v398 94번: 하루 종일 — 시간 선택 없이 바로 예약 확인 · 휴무일은 차단 */
@@ -782,13 +791,13 @@
     }
     if (!S.time) {
       var slots = (S.days && S.days[S.date]) || [];
-      for (var i = 0; i < slots.length; i++) { var sl = slots[i] || {}; if (sl.open !== false && !sl.full && (Number(sl.remaining) || 0) >= (S.party || 1)) { S.time = String(sl.time); break; } }
+      for (var i = 0; i < slots.length; i++) { var sl = slots[i] || {}; if (sl.open !== false && !sl.full && !slotPast394(S.date, sl.time) && (Number(sl.remaining) || 0) >= (S.party || 1)) { S.time = String(sl.time); break; } }
     } else {
       var slots2 = (S.days && S.days[S.date]) || [];
       var okT = false;
-      for (var k = 0; k < slots2.length; k++) { var s2 = slots2[k] || {}; if (String(s2.time) === String(S.time) && s2.open !== false && !s2.full && (Number(s2.remaining) || 0) >= (S.party || 1)) okT = true; }
+      for (var k = 0; k < slots2.length; k++) { var s2 = slots2[k] || {}; if (String(s2.time) === String(S.time) && s2.open !== false && !s2.full && !slotPast394(S.date, s2.time) && (Number(s2.remaining) || 0) >= (S.party || 1)) okT = true; }
       if (!okT) S.time = '';
-      if (!S.time) for (var k2 = 0; k2 < slots2.length; k2++) { var s3 = slots2[k2] || {}; if (s3.open !== false && !s3.full && (Number(s3.remaining) || 0) >= (S.party || 1)) { S.time = String(s3.time); break; } }
+      if (!S.time) for (var k2 = 0; k2 < slots2.length; k2++) { var s3 = slots2[k2] || {}; if (s3.open !== false && !s3.full && !slotPast394(S.date, s3.time) && (Number(s3.remaining) || 0) >= (S.party || 1)) { S.time = String(s3.time); break; } }
     }
     openSummaryModal(S);
     return true;

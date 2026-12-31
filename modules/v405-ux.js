@@ -298,7 +298,7 @@
       return true;
     } catch (e) { return false; }
   }
-  function tick() { try { mount(false); } catch (e) { } }
+  function tick() { try { if (document.hidden) return; } catch (eH405) { } try { mount(false); } catch (e) { } }   /* v418 ⑥ 유휴 가드 */
   function close() {
     S.closed = true; S.playing = false; clearTimer();
     if (S.box) S.box.hidden = true;

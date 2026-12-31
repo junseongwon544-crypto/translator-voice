@@ -108,18 +108,18 @@ for f in mod_files:
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v406-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
 check('⓪-3 build.gradle.kts versionCode 408 · versionName "1.0.209"',
-      re.search(r'versionCode\s*=\s*417\b', gradle) is not None and 'versionName = "1.0.217"' in gradle)
+      re.search(r'versionCode\s*=\s*418\b', gradle) is not None and 'versionName = "1.0.218"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.209 — 푸터 2곳 · V265_VERSION 207/407 · ver 폴백 207 · 1.0.205 0회 · 크기 변화 0 B (v405 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.217') == 2 and "var V265_VERSION = '1.0.' + '217', V265_VERSION_CODE = 417;" in html
-      and "if(!ver) ver = '1.0.' + '217';" in html and '1.0.215' not in html
+      html.count('June bee Version 1.0.218') == 2 and "var V265_VERSION = '1.0.' + '218', V265_VERSION_CODE = 418;" in html
+      and "if(!ver) ver = '1.0.' + '218';" in html and '1.0.215' not in html
       and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.209 (7) · v349 1.0.209 (7) · v342 1.0.209/407 · v397 fallback 1.0.209',
-      v160.count('June bee Version 1.0.217') == 7 and v349.count('June bee Version 1.0.217') == 7
-      and "var VERSION = '1.0.217', VERSION_CODE = 417;" in v342 and "return '1.0.217';" in v397)
+      v160.count('June bee Version 1.0.218') == 7 and v349.count('June bee Version 1.0.218') == 7
+      and "var VERSION = '1.0.218', VERSION_CODE = 418;" in v342 and "return '1.0.218';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
@@ -377,9 +377,9 @@ with sync_playwright() as p:
     # ========================================================================
     print('\n[⑤ 하단 작업 표시줄 [메인] 버튼 — 1탭으로 유저 HoneyWay 첫 화면(가게 목록) · 분할 해제 · 오너 모달 닫힘]')
     db = dock_btns(pg)
-    check('⑤-1 (v417 갱신: AI·? 포함 13버튼) 가로 작업 표시줄 — [← 홈] [메인] [간편 POS] [예약 현황] [BeeChat] [오너 모드] [2분할] [3분할] [핸즈프리] [QR 스캔] [읽어주기] · [메인] 은 [← 홈] 바로 옆 · 겹침 0',
-          [b['id'] for b in db] == ['v402DockHome', 'v406DockMain', 'v402DockPos', 'v402DockV389', 'v402DockCh3', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI', 'v410DockHelp']
-          and [b['lb'] for b in db] == ['← 홈', '메인', '간편 POS', '예약 현황', 'BeeChat', '오너 모드', '2분할', '3분할', '핸즈프리', 'QR 스캔', '읽어주기', 'AI', '?']
+    check('⑤-1 (v418 갱신: ? 버튼은 AI 시트 안으로 — 12버튼) 가로 작업 표시줄 — [← 홈] [메인] [간편 POS] [예약 현황] [BeeChat] [오너 모드] [2분할] [3분할] [핸즈프리] [QR 스캔] [읽어주기] · [메인] 은 [← 홈] 바로 옆 · 겹침 0',
+          [b['id'] for b in db] == ['v402DockHome', 'v406DockMain', 'v402DockPos', 'v402DockV389', 'v402DockCh3', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI']
+          and [b['lb'] for b in db] == ['← 홈', '메인', '간편 POS', '예약 현황', 'BeeChat', '오너 모드', '2분할', '3분할', '핸즈프리', 'QR 스캔', '읽어주기', 'AI']
           and all(not overlap(db[i], db[i + 1]) for i in range(len(db) - 1))
           and all(b['x'] >= 0 and b['r'] <= 1280 and b['y'] >= 744 and b['b'] <= 800 for b in db), [(b['id'], b['lb'], b['x']) for b in db])
     pg.wait_for_timeout(600)
@@ -504,9 +504,9 @@ with sync_playwright() as p:
     pg2, errs2, cerrs2 = boot(c2, owner=True)
     pg2.wait_for_timeout(700)
     db2 = dock_btns(pg2)
-    check('⑨-1 (v417 갱신: AI·? 포함 13버튼) 폰 세로 작업 표시줄 — [홈] [메인] [POS] [예약] [비챗] [오너] [2분할] [3분할] [핸즈] [QR] [읽기] · 한 줄 · 8px · 모두 화면 안 · 겹침 0',
-          [b['lb'] for b in db2] == ['홈', '메인', 'POS', '예약', '비챗', '오너', '2분할', '3분할', '핸즈', 'QR', '읽기', 'AI', '?']
-          and [b['id'] for b in db2] == ['v402DockHome', 'v406DockMain', 'v402DockPos', 'v402DockV389', 'v402DockCh3', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI', 'v410DockHelp']
+    check('⑨-1 (v418 갱신: ? 제외 12버튼) 폰 세로 작업 표시줄 — [홈] [메인] [POS] [예약] [비챗] [오너] [2분할] [3분할] [핸즈] [QR] [읽기] · 한 줄 · 8px · 모두 화면 안 · 겹침 0',
+          [b['lb'] for b in db2] == ['홈', '메인', 'POS', '예약', '비챗', '오너', '2분할', '3분할', '핸즈', 'QR', '읽기', 'AI']
+          and [b['id'] for b in db2] == ['v402DockHome', 'v406DockMain', 'v402DockPos', 'v402DockV389', 'v402DockCh3', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI']
           and len(set(b['y'] for b in db2)) == 1 and all(b['x'] >= 0 and b['r'] <= 390 and b['w'] >= 24 for b in db2)
           and all(not overlap(db2[i], db2[i + 1]) for i in range(len(db2) - 1)) and all(b['fs'] in ('8px', '8.96px') for b in db2), [(b['lb'], b['x'], b['w']) for b in db2])
 
