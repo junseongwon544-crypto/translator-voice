@@ -225,6 +225,7 @@
     fillPos(bid);
     applyV389(); applyCh3();
     scrollSel419();
+    try { if (window.jb421Ux && typeof window.jb421Ux.onSelectBooking === 'function') window.jb421Ux.onSelectBooking(bid, String(src || '')); } catch (e421s) { }
     return true;
   }
   function toggleBooking(bid, src) {
@@ -244,6 +245,7 @@
       }
     } catch (e0) { }
     applyV389(); applyCh3();
+    try { if (window.jb421Ux && typeof window.jb421Ux.onSelectBooking === 'function') window.jb421Ux.onSelectBooking('', 'clear'); } catch (e421c) { }
     return true;
   }
   function selectByRoom(rid) {

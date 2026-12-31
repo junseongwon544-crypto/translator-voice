@@ -100,18 +100,18 @@ for f in mod_files:
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v408-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
 check('⓪-3 build.gradle.kts versionCode 419 · versionName "1.0.219" (v411 갱신)',
-      re.search(r'versionCode\s*=\s*420\b', gradle) is not None and 'versionName = "1.0.220"' in gradle)
+      re.search(r'versionCode\s*=\s*421\b', gradle) is not None and 'versionName = "1.0.221"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.211 — 푸터 2곳 · V265_VERSION 211/411 · ver 폴백 211 · 1.0.210 0회 · 크기 변화 0 B (v407 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B (v411 갱신)' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.220') == 2 and "var V265_VERSION = '1.0.' + '220', V265_VERSION_CODE = 420;" in html
-      and "if(!ver) ver = '1.0.' + '220';" in html and '1.0.215' not in html
+      html.count('June bee Version 1.0.221') == 2 and "var V265_VERSION = '1.0.' + '221', V265_VERSION_CODE = 421;" in html
+      and "if(!ver) ver = '1.0.' + '221';" in html and '1.0.215' not in html
       and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.211 (7) · v349 1.0.211 (7) · v342 1.0.211/411 · v397 fallback 1.0.211 (v411 갱신)',
-      v160.count('June bee Version 1.0.220') == 7 and v349.count('June bee Version 1.0.220') == 7
-      and "var VERSION = '1.0.220', VERSION_CODE = 420;" in v342 and "return '1.0.220'; }" in v397)
+      v160.count('June bee Version 1.0.221') == 7 and v349.count('June bee Version 1.0.221') == 7
+      and "var VERSION = '1.0.221', VERSION_CODE = 421;" in v342 and "return '1.0.221'; }" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
@@ -158,6 +158,7 @@ for _x in _git('ls-files', '--others', '--exclude-standard', '--', 'modules/').s
 V413_CHG = {'modules/alerts/alert-booking.mp3', 'modules/alerts/alert-cancel_blocked.mp3', 'modules/alerts/alert-cancel_request.mp3', 'modules/alerts/alert-inquiry.mp3', 'modules/ch3-messenger.js', 'modules/notices-archive.js', 'modules/notices.js', 'modules/v160-i18n.js', 'modules/v310-polish.js', 'modules/v318-stereo-tier.js', 'modules/v337-mode-and-keepalive.js', 'modules/v341-qr-share.js', 'modules/v342-beechat-error-report.js', 'modules/v346-polish.js', 'modules/v347-gems.js', 'modules/v347-quick-sheet.js', 'modules/v349-fixes.js', 'modules/v366-beechat-clean.js', 'modules/v371-screen-modes.js', 'modules/v372-icons.js', 'modules/v381-booking.js', 'modules/v386-booking-ui.js', 'modules/v389-owner-window.js', 'modules/v394-booking.js', 'modules/v396-ux.js', 'modules/v397-ux.js', 'modules/v400-owner-pip.js', 'modules/v402-tablet-desktop.js', 'modules/v405-ux.js', 'modules/v406-ux.js', 'modules/v408-ux.js', 'modules/v410-ai.js', 'modules/v411-owner-ai.js', 'modules/v417-ux.js'}
 V413_CHG |= {'modules/v160-i18n.js','modules/v341-qr-bee.gif','modules/v341-qr-bee.webp','modules/v341-qr-share.js','modules/v342-beechat-error-report.js','modules/v347-gems.js','modules/v349-fixes.js','modules/v354-quick-translate.js','modules/v356-pricing.js','modules/v370-profile.js','modules/v374-ui.js','modules/v381-booking.js','modules/v386-booking-ui.js','modules/v394-booking.js','modules/v397-ux.js','modules/v402-tablet-desktop.js','modules/v405-ux.js','modules/v407-ux.js','modules/v410-ai.js','modules/v417-ux.js','modules/v418-ux.js'}   # v418: 편의·다이어트·긴급 수정
 V413_CHG |= {'modules/v411-owner-ai.js','modules/v419-ux.js','modules/v420-ux.js','modules/v389-owner-window.js','modules/v410-ai.js'}
+V413_CHG |= {'modules/v421-ux.js'}   # v421 ②③④⑦⑧⑨ + 3분할 3칸 화이트 본문 · 지점 테마 헤더 통일
 check('⓪-11 (v420 갱신) 변경 모듈 범위 — v408~v413 변경분 + v420(v411 · v419 · v420 · v389 · v410) 만 변경',
       chg_set == V413_CHG, sorted(chg_set ^ V413_CHG))
 
@@ -329,19 +330,21 @@ with sync_playwright() as p:
     pg2.evaluate("() => { try { var w=window.jb389OwnerWin; if (w && w.openMini) w.openMini(); } catch(e){} }"); pg2.wait_for_timeout(500)
     t2 = J(pg2, r"""() => { var q = function(s){ return document.querySelector(s); }; var cs = function(s, p){ var e=q(s); if(!e) return ''; var c=getComputedStyle(e); return c[p] || ''; };
       return JSON.stringify({ attr: document.documentElement.getAttribute('data-v408-shop'),
-        h389: cs('#v389Win .v389Tbar', 'backgroundImage'), w389bg: cs('#v389Win', 'backgroundColor'), b389: cs('#v389Win', 'borderTopColor'),
+        h389: cs('#v389Win .v389Tbar', 'backgroundImage') + '|' + cs('#v389Win .v389Tbar', 'backgroundColor'), w389bg: cs('#v389Win', 'backgroundColor'), b389: cs('#v389Win', 'borderTopColor'),
+        hch3: cs('#ch3App .ch3-header', 'backgroundColor'), hpos: cs('#v417Pos .v417PosHead', 'backgroundColor'),
         hw: cs('#v400HwWin .v400Tbar', 'backgroundImage'), hwbg: cs('#v400HwWin', 'backgroundColor'),
         oh: cs('#v381OwnerModal .v381Head.v393OwnerHead', 'backgroundImage'), osheet: cs('#v381OwnerModal .v381Sheet', 'backgroundColor'),
         opri: cs('#v381OwnerModal .v381BtnPri', 'backgroundColor'), owin: !!q('#v381OwnerModal:not([hidden])') }); }""")
     check('③-1 2번 지점 선택 → html[data-v408-shop="2"] · 예약 현황·HoneyWay·오너 모드 3창 헤더 바가 노랑(#D97706) 그라데이션 · 은은한 배경(#FEFCE8) · 강조 버튼 노랑 · 테두리 노랑',
           t2['attr'] == '2' and 'rgb(217, 119, 6)' in t2['h389'] and 'rgb(217, 119, 6)' in t2['oh']
-          and t2['w389bg'] == 'rgb(254, 252, 232)' and t2['osheet'] == 'rgb(254, 252, 232)' and t2['opri'] == 'rgb(217, 119, 6)', t2)
+          and t2['hch3'] == 'rgb(217, 119, 6)' and t2['hpos'] == 'rgb(217, 119, 6)'
+          and t2['w389bg'] == 'rgb(255, 255, 255)' and t2['osheet'] == 'rgb(254, 252, 232)' and t2['opri'] == 'rgb(217, 119, 6)', t2)
     shot(pg2, 'v408_theme_shop2_1280x800.png')
     pg2.evaluate("() => { jb406Ux.setShop('shp_my','qa'); }"); pg2.wait_for_timeout(700)
     t1 = J(pg2, r"""() => { var q=function(s){return document.querySelector(s);}; var cs=function(s,p){var e=q(s); if(!e) return ''; return getComputedStyle(e)[p]||''; };
-      return JSON.stringify({ attr: document.documentElement.getAttribute('data-v408-shop'), h389: cs('#v389Win .v389Tbar','backgroundImage'), oh: cs('#v381OwnerModal .v381Head.v393OwnerHead','backgroundImage'), osheet: cs('#v381OwnerModal .v381Sheet','backgroundColor') }); }""")
+      return JSON.stringify({ attr: document.documentElement.getAttribute('data-v408-shop'), h389: cs('#v389Win .v389Tbar','backgroundImage') + '|' + cs('#v389Win .v389Tbar','backgroundColor'), oh: cs('#v381OwnerModal .v381Head.v393OwnerHead','backgroundImage'), osheet: cs('#v381OwnerModal .v381Sheet','backgroundColor'), hch3: cs('#ch3App .ch3-header','backgroundColor'), hpos: cs('#v417Pos .v417PosHead','backgroundColor') }); }""")
     check('③-2 1번 지점으로 전환 → 파랑(#2563EB/#EFF6FF)으로 3창 동시에 바뀜',
-          t1['attr'] == '1' and 'rgb(37, 99, 235)' in t1['h389'] and 'rgb(37, 99, 235)' in t1['oh'] and t1['osheet'] == 'rgb(239, 246, 255)', t1)
+          t1['attr'] == '1' and 'rgb(37, 99, 235)' in t1['h389'] and 'rgb(37, 99, 235)' in t1['oh'] and t1['hch3'] == 'rgb(37, 99, 235)' and t1['hpos'] == 'rgb(37, 99, 235)' and t1['osheet'] == 'rgb(239, 246, 255)', t1)
     tcss = J(pg2, "() => JSON.stringify({ css: (document.getElementById('v408Css')||{}).textContent||'' })")
     check('③-3 BeeChat [가게] 방 목록 카드(.v406ShopRoom) · 해당 가게 대화방 메시지 배경 톤(.v408RoomShopNow .ch3-msgs/.ch3-bubble) 규칙이 지점 색 변수(--v408Bg/--v408Main)로 적용',
           '.v406ShopRoom:not(.v406ShopRoomOther){background:var(--v408Bg)' in tcss['css'] and 'v408RoomShopNow .ch3-msgs' in tcss['css'] and 'v408RoomShopNow .ch3-msg.mine .ch3-bubble{background:var(--v408Main)' in tcss['css'] and '--v408Main:#D97706' in tcss['css'] and '--v408Bg:#FEFCE8' in tcss['css'], tcss['css'][:300])

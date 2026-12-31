@@ -91,13 +91,13 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
 check('⓪-4 build.gradle.kts versionCode 420 · versionName "1.0.220"',
-      re.search(r'versionCode\s*=\s*420\b', gradle) is not None and 'versionName = "1.0.220"' in gradle)
+      re.search(r'versionCode\s*=\s*421\b', gradle) is not None and 'versionName = "1.0.221"' in gradle)
 check('⓪-5 index.html 1.0.220 — 푸터 2곳 · V265_VERSION 220/420 · ver 폴백 220 · 1.0.219 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.220') == 2 and "var V265_VERSION = '1.0.' + '220', V265_VERSION_CODE = 420;" in html
-      and "if(!ver) ver = '1.0.' + '220';" in html and '1.0.219' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.221') == 2 and "var V265_VERSION = '1.0.' + '221', V265_VERSION_CODE = 421;" in html
+      and "if(!ver) ver = '1.0.' + '221';" in html and '1.0.220' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.220 (7) · v349 1.0.220 (7) · v342 1.0.220/420 · v397 fallback 1.0.220',
-      v160.count('June bee Version 1.0.220') == 7 and v349.count('June bee Version 1.0.220') == 7
-      and "var VERSION = '1.0.220', VERSION_CODE = 420;" in v342 and "return '1.0.220'; }" in v397)
+      v160.count('June bee Version 1.0.221') == 7 and v349.count('June bee Version 1.0.221') == 7
+      and "var VERSION = '1.0.221', VERSION_CODE = 421;" in v342 and "return '1.0.221'; }" in v397)
 check('⓪-7 v347 v420-loader — v420-ux.js 추가 (index.html 스크립트 줄 무증가)',
       "var files = ['v420-ux.js'];" in v347 and "setAttribute('data-v420-mod', files[i])" in v347)
 check('⓪-8 정적 표식 — v420(jb420Ux · HONEYPOT · v420Deals · v420FirstDeal · v420ApplyWarn · jb420PrinterAdapter · TIER_KEYS · v420ShopChips · v366ProfileLine) · v417(tileColor · showCustomer · imageUrl · durationMin · V419_PALETTE · repeat(3) · repeat(4)) · v402(var(--jb-sab) · ch3-tabs padding 4px) · v410(autoOwnerOn) · v411(v420BriefInBar) · v389(v420AvBranch)',
@@ -370,9 +370,13 @@ with sync_playwright() as p:
       return { tab:true, head: head? getComputedStyle(head).display : 'none', note: note? getComputedStyle(note).display : 'none', txt: tab.innerText.slice(0,160), chips: chips }; })()""")
     check('⑥-1 [가게] 상단 제목("가게 예약·문의 메시지") · 안내("개인 채팅과 섞이지 않아요") 완전 삭제',
           sp0.get('tab') is True and sp0['head'] == 'none' and sp0['note'] == 'none' and '가게 예약 · 문의 메시지' not in sp0['txt'] and '섞이지 않아요' not in sp0['txt'], sp0.get('txt'))
-    check('⑥-2 상태 필터 칩 [전체|새 요청|승인|종료] — 대기 칩 없음 · 칩 라벨에 건수 표시',
-          [c['f'] for c in sp0.get('chips', [])] == ['all', 'new', 'approved', 'closed'] and [c['t'].split(' ')[0] for c in sp0.get('chips', [])] == ['전체', '새', '승인', '종료']
-          and all(x not in ' '.join(c['t'] for c in sp0.get('chips', [])) for x in ['대기']) and sp0['chips'][0]['on'] is True, sp0.get('chips'))
+    # v421 ②③: 상태 칩 5종(전체·새 요청·승인·대기·종료) 통일
+    sp0['chips'] = J(pg, "Array.prototype.map.call(document.querySelectorAll('#v420ShopChips .v420ShopChip'), function(b){ return { f:b.getAttribute('data-f'), t:b.textContent, on:b.classList.contains('on') }; })")
+    check('⑥-2 상태 필터 칩 [전체|새 요청|승인|대기|종료] (v421 5칩 통일) · 칩 라벨에 건수 표시',
+          [c['f'] for c in sp0.get('chips', [])] == ['all', 'new', 'approved', 'pending', 'closed'] and [c['t'].split(' ')[0] for c in sp0.get('chips', [])] == ['전체', '새', '승인', '대기', '종료']
+          and sum(1 for c in sp0.get('chips', []) if c['on']) == 1, sp0.get('chips'))
+    # v421 ③: 예약 현황 칩 클릭이 [가게] 필터를 자동 전환할 수 있으므로 [전체]로 되돌린 뒤 확인
+    pg.evaluate("() => { document.querySelector('#v420ShopChips [data-f=all]').click(); }"); pg.wait_for_timeout(500)
     v_all = J(pg, """(function(){ var items=jb389OwnerWin.chatRooms.items(); var by={}; for(var i=0;i<items.length;i++) by[items[i].roomId]=String(items[i].status||'');
       var rows=Array.prototype.slice.call(document.querySelectorAll('#v406ShopList .ch3-room')).filter(function(r){ return getComputedStyle(r).display!=='none'; });
       return { vis: rows.map(function(r){ return r.getAttribute('data-v393-bkroom')+'|'+by[r.getAttribute('data-v393-bkroom')]; }), items: items.map(function(x){ return x.roomId+'|'+x.status; }) }; })()""")
@@ -391,14 +395,16 @@ with sync_playwright() as p:
           len(v_new) >= 1 and all(x in ('requested', 'counter_proposed', 'cancel_requested') for x in v_new), v_new)
     pg.evaluate("() => { document.querySelector('#v420ShopChips [data-f=all]').click(); }"); pg.wait_for_timeout(300)
 
-    br0 = J(pg, """(function(){ var rows=Array.prototype.slice.call(document.querySelectorAll('#v406ShopList .ch3-room')); var wrap=rows.length? rows[0].querySelector('.v393BkAvWrap') : null;
+    br0 = J(pg, """(function(){ var rows=Array.prototype.slice.call(document.querySelectorAll('#v406ShopList .ch3-room'));
       var inTop = rows.filter(function(r){ return !!r.querySelector('.ch3-roomtop .v396BranchChip'); }).length;
       var inAv = rows.filter(function(r){ return !!r.querySelector('.v393BkAvWrap .v420AvBranch'); }).length;
-      var txts = rows.map(function(r){ var b=r.querySelector('.v420AvBranch'); return b? b.textContent : ''; }).filter(Boolean);
+      var txts = rows.map(function(r){ var b=r.querySelector('.v421ShopBranch'); return b? b.textContent : ''; }).filter(Boolean);
+      var items = rows.filter(function(r){ return !!r.querySelector('.v421ShopItem'); }).length;
+      var avs = rows.filter(function(r){ return !!r.querySelector('.ch3-av'); }).length;
       var h = rows.length? Math.round(rows[0].getBoundingClientRect().height) : 0;
-      return { rows: rows.length, wrap: !!wrap, inTop: inTop, inAv: inAv, txts: txts, h: h }; })()""")
-    check('⑥-6 (146) 1호점/2호점 배지가 카드 왼쪽 아바타 쪽(.v393BkAvWrap 안)으로 이동 · 카드 상단줄에서 제거 (아바타 배지 %d개 · 상단줄 잔여 %d · 높이 %dpx)' % (br0['inAv'], br0['inTop'], br0['h']),
-          br0['rows'] >= 1 and br0['inAv'] >= 1 and br0['inTop'] == 0 and any('호점' in x for x in br0['txts']) and br0['h'] <= 72, br0)
+      return { rows: rows.length, wrap: false, inTop: inTop, inAv: inAv, txts: txts, items: items, avs: avs, h: h }; })()""")
+    check('⑥-6 (v421 ④) [가게] 3열 작은 노트 카드 — 1호점/2호점 배지(.v421ShopBranch) + 품목(.v421ShopItem)만 표시 · 손님 이름·아바타·날짜 숨김 (배지 %d개 · 품목 %d · 아바타 %d · 높이 %dpx)' % (len(br0['txts']), br0['items'], br0['avs'], br0['h']),
+          br0['rows'] >= 1 and len(br0['txts']) >= 1 and any('호점' in x for x in br0['txts']) and br0['items'] >= 1 and br0['avs'] == 0 and br0['h'] <= 92, br0)
     shot(pg, 'v420_08_shop_avatar_badge_1280.png')
 
     print('\n[④-146 예약 현황 — [하루 브리핑 ▸] 파란 제목줄 옆으로 올려 1줄 삭제]')
@@ -512,7 +518,7 @@ with sync_playwright() as p:
     pg.evaluate("() => { jb417Ux.pos.cartFromBooking('bk_auto'); }"); pg.wait_for_timeout(400)
     rn0 = J(pg, "(function(){ var c=jb417Ux.pos.cart(); var who=document.getElementById('v419CartWho'); return { bk:c.bookingId, name:c.name, act:(document.getElementById('v419ActReset')||{}).textContent||'', hasMemo: !!document.getElementById('v419ActMemo'), acts: Array.prototype.map.call(document.querySelectorAll('.v419PosActs button'), function(b){ return b.textContent; }), who: who? who.innerText : '' }; })()")
     check('②-b1 장바구니 하단 [리셋] 버튼(기존 [메모] 자리, [할인] · [분할 결제] 왼쪽) — [메모] 버튼 사라짐',
-          rn0['bk'] == 'bk_auto' and rn0['hasMemo'] is False and rn0['acts'] == ['리셋', '할인', '분할 결제'] and rn0['act'] == '리셋', rn0)
+          rn0['bk'] == 'bk_auto' and rn0['hasMemo'] is False and rn0['acts'] == ['리셋', '팁', '할인', '보류'] and rn0['act'] == '리셋', rn0)
     pg.evaluate("() => { document.getElementById('v419ActReset').click(); }"); pg.wait_for_timeout(500)
     rn1 = J(pg, """(function(){ var c=jb417Ux.pos.cart(); var who=document.getElementById('v419CartWho'); var b=document.getElementById('v419ActReset');
       return { bk:c.bookingId, name:c.name, lines:c.lines.length, disc:c.discount, split:c.split, memo:c.memo, walkin:c.walkin, who: who? who.innerText : '', whoWalkin: !!(who && who.getAttribute('data-v420-walkin')), btnOn: !!(b && b.classList.contains('on')), toast:(document.getElementById('v397Toast')||{}).textContent||'' }; })()""")

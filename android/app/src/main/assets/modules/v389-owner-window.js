@@ -1342,31 +1342,40 @@
     return 2;
   }
   function bkPend419(st) { return st === 'requested' || st === 'counter_proposed' || st === 'cancel_requested'; }
-  function filteredBookings(dateStr) {
-    var out = [];
-    var sf = W.statusFilter || 'all';
-    /* v415 ① 139번: [새 요청] 필터는 선택한 날짜를 무시하고 전체 날짜(오늘·내일·미래)의 미처리 요청을 최상단에 보여 준다 */
-    if (sf === 'new') { var pa = pendingAllList(); for (var p = 0; p < pa.length; p++) out.push(pa[p]); return out; }
+  /* v421 ②③: 상태 칩(전체·새 요청·승인·대기·종료) 단일 분류 함수.
+     칩 숫자(카운트)와 실제 렌더 카드 목록이 이 결과 배열(grouped[tab])을 그대로 공유한다 → 숫자 N === 카드 N장 100% 일치.
+     · 새 요청 = 미처리(요청·대안 제안·취소 요청) 전체 날짜   · 승인 = 승인 완료 전체(미래 포함)
+     · 대기 = 선택한 날짜(오늘) 방문을 기다리는 승인 예약      · 종료 = 방문 완료·거절·취소·만료·노쇼 */
+  function bkNew421(st) { st = String(st || ''); return st === 'requested' || st === 'counter_proposed' || st === 'cancel_requested'; }
+  function bkClosed421(st) { st = String(st || ''); return st === 'completed' || st === 'done' || st === 'rejected' || st === 'cancelled' || st === 'canceled' || st === 'expired' || st === 'no_show' || st === 'noshow' || st === 'noShow' || st === 'noshowed'; }
+  function grouped421(dateStr) {
+    var ds = String(dateStr || W.dateSel || todayStr());
+    var g = { all: [], 'new': [], approved: [], pending: [], closed: [] };
     var list = shopScoped415(W.bookings || []);
+    /* [새 요청]은 지점 선택·날짜와 무관하게 전체 미처리 요청(v415 139번 그대로) */
+    var allB = W.bookings || [];
     for (var i = 0; i < list.length; i++) {
-      var b = list[i]; if (!b || String(b.date) !== dateStr) continue;
-      if (W.slotFilter && String(b.time) !== W.slotFilter) continue;
-      var st419 = String(b.status || '');
-      if (sf === 'approved' && st419 !== 'approved') continue;
-      /* v419: [대기] = 오늘 날짜의 미처리(요청 · 대안 제안 · 취소 요청) */
-      if (sf === 'pending' && !bkPend419(st419)) continue;
-      if (sf === 'closed' && !(st419 === 'rejected' || st419 === 'cancelled' || st419 === 'completed')) continue;
-      out.push(b);
+      var b = list[i]; if (!b) continue;
+      var st = String(b.status || '');
+      var sameDay = (String(b.date || '') === ds);
+      var slotOk = (!W.slotFilter || String(b.time) === String(W.slotFilter));
+      if (sameDay && slotOk) g.all.push(b);
+      if (st === 'approved') { g.approved.push(b); if (sameDay && slotOk) g.pending.push(b); }
+      if (bkClosed421(st) && sameDay && slotOk) g.closed.push(b);
     }
-    /* v419: 새 요청(미처리 요청) 최상단 우선 → 그 아래는 예약 시간 오름차순 */
-    out.sort(function (a, b) {
-      var ra = bkPend419(a.status) ? 0 : 1, rb = bkPend419(b.status) ? 0 : 1;
-      if (ra !== rb) return ra - rb;
-      var ta = String(a.time || ''), tb = String(b.time || '');
-      if (ta !== tb) return ta < tb ? -1 : 1;
-      return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0);
-    });
-    return out;
+    for (var i2 = 0; i2 < allB.length; i2++) { var b2 = allB[i2]; if (b2 && bkNew421(String(b2.status || ''))) g['new'].push(b2); }
+    function ct(a, b) { var ta = String(a.time || ''), tb = String(b.time || ''); if (ta !== tb) return ta < tb ? -1 : 1; return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0); }
+    g['new'].sort(function (a, b) { var ca = Number(a.createdAt) || Number(a.updatedAt) || 0, cb = Number(b.createdAt) || Number(b.updatedAt) || 0; if (ca !== cb) return cb - ca; return ct(a, b); });
+    g.approved.sort(function (a, b) { var da = String(a.date || ''), db = String(b.date || ''); if (da !== db) return da < db ? -1 : 1; return ct(a, b); });
+    g.pending.sort(ct);
+    g.closed.sort(function (a, b) { var ua = Number(a.updatedAt) || 0, ub = Number(b.updatedAt) || 0; if (ua !== ub) return ub - ua; return ct(a, b); });
+    /* 전체: 새 요청(미처리) 최상단 → 예약 시간 오름차순 (v419 ①-3) */
+    g.all.sort(function (a, b) { var ra = bkNew421(a.status) ? 0 : 1, rb = bkNew421(b.status) ? 0 : 1; if (ra !== rb) return ra - rb; return ct(a, b); });
+    return g;
+  }
+  function filteredBookings(dateStr) {
+    var g = grouped421(dateStr);
+    return g[W.statusFilter || 'all'] || g.all;
   }
   function bookingCardHtml(b) {
     var name = bookingName(b);
@@ -1508,18 +1517,12 @@
       h += '<div class="v389Empty">날짜를 누르면 그 날의 예약을 한눈에 보여 줘요</div>';
       return h;
     }
-    var dayList415 = shopScoped415(W.bookings || []);
-    var tN = 0, pN = 0, aN = 0, cN = 0;
-    for (var i = 0; i < dayList415.length; i++) {
-      var b = dayList415[i]; if (!b || String(b.date) !== ds) continue;
-      tN++;
-      if (b.status === 'requested' || b.status === 'counter_proposed' || b.status === 'cancel_requested') pN++;
-      else if (b.status === 'approved') aN++;
-      else cN++;
-    }
+    /* v421 ②: 칩 숫자 = 실제 카드 수 — grouped421 하나로만 센다 */
+    var G421 = grouped421(ds);
+    var tN = G421.all.length, pN = G421.pending.length, aN = G421.approved.length, cN = G421.closed.length;
     var sf = W.statusFilter || 'all';
     /* v415 ① 139번: [새 요청]은 전체 날짜 기준 — 날짜 필터(오늘 등)에 숨어도 상단 미처리 알림으로 보여 준다 */
-    var paAll = pendingAllList(); var paN = paAll.length;
+    var paAll = G421['new']; var paN = paAll.length;
     var paOther = pendingOtherDates(ds);
     /* v419: 상단 요약 칩 = 상태 필터 (전체 · 새 요청 · 승인 · 대기 · 종료) — 중복 필터 바 통합 · 누르면 그 상태만 즉시 나열 */
     h += '<div class="v419SumBar" id="v389Summary"><div class="v389Fchips v419Chips" id="v389Fchips" role="tablist" aria-label="예약 상태 필터">' +
@@ -1537,7 +1540,7 @@
         '<button type="button" data-v389="sfilter" data-f="new">새 요청 보기</button></div>';
     }
     if (sf === 'new') h += '<div class="v415PendHead" id="v415PendHead">새 요청 ' + paN + '건 · 전체 날짜(오늘·내일·미래) 미처리 요청</div>';
-    var list = filteredBookings(ds);
+    var list = G421[sf] || G421.all;
     if (!list.length) {
       var em419 = '';
       if (sf === 'new') em419 = '새 요청이 없어요';
@@ -1897,7 +1900,7 @@
         var rid = String(b.roomId); var last = W.msgLast[rid] || null;
         var prev = (last && last.text) ? prevClean419(String(last.text)) : ((b.date || '') + ' ' + (b.time || '') + ' · ' + (b.partySize || 1) + '명' + (b.itemName ? ' · ' + b.itemName : ''));
         var at = Math.max(Number(last && last.at) || 0, Number(b.updatedAt) || Number(b.createdAt) || 0);
-        out.push({ roomId: rid, bookingId: String(b.bookingId || ''), name: gnm, displayName: gnm, avatarSrc: gav, status: String(b.status || ''), date: b.date, time: b.time, party: b.partySize, preview: prev, unread: W.msgUnseen[rid] ? 1 : (Number(b.unread || b.unreadCount || 0) || 0), at: at, mine: false, shopId: String(shopIdOfBooking415(b) || ''), shopName: String(b.shopName || ''), branch: branchLabelOf(shopIdOfBooking415(b) || '', b.shopName || '') });
+        out.push({ roomId: rid, bookingId: String(b.bookingId || ''), name: gnm, displayName: gnm, avatarSrc: gav, status: String(b.status || ''), date: b.date, time: b.time, party: b.partySize, preview: prev, unread: W.msgUnseen[rid] ? 1 : (Number(b.unread || b.unreadCount || 0) || 0), at: at, mine: false, shopId: String(shopIdOfBooking415(b) || ''), shopName: String(b.shopName || ''), branch: branchLabelOf(shopIdOfBooking415(b) || '', b.shopName || ''), itemName: String(b.itemName || b.sectionName || ''), updatedAt: Number(b.updatedAt) || Number(b.createdAt) || 0 });
       }
     }
     if (W.mineRooms && W.mineRooms.length) {
@@ -1911,7 +1914,7 @@
         var cov = m.shopCover || m.shopPhoto || m.shopThumb || shopCover389(m.shopId);
         if (!cov && m.shopId) fetchShopCover389(m.shopId);
         var at2 = Math.max(Number(last2 && last2.at) || 0, Number(m.lastMessageAt) || Number(m.updatedAt) || Number(m.createdAt) || 0);
-        out.push({ roomId: rid2, name: m.shopName || '예약 대화', displayName: m.shopName || '예약 대화', avatarSrc: cov, status: String(m.status || ''), date: m.date, time: m.time, party: m.partySize, preview: prev2, unread: Number(m.unread || m.unreadCount || m.userUnread || 0) || 0, at: at2, mine: true });
+        out.push({ roomId: rid2, name: m.shopName || '예약 대화', displayName: m.shopName || '예약 대화', avatarSrc: cov, status: String(m.status || ''), date: m.date, time: m.time, party: m.partySize, preview: prev2, unread: Number(m.unread || m.unreadCount || m.userUnread || 0) || 0, at: at2, mine: true, itemName: String(m.itemName || m.sectionName || ''), updatedAt: Number(m.updatedAt) || Number(m.createdAt) || 0 });
       }
     }
     /* roomId 중복 제거 + 최신순 + 최대 8개 — v415 ①: 미처리(new) 방을 최상단에 우선 노출 */
@@ -2031,7 +2034,7 @@
         if (hitC) setShop(hitC); else { loadBookings(null, true); renderWin(); syncBadges(); }
         return;
       }
-      if (act === 'sfilter') { ev.preventDefault(); ev.stopPropagation(); W.statusFilter = t.getAttribute('data-f') || 'all'; renderWin(); return; }
+      if (act === 'sfilter') { ev.preventDefault(); ev.stopPropagation(); W.statusFilter = t.getAttribute('data-f') || 'all'; renderWin(); try { if (window.jb421Ux && typeof window.jb421Ux.onBookingFilter === 'function') window.jb421Ux.onBookingFilter(W.statusFilter, 'v389'); } catch (e421sf) { } return; }
       if (act === 'accept') { ev.preventDefault(); ev.stopPropagation(); var aid = t.getAttribute('data-id') || ''; confirmAction(aid, 'accept', function () { doAction(aid, 'accept'); }); return; }
       if (act === 'reject') { ev.preventDefault(); ev.stopPropagation(); var rid2 = t.getAttribute('data-id') || ''; confirmAction(rid2, 'reject', function (msg) { doAction(rid2, 'reject', msg); }); return; }
       if (act === 'complete') { ev.preventDefault(); ev.stopPropagation(); var cid = t.getAttribute('data-id') || ''; confirmAction(cid, 'complete', function () { doAction(cid, 'complete'); }); return; }
@@ -2143,6 +2146,8 @@
     badges: { total: badgeTotal, pending: pendingCount, pendingAll: pendingAllCount, unseen: unseenMsgCount, shopUnread: bookingChatUnread, sync: syncBadges },
     summary: summaryFor, summaryLine: summaryLine,
     pendingAll: pendingAllList, dayTag: dayTag415, shopIdOfBooking: shopIdOfBooking415, shopIdByName: shopIdByName415,
+    grouped: grouped421, isNewStatus: bkNew421, isClosedStatus: bkClosed421, shopScoped: shopScoped415,
+    _setFilter: function (f) { W.statusFilter = String(f || 'all'); try { renderWin(); } catch (e0) { } return W.statusFilter; },
     alerts: function () { return W.alertLog; },
     showHoldBanner: function (title, body, ctx) { var c = ctx || {}; c.kind = 'hold_reminder'; return showBanner(title || '예약 요청 응답 마감 5분 전이에요', body || '예약 요청에 20분 안에 응답하지 않으면 자동 취소돼요. 5분 남았어요.', c); },
     alertAudio: { urls: OWNER_ALERT_MP3, phrases: OWNER_ALERT_PHRASE_415, voice: OWNER_VOICE_B, log: function () { return (W.alertAudioLog || []).slice(); }, last: function () { return W.lastSpeech415 || null; }, stop: stopAlertAudio415 },

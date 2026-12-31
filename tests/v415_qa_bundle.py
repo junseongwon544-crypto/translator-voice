@@ -108,13 +108,13 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
 check('⓪-4 build.gradle.kts versionCode 419 · versionName "1.0.219"',
-      re.search(r'versionCode\s*=\s*420\b', gradle) is not None and 'versionName = "1.0.220"' in gradle)
+      re.search(r'versionCode\s*=\s*421\b', gradle) is not None and 'versionName = "1.0.221"' in gradle)
 check('⓪-5 index.html 1.0.217 — 푸터 2곳 · V265_VERSION 217/417 · ver 폴백 216 · 1.0.215 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.220') == 2 and "var V265_VERSION = '1.0.' + '220', V265_VERSION_CODE = 420;" in html
-      and "if(!ver) ver = '1.0.' + '220';" in html and '1.0.215' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.221') == 2 and "var V265_VERSION = '1.0.' + '221', V265_VERSION_CODE = 421;" in html
+      and "if(!ver) ver = '1.0.' + '221';" in html and '1.0.215' not in html and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.217 (7) · v349 1.0.217 (7) · v342 1.0.217/416 · v397 fallback 1.0.217',
-      v160.count('June bee Version 1.0.220') == 7 and v349.count('June bee Version 1.0.220') == 7
-      and "var VERSION = '1.0.220', VERSION_CODE = 420;" in v342 and "return '1.0.220'; }" in v397)
+      v160.count('June bee Version 1.0.221') == 7 and v349.count('June bee Version 1.0.221') == 7
+      and "var VERSION = '1.0.221', VERSION_CODE = 421;" in v342 and "return '1.0.221'; }" in v397)
 
 core = parse_notice_langs(notices)
 core_n = {lg: count_cards(core[lg]) for lg in L7}
@@ -231,9 +231,9 @@ with sync_playwright() as p:
     pg.evaluate("() => { var b=document.querySelector('#ch3Tabs5 [data-v406-tab=\"shop\"]'); if (b) b.click(); }"); pg.wait_for_timeout(1000)
     tb0 = J(pg, """({ chats: (function(){ var t=document.querySelector('#ch3Tabs5 [data-tab=\"chats\"] .ch3-badge'); return t ? (t.hidden ? '' : t.textContent) : ''; })(),
       shopTab: (function(){ var t=document.getElementById('v415ShopTabBadge'); return t && !t.hidden ? t.textContent : ''; })(),
-      rows: Array.prototype.map.call(document.querySelectorAll('#v406ShopList .ch3-room'), function(r){ return { rid:r.getAttribute('data-v393-bkroom'), txt:r.innerText.replace(/\\n/g,' / ').slice(0,60), chip:(r.querySelector('.v393ChatChip')||{}).textContent||'' }; }) })""")
+      rows: Array.prototype.map.call(document.querySelectorAll('#v406ShopList .ch3-room'), function(r){ return { rid:r.getAttribute('data-v393-bkroom'), txt:r.innerText.replace(/\\n/g,' / ').slice(0,60), chip:(r.querySelector('.v393ChatChip')||{}).textContent||'', badge: !!r.querySelector('.v419NewBadge') }; }) })""")
     check('①-4 BeeChat [가게] 탭(1번 가게 선택) — 이 가게의 미처리 방(br_new139 말고 1번 가게 것)이 최상단 · 새 요청 칩 표시 · 2번 가게 방은 섞이지 않음',
-          all(r['rid'] != 'br_req2' for r in tb0['rows']) and any(r['chip'] == '새 요청' for r in tb0['rows']), tb0['rows'][:4])
+          all(r['rid'] != 'br_req2' for r in tb0['rows']) and any(r.get('badge') for r in tb0['rows']), tb0['rows'][:4])
     # 새 메시지 도착 → 가게 탭 배지만 오르고 채팅 탭 배지는 그대로
     pg.evaluate("""() => { const st = window.__MOCK; var r = st.broom['br_new139']; r.seq = (r.seq||0) + 1; r.messages.push({ id:'bm_v415_1', seq:r.seq, at: Date.now(), role:'user', type:'text', text:'주차 가능한가요?' }); jb389OwnerWin.pollNow(); }""")
     pg.wait_for_timeout(2200)

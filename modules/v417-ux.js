@@ -463,7 +463,7 @@
      ===================================================================== */
   var P = { open: false, ledger: {}, curKey: '', receiptKey: '', walkSeq: 0 };
   var LS_POS_FAV419 = 'jb419_pos_fav_v1';
-  var C419 = { tab: 'pay', cat: '', menuAddOpen: false, menuEdit: '', menuDraftColor: '', qrOpen: false, cashOpen: false, cardOpen: false, qrShow: false, cart: null, payOpen: false, memoOpen: false, discOpen: false, splitOpen: false, sig: '' };
+  var C419 = { tab: 'pay', cat: '', menuAddOpen: false, menuEdit: '', menuDraftColor: '', qrOpen: false, cashOpen: false, cardOpen: false, qrShow: false, cart: null, payOpen: false, memoOpen: false, discOpen: false, splitOpen: false, sig: '', tipOpen: false, holdOpen: false, holds: null, secAddOpen: false, delAsk: '', resv: null };
   var V419_PALETTE = ['#EF4444', '#F97316', '#F59E0B', '#EAB308', '#22C55E', '#14B8A6', '#3B82F6', '#8B5CF6', '#EC4899', '#64748B'];
   function v420LightColor(hex) { try { var h = String(hex || '').replace('#', ''); if (h.length !== 6) return false; var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (0.299 * r + 0.587 * g + 0.114 * b) > 170; } catch (e) { return false; } }
 
@@ -530,7 +530,7 @@
       out.push({
         key: 'b:' + bid, kind: 'booking', bookingId: bid, name: bkName419(b),
         time: String(b.time || ''), item: String(b.itemName || b.sectionName || ''), party: party418,
-        amount: amt419, currency: am.cur, quote: !!am.quote,
+        amount: amt419, tip: Number(rec.tip) || 0, currency: am.cur, quote: !!am.quote,
         orig: orig418, discount: disc418 + ((rec.discount != null && rec.paidTotal != null) ? Math.max(0, Number(rec.discount) - disc418) : 0), unit: unit418, pct: (ds418 && ds418.show) ? (Math.round(Number(ds418.discountPct) || 0)) : 0,
         roomId: String(b.roomId || ''),
         payMethod: rec.payMethod || 'cash', receiptNo: rec.receiptNo || '', terminalRef: rec.terminalRef || '', status: status,
@@ -545,7 +545,7 @@
       out.push({
         key: 'w:' + String(w.id), kind: 'walkin', bookingId: '', name: String(w.name || '현장 손님'),
         time: String(w.time || ''), item: wItem, party: Number(w.party) || 1,
-        amount: Number(w.amount) || 0, currency: String(w.currency || (out[0] && out[0].currency) || ''),
+        amount: Number(w.amount) || 0, tip: Number(w.tip) || 0, currency: String(w.currency || (out[0] && out[0].currency) || ''),
         quote: false, orig: (Number(w.sub) || Number(w.amount) || 0), discount: Number(w.discount) || 0,
         unit: Number(w.amount) || 0, pct: 0, roomId: '',
         payMethod: String(w.payMethod || 'onsite'), receiptNo: String(w.receiptNo || ''), terminalRef: String(w.terminalRef || ''), status: String(w.status || 'unpaid'),
@@ -717,13 +717,52 @@
   }
 
   /* ---------- 장바구니 ---------- */
-  function cartBlank419() { return { lines: [], memo: '', discount: 0, split: 0, bookingId: '', bookingKey: '', roomId: '', name: '', walkin: false }; }
+  function cartBlank419() { return { lines: [], memo: '', discount: 0, tip: 0, split: 0, bookingId: '', bookingKey: '', roomId: '', name: '', walkin: false }; }
   function cart419() { if (!C419.cart) C419.cart = cartBlank419(); return C419.cart; }
   function cartReset419() { C419.cart = cartBlank419(); C419.payOpen = false; C419.memoOpen = false; C419.discOpen = false; C419.splitOpen = false; }
   function cartQty419() { var c = cart419(), n = 0; for (var i = 0; i < c.lines.length; i++) n += Number(c.lines[i].qty) || 0; return n; }
   function cartSub419() { var c = cart419(), s = 0; for (var i = 0; i < c.lines.length; i++) s += (Number(c.lines[i].price) || 0) * (Number(c.lines[i].qty) || 0); return s; }
   function cartDisc419() { var c = cart419(); var d = Number(c.discount) || 0; var sub = cartSub419(); if (!(d > 0)) d = 0; if (d > sub) d = sub; return d; }
-  function cartTotal419() { var t = cartSub419() - cartDisc419(); return t < 0 ? 0 : t; }
+  function cartTip419() { var c = cart419(); var t = Number(c.tip) || 0; return t > 0 ? Math.round(t) : 0; }
+  function cartTotal419() { var t = cartSub419() - cartDisc419() + cartTip419(); return t < 0 ? 0 : t; }
+  /* v421 ⑤: 보류함 — 현재 장바구니를 임시 보관하고 다른 손님을 먼저 결제한 뒤 다시 불러온다 */
+  var LS_HOLDS421 = 'jb421_pos_holds_v1';
+  function holds421() {
+    if (C419.holds === null) { try { var raw = localStorage.getItem(LS_HOLDS421); C419.holds = raw ? (JSON.parse(raw) || []) : []; } catch (e0) { C419.holds = []; } }
+    if (Object.prototype.toString.call(C419.holds) !== '[object Array]') C419.holds = [];
+    return C419.holds;
+  }
+  function holdsSave421() { try { localStorage.setItem(LS_HOLDS421, JSON.stringify(C419.holds || [])); } catch (e0) { } }
+  function cartHold421() {
+    var c = cart419(); var hs = holds421();
+    if (!c.lines.length) { C419.holdOpen = !C419.holdOpen; renderPos(true); return C419.holdOpen; }
+    var cp = null; try { cp = JSON.parse(JSON.stringify(c)); } catch (e0) { cp = { lines: c.lines.slice(), memo: c.memo, discount: c.discount, tip: c.tip, bookingId: c.bookingId, bookingKey: c.bookingKey, roomId: c.roomId, name: c.name, walkin: c.walkin }; }
+    hs.unshift({ id: 'hold_' + Date.now().toString(36) + Math.floor(Math.random() * 90 + 10), at: Date.now(), cart: cp, name: String(c.name || (c.bookingId ? '예약 손님' : '손님')), qty: cartQty419(), total: cartTotal419(), cur: posCur419() });
+    if (hs.length > 12) hs.length = 12;
+    holdsSave421();
+    C419.cart = cartBlank419(); C419.payOpen = false; C419.tipOpen = false; C419.discOpen = false; C419.memoOpen = false; C419.splitOpen = false;
+    C419.holdOpen = true;
+    renderPos(true);
+    try { toast('보류함에 저장했어요 · ' + hs.length + '건'); } catch (e1) { }
+    return true;
+  }
+  function holdRecall421(id) {
+    var hs = holds421(); var hit = null, out = [];
+    for (var i = 0; i < hs.length; i++) { if (hs[i] && String(hs[i].id) === String(id)) hit = hs[i]; else out.push(hs[i]); }
+    if (!hit) return false;
+    C419.holds = out; holdsSave421();
+    var c = cartBlank419(); var src = hit.cart || {};
+    c.lines = src.lines || []; c.memo = src.memo || ''; c.discount = Number(src.discount) || 0; c.tip = Number(src.tip) || 0; c.bookingId = src.bookingId || ''; c.bookingKey = src.bookingKey || ''; c.roomId = src.roomId || ''; c.name = src.name || ''; c.walkin = !!src.walkin;
+    C419.cart = c; C419.tab = 'pay'; C419.holdOpen = false; C419.payOpen = false;
+    renderPos(true);
+    try { toast('보류함에서 불러왔어요 · ' + String(c.name || '손님')); } catch (e0) { }
+    return true;
+  }
+  function holdDrop421(id) {
+    var hs = holds421(); var out = [];
+    for (var i = 0; i < hs.length; i++) if (hs[i] && String(hs[i].id) !== String(id)) out.push(hs[i]);
+    C419.holds = out; holdsSave421(); renderPos(true); return true;
+  }
   function cartAdd419(line) {
     var c = cart419();
     for (var i = 0; i < c.lines.length; i++) {
@@ -774,13 +813,64 @@
   }
   function posCats419Html() {
     var secs = posSections419(); var cur = posCatCur419();
-    var h = '<div class="v419PosCats" id="v419PosCats" role="tablist" aria-label="메뉴 카테고리">';
-    function c(key, lab) { return '<button type="button" class="v419Cat' + (cur === key ? ' on' : '') + '" data-v419-cat="' + esc(key) + '" role="tab" aria-selected="' + (cur === key ? 'true' : 'false') + '">' + esc(lab) + '</button>'; }
-    /* v419 확정: 즐겨찾기 제거 → [메뉴 등록] 탭 · 가게 섹션 자동 · 직접입력 */
-    h += c('__menu', '메뉴 등록');
+    var h = '<div class="v419PosCats v421PosCats" id="v419PosCats" role="tablist" aria-label="메뉴 카테고리">';
+    function c(key, lab, extra) { return '<button type="button" class="v419Cat' + (cur === key ? ' on' : '') + '" data-v419-cat="' + esc(key) + '" role="tab" aria-selected="' + (cur === key ? 'true' : 'false') + '"' + (extra || '') + '>' + esc(lab) + '</button>'; }
+    /* v421 ⑥ 최종 순서: 섹션들 | [직접입력] | [+] | [메뉴 등록](오른쪽 끝 margin-left:auto 고정) */
     for (var i = 0; i < secs.length; i++) h += c(String(secs[i].id || ('sec' + i)), String(secs[i].name || ('메뉴 ' + (i + 1))));
     h += c('__manual', '직접입력');
+    h += '<button type="button" class="v419Cat v421CatAdd" id="v421SecAddBtn" data-v421-sec-add="1" aria-label="새 섹션 추가" title="새 섹션 추가">+</button>';
+    h += c('__menu', '메뉴 등록', ' id="v421CatMenu" style="margin-left:auto;flex:none"');
     return h + '</div>';
+  }
+  /* v421 ⑥: [+] 새 섹션 추가 폼 → PATCH /owner/shop 경유 HoneyWay 메인 가게 화면에 즉시 반영 */
+  function posSecAddHtml421() {
+    if (!C419.secAddOpen) return '';
+    return '<div class="v421SecAdd" id="v421SecAdd"><input type="text" id="v421SecName" maxlength="30" placeholder="새 섹션 이름 (예: 추가 메뉴 · 패키지)" aria-label="새 섹션 이름">' +
+      '<button type="button" class="v421SecAddGo" id="v421SecAddGo" data-v421-sec-save="1">섹션 추가</button>' +
+      '<button type="button" class="v421SecAddCancel" data-v421-sec-cancel="1">취소</button></div>';
+  }
+  function secAddSave421() {
+    var inp = el('v421SecName'); var nm = inp ? String(inp.value || '').replace(/\s+/g, ' ').trim().slice(0, 30) : '';
+    if (!nm) { try { toast('새 섹션 이름을 입력해 주세요'); } catch (e0) { } try { if (inp) inp.focus(); } catch (e0f) { } return false; }
+    var sh = posShopObj419(); if (!sh) return false;
+    if (!sh.sections || Object.prototype.toString.call(sh.sections) !== '[object Array]') sh.sections = [];
+    for (var i = 0; i < sh.sections.length; i++) if (String(sh.sections[i].name || '') === nm) { try { toast('이미 같은 이름의 섹션이 있어요'); } catch (e1) { } return false; }
+    P.walkSeq = (P.walkSeq || 0) + 1;
+    var nid = 'sec_' + Date.now().toString(36) + P.walkSeq;
+    sh.sections.push({ id: nid, name: nm, enabled: true, items: [] });
+    C419.secAddOpen = false; C419.cat = nid;
+    menuPersist419(); renderPos(true);
+    try { toast('새 섹션을 추가했어요 · ' + nm); } catch (e2) { }
+    return true;
+  }
+  /* v421 ⑥: [삭제] → 확인창 한 번 더 "○○ 메뉴를 정말 삭제할까요?" → 확인 시 PATCH /owner/shop 영구 삭제 */
+  function menuDelAsk421(sid, iid) {
+    var f = menuFind419(sid, iid); if (!f) return false;
+    C419.delAsk = String(sid) + '|' + String(iid); renderPos(true);
+    return true;
+  }
+  function menuDelOk421() {
+    var pv = String(C419.delAsk || '').split('|'); if (!pv[0] || !pv[1]) { C419.delAsk = ''; renderPos(true); return false; }
+    var f = menuFind419(pv[0], pv[1]); C419.delAsk = '';
+    if (!f) { renderPos(true); return false; }
+    var nm = String(f.item.name || '메뉴');
+    var its = f.sec.items || [], out = [];
+    for (var i = 0; i < its.length; i++) if (its[i] !== f.item) out.push(its[i]);
+    f.sec.items = out;
+    if (String(C419.menuEdit || '').indexOf(pv[0] + '|' + pv[1]) === 0) C419.menuEdit = '';
+    menuPersist419(); renderPos(true);
+    try { toast(nm + ' 메뉴를 삭제했어요'); } catch (e0) { }
+    return true;
+  }
+  function posDelConfirm421Html() {
+    if (!C419.delAsk) return '';
+    var pv = String(C419.delAsk).split('|'); var f = menuFind419(pv[0], pv[1]); if (!f) return '';
+    var nm = String(f.item.name || '메뉴');
+    return '<div class="v421DelOverlay" id="v421DelConfirm" role="dialog" aria-modal="true" aria-label="메뉴 삭제 확인"><div class="v421DelCard">' +
+      '<b class="v421DelTtl" id="v421DelTxt">' + esc(nm) + ' 메뉴를 정말 삭제할까요?</b>' +
+      '<p class="v421DelSub">삭제하면 HoneyWay 고객 화면과 메뉴판에서 영구히 사라져요</p>' +
+      '<div class="v421DelBtns"><button type="button" class="v421DelCancel" id="v421DelCancel" data-v421-del-cancel="1">취소</button>' +
+      '<button type="button" class="v421DelOk" id="v421DelOk" data-v421-del-ok="1">삭제</button></div></div></div>';
   }
   function posMenuMng419Html() {
     var secs = menuAllSections419(); var h = ''; var cur = posCur419();
@@ -790,7 +880,7 @@
       var pe = String(C419.menuEdit).split('|'); var fe = menuFind419(pe[0], pe[1]);
       if (fe) h += menuFormHtml419(true, fe.sec, fe.item);
     }
-    h += '<div class="v419MngHint">품절 · 메뉴 내리기(숨김)는 누르면 바로 반영돼요 · 같은 메뉴판을 주문 키오스크·테이블 태블릿도 함께 써요</div>';
+    h += '<div class="v419MngHint">품절 · 메뉴 내리기(숨김)는 누르면 바로 반영돼요 · [삭제]는 확인창 한 번 더 거쳐 HoneyWay 고객 화면에서도 영구 삭제돼요</div>';
     for (var i = 0; i < secs.length; i++) {
       var sec = secs[i]; var its = sec.items || [];
       h += '<div class="v419MngSec"><b>' + esc(String(sec.name || ('메뉴 ' + (i + 1)))) + '</b><span>' + its.length + '개</span></div>';
@@ -805,6 +895,7 @@
           '<button type="button" class="' + (sold ? 'on' : '') + '" data-v419-soldout="' + esc(sid + '|' + iid) + '">' + (sold ? '품절 해제' : '품절') + '</button>' +
           '<button type="button" class="' + (hid ? 'on' : '') + '" data-v419-hide="' + esc(sid + '|' + iid) + '">' + (hid ? '다시 올리기' : '메뉴 내리기(숨김)') + '</button>' +
           '<button type="button" class="v419MngEdit" data-v419-edit="' + esc(sid + '|' + iid) + '">편집</button>' +
+          '<button type="button" class="v421MngDel" data-v419-delitem="' + esc(sid + '|' + iid) + '" aria-label="' + esc(String(it.name || '메뉴')) + ' 메뉴 삭제">삭제</button>' +
           '</div>' +
           '<div class="v419MngMeta" style="font-size:10px;font-weight:800;color:#8B95A1;margin-top:3px">' + (showC ? '고객 채널 노출 ON' : '고객 채널 노출 OFF (POS 현장 전용)') + ((it.tileColor) ? (' · 타일 ' + esc(String(it.tileColor))) : '') + ((Number(it.durationMin) > 0) ? (' · ' + esc(String(it.durationMin)) + '분') : '') + ((it.imageUrl) ? ' · 사진' : '') + '</div>' +
           '</div>';
@@ -927,8 +1018,8 @@
 
   function posTiles419Html() {
     var secs = posSections419(); var cur = posCatCur419(); var curc = posCur419();
-    var h = '';
-    if (cur === '__menu') return posMenuMng419Html();
+    var h = posSecAddHtml421();
+    if (cur === '__menu') return h + posMenuMng419Html();
     if (cur === '__manual') {
       return '<div class="v419Manual" id="v419Manual">' +
         '<input type="text" id="v419ManualName" maxlength="40" placeholder="품목 이름 (예: 추가 마사지 30분)" aria-label="품목 이름">' +
@@ -980,16 +1071,32 @@
     if (c.walkin) h += '<div class="v419CartWho" id="v419CartWho" data-v420-walkin="1"><b>워크인 손님</b> <span>워크인 모드</span> · 메뉴를 눌러 담으세요</div>';
     else if (c.bookingId || c.name) h += '<div class="v419CartWho" id="v419CartWho">' + (c.bookingId ? '예약 손님 · ' : '손님 · ') + '<b>' + esc(c.name || '현장 손님') + '</b>' + (c.bookingId ? ' <span>예약 연동</span>' : '') + '</div>';
     if (disc > 0 || c.memo) h += '<div class="v419CartNotes">' + (disc > 0 ? '<span class="v419CartDisc" id="v419CartDiscTag">할인 -' + esc(moneyStr(disc, cur)) + '</span>' : '') + (c.memo ? '<span class="v419CartMemo">메모 · ' + esc(c.memo) + '</span>' : '') + '</div>';
-    h += '<div class="v419PosActs">' +
+    /* v421 ⑤: 결제 버튼 위 1줄 4버튼 [리셋] | [팁] | [할인] | [보류] (분할 결제 제거 — 추후 [카드] 안 일시불·할부) */
+    var tip421 = cartTip419(); var hn421 = holds421().length;
+    h += '<div class="v419PosActs v421PosActs">' +
       '<button type="button" id="v419ActReset" class="' + (c.walkin ? 'on' : '') + '" data-v419-cartact="reset" aria-label=" 새 손님 · 워크인 모드">리셋</button>' +
+      '<button type="button" id="v419ActTip" class="' + (C419.tipOpen || tip421 > 0 ? 'on' : '') + '" data-v419-cartact="tip">팁' + (tip421 > 0 ? (' +' + esc(moneyStr(tip421, cur))) : '') + '</button>' +
       '<button type="button" id="v419ActDisc" class="' + (C419.discOpen || disc > 0 ? 'on' : '') + '" data-v419-cartact="disc">할인</button>' +
-      '<button type="button" id="v419ActSplit" class="' + (C419.splitOpen || c.split > 0 ? 'on' : '') + '" data-v419-cartact="split">분할 결제' + (c.split > 0 ? (' ' + c.split + '회') : '') + '</button>' +
+      '<button type="button" id="v419ActHold" class="' + (C419.holdOpen || hn421 > 0 ? 'on' : '') + '" data-v419-cartact="hold">보류' + (hn421 > 0 ? '<em class="v421HoldBadge" id="v421HoldBadge">' + hn421 + '</em>' : '') + '</button>' +
       '</div>';
     if (C419.memoOpen) h += '<div class="v419CartPanel" id="v419MemoPanel"><input type="text" id="v419CartMemoInput" maxlength="80" placeholder="손님 메모 (예: 강도 약하게 · 알레르기)" value="' + esc(c.memo || '') + '" aria-label="손님 메모"></div>';
+    if (C419.tipOpen) h += '<div class="v419CartPanel v421TipPanel" id="v421TipPanel">' +
+      '<div class="v421TipQuick"><button type="button" data-v421-tip-add="50">+50</button><button type="button" data-v421-tip-add="100">+100</button>' +
+      (tip421 > 0 ? '<button type="button" data-v421-tip-clear="1">팁 없음</button>' : '') + '</div>' +
+      '<div class="v419DiscRow"><input type="number" id="v421TipAmt" inputmode="numeric" min="0" step="10" placeholder="팁 직접 입력" value="' + esc(String(tip421 || '')) + '" aria-label="팁 금액">' +
+      '<button type="button" id="v421TipApply" data-v421-tip-set="1">적용</button></div>' +
+      '<div class="v421TipNote">팁은 영수증 · 매출 기록에 함께 남아요' + (tip421 > 0 ? (' · 현재 +' + esc(moneyStr(tip421, cur))) : '') + '</div></div>';
+    if (C419.holdOpen) h += '<div class="v419CartPanel v421HoldPanel" id="v421HoldPanel">' +
+      '<div class="v421HoldHead"><b>보류함 ' + hn421 + '건</b><span>다른 손님 먼저 결제하고 다시 불러와요</span></div>' +
+      (hn421 ? (function () { var hh = '', hs = holds421(); for (var hi = 0; hi < hs.length; hi++) { var ho = hs[hi] || {}; hh += '<div class="v421HoldRow" data-v421-hold-row="' + esc(String(ho.id || '')) + '"><span class="v421HoldTx"><b>' + esc(String(ho.name || '손님')) + '</b> · ' + esc(String(ho.qty || 0)) + '개 · ' + esc(moneyStr(ho.total || 0, ho.cur || cur)) + '</span>' +
+        '<button type="button" class="v421HoldRecall" data-v421-hold-recall="' + esc(String(ho.id || '')) + '">불러오기</button>' +
+        '<button type="button" class="v421HoldDel" data-v421-hold-del="' + esc(String(ho.id || '')) + '" aria-label="보류 삭제">삭제</button></div>'; } return hh; })() : '<div class="v421HoldEmpty" id="v421HoldEmpty">보류한 장바구니가 없어요 · 메뉴를 담고 [보류]를 누르면 여기에 보관돼요</div>') +
+      '</div>';
     if (C419.discOpen) h += '<div class="v419CartPanel" id="v419DiscPanel">' +
       '<div class="v419DiscRow"><input type="number" id="v419CartDiscAmt" inputmode="numeric" min="0" step="1" placeholder="할인 금액" value="' + esc(String(disc || '')) + '" aria-label="할인 금액">' +
       '<button type="button" id="v419DiscApply" data-v419-disc-amt="1">적용</button></div>' +
-      '<div class="v419DiscQuick"><button type="button" data-v419-disc-pct="5">5%</button><button type="button" data-v419-disc-pct="10">10%</button><button type="button" data-v419-disc-pct="20">20%</button><button type="button" data-v419-disc-clear="1">할인 없음</button></div></div>';
+      '<div class="v419DiscQuick"><button type="button" data-v419-disc-pct="10" id="v421Disc10">10%</button><button type="button" data-v419-disc-clear="1">할인 없음</button></div>'
+      '<div class="v421TipNote">할인은 10% 프리셋 또는 금액 직접 입력</div></div>';
     if (C419.splitOpen) h += '<div class="v419CartPanel" id="v419SplitPanel"><span class="v419SplitLab">분할 결제</span>' +
       '<button type="button" class="' + (c.split === 2 ? 'on' : '') + '" data-v419-split="2">2회</button><button type="button" class="' + (c.split === 3 ? 'on' : '') + '" data-v419-split="3">3회</button><button type="button" class="' + (c.split === 4 ? 'on' : '') + '" data-v419-split="4">4회</button><button type="button" class="' + (!c.split ? 'on' : '') + '" data-v419-split="0">안 함</button></div>';
     var can = (c.lines.length > 0 && tot > 0);
@@ -1063,33 +1170,94 @@
       '<button type="button" data-v419-method="qr">QR</button></div>' +
       '<button type="button" class="v419PayCancel" data-v419-paycancel="1">취소</button></div></div>';
   }
-  function posResv419Html() {
-    var tx = posTxns(todayStr()); var list = []; for (var i = 0; i < tx.length; i++) if (tx[i].kind === 'booking') list.push(tx[i]);
-    var h = '<div class="v419ResvHead"><b>오늘 예약 불러오기</b><span>' + list.length + '건 · [담기] 를 누르면 장바구니로</span></div>';
-    h += '<div class="v419ResvList" id="v419ResvList">';
-    if (!list.length) h += '<div class="v419GridHint" id="v419ResvEmpty">오늘 예약이 없어요</div>';
-    for (var k = 0; k < list.length; k++) {
-      var t = list[k]; var paid = t.status === 'paid';
-      h += '<div class="v419ResvRow' + (String(cart419().bookingKey) === String(t.key) ? ' on' : '') + '" data-v419-resv="' + esc(t.key) + '">' +
-        '<div class="v419ResvTop"><b>' + esc(t.time) + '</b><b class="v419ResvName">' + esc(t.name) + '</b><em class="v417PosSt' + (paid ? ' paid' : '') + '">' + esc(payLabelSt(t.status)) + '</em></div>' +
-        '<div class="v419ResvMid">' + esc(t.item || '예약') + ' · ' + t.party + '명 · ' + (t.quote ? '상담 후 견적' : esc(moneyStr(t.amount, t.currency))) + '</div>' +
-        '<div class="v419ResvActs">' +
-        '<button type="button" class="v419Add" data-v419-add="' + esc(t.key) + '">담기</button>' +
-        '<button type="button" class="ghost" data-v417-pay="' + esc(t.key) + '">' + (paid ? '결제 취소' : '결제 완료') + '</button>' +
-        '<button type="button" class="ghost" data-v417-receipt="' + esc(t.key) + '">영수증</button>' +
-        '</div></div>';
+  /* =====================================================================
+     v421 ① POS [예약] 탭 — 전화·워크인 손님 수동 예약 등록 폼
+       · 오늘/미래 날짜 · 시간(시간표 잔여석) · 섹션/품목 · 인원 · 고객명/메모
+       · 저장 시 로컬/워커 시간표 잔여석 자동 차감 + 예약 현황·앱 유저 시간표 즉시 반영(오버부킹 방지)
+     ===================================================================== */
+  var LS_MANUAL421 = 'jb421_pos_manual_bookings_v1';
+  function resvSt421() {
+    if (!C419.resv) C419.resv = { date: todayStr(), time: '', item: '', party: 2, name: '', memo: '' };
+    if (!C419.resv.date) C419.resv.date = todayStr();
+    return C419.resv;
+  }
+  function resvSlots421(date) {
+    try {
+      var W = W389(); if (!W || !W.days) return [];
+      var d = W.days[String(date || '')];
+      if (!d) return [];
+      if (Object.prototype.toString.call(d) === '[object Array]') return d;
+      if (Object.prototype.toString.call(d.slots) === '[object Array]') return d.slots;
+    } catch (e0) { }
+    return [];
+  }
+  function resvSlotRem421(sl, date, time) {
+    if (!sl) return -1;
+    var cap = Number(sl.capacity) || 0, res = Number(sl.reserved) || 0;
+    var rem = (sl.remaining != null) ? Number(sl.remaining) : Math.max(0, cap - res);
+    rem = Math.max(0, rem - walkinUsed(String(date || ''), String(time || '')));
+    return rem;
+  }
+  function resvItemList421() {
+    var secs = posSections419(); var out = [];
+    for (var i = 0; i < secs.length; i++) {
+      var its = secs[i].items || [];
+      for (var k = 0; k < its.length; k++) if (its[k] && !itemHidden419(its[k])) out.push({ sec: secs[i], secId: String(secs[i].id || ('sec' + i)), secName: String(secs[i].name || '메뉴'), it: its[k], id: String(its[k].id || its[k].name) });
     }
-    h += '</div>';
+    return out;
+  }
+  function manualBookings421() {
+    var a = []; try { var raw = localStorage.getItem(LS_MANUAL421); a = raw ? (JSON.parse(raw) || []) : []; } catch (e0) { a = []; }
+    if (Object.prototype.toString.call(a) !== '[object Array]') a = [];
+    return a;
+  }
+  function manualSave421(a) { try { localStorage.setItem(LS_MANUAL421, JSON.stringify(a || [])); } catch (e0) { } }
+  function posResv419Html() {
+    var R = resvSt421(); var ds = String(R.date || todayStr());
+    var slots = resvSlots421(ds); var today = todayStr();
+    var times = []; for (var si = 0; si < slots.length; si++) { var sl0 = slots[si] || {}; var tm0 = String(sl0.time || ''); if (!tm0) continue; var rem0 = resvSlotRem421(sl0, ds, tm0); times.push({ time: tm0, cap: Number(sl0.capacity) || 0, rem: rem0, open: sl0.open !== false && !sl0.full }); }
+    if (!R.time && times.length) { for (var tx0 = 0; tx0 < times.length; tx0++) if (times[tx0].open && times[tx0].rem > 0) { R.time = times[tx0].time; break; } if (!R.time) R.time = times[0].time; }
+    var items = resvItemList421(); if (!R.item && items.length) R.item = items[0].secId + '|' + items[0].id;
+    var cur = posCur419();
+    var h = '<div class="v421ResvForm" id="v421ResvForm">' +
+      '<div class="v421ResvHead"><b>전화·워크인 예약 등록</b><span>수동 예약 · 저장 즉시 시간표 잔여석 차감 · 예약 현황과 앱 시간표에 바로 반영</span></div>' +
+      '<div class="v421ResvGrid">' +
+      '<label class="v421RFld"><span>날짜</span><input type="date" id="v421ResvDate" value="' + esc(ds) + '" min="' + esc(today) + '" aria-label="예약 날짜"></label>';
+    if (times.length) {
+      h += '<label class="v421RFld"><span>시간</span><select id="v421ResvTime" aria-label="예약 시간">';
+      for (var ti = 0; ti < times.length; ti++) {
+        var tt = times[ti]; var dis = (!tt.open || tt.rem <= 0);
+        h += '<option value="' + esc(tt.time) + '"' + (String(R.time) === String(tt.time) ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + esc(tt.time) + ' · 잔여 ' + tt.rem + '/' + tt.cap + (dis ? ' (마감)' : '') + '</option>';
+      }
+      h += '</select></label>';
+    } else {
+      h += '<label class="v421RFld"><span>시간</span><input type="time" id="v421ResvTime" value="' + esc(String(R.time || '')) + '" aria-label="예약 시간"></label>';
+    }
+    h += '<label class="v421RFld v421RWide"><span>품목</span><select id="v421ResvItem" aria-label="예약 품목">';
+    if (!items.length) h += '<option value="">메뉴가 없어요 · [메뉴 등록]에서 먼저 추가</option>';
+    for (var ii = 0; ii < items.length; ii++) {
+      var itm = items[ii]; var val = itm.secId + '|' + itm.id;
+      h += '<option value="' + esc(val) + '"' + (String(R.item) === val ? ' selected' : '') + '>' + esc(itm.secName + ' · ' + String(itm.it.name || '메뉴')) + ' — ' + (itm.it.quoteOnly ? '상담 후 견적' : esc(moneyStr(itemEffPrice419(itm.it), String(itm.it.currency || cur)))) + '</option>';
+    }
+    h += '</select></label>' +
+      '<label class="v421RFld"><span>인원</span><input type="number" id="v421ResvParty" inputmode="numeric" min="1" max="30" value="' + esc(String(Number(R.party) || 2)) + '" aria-label="예약 인원"></label>' +
+      '<label class="v421RFld"><span>고객명</span><input type="text" id="v421ResvName" maxlength="30" placeholder="전화 예약 손님" value="' + esc(String(R.name || '')) + '" aria-label="고객명"></label>' +
+      '<label class="v421RFld v421RWide"><span>메모</span><input type="text" id="v421ResvMemo" maxlength="80" placeholder="예: 오후 3시 도착 · 주차 요청" value="' + esc(String(R.memo || '')) + '" aria-label="예약 메모"></label>' +
+      '</div>' +
+      '<div class="v421ResvSlotInfo" id="v421ResvSlotInfo">' + (times.length ? ('선택 시간 잔여석 ' + (function () { for (var q = 0; q < times.length; q++) if (String(times[q].time) === String(R.time)) return times[q].rem + '/' + times[q].cap; return '-'; })() + '명') : '이 날은 시간표가 없어요 · 시간을 적어 주세요') + '</div>' +
+      '<button type="button" class="v421ResvSave" id="v421ResvSave" data-v421-resv-save="1">예약 등록</button>' +
+      '</div>';
+    /* 워크인 현장 손님 — 빈 시간대 1탭 접수 (기존 유지) */
     h += '<div class="v417PosSec"><b>워크인 현장 손님</b><span>빈 시간대 1탭 접수</span></div>';
     h += '<div class="v417PosSlots" id="v417PosSlots">';
-    var slots = posTodaySlots(); var ds = todayStr();
-    if (!slots.length) h += '<p class="v417PosEmpty" id="v417PosSlotsEmpty">오늘 시간표가 아직 없어요</p>';
+    var slotsToday = posTodaySlots(); var dsT = todayStr();
+    if (!slotsToday.length) h += '<p class="v417PosEmpty" id="v417PosSlotsEmpty">오늘 시간표가 아직 없어요</p>';
     else {
-      for (var s = 0; s < slots.length; s++) {
-        var sl = slots[s] || {}; var tm = String(sl.time || '');
+      for (var s = 0; s < slotsToday.length; s++) {
+        var sl = slotsToday[s] || {}; var tm = String(sl.time || '');
         var cap = Number(sl.capacity) || 0, res = Number(sl.reserved) || 0;
         var rem = (sl.remaining != null) ? Number(sl.remaining) : Math.max(0, cap - res);
-        rem = Math.max(0, rem - walkinUsed(ds, tm));
+        rem = Math.max(0, rem - walkinUsed(dsT, tm));
         h += '<div class="v417PosSlot" data-v417-slott="' + esc(tm) + '"><b>' + esc(tm) + '</b><span>잔여 ' + rem + '/' + cap + '</span>' +
           '<input type="number" inputmode="numeric" min="0" class="v417PosAmt" id="v417PosAmt' + esc(tm.replace(':', '')) + '" data-v417-amt="' + esc(tm) + '" placeholder="금액" aria-label="' + esc(tm) + ' 금액">' +
           '<button type="button" data-v417-walkin="' + esc(tm) + '"' + (rem <= 0 ? ' disabled' : '') + '>접수</button></div>';
@@ -1097,6 +1265,72 @@
     }
     h += '</div>';
     return h;
+  }
+  /* 수동 예약 등록 — 로컬 예약 목록 + 시간표 잔여석 차감(로컬/워커 PUT) + 예약 현황·앱 시간표 즉시 반영 */
+  function resvSave421() {
+    var R = resvSt421();
+    var dateEl = el('v421ResvDate'), timeEl = el('v421ResvTime'), itemEl = el('v421ResvItem'), partyEl = el('v421ResvParty'), nameEl = el('v421ResvName'), memoEl = el('v421ResvMemo');
+    var date = dateEl ? String(dateEl.value || '') : String(R.date || '');
+    var time = timeEl ? String(timeEl.value || '') : String(R.time || '');
+    var itemVal = itemEl ? String(itemEl.value || '') : String(R.item || '');
+    var party = partyEl ? Math.max(1, Math.round(Number(partyEl.value) || 0)) : Math.max(1, Number(R.party) || 1);
+    var name = nameEl ? String(nameEl.value || '').replace(/\s+/g, ' ').trim().slice(0, 30) : String(R.name || '');
+    var memo = memoEl ? String(memoEl.value || '').replace(/\s+/g, ' ').trim().slice(0, 80) : String(R.memo || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { try { toast('날짜를 골라 주세요'); } catch (e0) { } return false; }
+    if (date < todayStr()) { try { toast('지난 날짜에는 등록할 수 없어요'); } catch (e1) { } return false; }
+    if (!/^\d{1,2}:\d{2}$/.test(time)) { try { toast('시간을 골라 주세요'); } catch (e2) { } return false; }
+    var pv = itemVal.split('|'); var secId = pv[0] || '', itemId = pv[1] || '';
+    var found = menuFind419(secId, itemId);
+    if (!found) { try { toast('품목을 골라 주세요'); } catch (e3) { } return false; }
+    /* 오버부킹 방지 — 시간표 잔여석 확인 */
+    var slots = resvSlots421(date); var slHit = null;
+    for (var si = 0; si < slots.length; si++) if (String(slots[si].time || '') === time) { slHit = slots[si]; break; }
+    var remBefore = slHit ? resvSlotRem421(slHit, date, time) : -1;
+    if (slHit && remBefore >= 0 && remBefore < party) {
+      try { toast('잔여석이 부족해요 · ' + time + ' 잔여 ' + remBefore + '명 (오버부킹 방지)'); } catch (e4) { }
+      return false;
+    }
+    var price1 = itemEffPrice419(found.item); var cur = String(found.item.currency || posCur419());
+    var W = W389() || {}; var shopId = String((W.shop && W.shop.shopId) || W.shopId || ''); if (!shopId) { try { var o = posShopObj419(); shopId = String((o && o.shopId) || ''); } catch (e5) { } }
+    var b = {
+      bookingId: 'mb_' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100), roomId: '',
+      shopId: shopId, shopName: posShopName(), date: date, time: time,
+      partySize: party, sectionId: secId, sectionName: String(found.sec.name || ''), itemId: itemId, itemName: String(found.item.name || '예약'),
+      durationMin: Number(found.item.durationMin) || 0,
+      totalPrice: (Number(price1) || 0) * party, currency: cur, quoteOnly: !!found.item.quoteOnly,
+      userName: (name || '전화 예약'), userCard: { name: (name || '전화 예약') },
+      status: 'approved', memo: memo, source: 'pos_manual', manual: true,
+      createdAt: Date.now(), updatedAt: Date.now()
+    };
+    /* 1) 로컬 저장 */
+    var mb = manualBookings421(); mb.unshift(b); manualSave421(mb);
+    /* 2) 예약 현황(W.bookings)에 즉시 추가 */
+    try { if (W && Object.prototype.toString.call(W.bookings) === '[object Array]') { W.bookings.unshift(b); } } catch (e6) { }
+    /* 3) 로컬 시간표 잔여석 차감 */
+    if (slHit) {
+      slHit.reserved = (Number(slHit.reserved) || 0) + party;
+      slHit.remaining = Math.max(0, remBefore - party);
+      if (slHit.remaining <= 0) slHit.full = true;
+    }
+    /* 4) 워커 시간표 PUT — 앱 유저 화면 시간표(GET /shops/:id/schedule)에도 즉시 반영 */
+    try {
+      var j = J381(); var a = j && j.api;
+      if (a && typeof a.putSchedule === 'function' && shopId && slots.length) {
+        var outSlots = [];
+        for (var q = 0; q < slots.length; q++) { var sq = slots[q] || {}; outSlots.push({ time: String(sq.time || ''), capacity: Number(sq.capacity) || 0, reserved: Number(sq.reserved) || 0, remaining: (sq.remaining != null ? Number(sq.remaining) : Math.max(0, (Number(sq.capacity) || 0) - (Number(sq.reserved) || 0))), open: sq.open !== false, full: !!sq.full }); }
+        try { a.putSchedule(shopId, (secId || shopSectionId421()), date, outSlots); } catch (e7) { }
+      }
+    } catch (e8) { }
+    R.name = ''; R.memo = '';
+    try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin._render === 'function') jb389OwnerWin._render(); } catch (e9) { }
+    try { if (window.jb389OwnerWin && typeof jb389OwnerWin.refreshBookings === 'function') { /* 서버 재조회는 다음 폴링에 맡김 */ } } catch (e10) { }
+    renderPos(true);
+    try { toast('예약을 등록했어요 · ' + (name || '전화 예약') + ' · ' + date + ' ' + time + ' · ' + party + '명'); } catch (e11) { }
+    return true;
+  }
+  function shopSectionId421() {
+    try { var secs = posSections419(); if (secs.length) return String(secs[0].id || ''); } catch (e0) { }
+    return '';
   }
   function posSales419Html() {
     var ds = todayStr(); var txns = posTxns(ds);
@@ -1153,8 +1387,8 @@
     var txs = []; for (var i = 0; i < tx.length; i++) txs.push([tx[i].key, tx[i].status, tx[i].payMethod, tx[i].receiptNo, tx[i].amount, tx[i].item, tx[i].party, tx[i].time, tx[i].name, tx[i].discount, tx[i].split]);
     var slots = posTodaySlots(); var ss = [];
     for (var s = 0; s < slots.length; s++) ss.push([slots[s].time, slots[s].capacity, slots[s].reserved, slots[s].remaining]);
-    return JSON.stringify([C419.tab, posCatCur419(), C419.menuAddOpen ? 1 : 0, C419.menuEdit || '', C419.qrOpen ? 1 : 0, C419.cashOpen ? 1 : 0, C419.cardOpen ? 1 : 0, C419.qrShow ? 1 : 0, c.walkin ? 1 : 0, C419.payOpen ? 1 : 0, C419.memoOpen ? 1 : 0, C419.discOpen ? 1 : 0, C419.splitOpen ? 1 : 0,
-      c.lines, c.memo, c.discount, c.split, c.bookingId, c.bookingKey, c.name, posShopName(), ds, txs, ss, posSectionsSig419()]);
+    return JSON.stringify([C419.tab, posCatCur419(), C419.menuAddOpen ? 1 : 0, C419.menuEdit || '', C419.qrOpen ? 1 : 0, C419.cashOpen ? 1 : 0, C419.cardOpen ? 1 : 0, C419.qrShow ? 1 : 0, c.walkin ? 1 : 0, C419.payOpen ? 1 : 0, C419.memoOpen ? 1 : 0, C419.discOpen ? 1 : 0, C419.tipOpen ? 1 : 0, C419.holdOpen ? 1 : 0, holds421().length, C419.secAddOpen ? 1 : 0, C419.delAsk || '', C419.resv || null, C419.splitOpen ? 1 : 0,
+      c.lines, c.memo, c.discount, c.tip, c.split, c.bookingId, c.bookingKey, c.name, posShopName(), ds, txs, ss, posSectionsSig419()]);
   }
   function renderPos(force) {
     var w = ensurePosDom(); if (!w) return false;
@@ -1173,7 +1407,7 @@
     if (tab === 'pay') html += '<div class="v419PosMain" id="v419PosMain">' + posCats419Html() + posTiles419Html() + '</div>' + posCart419Html();
     else if (tab === 'resv') html += '<div class="v419PosMain" id="v419PosMain">' + posResv419Html() + '</div>';
     else html += '<div class="v419PosMain" id="v419PosMain">' + posSales419Html() + '</div>';
-    html += '</div>' + posPaySheet419Html() + posQrSheet419Html() + posCashSheet419Html() + posCardSheet419Html();
+    html += '</div>' + posPaySheet419Html() + posQrSheet419Html() + posCashSheet419Html() + posCardSheet419Html() + posDelConfirm421Html();
     body.innerHTML = html;
     return true;
   }
@@ -1234,14 +1468,14 @@
       var bid = String(c.bookingId); var rec = L.b[bid] || {};
       rno = rec.receiptNo || nextReceiptNo419(ds);
       rec.status = 'paid'; rec.payMethod = method; rec.receiptNo = rno; rec.terminalRef = rec.terminalRef || '';
-      rec.paidTotal = tot; rec.items = lines; rec.memo = String(c.memo || ''); rec.discount = disc; rec.split = Number(c.split) || 0; rec.paidAt = Date.now();
+      rec.paidTotal = tot; rec.items = lines; rec.memo = String(c.memo || ''); rec.discount = disc; rec.tip = cartTip419(); rec.split = Number(c.split) || 0; rec.paidAt = Date.now();
       L.b[bid] = rec; key = 'b:' + bid;
     } else {
       P.walkSeq = (P.walkSeq || 0) + 1;
       var id = 'w' + Date.now() + '_' + P.walkSeq;
       rno = nextReceiptNo419(ds);
       var now = new Date(); var tm = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
-      L.w.push({ id: id, time: tm, name: String(c.name || '현장 손님'), party: n || 1, amount: tot, currency: cur, payMethod: method, receiptNo: rno, terminalRef: '', status: 'paid', items: lines, memo: String(c.memo || ''), discount: disc, split: Number(c.split) || 0, sub: cartSub419(), createdAt: Date.now(), walkinMode: !!c.walkin });
+      L.w.push({ id: id, time: tm, name: String(c.name || '현장 손님'), party: n || 1, amount: tot, currency: cur, payMethod: method, receiptNo: rno, terminalRef: '', status: 'paid', items: lines, memo: String(c.memo || ''), discount: disc, tip: cartTip419(), split: Number(c.split) || 0, sub: cartSub419(), createdAt: Date.now(), walkinMode: !!c.walkin });
       key = 'w:' + id;
     }
     savePos();
@@ -1336,6 +1570,7 @@
       '<div class="v417PosRcRow"><span>항목</span><b>' + esc(t.item || '예약') + '</b></div>' + itemsHtml +
       '<div class="v417PosRcBig" id="v417PosRcAmt">' + (t.quote ? '상담 후 견적' : esc(moneyStr(t.amount, t.currency))) + '</div>' +
       (t.discount > 0 ? '<div class="v417PosRcRow"><span>할인</span><b>-' + esc(moneyStr(t.discount, t.currency)) + '</b></div>' : '') +
+      (t.tip > 0 ? '<div class="v417PosRcRow"><span>팁</span><b>+' + esc(moneyStr(t.tip, t.currency)) + '</b></div>' : '') +
       (t.split > 1 ? '<div class="v417PosRcRow"><span>분할 결제</span><b>' + t.split + '회 · 1회 ' + esc(moneyStr(Math.round((Number(t.amount) || 0) / t.split), t.currency)) + '</b></div>' : '') +
       (t.memo ? '<div class="v417PosRcRow"><span>메모</span><b>' + esc(String(t.memo).slice(0, 80)) + '</b></div>' : '') +
       '<div class="v417PosRcRow"><span>결제 방법</span><b id="v417PosRcPay">' + esc(payMethodLab419(t.payMethod)) + ' (' + esc(t.payMethod) + ')</b></div>' +
@@ -1476,11 +1711,30 @@
         try { ev.preventDefault(); ev.stopPropagation(); } catch (e419h) { }
         var act419 = String(ca.getAttribute('data-v419-cartact') || '');
         if (act419 === 'reset') { resetWalkin419(); return; }
-        if (act419 === 'memo') { C419.memoOpen = !C419.memoOpen; if (!C419.memoOpen) syncMemo419(); else { C419.discOpen = false; C419.splitOpen = false; } }
-        else if (act419 === 'disc') { C419.discOpen = !C419.discOpen; if (C419.discOpen) { C419.memoOpen = false; C419.splitOpen = false; syncMemo419(); } }
-        else if (act419 === 'split') { C419.splitOpen = !C419.splitOpen; if (C419.splitOpen) { C419.memoOpen = false; C419.discOpen = false; syncMemo419(); } }
+        if (act419 === 'memo') { C419.memoOpen = !C419.memoOpen; if (!C419.memoOpen) syncMemo419(); else { C419.discOpen = false; C419.tipOpen = false; C419.holdOpen = false; C419.splitOpen = false; } }
+        else if (act419 === 'disc') { C419.discOpen = !C419.discOpen; if (C419.discOpen) { C419.memoOpen = false; C419.tipOpen = false; C419.holdOpen = false; C419.splitOpen = false; syncMemo419(); } }
+        else if (act419 === 'tip') { C419.tipOpen = !C419.tipOpen; if (C419.tipOpen) { C419.memoOpen = false; C419.discOpen = false; C419.holdOpen = false; C419.splitOpen = false; syncMemo419(); } }
+        else if (act419 === 'hold') { cartHold421(); return; }
+        else if (act419 === 'split') { C419.splitOpen = !C419.splitOpen; if (C419.splitOpen) { C419.memoOpen = false; C419.discOpen = false; C419.tipOpen = false; C419.holdOpen = false; syncMemo419(); } }
         renderPos(true); return;
       }
+      /* ---- v421 ⑤ 팁 · 보류 · ⑥ 섹션 추가 · 메뉴 삭제 ---- */
+      var tadd = tg.closest('[data-v421-tip-add]');
+      if (tadd) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eT1) { } var ta = Number(tadd.getAttribute('data-v421-tip-add')) || 0; var cc421 = cart419(); if (cc421.lines.length || cc421.bookingId) { cc421.tip = cartTip419() + ta; } else { cc421.tip = ta; } renderPos(true); return; }
+      if (tg.closest('[data-v421-tip-set]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eT2) { } var ti421 = el('v421TipAmt'); cart419().tip = Math.max(0, Math.round(Number(ti421 ? ti421.value : 0) || 0)); renderPos(true); return; }
+      if (tg.closest('[data-v421-tip-clear]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eT3) { } cart419().tip = 0; renderPos(true); return; }
+      var hr421 = tg.closest('[data-v421-hold-recall]');
+      if (hr421) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eH1) { } holdRecall421(String(hr421.getAttribute('data-v421-hold-recall') || '')); return; }
+      var hd421 = tg.closest('[data-v421-hold-del]');
+      if (hd421) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eH2) { } holdDrop421(String(hd421.getAttribute('data-v421-hold-del') || '')); return; }
+      if (tg.closest('[data-v421-sec-add]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eS1) { } C419.secAddOpen = !C419.secAddOpen; if (C419.secAddOpen) { C419.menuAddOpen = false; } renderPos(true); return; }
+      if (tg.closest('[data-v421-sec-cancel]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eS2) { } C419.secAddOpen = false; renderPos(true); return; }
+      if (tg.closest('[data-v421-sec-save]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eS3) { } secAddSave421(); return; }
+      var di421 = tg.closest('[data-v419-delitem]');
+      if (di421) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eD1) { } var dv421 = String(di421.getAttribute('data-v419-delitem') || '').split('|'); menuDelAsk421(dv421[0], dv421[1]); return; }
+      if (tg.closest('[data-v421-del-ok]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eD2) { } menuDelOk421(); return; }
+      if (tg.closest('[data-v421-del-cancel]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eD3) { } C419.delAsk = ''; renderPos(true); return; }
+      if (tg.closest('[data-v421-resv-save]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eR1) { } resvSave421(); return; }
       if (tg.closest('[data-v419-disc-amt]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419i) { } var da419 = el('v419CartDiscAmt'); cartDiscSet419(da419 ? Number(da419.value) || 0 : 0); return; }
       var dp419 = tg.closest('[data-v419-disc-pct]');
       if (dp419) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419j) { } cartDiscPct419(Number(dp419.getAttribute('data-v419-disc-pct')) || 0); return; }
@@ -1575,6 +1829,17 @@
     try {
       var tg = ev && ev.target; if (!tg || !tg.id) return;
       if (tg.id === 'v419CartMemoInput') { cart419().memo = String(tg.value || '').slice(0, 80); }
+      /* v421 ① 수동 예약 폼 — 입력값을 상태에 기억해 두어 재렌더에도 유지 */
+      var id421 = String(tg.id || '');
+      if (id421.indexOf('v421Resv') === 0) {
+        var R = resvSt421();
+        if (id421 === 'v421ResvDate') { R.date = String(tg.value || ''); R.time = ''; renderPos(true); return; }
+        if (id421 === 'v421ResvTime') { R.time = String(tg.value || ''); renderPos(true); return; }
+        if (id421 === 'v421ResvItem') { R.item = String(tg.value || ''); }
+        if (id421 === 'v421ResvParty') { R.party = Math.max(1, Math.round(Number(tg.value) || 1)); }
+        if (id421 === 'v421ResvName') { R.name = String(tg.value || ''); }
+        if (id421 === 'v421ResvMemo') { R.memo = String(tg.value || ''); }
+      }
     } catch (e) { }
   }
   function init() {
@@ -1605,7 +1870,12 @@
       menuOpenEdit: menuOpenEdit419, menuEditSave: menuEditSave419, menuEditCancel: menuEditCancel419, menuImgOk: imgUrlOk419, menuPalette: V419_PALETTE.slice(),
       menuSections: menuAllSections419, catCur: posCatCur419,
       openPay: openPay419, completePay: completePay419, payFinish: payFinish419, resetWalkin: resetWalkin419, maximize: posMaxToggle419, isMax: posIsMax419, minimize: posMinimize419,
-      qty: cartQty419, sub: cartSub419, discount: cartDisc419, total: cartTotal419, sections: posSections419 },
+      qty: cartQty419, sub: cartSub419, discount: cartDisc419, tip: cartTip419, total: cartTotal419, sections: posSections419,
+      tipSet: function (n) { cart419().tip = Math.max(0, Math.round(Number(n) || 0)); renderPos(true); return cartTip419(); },
+      hold: cartHold421, holdRecall: holdRecall421, holdDrop: holdDrop421, holds: function () { return holds421().slice(); },
+      secAdd: function () { C419.secAddOpen = true; renderPos(true); return true; }, secAddSave: secAddSave421,
+      menuDelAsk: menuDelAsk421, menuDelOk: menuDelOk421,
+      resv: { state: function () { return resvSt421(); }, save: resvSave421, slots: resvSlots421, manual: manualBookings421 } },
     openBookingRoom: openBookingRoom417, unhostRoom: unhostRoom417, roomHosted: roomHosted417,
     chatFolder: function () { return chatFolder; }, setChatFolder: function (f) { chatFolder = (f === 'booking') ? 'booking' : 'general'; try { localStorage.setItem(LS_CHAT_FOLDER, chatFolder); } catch (e) { } },
     tick: tick

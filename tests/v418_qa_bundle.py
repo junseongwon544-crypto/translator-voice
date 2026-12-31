@@ -90,13 +90,13 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
 check('⓪-4 build.gradle.kts versionCode 419 · versionName "1.0.219"',
-      re.search(r'versionCode\s*=\s*420\b', gradle) is not None and 'versionName = "1.0.220"' in gradle)
+      re.search(r'versionCode\s*=\s*421\b', gradle) is not None and 'versionName = "1.0.221"' in gradle)
 check('⓪-5 index.html 1.0.219 — 푸터 2곳 · V265_VERSION 218/418 · ver 폴백 218 · 1.0.217 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.220') == 2 and "var V265_VERSION = '1.0.' + '220', V265_VERSION_CODE = 420;" in html
-      and "if(!ver) ver = '1.0.' + '220';" in html and '1.0.217' not in html and idx_bytes <= 4289843 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.221') == 2 and "var V265_VERSION = '1.0.' + '221', V265_VERSION_CODE = 421;" in html
+      and "if(!ver) ver = '1.0.' + '221';" in html and '1.0.217' not in html and idx_bytes <= 4289843 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.219 (7) · v349 1.0.219 (7) · v342 1.0.219/418 · v397 fallback 1.0.219',
-      v160.count('June bee Version 1.0.220') == 7 and v349.count('June bee Version 1.0.220') == 7
-      and "var VERSION = '1.0.220', VERSION_CODE = 420;" in v342 and "return '1.0.220'; }" in v397)
+      v160.count('June bee Version 1.0.221') == 7 and v349.count('June bee Version 1.0.221') == 7
+      and "var VERSION = '1.0.221', VERSION_CODE = 421;" in v342 and "return '1.0.221'; }" in v397)
 check('⓪-7 v347 v418-loader — v418-ux.js 추가 (index.html 스크립트 줄 무증가)',
       "var files = ['v418-ux.js'];" in v347 and "setAttribute('data-v418-mod', files[i])" in v347)
 check('⓪-8 정적 표식 — v418-ux (#v418RcSend · v418Confirm · 손님 대화방에 보내기 · [[JBRECEIPT]] · #ch3Toast z 100140 · v418HeadX · v408DockToggle · v418AiHelp) · v381 (ownerAllSecApply · ownerPrevCopy · 모든 섹션에 동일 적용 · 기존 날짜 시간표 복사 · 빈 시간 칸 · roomReceiptCardHtml) · v386 (slotPast418 · v418TodayNone · 오늘 예약 불가 · 내일 보기 · 날짜를 선택하세요) · v394 (slotPast394 · 지난 시간) · v402 (presetManual · defaultPreset) · v410 (v418AiHelp)',

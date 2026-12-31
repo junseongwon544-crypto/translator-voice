@@ -1075,3 +1075,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v421-loader — index.html 스크립트 줄을 늘리지 않고 v421 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v421-ux.js : ② 상태 칩 5종 정의 통일 · 종료 24시간 자동 정리 · ③ 예약 현황↔[가게] 필터·선택·정렬 동기화
+                  · ④ [가게] 3열 초컴팩트 노트 카드 · ⑦ 지점 칩 [+] 가게 추가 · ⑧ 7개 국어 실시간 동시 재렌더
+                  · ⑨ 위치·화면별 1칸 슬라이드(풍경·음식 감성 컷) · 3분할 3칸 화이트 본문 + 지점 테마 헤더 (v421) */
+(function v421Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v421-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v421-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

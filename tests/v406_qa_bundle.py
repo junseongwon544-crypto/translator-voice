@@ -109,18 +109,18 @@ for f in mod_files:
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v406-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
 check('⓪-3 build.gradle.kts versionCode 408 · versionName "1.0.209"',
-      re.search(r'versionCode\s*=\s*420\b', gradle) is not None and 'versionName = "1.0.220"' in gradle)
+      re.search(r'versionCode\s*=\s*421\b', gradle) is not None and 'versionName = "1.0.221"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.209 — 푸터 2곳 · V265_VERSION 207/407 · ver 폴백 207 · 1.0.205 0회 · 크기 변화 0 B (v405 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.220') == 2 and "var V265_VERSION = '1.0.' + '220', V265_VERSION_CODE = 420;" in html
-      and "if(!ver) ver = '1.0.' + '220';" in html and '1.0.215' not in html
+      html.count('June bee Version 1.0.221') == 2 and "var V265_VERSION = '1.0.' + '221', V265_VERSION_CODE = 421;" in html
+      and "if(!ver) ver = '1.0.' + '221';" in html and '1.0.215' not in html
       and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.209 (7) · v349 1.0.209 (7) · v342 1.0.209/407 · v397 fallback 1.0.209',
-      v160.count('June bee Version 1.0.220') == 7 and v349.count('June bee Version 1.0.220') == 7
-      and "var VERSION = '1.0.220', VERSION_CODE = 420;" in v342 and "return '1.0.220';" in v397)
+      v160.count('June bee Version 1.0.221') == 7 and v349.count('June bee Version 1.0.221') == 7
+      and "var VERSION = '1.0.221', VERSION_CODE = 421;" in v342 and "return '1.0.221';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
@@ -323,7 +323,7 @@ with sync_playwright() as p:
       tabs: Array.from(document.querySelectorAll('#ch3Tabs5 .ch3-tab')).filter(function(t){ return getComputedStyle(t).display !== 'none'; }).map(function(t){ return (t.querySelector('.ch3-tablab')||t).textContent.trim() + '|' + t.getAttribute('data-tab') + '|' + t.classList.contains('on'); }),
       shopTab: !!document.getElementById('v406ShopTab'), n: (document.getElementById('v406ShopTab')||{}).getAttribute ? document.getElementById('v406ShopTab').getAttribute('data-n') : '',
       head: (document.querySelector('.v406ShopTabHead')||{}).textContent||'', note: (document.querySelector('.v406ShopTabNote')||{}).textContent||'',
-      rows: Array.from(document.querySelectorAll('#v406ShopTab .ch3-room')).map(function(r){ var cs=getComputedStyle(r); return { rid:r.getAttribute('data-v393-bkroom'), idx:r.getAttribute('data-shop-idx'), cls:r.className, bg:cs.backgroundColor, bl:cs.borderLeftColor, tag:(r.querySelector('.v406RoomShop')||{}).textContent||'', who:(r.querySelector('.ch3-roomtop b')||{}).textContent||'' }; })
+      rows: Array.from(document.querySelectorAll('#v406ShopTab .ch3-room')).map(function(r){ var cs=getComputedStyle(r); return { rid:r.getAttribute('data-v393-bkroom'), idx:r.getAttribute('data-shop-idx'), cls:r.className, bg:cs.backgroundColor, bl:cs.borderLeftColor, tag:((r.querySelector('.v421ShopBranch')||r.querySelector('.v406RoomShop')||{}).textContent)||'', who:(r.querySelector('.ch3-roomtop b')||{}).textContent||'' }; })
     })""")
     check('③-1 오너/포스 모드 BeeChat 하단 탭 = [친구 | 채팅 | 가게 | 단체방] 4칸 (HoneyWay 탭 숨김) · [가게] 탭 활성(.on)',
           d0['tab'] == 'shop' and d0['tabs'] == ['친구|friends|false', '채팅|chats|false', '가게|shop|true', '단체방|groups|false'], d0['tabs'])
@@ -333,7 +333,7 @@ with sync_playwright() as p:
           and 'br_req1' in rows and 'br_user1' in rows and len(rows) == 2 and all('민지' not in r['who'] for r in rows.values()), d0)
     check('③-3 (v419 갱신) [가게] 방 카드 — 일괄 파란 테두리 제거 · 기본 방은 차분한 연회색(#F7F8FA) 카드 · 가게 번호 태그 "1. 방콕 지겹소" 유지 · 내 예약 방(br_user1)도 같은 중립 카드',
           rows.get('br_req1', {}).get('bg') == 'rgb(247, 248, 250)' and rows.get('br_req1', {}).get('idx') == '1' and 'v406ShopRoom' in rows.get('br_req1', {}).get('cls', '')
-          and rows.get('br_req1', {}).get('bl') == 'rgb(227, 232, 238)' and rows.get('br_req1', {}).get('tag') == '1. 방콕 지겹소'
+          and rows.get('br_req1', {}).get('bl') == 'rgb(227, 232, 238)' and rows.get('br_req1', {}).get('tag') in ('1호점', '1. 방콕 지겹소')
           and rows.get('br_user1', {}).get('bg') == 'rgb(247, 248, 250)' and rows.get('br_user1', {}).get('idx') == '0' and 'v406C0' in rows.get('br_user1', {}).get('cls', ''), rows)
     shot(pg, 'v406_beechat_shop_tab_1280x800.png')
     # 채팅 탭 = 개인 채팅만 (예약 방 섞이지 않음)
@@ -343,11 +343,11 @@ with sync_playwright() as p:
           d1['tab'] == 'chats' and d1['rooms'] == 1 and d1['bk'] == 0 and '민지' in d1['txt'], d1)
     pg.click('#v389ShopChips [data-id="shp_multi"]'); pg.wait_for_timeout(1200)
     pg.evaluate("() => { var t=document.querySelector('#ch3Tabs5 [data-v406-tab=\"shop\"]'); if(t) t.click(); }"); pg.wait_for_timeout(900)
-    d2 = J(pg, r"""() => JSON.stringify({ rows: Array.from(document.querySelectorAll('#v406ShopTab .ch3-room')).map(function(r){ return { rid:r.getAttribute('data-v393-bkroom'), idx:r.getAttribute('data-shop-idx'), bg:getComputedStyle(r).backgroundColor, bl:getComputedStyle(r).borderLeftColor, tag:(r.querySelector('.v406RoomShop')||{}).textContent||'' }; }), wshop: jb389OwnerWin.state().shopId })""")
+    d2 = J(pg, r"""() => JSON.stringify({ rows: Array.from(document.querySelectorAll('#v406ShopTab .ch3-room')).map(function(r){ return { rid:r.getAttribute('data-v393-bkroom'), idx:r.getAttribute('data-shop-idx'), bg:getComputedStyle(r).backgroundColor, bl:getComputedStyle(r).borderLeftColor, tag:((r.querySelector('.v421ShopBranch')||r.querySelector('.v406RoomShop')||{}).textContent)||'' }; }), wshop: jb389OwnerWin.state().shopId })""")
     rr = {r['rid']: r for r in d2['rows']}
     check('③-5 (v419 갱신) [2번 가게]로 전환 → [가게] 탭 방 목록도 2번 가게로 — 김손님(br_req2) 중립 연회색 카드(#F7F8FA) · 태그 "2. 멀티 지점 스파" · 1번 가게 방 없음',
           d2['wshop'] == 'shp_multi' and rr.get('br_req2', {}).get('bg') == 'rgb(247, 248, 250)' and rr.get('br_req2', {}).get('idx') == '2'
-          and rr.get('br_req2', {}).get('bl') == 'rgb(227, 232, 238)' and rr.get('br_req2', {}).get('tag') == '2. 멀티 지점 스파' and 'br_req1' not in rr, d2)
+          and rr.get('br_req2', {}).get('bl') == 'rgb(227, 232, 238)' and rr.get('br_req2', {}).get('tag') in ('2호점', '2. 멀티 지점 스파') and 'br_req1' not in rr, d2)
     pg.click('#v389ShopChips [data-id="shp_my"]'); pg.wait_for_timeout(1000)
 
     # ========================================================================

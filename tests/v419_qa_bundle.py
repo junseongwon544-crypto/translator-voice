@@ -91,13 +91,13 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
 check('⓪-4 build.gradle.kts versionCode 419 · versionName "1.0.219"',
-      re.search(r'versionCode\s*=\s*420\b', gradle) is not None and 'versionName = "1.0.220"' in gradle)
+      re.search(r'versionCode\s*=\s*421\b', gradle) is not None and 'versionName = "1.0.221"' in gradle)
 check('⓪-5 index.html 1.0.219 — 푸터 2곳 · V265_VERSION 219/419 · ver 폴백 219 · 1.0.218 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.220') == 2 and "var V265_VERSION = '1.0.' + '220', V265_VERSION_CODE = 420;" in html
-      and "if(!ver) ver = '1.0.' + '220';" in html and '1.0.218' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.221') == 2 and "var V265_VERSION = '1.0.' + '221', V265_VERSION_CODE = 421;" in html
+      and "if(!ver) ver = '1.0.' + '221';" in html and '1.0.218' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.219 (7) · v349 1.0.219 (7) · v342 1.0.219/419 · v397 fallback 1.0.219',
-      v160.count('June bee Version 1.0.220') == 7 and v349.count('June bee Version 1.0.220') == 7
-      and "var VERSION = '1.0.220', VERSION_CODE = 420;" in v342 and "return '1.0.220'; }" in v397)
+      v160.count('June bee Version 1.0.221') == 7 and v349.count('June bee Version 1.0.221') == 7
+      and "var VERSION = '1.0.221', VERSION_CODE = 421;" in v342 and "return '1.0.221'; }" in v397)
 check('⓪-7 v347 v419-loader — v419-ux.js 추가 (index.html 스크립트 줄 무증가)',
       "var files = ['v419-ux.js'];" in v347 and "setAttribute('data-v419-mod', files[i])" in v347)
 check('⓪-8 정적 표식 — v419-ux(jb419Ux · v419BkSum · v419BkDet · v419NewBadge · v419RoomSel · v419Sel · applyDock · LS_SEEN · 137번 순서) · v389(v419Pend · data-f="pending" · v419Chip · bkPend419 · bookingId) · v406(v406DayInfo 제거) · v417(#v419PosTabs · 메뉴 등록 · 메뉴 추가 · 품절 · data-v419-soldout · data-v419-hide · data-v419-paybtn · v419PaySheet · v417PosMin · v417PosMax · v419PosMax · data-v419-qi)',
@@ -105,7 +105,7 @@ check('⓪-8 정적 표식 — v419-ux(jb419Ux · v419BkSum · v419BkDet · v419
       and all(x in v389 for x in ['v419BkSum', 'v419BkDet', 'v419Chip', 'data-f="pending"', 'bkPend419', "bookingId: String(b.bookingId || '')", 'v419NewBadge'])
       and 'dinfo.parentNode.removeChild(dinfo)' in v406 and 'var anchor = el(\'v389Slots\', body) || sum;' not in v406
       and all(x in v417 for x in ['v419PosTabs', '메뉴 등록', '메뉴 추가', '품절', 'data-v419-soldout', 'data-v419-hide', 'data-v419-paybtn', 'v419PaySheet', 'v417PosMin', 'v417PosMax', 'v419PosMax', 'data-v419-qi', 'data-v419-method', 'data-v419-split', 'data-v419-disc-pct', 'menuToggleSoldOut419'])
-      and "h += c('__menu', '메뉴 등록');" in v417 and '즐겨찾기</button>' not in v417)
+      and "h += c('__menu', '메뉴 등록', ' id=\"v421CatMenu\" style=\"margin-left:auto;flex:none\"');" in v417 and '즐겨찾기</button>' not in v417)
 check('⓪-9 links.html · privacy.html 무변경 (기준 %s)' % BASE_SHA[:8], _git('diff', '--numstat', BASE_SHA, '--', 'links.html', 'privacy.html') == '')
 
 # ============================================================================
@@ -210,8 +210,8 @@ with sync_playwright() as p:
           len(f1) >= 1 and all(x.endswith('|approved') for x in f1) and J(pg, "(document.querySelector('#v389Fchips [data-f=\"approved\"]').classList.contains('on'))") is True)
     pg.evaluate("() => { document.querySelector('#v389Fchips [data-f=\"pending\"]').click(); }"); pg.wait_for_timeout(700)
     f2 = J(pg, "(function(){ return Array.prototype.map.call(document.querySelectorAll('#v389BkList .v389Bk'), function(c){ return c.getAttribute('data-v389-bk') + '|' + c.getAttribute('data-status'); }); })()")
-    check('①-5 [대기] 칩 클릭 → 오늘 날짜의 대기(요청·대안 제안·취소 요청)만 나열 (%d건)' % len(f2),
-          len(f2) >= 1 and all(x.split('|')[1] in ('requested', 'counter_proposed', 'cancel_requested') for x in f2), f2)
+    check('①-5 (v421 ②) [대기] 칩 클릭 → 오늘 방문을 기다리는 승인 예약만 나열 (%d건)' % len(f2),
+          len(f2) >= 1 and all(x.split('|')[1] == 'approved' for x in f2), f2)
     pg.evaluate("() => { document.querySelector('#v389Fchips [data-f=\"new\"]').click(); }"); pg.wait_for_timeout(700)
     f3 = J(pg, "(function(){ return { ids: Array.prototype.map.call(document.querySelectorAll('#v389BkList .v389Bk'), function(c){ return c.getAttribute('data-v389-bk'); }), head: (document.getElementById('v415PendHead')||{}).textContent||'', all: jb389OwnerWin.pendingAll().map(function(b){ return b.bookingId; }) }; })()")
     check('①-6 [새 요청] 칩 클릭 → 날짜와 무관하게 전체 날짜 미처리 요청(%d건) 나열 · 안내 "전체 날짜"' % len(f3['all']),
@@ -224,15 +224,18 @@ with sync_playwright() as p:
     # ========================================================================
     print('\n[② 2번 칸(BeeChat [가게]) — 컴팩트 카드형 · 파란 일괄 테두리 제거 · 새 요청 빨간 1 배지]')
     b0 = J(pg, """(function(){
-      var rows = Array.prototype.map.call(document.querySelectorAll('#v406ShopList .ch3-room'), function(r){ var cs=getComputedStyle(r); return { rid:r.getAttribute('data-v393-bkroom'), bg:cs.backgroundColor, blw:cs.borderLeftWidth, blc:cs.borderLeftColor, bw:cs.borderTopWidth, bc:cs.borderTopColor, h:Math.round(r.getBoundingClientRect().height), badge:!!r.querySelector('.v419NewBadge'), sel:r.classList.contains('v419RoomSel'), chip:(r.querySelector('.v393ChatChip')||{}).textContent||'', who:(r.querySelector('.ch3-roomtop b')||{}).textContent||'' }; });
+      var rows = Array.prototype.map.call(document.querySelectorAll('#v406ShopList .ch3-room'), function(r){ var cs=getComputedStyle(r); var rr=r.getBoundingClientRect(); return { rid:r.getAttribute('data-v393-bkroom'), bg:cs.backgroundColor, blw:cs.borderLeftWidth, blc:cs.borderLeftColor, bw:cs.borderTopWidth, bc:cs.borderTopColor, h:Math.round(rr.height), left:Math.round(rr.left), w:Math.round(rr.width), badge:!!r.querySelector('.v419NewBadge'), sel:r.classList.contains('v419RoomSel'), chip:(r.querySelector('.v393ChatChip')||{}).textContent||'', who:(r.querySelector('.ch3-roomtop b')||{}).textContent||'', item:(r.querySelector('.v421ShopItem')||{}).textContent||'', branch:(r.querySelector('.v421ShopBranch')||{}).textContent||'' }; });
       return { rows: rows, tab: JB_CH3_MESSENGER.getState().tab };
     })()""")
     brows = b0['rows']; bby = {r['rid']: r for r in brows}
-    check('②-1 [가게] 방 목록 컴팩트 카드형 — 모든 카드 연회색(#F7F8FA) 바탕 · 파란 일괄 테두리 제거(좌측 띠 1.5px 이하 · 색 #E3E8EE) · 카드 높이 ≤ 68px',
+    # v421 ④: [가게] 3열 초컴팩트 노트 카드 격자 (1호점 배지 + 품목만)
+    brows_v = [r for r in brows if not r.get('filt')]
+    check('②-1 (v421 ④) [가게] 3열 초컴팩트 노트 카드형 — 연회색(#F7F8FA) 바탕 · 좌측 띠 1.5px 이하 #E3E8EE · 높이 ≤ 95px · 3열(%d장)' % len(brows),
           b0['tab'] == 'shop' and len(brows) >= 3 and all(r['bg'] == 'rgb(247, 248, 250)' for r in brows)
-          and all(float(r['blw'].replace('px', '')) <= 1.8 and r['blc'] == 'rgb(227, 232, 238)' for r in brows) and all(r['h'] <= 68 for r in brows), brows[:3])
-    check('②-2 새 요청 상태 방 카드에 빨간 "1" 배지 — 새 요청(br_req1 박손님) 카드 배지 있음 · 승인됨(br_auto 윤손님) 카드 배지 없음',
-          bby.get('br_req1', {}).get('badge') is True and '새 요청' in bby.get('br_req1', {}).get('chip', '') and bby.get('br_auto', {}).get('badge') is False, bby.get('br_req1'))
+          and all(float(r['blw'].replace('px', '')) <= 1.8 and r['blc'] == 'rgb(227, 232, 238)' for r in brows) and all(r['h'] <= 95 for r in brows) and len(set(r['left'] for r in brows if r['w'] > 0)) == 3, brows[:3])
+    check('②-2 새 요청 방 카드 빨간 "1" 배지 · 카드 표면 = 1호점/2호점 배지 + 품목만 (손님 이름·아바타 숨김)',
+          bby.get('br_req1', {}).get('badge') is True and bby.get('br_req1', {}).get('item', '') != '' and '호점' in bby.get('br_req1', {}).get('branch', '')
+          and bby.get('br_auto', {}).get('badge') is False and '박손님' not in bby.get('br_req1', {}).get('item', ''), bby.get('br_req1'))
     shot(pg, 'v419_01b_beechat_shop_compact_1280.png')
 
     # ========================================================================
@@ -305,11 +308,11 @@ with sync_playwright() as p:
         head: Array.prototype.map.call(document.querySelectorAll('.v417PosHead .v417PosWb, .v417PosHead .v417PosClose'), function(b){ return b.id; }) };
     })()""")
     check('③-1 상단 탭 [결제·예약·매출] · 카테고리 탭 [메뉴 등록 | 가게 섹션(마사지) | 직접입력] (즐겨찾기 없음) · 헤더 [−][□][✕] 3버튼',
-          p0['tabs'] == ['결제|true', '예약|false', '매출|false'] and p0['cats'] == ['메뉴 등록', '마사지', '직접입력'] and p0['head'] == ['v417PosMin', 'v417PosMax', 'v417PosClose'], p0['tabs'] + p0['cats'] + p0['head'])
+          p0['tabs'] == ['결제|true', '예약|false', '매출|false'] and p0['cats'] == ['마사지', '직접입력', '+', '메뉴 등록'] and p0['head'] == ['v417PosMin', 'v417PosMax', 'v417PosClose'], p0['tabs'] + p0['cats'] + p0['head'])
     check('③-2 가운데 상품 타일 2열 격자 — 현재 가게 메뉴(타이 마사지 60분 400 THB · 아로마 마사지 90분 600 THB) · 하단 장바구니 [메모·할인·분할 결제] · "[0] 0 THB 결제"(비활성)',
           len(p0['tiles']) == 2 and '타이 마사지 60분' in p0['tiles'][0]['t'] and '400 THB' in p0['tiles'][0]['t'] and '아로마 마사지 90분' in p0['tiles'][1]['t'] and '600 THB' in p0['tiles'][1]['t']
           and p0['tiles'][0]['left'] != p0['tiles'][1]['left'] and p0['tiles'][0]['h'] >= 80 and p0['tiles'][1]['w'] >= 110
-          and p0['acts'] == ['리셋', '할인', '분할 결제'] and p0['pay'] == '[0] 0 THB 결제', p0['tiles'])
+          and p0['acts'] == ['리셋', '팁', '할인', '보류'] and p0['pay'] == '[0] 0 THB 결제', p0['tiles'])
     # 같은 타일 반복 탭 → 한 줄 수량 ×1 → ×2 → ×6 · [N] 실시간 합산
     for i in range(2):
         pg.evaluate("() => { var t=document.querySelector('#v419PosGrid .v419Tile'); if(t) t.click(); }"); pg.wait_for_timeout(220)
@@ -345,11 +348,12 @@ with sync_playwright() as p:
     pg.evaluate("() => { var i=document.getElementById('v419CartDiscAmt'); if (i) { i.value='140'; } document.querySelector('[data-v419-disc-amt]').click(); }"); pg.wait_for_timeout(450)
     disc2 = J(pg, "(function(){ return { disc: jb417Ux.pos.discount(), total: jb417Ux.pos.total(), pay: (document.getElementById('v419PosPay')||{}).textContent }; })()")
     check('③-7 할인 금액 직접 입력 140 → 합계 2,260 THB · 버튼 "[6] 2,260 THB 결제"', disc2['disc'] == 140 and disc2['total'] == 2260 and disc2['pay'] == '[6] 2,260 THB 결제', disc2)
-    # 분할 결제 2회
-    pg.evaluate("() => { document.querySelector('[data-v419-cartact=\"split\"]').click(); }"); pg.wait_for_timeout(350)
-    pg.evaluate("() => { document.querySelector('[data-v419-split=\"2\"]').click(); }"); pg.wait_for_timeout(400)
-    sp1 = J(pg, "(function(){ return { split: jb417Ux.pos.cart().split, txt: (document.getElementById('v419ActSplit')||{}).textContent||'' }; })()")
-    check('③-8 [분할 결제] → 2회 선택 · 버튼에 "분할 결제 2회" 표시', sp1['split'] == 2 and '2회' in sp1['txt'], sp1)
+    # v421 ⑤: [분할 결제] 제거 → [팁] +50 프리셋 → 팁 없음 원복
+    pg.evaluate("() => { document.querySelector('[data-v419-cartact=\"tip\"]').click(); }"); pg.wait_for_timeout(350)
+    pg.evaluate("() => { document.querySelector('[data-v421-tip-add=\"50\"]').click(); }"); pg.wait_for_timeout(400)
+    sp1 = J(pg, "(function(){ return { tip: jb417Ux.pos.tip(), total: jb417Ux.pos.total(), txt: (document.getElementById('v419ActTip')||{}).textContent||'' }; })()")
+    check('③-8 (v421 ⑤) [팁] → +50 프리셋 → 팁 50 THB · 합계 2,310 THB · 버튼 "팁 +50 THB"', sp1['tip'] == 50 and sp1['total'] == 2310 and '+50' in sp1['txt'], sp1)
+    pg.evaluate("() => { document.querySelector('[data-v421-tip-clear]').click(); }"); pg.wait_for_timeout(400)
     # 결제 → 결제 수단 [현금|카드|QR] → 카드 → 완료 → 영수증
     pg.evaluate("() => { document.getElementById('v419PosPay').click(); }"); pg.wait_for_timeout(500)
     sh1 = J(pg, "(function(){ var s=document.getElementById('v419PaySheet'); if(!s) return {open:false}; return { open:true, amt:(document.getElementById('v419PayAmt')||{}).textContent||'', methods:Array.prototype.map.call(s.querySelectorAll('[data-v419-method]'), function(b){ return b.textContent; }) }; })()")
@@ -363,9 +367,9 @@ with sync_playwright() as p:
     rc1 = J(pg, """(function(){ var rc=document.getElementById('v417PosRc'); var t=(document.getElementById('v417PosRcBody')||{}).innerText||''; var tx=jb417Ux.posTxns(); var w=null; for(var i=0;i<tx.length;i++) if(tx[i].kind==='walkin') w=tx[i];
       return { open: !!rc && !rc.hidden, txt: t, sheet: !!document.getElementById('v419PaySheet'), w: w? [w.status, w.payMethod, w.amount, w.party, w.receiptNo, w.memo||'', w.split||0, w.discount||0] : null, cartLines: document.querySelectorAll('#v419Lines .v419Line').length, pay: (document.getElementById('v419PosPay')||{}).textContent||'' }; })()""")
     shot(pg, 'v419_06_pos_receipt_1280.png')
-    check('③-10 [카드] 선택 → 결제 완료(walkin 카드 2,260 THB · 영수증 번호 JB… · 분할 2회 · 할인 140 · 메모) · 영수증 창 자동 열림 · 장바구니 비움',
-          rc1['open'] is True and '영수증 번호' in rc1['txt'] and '카드' in rc1['txt'] and '결제 완료' in rc1['txt'] and '2,260 THB' in rc1['txt'] and '강도 약하게' in rc1['txt'] and '분할 결제' in rc1['txt']
-          and rc1['w'] and rc1['w'][0] == 'paid' and rc1['w'][1] == 'card' and rc1['w'][2] == 2260 and rc1['w'][3] == 6 and rc1['w'][4].startswith('JB') and rc1['w'][5] == '강도 약하게' and rc1['w'][6] == 2 and rc1['w'][7] == 140
+    check('③-10 [카드] 선택 → 결제 완료(walkin 카드 2,260 THB · 영수증 번호 JB… · 할인 140 · 메모) · 영수증 창 자동 열림 · 장바구니 비움',
+          rc1['open'] is True and '영수증 번호' in rc1['txt'] and '카드' in rc1['txt'] and '결제 완료' in rc1['txt'] and '2,260 THB' in rc1['txt'] and '강도 약하게' in rc1['txt']
+          and rc1['w'] and rc1['w'][0] == 'paid' and rc1['w'][1] == 'card' and rc1['w'][2] == 2260 and rc1['w'][3] == 6 and rc1['w'][4].startswith('JB') and rc1['w'][5] == '강도 약하게' and rc1['w'][6] == 0 and rc1['w'][7] == 140
           and rc1['sheet'] is False and rc1['pay'] == '[0] 0 THB 결제', rc1['w'])
     pg.evaluate("() => { document.getElementById('v417PosRcClose').click(); }"); pg.wait_for_timeout(300)
 
@@ -377,12 +381,12 @@ with sync_playwright() as p:
           '2,260 THB' in s1['sales'] and s1['cnt'].endswith('건') and s1['rows'] >= 1 and s1['paid'] >= 1 and '결제 완료' in s1['sub'] and '결제 전' in s1['sub'], s1)
     # 예약 탭 — 오늘 예약 불러오기 + 워크인
     pg.evaluate("() => { jb417Ux.pos.setTab('resv'); }"); pg.wait_for_timeout(500)
-    v1 = J(pg, "(function(){ return { rows: document.querySelectorAll('#v419ResvList .v419ResvRow').length, adds: document.querySelectorAll('[data-v419-add]').length, slots: document.querySelectorAll('#v417PosSlots .v417PosSlot').length, walkin: document.querySelectorAll('[data-v417-walkin]').length, head:(document.querySelector('.v419ResvHead b')||{}).textContent||'', txt:(document.getElementById('v419ResvList')||{}).innerText||'' }; })()")
+    v1 = J(pg, "(function(){ return { form: !!document.getElementById('v421ResvForm'), slots: document.querySelectorAll('#v417PosSlots .v417PosSlot').length, walkin: document.querySelectorAll('[data-v417-walkin]').length, head:(document.querySelector('.v421ResvHead b')||{}).textContent||'', inputs: ['v421ResvDate','v421ResvTime','v421ResvItem','v421ResvParty','v421ResvName','v421ResvMemo'].filter(function(id){ return !!document.getElementById(id); }).length, save: !!document.getElementById('v421ResvSave') }; })()")
     shot(pg, 'v419_07_pos_resv_tab_1280.png')
-    check('③-12 [예약] 탭 — 오늘 예약 불러오기 %d건([담기] 버튼) · 워크인 현장 손님 시간대(잔여·금액·접수) %d개' % (v1['rows'], v1['slots']),
-          v1['rows'] >= 1 and v1['adds'] == v1['rows'] and v1['slots'] >= 1 and v1['walkin'] == v1['slots'] and v1['head'] == '오늘 예약 불러오기' and '윤손님' in v1['txt'], v1)
-    # [담기] (bk_auto) → 결제 탭 → [2] 800 THB 결제 → 현금 → 영수증 → [손님 대화방에 보내기]
-    pg.evaluate("() => { var b=document.querySelector('[data-v419-add=\"b:bk_auto\"]'); if(b) b.click(); }"); pg.wait_for_timeout(600)
+    check('③-12 (v421 ①) [예약] 탭 — 전화·워크인 수동 예약 등록 폼(날짜·시간·품목·인원·고객명·메모 6칸 + [예약 등록]) · 워크인 현장 손님 시간대 %d개' % v1['slots'],
+          v1['form'] and v1['inputs'] == 6 and v1['save'] and v1['slots'] >= 1 and v1['walkin'] == v1['slots'] and v1['head'] == '전화·워크인 예약 등록', v1)
+    # v421: 예약 탭 [담기] → 예약 현황 카드 클릭(1·2·3번 동시 연동)이 장바구니를 세팅한다 → 같은 API 로 이어서 확인
+    pg.evaluate("() => { try { jb417Ux.pos.cartFromBooking('bk_auto'); jb417Ux.pos.setTab('pay'); } catch(e) {} }"); pg.wait_for_timeout(600)
     ad1 = J(pg, "(function(){ return { tab: jb417Ux.pos.tab(), pay:(document.getElementById('v419PosPay')||{}).textContent||'', dis:(document.getElementById('v419PosPay')||{}).disabled, bk: jb417Ux.pos.cart().bookingId, lines: document.querySelectorAll('#v419Lines .v419Line').length }; })()")
     check('③-13 [예약] 탭 [담기](윤손님 16:00 · 2명 · 800 THB) → 결제 탭 전환 · 장바구니 세팅 · "[2] 800 THB 결제" 활성',
           ad1['tab'] == 'pay' and ad1['pay'] == '[2] 800 THB 결제' and ad1['dis'] is False and ad1['bk'] == 'bk_auto' and ad1['lines'] == 1, ad1)

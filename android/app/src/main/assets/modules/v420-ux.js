@@ -736,7 +736,11 @@
      첫 화면 특가 (#v420FirstDeal)
      ===================================================================== */
   var FIRST = { idx: 0, at: 0, shown: false };
-  function firstSlides() { var sl = dealSlideItems(); return sl; }
+  function firstSlides() {
+    /* v421 ⑨: 위치·화면별 1칸 슬라이드 — 국내=항공 특가 / 해외=마사지 ↔ 투어·액티비티 / 귀국 하루 전=공항 샌딩·기념품 + 오늘의 풍경·음식 감성 컷 */
+    try { if (window.jb421Ux && window.jb421Ux.slides && typeof window.jb421Ux.slides.first === 'function') { var o = window.jb421Ux.slides.first(); if (o) return o; } } catch (e421s) { }
+    var sl = dealSlideItems(); return sl;
+  }
   function ensureFirst() {
     var box = el('v420FirstDeal'); if (box) return box;
     box = document.createElement('div'); box.id = 'v420FirstDeal'; box.hidden = true;
@@ -1300,6 +1304,10 @@
     return 'new';
   }
   function applyShopTab420() {
+    try {
+      /* v421 ②③④: 상태 칩 5종(전체·새 요청·승인·대기·종료) · 선택 방 최상단 정렬 · 3열 작은 카드형 · 종료 24시간 자동 정리 → v421 이 맡는다 */
+      if (window.jb421Ux && window.jb421Ux.shop && typeof window.jb421Ux.shop.apply === 'function') return window.jb421Ux.shop.apply();
+    } catch (e421d) { }
     try {
       var tab = el('v406ShopTab'); if (!tab || !tab.parentNode) return;
       var list = el('v406ShopList'); if (!list) return;
