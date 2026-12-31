@@ -844,6 +844,7 @@
     hideBanner();
     try {
       if (c.roomId) {
+        try { var p4o = window.jb400OwnerPip; if (p4o && typeof p4o.openChat === 'function' && p4o.openChat(String(c.roomId))) return; } catch (eP4o) { }
         var j = JB();
         if (j && j.room && typeof j.room.open === 'function') { j.room.open(String(c.roomId)); return; }
       }
@@ -1113,8 +1114,10 @@
       var h = '';
       if ((blue || 0) > 0) h += '<span class="v393BPill blue" data-badge="blue" aria-label="예약 현황 ' + blue + '건">' + (blue > 99 ? '99+' : String(blue)) + '</span>';
       if ((red || 0) > 0) h += '<span class="v393BPill red" data-badge="red" aria-label="새 알림 ' + red + '건">' + (red > 99 ? '99+' : String(red)) + '</span>';
-      e.innerHTML = h; e.hidden = false;
-    } else { e.innerHTML = ''; e.hidden = true; }
+      /* v416 ②: 같은 내용이면 다시 쓰지 않는다(MutationObserver 무한 반복 방지) */
+      if (e.getAttribute('data-v389-dual') !== h) { e.innerHTML = h; e.setAttribute('data-v389-dual', h); }
+      e.hidden = false;
+    } else { if (e.getAttribute('data-v389-dual')) { e.innerHTML = ''; e.removeAttribute('data-v389-dual'); } e.hidden = true; }
   }
   function ensureTabBadge() {
     try {
@@ -1129,34 +1132,81 @@
     } catch (e) { return null; }
   }
   /* v415 ① 139번: 채팅 탭 배지 오배치 수정 —
-     · v396 81번의 '예약 대화방 안 읽은 건수 → 채팅 탭 배지 합산'을 되돌린다
+     · v396 81번의 '예약 대화방 안 읽은 건수 → 채팅 탭 배지 합산'을 띄돌린다
        (채팅 탭 배지 = ch3 자체 계산인 개인 1:1/단체 채팅 미읽음만)
-     · 예약 대화방·가게 문의 미읽음은 BeeChat [가게] 탭 배지(#v415ShopTabBadge)에만 집계한다 */
+     · 예약 대화방·가게 문의 미읽음은 BeeChat [가게] 탭 배지(#v415ShopTabBadge)에만 집계한다
+     v416 ②: 앱을 다시 열면 W.msgUnseen 이 비어 있어도 서버 unreadOwner(예약 목록의 unread)를 함께 세어
+     [가게] 탭 배지가 실제 목록의 빨간 미읽음 배지 합계와 항상 같게 만든다 */
   function bookingChatUnread() {
-    var n = W.owner ? unseenMsgCount() : 0;
+    if (!W.owner) return 0;
+    var seen = {}, n = 0;
+    var arr = W.bookings || [];
+    for (var i = 0; i < arr.length; i++) {
+      var b = arr[i]; if (!b || !b.roomId) continue;
+      var rid = String(b.roomId); if (seen[rid]) continue; seen[rid] = 1;
+      var live = (W.msgUnseen && W.msgUnseen[rid]) ? 1 : 0;
+      var srv = Number(b.unread || b.unreadCount || 0) || 0;
+      var u = Math.max(live, srv);
+      if (u > 0) n += (u > 99 ? 99 : u);
+    }
+    for (var k in W.msgUnseen) if (Object.prototype.hasOwnProperty.call(W.msgUnseen, k) && W.msgUnseen[k] && !seen[k]) n++;
     var mr = W.mineRooms || [];
-    for (var i = 0; i < mr.length; i++) {
-      var m = mr[i]; if (!m || !m.roomId) continue;
-      if (W.msgUnseen && W.msgUnseen[String(m.roomId)]) continue;
-      var u = Number(m.unread || m.unreadCount || m.userUnread || 0) || 0;
-      if (u > 0) n += u;
+    for (var j = 0; j < mr.length; j++) {
+      var m = mr[j]; if (!m || !m.roomId) continue;
+      var rid2 = String(m.roomId); if (seen[rid2]) continue; seen[rid2] = 1;
+      if (W.msgUnseen && W.msgUnseen[rid2]) { n++; continue; }
+      var u2 = Number(m.unread || m.unreadCount || m.userUnread || 0) || 0;
+      if (u2 > 0) n += u2;
     }
     return n;
+  }
+  /* v416 ②: [가게] 탭 목록에 실제로 그려진 .ch3-unread 합계 */
+  function shopRenderedUnread() {
+    try {
+      var rows = qsa('#v406ShopList .ch3-room');
+      if (!rows.length) rows = qsa('#ch3Main .v393BkRoomRow');
+      var n = 0;
+      for (var i = 0; i < rows.length; i++) {
+        var u = rows[i].querySelector ? rows[i].querySelector('.ch3-unread') : null; if (!u) continue;
+        var t = parseInt(String(u.textContent || '').replace(/[^0-9]/g, ''), 10);
+        if (t > 0) n += t;
+      }
+      return n;
+    } catch (e) { return 0; }
+  }
+  /* v416 ②: 채팅 탭 배지 = 순수 개인 1:1·단체방 미읽음만 (ch3 state.rooms 기준 · 예약방 제외) */
+  function ch3PersonalUnread() {
+    var st = null; try { st = ch3State(); } catch (e0) { }
+    if (!st || !Array.isArray(st.rooms)) return null;
+    var rs = st.rooms; var dm = 0, grp = 0;
+    for (var i = 0; i < rs.length; i++) {
+      var r = rs[i]; if (!r) continue;
+      if (r.left) continue;
+      var rid = String(r.roomId || '');
+      if (String(r.type || '') === 'booking' || rid.indexOf('br_') === 0) continue;
+      if (String(r.state || 'accepted') !== 'accepted') continue;
+      var u = Number(r.unread) || 0; if (u <= 0) continue;
+      if (r.type === 'group') grp += u; else dm += u;
+    }
+    return { dm: dm, grp: grp, all: dm + grp };
   }
   function syncChatTabBadge() {
     try {
       var tab = qs('#ch3Tabs5 .ch3-tab[data-tab="chats"]'); if (!tab) return;
-      var b = tab.querySelector('.ch3-badge'); if (!b) return;
-      var baseA = b.getAttribute('data-v396-base');
-      if (baseA == null) return;
-      var base = parseInt(baseA, 10) || 0;
-      if (b.id === 'v396ChatBkBadge' || String(b.className || '').indexOf('v396ChatBkBadge') >= 0) {
-        if (base > 0) { b.removeAttribute('id'); b.className = 'ch3-badge'; b.removeAttribute('data-v396-base'); b.textContent = base > 99 ? '99+' : String(base); b.hidden = false; }
-        else if (b.parentNode) b.parentNode.removeChild(b);
-      } else {
-        b.removeAttribute('data-v396-base');
-        if (base > 0) { b.textContent = base > 99 ? '99+' : String(base); b.hidden = false; }
-        else { b.textContent = '0'; b.hidden = true; }
+      var b = tab.querySelector('.ch3-badge');
+      var pu = ch3PersonalUnread(); if (!pu) return;
+      var n = pu.dm;
+      /* 옛 v396 합산 배지가 남아 있으면 정리 */
+      if (b && (b.id === 'v396ChatBkBadge' || String(b.className || '').indexOf('v396ChatBkBadge') >= 0)) { b.removeAttribute('id'); b.className = 'ch3-badge'; }
+      if (b) b.removeAttribute('data-v396-base');
+      if (n > 0) {
+        if (!b) { b = document.createElement('span'); b.className = 'ch3-badge'; tab.appendChild(b); }
+        var t = n > 99 ? '99+' : String(n);
+        if (b.textContent !== t) b.textContent = t;
+        if (b.hidden) b.hidden = false;
+      } else if (b) {
+        if (!b.hidden) b.hidden = true;
+        if (b.textContent !== '0') b.textContent = '0';
       }
     } catch (e) { }
   }
@@ -1178,6 +1228,8 @@
     try {
       var b = ensureShopTabBadge(); if (!b) return;
       var n = W.owner ? bookingChatUnread() : 0;
+      /* v416 ②: 목록에 그려진 미읽음 합계와 비교해 둘 중 큰 값(지점 필터 중에도 전체 합계 유지) */
+      if (W.owner) { var rn = shopRenderedUnread(); if (rn > n) n = rn; }
       if (n > 0) { var t = n > 99 ? '99+' : String(n); if (b.textContent !== t) b.textContent = t; if (b.hidden) b.hidden = false; }
       else { if (!b.hidden) b.hidden = true; if (b.textContent !== '0') b.textContent = '0'; }
     } catch (e) { }
@@ -1456,12 +1508,13 @@
     try { W.lastSig = sigNow(); } catch (e) { }
   }
   function sigNow() {
-    try { return JSON.stringify([W.dateSel, W.view, W.calMonth, W.slotFilter, W.statusFilter, W.counterId, W.shopFilter, W.bookings, W.days[W.dateSel] || null]); } catch (e) { return ''; }
+    /* v416 ②: msgUnseen·msgLast 도 시그니처에 포함 — 새 메시지 미읽음이 바뀌면 목록을 다시 그린다 */
+    try { return JSON.stringify([W.dateSel, W.view, W.calMonth, W.slotFilter, W.statusFilter, W.counterId, W.shopFilter, W.bookings, W.days[W.dateSel] || null, W.msgUnseen, W.msgLast]); } catch (e) { return ''; }
   }
   function renderWinIfChanged() {
     var body = el('v389WinBody'); if (!body) return;
     if (el('v389Win').hidden) return;
-    var s = ''; try { s = JSON.stringify([W.dateSel, W.view, W.calMonth, W.slotFilter, W.statusFilter, W.counterId, W.shopFilter, W.bookings, W.days[W.dateSel] || null]); } catch (e) { s = ''; }
+    var s = sigNow();
     if (s !== W.lastSig) renderWin();
   }
 
@@ -1601,14 +1654,18 @@
   }
   function confirmAction(id, act, onOk) {
     try {
-      var b = findBooking(id); act = (act === 'reject') ? 'reject' : (act === 'accept' ? 'accept' : String(act));
+      var b = findBooking(id);
+      var known = { accept: 1, reject: 1, complete: 1, cancel_approve: 1, cancel_reject: 1 };
+      act = known[act] ? String(act) : 'accept';
       W.confirm = { id: String(id), act: act, onOk: onOk };
       var m = ensureConfirm();
       var card = m.querySelector('.v389CfCard');
-      var isRej = act === 'reject';
-      var title = isRej ? '이 예약을 거절할까요?' : '이 예약을 승낙할까요?';
-      var okLab = isRej ? '거절하기' : '승낙하기';
-      var note = isRej ? '거절하면 손님에게 거절 안내가 바로 전달돼요.' : '승낙하면 손님에게 확정 카드가 바로 발송되고 그 시간의 자리가 확정돼요.';
+      var isRej = (act === 'reject' || act === 'cancel_reject');
+      var title = '이 예약을 승낙할까요?', okLab = '승낙하기', note = '승낙하면 손님에게 확정 카드가 바로 발송되고 그 시간의 자리가 확정돼요.';
+      if (act === 'reject') { title = '이 예약을 거절할까요?'; okLab = '거절하기'; note = '거절하면 손님에게 거절 안내가 바로 전달돼요.'; }
+      else if (act === 'cancel_approve') { title = '이 예약의 취소를 승인할까요?'; okLab = '취소 승인하기'; note = '승인하면 예약이 취소되고 손님에게 취소 확정 안내가 바로 전달돼요. 되돌릴 수 없어요.'; }
+      else if (act === 'cancel_reject') { title = '취소 요청을 거절할까요?'; okLab = '거절하기'; note = '거절하면 예약이 그대로 유지되고 손님에게 취소가 어렵다는 안내가 전달돼요.'; }
+      else if (act === 'complete') { title = '방문 완료로 표시할까요?'; okLab = '완료 처리하기'; note = '완료로 바꾸면 예약이 종료되고 손님 예약 내역에 완료로 표시돼요.'; }
       var menu = (b.sectionName || '예약') + (b.itemName ? ' · ' + b.itemName : '') + (Number(b.durationMin) > 0 ? ' · ' + b.durationMin + '분' : '');
       var html = '<b class="v389CfTtl" id="v389CfTtl">' + esc(title) + '</b>' +
         '<div class="v389CfInfo">' +
@@ -1618,7 +1675,7 @@
           '<div class="v389CfRow">메뉴 <b>' + esc(menu) + '</b></div>' +
         '</div>' +
         '<div class="v389CfNote' + (isRej ? ' rej' : '') + '">' + esc(note) + '</div>' +
-        (isRej ? '<textarea class="v389CfMsg" id="v389CfMsg" maxlength="200" placeholder="거절 사유 (선택) · 예: 죄송하지만 그 시간은 마감이에요"></textarea>' : '') +
+        (act === 'reject' ? '<textarea class="v389CfMsg" id="v389CfMsg" maxlength="200" placeholder="거절 사유 (선택) · 예: 죄송하지만 그 시간은 마감이에요"></textarea>' : '') +
         '<div class="v389CfBtns"><button type="button" data-v389="cfCancel" id="v389CfCancel">취소</button>' +
         '<button type="button" class="ok' + (isRej ? ' rej' : '') + '" data-v389="cfOk" id="v389CfOk">' + esc(okLab) + '</button></div>';
       card.innerHTML = html;
@@ -1870,7 +1927,7 @@
       var tg = ev && ev.target; if (!tg || !tg.closest) return;
       var t = tg.closest('[data-v389]'); if (!t) return;
       var act = t.getAttribute('data-v389');
-      if (act === 'cbr') { ev.preventDefault(); ev.stopPropagation(); var rid = t.getAttribute('data-room') || ''; if (rid) { try { var j = JB(); if (j && j.room && j.room.open) j.room.open(rid); } catch (e0) { } } return; }
+      if (act === 'cbr') { ev.preventDefault(); ev.stopPropagation(); var rid = t.getAttribute('data-room') || ''; if (rid) { try { var p4c = window.jb400OwnerPip; if (p4c && typeof p4c.openChat === 'function' && p4c.openChat(rid)) return; } catch (eP4c) { } try { var j = JB(); if (j && j.room && j.room.open) j.room.open(rid); } catch (e0) { } } return; }
       if (W.win === 'closed' && act !== 'openwin') { /* closed 상태 버튼 없음 */ }
       if (act === 'min') { ev.preventDefault(); ev.stopPropagation(); minimize(); return; }
       if (act === 'max') { ev.preventDefault(); ev.stopPropagation(); maximize(); return; }
@@ -1916,9 +1973,10 @@
       if (act === 'sfilter') { ev.preventDefault(); ev.stopPropagation(); W.statusFilter = t.getAttribute('data-f') || 'all'; renderWin(); return; }
       if (act === 'accept') { ev.preventDefault(); ev.stopPropagation(); var aid = t.getAttribute('data-id') || ''; confirmAction(aid, 'accept', function () { doAction(aid, 'accept'); }); return; }
       if (act === 'reject') { ev.preventDefault(); ev.stopPropagation(); var rid2 = t.getAttribute('data-id') || ''; confirmAction(rid2, 'reject', function (msg) { doAction(rid2, 'reject', msg); }); return; }
-      if (act === 'complete') { ev.preventDefault(); ev.stopPropagation(); var cid = t.getAttribute('data-id') || ''; doAction(cid, 'complete'); return; }
-      if (act === 'cancelApprove') { ev.preventDefault(); ev.stopPropagation(); doAction(t.getAttribute('data-id') || '', 'cancel_approve'); return; }
-      if (act === 'cancelReject') { ev.preventDefault(); ev.stopPropagation(); doAction(t.getAttribute('data-id') || '', 'cancel_reject'); return; }
+      if (act === 'complete') { ev.preventDefault(); ev.stopPropagation(); var cid = t.getAttribute('data-id') || ''; confirmAction(cid, 'complete', function () { doAction(cid, 'complete'); }); return; }
+      /* v416 ③: 취소 승인 · 취소 거절도 승낙·거절과 같은 2단계 확인창을 거친다 */
+      if (act === 'cancelApprove') { ev.preventDefault(); ev.stopPropagation(); var caid = t.getAttribute('data-id') || ''; confirmAction(caid, 'cancel_approve', function () { doAction(caid, 'cancel_approve'); }); return; }
+      if (act === 'cancelReject') { ev.preventDefault(); ev.stopPropagation(); var crid = t.getAttribute('data-id') || ''; confirmAction(crid, 'cancel_reject', function () { doAction(crid, 'cancel_reject'); }); return; }
       if (act === 'suggest') {
         ev.preventDefault(); ev.stopPropagation();
         var sid = t.getAttribute('data-id') || ''; var sb = findBooking(sid);
@@ -1989,11 +2047,13 @@
           if (!row) return;
           try { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (e0) { }
           var rid = row.getAttribute('data-v393-bkroom') || ''; if (!rid) return;
+          /* v416 ③: 예약 대화방 창이 최소화돼 있으면 [가게] 탭에서 방을 누르는 즉시 복원·최상위 오픈 */
+          try { var p4 = window.jb400OwnerPip; if (p4 && typeof p4.openChat === 'function' && p4.openChat(rid)) return; } catch (eP4) { }
           try { var j = JB(); if (j && j.room && j.room.open) j.room.open(rid); } catch (e1) { }
         } catch (e2) { }
       }, true);
     } catch (eCap) { }
-    try { document.addEventListener('keydown', function (ev) { try { if (!ev || ev.key !== 'Enter') return; var tg = ev.target; var row = (tg && tg.closest) ? tg.closest('[data-v393-bkroom]') : null; if (!row) return; ev.preventDefault(); var rid = row.getAttribute('data-v393-bkroom') || ''; var j = JB(); if (rid && j && j.room && j.room.open) j.room.open(rid); } catch (eK) { } }, false); } catch (eKey) { }
+    try { document.addEventListener('keydown', function (ev) { try { if (!ev || ev.key !== 'Enter') return; var tg = ev.target; var row = (tg && tg.closest) ? tg.closest('[data-v393-bkroom]') : null; if (!row) return; ev.preventDefault(); var rid = row.getAttribute('data-v393-bkroom') || ''; var p4k = window.jb400OwnerPip; if (rid && p4k && typeof p4k.openChat === 'function' && p4k.openChat(rid)) return; var j = JB(); if (rid && j && j.room && j.room.open) j.room.open(rid); } catch (eK) { } }, false); } catch (eKey) { }
     try { document.addEventListener('input', onDocInput, true); } catch (e3) { }
     try { document.addEventListener('keydown', onKey, false); } catch (e4) { }
     try {

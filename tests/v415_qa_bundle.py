@@ -104,31 +104,31 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 415 · versionName "1.0.215"',
-      re.search(r'versionCode\s*=\s*415\b', gradle) is not None and 'versionName = "1.0.215"' in gradle)
-check('⓪-5 index.html 1.0.215 — 푸터 2곳 · V265_VERSION 215/415 · ver 폴백 215 · 1.0.214 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.215') == 2 and "var V265_VERSION = '1.0.' + '215', V265_VERSION_CODE = 415;" in html
-      and "if(!ver) ver = '1.0.' + '215';" in html and '1.0.214' not in html and idx_bytes <= 4300000)
-check('⓪-6 v160 1.0.215 (7) · v349 1.0.215 (7) · v342 1.0.215/415 · v397 fallback 1.0.215',
-      v160.count('June bee Version 1.0.215') == 7 and v349.count('June bee Version 1.0.215') == 7
-      and "var VERSION = '1.0.215', VERSION_CODE = 415;" in v342 and "return '1.0.215'; }" in v397)
+check('⓪-4 build.gradle.kts versionCode 416 · versionName "1.0.216"',
+      re.search(r'versionCode\s*=\s*416\b', gradle) is not None and 'versionName = "1.0.216"' in gradle)
+check('⓪-5 index.html 1.0.216 — 푸터 2곳 · V265_VERSION 216/416 · ver 폴백 216 · 1.0.215 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.216') == 2 and "var V265_VERSION = '1.0.' + '216', V265_VERSION_CODE = 416;" in html
+      and "if(!ver) ver = '1.0.' + '216';" in html and '1.0.215' not in html and idx_bytes <= 4300000)
+check('⓪-6 v160 1.0.216 (7) · v349 1.0.216 (7) · v342 1.0.216/416 · v397 fallback 1.0.216',
+      v160.count('June bee Version 1.0.216') == 7 and v349.count('June bee Version 1.0.216') == 7
+      and "var VERSION = '1.0.216', VERSION_CODE = 416;" in v342 and "return '1.0.216'; }" in v397)
 
 core = parse_notice_langs(notices)
 core_n = {lg: count_cards(core[lg]) for lg in L7}
-ttls = [('ko', 'June bee v415 업데이트'), ('en', 'June bee v415 Update'), ('ja', 'June bee v415 アップデート'),
-        ('zh', 'June bee v415 更新'), ('th', 'June bee v415 อัปเดต'), ('vi', 'June bee v415 cập nhật'), ('es', 'June bee v415 actualización')]
+ttls = [('ko', 'June bee v416 업데이트'), ('en', 'June bee v416 Update'), ('ja', 'June bee v416 アップデート'),
+        ('zh', 'June bee v416 更新'), ('th', 'June bee v416 อัปเดต'), ('vi', 'June bee v416 cập nhật'), ('es', 'June bee v416 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     v = core[lg]; head = v.split('</div>', 1)[0] + '</div>'
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v414'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v415'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = head
-check('⓪-7 notices.js 최상단 v415 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v414 카드 · 코어 %d장' % core_n['ko'],
-      ok_n and all(x == 13 for x in core_n.values()), (det_n[:6], core_n))
-check('⓪-8 v415 공지 핵심 항목 (한국어) — 새 요청 · 전체 날짜 · 날짜 배지 · 가게 탭 배지 · 최상단 · QR 스캔 · 닫히 · 3분할 · 빈 슬롯 · 알림 음성 · 7개 국어',
-      all(x in nb_ko for x in ['새 요청', '모든 날짜', '날짜 배지', '가게 탭 배지', '최상단', 'QR 스캔', '닫혀요', '3분할', '빈 슬롯', '알림 음성 4종', '7개 국어']))
+check('⓪-7 notices.js 최상단 v416 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v415 카드 · 코어 %d장' % core_n['ko'],
+      ok_n and all(x == 14 for x in core_n.values()), (det_n[:6], core_n))
+check('⓪-8 v416 공지 핵심 항목 (한국어) — 다중 날짜 · 한 번에 저장 · 가게 탭 배지 · 채팅 탭 배지 · 최소화 · 오너 모드를 끄면 · 확인한 뒤에 처리 · 모서리에 반쯤 · 7개 국어',
+      all(x in nb_ko for x in ['다중 날짜', '한 번에 저장', '가게 탭 배지', '채팅 탭 배지', '최소화', '오너 모드를 끄면', '확인한 뒤에 처리', '모서리에 반쯤', '7개 국어']))
 
 sizes = {f: os.path.getsize(os.path.join(ALERTS, f)) for f in mp3_files}
 hdrs = {}

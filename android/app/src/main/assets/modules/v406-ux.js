@@ -73,8 +73,13 @@
   function CH3() { try { return window.JB_CH3_MESSENGER || null; } catch (e) { return null; } }
   function ch3State() { try { var m = CH3(); return (m && m.getState) ? m.getState() : null; } catch (e) { return null; } }
 
-  /* 오너/포스 모드 여부 — 일반 여행자 화면과 구분 */
+  /* 오너/포스 모드 여부 — 일반 여행자 화면과 구분. v416 ②: 오너 모드 토글 OFF 면 사장님 계정이어도 일반 유저 모드 */
+  function ownerModeOff416() {
+    try { if (window.jb410OwnerMode && typeof window.jb410OwnerMode.isOn === 'function' && !window.jb410OwnerMode.isOn()) return true; } catch (e0) { }
+    return false;
+  }
   function isOwnerPos() {
+    if (ownerModeOff416()) return false;
     try { var t = T402(); if (t && t.isAuthed && t.isAuthed()) return true; } catch (e0) { }
     try { var p = P400(); if (p && p.isAuthed && p.isAuthed()) return true; } catch (e1) { }
     try { var j = J381(); if (j && j.sector && j.sector.isAuthed && j.sector.isAuthed()) return true; } catch (e2) { }
@@ -136,7 +141,7 @@
 
   var S = {
     started: false, obs: {},
-    multi: { mode: '', dates: {} }, multiBusy: false,
+    multi: { mode: '', dates: {}, err: '' }, multiBusy: false,
     uploadBusy: false, uploadShopId: '', uploadSig: '',
     ownerUnlocked: false, lockAt: 0, lockLog: [],
     capSrc: '', capSrcOverride: '',
@@ -158,6 +163,13 @@
     out.push('#v389ShopChips .v396ShopChip.v406ShopChip.on{background:var(--v406Main) !important;color:#FFFFFF !important;border-color:var(--v406Main) !important;box-shadow:0 2px 8px rgba(15,23,42,.22)}');
     out.push('#v389ShopChips .v396ShopChip.v406ShopChip.on .v396ShopChipBadge{background:#FFFFFF !important;color:var(--v406Main) !important}');
     out.push('html[data-theme="dark"] #v389ShopChips .v396ShopChip.v406ShopChip:not(.on){background:rgba(128,128,128,.12) !important;color:var(--v406Main) !important;border-color:var(--v406Main) !important}');
+    /* v416 ④ 지점 버튼(1번 가게 · 2번 가게 …) 숫자 배지 — 버튼 오른쪽 위 모서리에 반쯤 물린 원형 빨간 배지 */
+    out.push('#v389ShopChips{gap:10px !important;padding:9px 10px 6px 3px !important;margin-bottom:4px !important}');
+    out.push('#v389ShopChips .v396ShopChip{position:relative !important;overflow:visible !important}');
+    out.push('#v389ShopChips .v396ShopChip .v396ShopChipBadge{position:absolute !important;top:-8px !important;right:-8px !important;left:auto !important;bottom:auto !important;z-index:2;display:inline-flex !important;align-items:center;justify-content:center;min-width:19px !important;height:19px !important;padding:0 5px !important;border-radius:999px !important;background:#D92D20 !important;color:#FFFFFF !important;border:1.5px solid #FFFFFF !important;font-style:normal;font-size:10px !important;font-weight:900 !important;line-height:1 !important;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.28)}');
+    out.push('html[data-theme="dark"] #v389ShopChips .v396ShopChip .v396ShopChipBadge{background:#EF4444 !important;color:#FFFFFF !important;border-color:#16191F !important}');
+    out.push('#v389ShopChips .v396ShopChip.v406ShopChip.on .v396ShopChipBadge{background:#D92D20 !important;color:#FFFFFF !important;border-color:#FFFFFF !important}');
+    out.push('html[data-theme="dark"] #v389ShopChips .v396ShopChip.v406ShopChip.on .v396ShopChipBadge{background:#EF4444 !important;color:#FFFFFF !important;border-color:#16191F !important}');
     /* ② 예약 카드 파스텔 */
     out.push('#v389Win .v389Bk.v406ShopBk{background:var(--v406Bg) !important;border-color:var(--v406Border) !important}');
     out.push('html[data-theme="dark"] #v389Win .v389Bk.v406ShopBk{background:rgba(128,128,128,.10) !important;border-color:var(--v406Main) !important;border-left:4px solid var(--v406Main) !important}');
@@ -468,7 +480,28 @@
   /* =====================================================================
      ③ 오너 달력 다중 날짜 선택 — [영업일 다중 선택] · [휴무일 다중 선택]
      ===================================================================== */
-  function resetMulti() { S.multi.mode = ''; S.multi.dates = {}; }
+  function resetMulti() {
+    S.multi.mode = ''; S.multi.dates = {}; S.multi.err = '';
+    /* v416 ①: 월 넘김으로 생긴 편집 템플릿은 다중 선택을 끝내면 놓아 준다 */
+    try { var O = OState(); if (O && O._tpl416) { O._tpl416 = null; reloadCalAndRender(); } } catch (eR0) { }
+  }
+  /* v416 ①: 실제 오류 문구(429 rate_limited 등)를 그대로 보여 준다 */
+  function errText416(r, fb) {
+    try { var j = J381(); if (j && j.api && j.api.apiErrText) return j.api.apiErrText(r, fb); } catch (e0) { }
+    if (r && r.status === 429) return '잠시 후 다시 시도해 주세요';
+    return fb || '시간표를 저장하지 못했어요';
+  }
+  function noteErr416(msg) {
+    try { var j = J381(); if (j && j.owner && typeof j.owner.note === 'function') j.owner.note(msg, 'err'); } catch (e0) { }
+  }
+  function tplSlots416(O) {
+    /* 편집칸 DOM 이 비어도 [영업일로 적용] 이 쓸 템플릿 — 월 넘김 중 O._tpl416 → O.slots 순 */
+    try {
+      var t = (O && O._tpl416 && O._tpl416.length) ? O._tpl416 : ((O && O.slots && O.slots.length) ? O.slots : null);
+      if (!t) return [];
+      return t.map(function (x) { return { time: x.time, capacity: Number(x.capacity) || 1, open: x.open !== false, full: !!x.full }; });
+    } catch (e) { return []; }
+  }
   function selDates() {
     var out = []; for (var k in S.multi.dates) if (Object.prototype.hasOwnProperty.call(S.multi.dates, k) && S.multi.dates[k]) out.push(k);
     out.sort(); return out;
@@ -512,7 +545,7 @@
           var map = {}; var days = r.days || [];
           for (var i = 0; i < days.length; i++) map[days[i].date] = days[i].slots || [];
           O.calDays = map;
-          if (O.date) O.slots = (map[O.date] || []).map(function (x) { return { time: x.time, capacity: x.capacity, reserved: x.reserved || 0, open: x.open !== false, full: !!x.full }; });
+          if (O.date && !O._tpl416) O.slots = (map[O.date] || []).map(function (x) { return { time: x.time, capacity: x.capacity, reserved: x.reserved || 0, open: x.open !== false, full: !!x.full }; });
         }
         renderNow();
       }, function () { renderNow(); });
@@ -540,6 +573,8 @@
     var rd = readSlotsFromDom();
     if (rd.err) { toast(rd.err); return false; }
     var slots = rd.slots || [];
+    /* v416 ①: 월 넘김 등으로 편집칸이 비어 있으면 편집 템플릿(O._tpl416 · O.slots)으로 폴백 */
+    if (!slots.length) slots = tplSlots416(O);
     if (!slots.length) { toast('먼저 적용할 시간표를 만들어 주세요 — [시간대 추가] 또는 [자동 생성]'); return false; }
     var brS = el('v394BreakStart'), brE = el('v394BreakEnd');
     var bs = brS ? String(brS.value || '') : String(O.form.breakStart || '');
@@ -553,22 +588,49 @@
     var nextClosed = closed.filter(function (x) { return dates.indexOf(x) < 0; });
     var closedChanged = nextClosed.length !== closed.length;
     if (closedChanged) applyClosedListLocal(O, nextClosed);
-    S.multiBusy = true;
+    S.multiBusy = true; S.multi.err = '';
     decorateSchedule();
-    var i = 0, okN = 0, failN = 0;
-    function step() {
-      if (i >= dates.length) {
-        S.multiBusy = false;
-        if (closedChanged) { try { updateClosedOnServer(O, nextClosed); } catch (eC) { } }
-        /* 브레이크 타임도 가게 설정에 저장 */
-        try { if (api.ownerShopPatch) api.ownerShopPatch({ shopId: shopId, breakStart: O.form.breakStart, breakEnd: O.form.breakEnd }); } catch (eB) { }
-        resetMulti();
-        toast(okN + '일 영업일 시간표를 저장했어요' + (failN ? (' · ' + failN + '일 실패') : ''));
-        reloadCalAndRender();
+    /* v416 ①: 워커 dates[] 일괄 PUT (최대 31일/건) — 17일을 골라도 PUT 1건 */
+    var chunks = []; for (var ci = 0; ci < dates.length; ci += 31) chunks.push(dates.slice(ci, ci + 31));
+    var ci2 = 0, okN = 0, failDates = [], lastErr = '';
+    function finish() {
+      S.multiBusy = false;
+      if (closedChanged) { try { updateClosedOnServer(O, nextClosed); } catch (eC) { } }
+      /* 브레이크 타임도 가게 설정에 저장 */
+      try { if (api.ownerShopPatch) api.ownerShopPatch({ shopId: shopId, breakStart: O.form.breakStart, breakEnd: O.form.breakEnd }); } catch (eB) { }
+      if (failDates.length) {
+        /* 실패한 날짜는 선택에 남겨 바로 다시 시도할 수 있게 하고, 실제 오류를 배너·토스트에 보여 준다 */
+        S.multi.dates = {}; for (var fi = 0; fi < failDates.length; fi++) S.multi.dates[failDates[fi]] = 1;
+        S.multi.err = lastErr || '시간표를 저장하지 못했어요';
+        noteErr416('시간표를 저장하지 못했어요 · ' + S.multi.err);
+        toast(okN + '일 저장 · ' + failDates.length + '일 실패 · ' + S.multi.err);
+        decorateSchedule(); reloadCalAndRender();
         return;
       }
-      var ds = dates[i++];
-      api.putSchedule(shopId, secId, ds, slots).then(function (r) { if (r && r.ok) okN++; else failN++; step(); }, function () { failN++; step(); });
+      S.multi.err = '';
+      resetMulti();
+      toast(okN + '일 영업일 시간표를 저장했어요');
+      reloadCalAndRender();
+    }
+    function step() {
+      if (ci2 >= chunks.length) { finish(); return; }
+      var ch = chunks[ci2++];
+      var entries = []; for (var k = 0; k < ch.length; k++) entries.push({ date: ch[k], slots: slots });
+      api.putSchedule(shopId, secId, entries).then(function (r) {
+        if (r && r.ok) {
+          var saved = (typeof r.savedDays === 'number') ? r.savedDays : ch.length;
+          if (saved >= ch.length) okN += ch.length;
+          else { okN += saved; for (var k2 = 0; k2 < ch.length; k2++) failDates.push(ch[k2]); lastErr = lastErr || '시간표를 저장하지 못했어요'; }
+        } else {
+          for (var k3 = 0; k3 < ch.length; k3++) failDates.push(ch[k3]);
+          lastErr = errText416(r, '시간표를 저장하지 못했어요');
+        }
+        step();
+      }, function () {
+        for (var k4 = 0; k4 < ch.length; k4++) failDates.push(ch[k4]);
+        lastErr = '인터넷 연결을 확인해 주세요';
+        step();
+      });
     }
     step();
     return true;
@@ -603,28 +665,36 @@
         }
       }
       try { O._v406OffPrev = O._v406OffPrev || {}; } catch (eP) { }
-      var idx = 0;
-      function stepSlot() {
-        if (idx >= todo.length || !api.putSchedule) {
-          S.multiBusy = false;
-          resetMulti();
-          toast(off ? (dates.length + '일을 휴무로 정했어요') : (dates.length + '일 휴무를 풀었어요'));
-          reloadCalAndRender();
-          return;
-        }
-        var d2 = todo[idx++];
+      /* v416 ①: 휴무 처리할 시간표도 31일 청크로 묶어 dates[] 일괄 PUT */
+      var entries = [];
+      for (var e0 = 0; e0 < todo.length; e0++) {
+        var d2 = todo[e0];
         var cur = (O.calDays[d2] || []).slice();
         var prevArr = (O._v406OffPrev && O._v406OffPrev[d2]) || null;
-        if (off) {
-          O._v406OffPrev[d2] = cur.map(function (x) { return { time: x.time, open: x.open !== false }; });
-        }
+        if (off) O._v406OffPrev[d2] = cur.map(function (x) { return { time: x.time, open: x.open !== false }; });
         var upd = cur.map(function (x) {
           var op = true;
           if (off) op = false;
           else if (prevArr) { for (var z = 0; z < prevArr.length; z++) if (prevArr[z].time === x.time) op = !!prevArr[z].open; }
           return { time: x.time, capacity: Number(x.capacity) || 1, open: op, full: !!x.full };
         });
-        api.putSchedule(shopId, secId, d2, upd).then(function () { stepSlot(); }, function () { stepSlot(); });
+        entries.push({ date: d2, slots: upd });
+      }
+      var chunks = []; for (var ci = 0; ci < entries.length; ci += 31) chunks.push(entries.slice(ci, ci + 31));
+      var ci2 = 0;
+      function stepSlot() {
+        if (ci2 >= chunks.length || !api.putSchedule) {
+          S.multiBusy = false;
+          resetMulti();
+          toast(off ? (dates.length + '일을 휴무로 정했어요') : (dates.length + '일 휴무를 풀었어요'));
+          reloadCalAndRender();
+          return;
+        }
+        var ch = chunks[ci2++];
+        api.putSchedule(shopId, secId, ch).then(function (r) {
+          if (!(r && r.ok)) { S.multi.err = errText416(r, '휴무일 시간표를 저장하지 못했어요'); noteErr416(S.multi.err); }
+          stepSlot();
+        }, function () { S.multi.err = '인터넷 연결을 확인해 주세요'; stepSlot(); });
       }
       stepSlot();
     }, function () { S.multiBusy = false; toast('휴무일을 저장하지 못했어요'); decorateSchedule(); });
@@ -636,6 +706,8 @@
       if (S.multi.mode) resetMulti();
       return;
     }
+    /* v416 ①: 다중 선택이 끝났는데(취소 등) 월 넘김 템플릿이 남아 있으면 놓아 준다 */
+    if (!S.multi.mode) { try { var O9 = OState(); if (O9 && O9._tpl416) { O9._tpl416 = null; reloadCalAndRender(); } } catch (e9T) { } }
     var cal = el('v381OwnerCal'); if (!cal) return;
     var row = el('v406CalBtns');
     if (!row) {
@@ -668,7 +740,7 @@
           '<button type="button" class="v406MultiBtn" id="v406MultiUnapply"' + (S.multiBusy ? ' disabled' : '') + '>휴무 해제</button>' +
           '<button type="button" class="v406MultiBtn" id="v406MultiCancel">취소</button>';
       }
-      setHtml(bar, html, S.multi.mode + '|' + n + '|' + (S.multiBusy ? '1' : '0'));
+      setHtml(bar, html + (S.multi.err ? '<em class="v406MultiErr" style="flex:1 1 100%;font-style:normal;color:#B91C1C;font-weight:900">' + esc(S.multi.err) + '</em>' : ''), S.multi.mode + '|' + n + '|' + (S.multiBusy ? '1' : '0') + '|' + S.multi.err);
     } else if (bar && bar.parentNode) { bar.parentNode.removeChild(bar); }
     var days = qsa('.v381CalDay[data-day]', cal);
     for (var i = 0; i < days.length; i++) {
@@ -895,7 +967,11 @@
       } else {
         if (shopTab && shopTab.parentNode) shopTab.parentNode.removeChild(shopTab);
         if (auto) auto.style.display = '';
+        /* v416 ②: 오너 모드 OFF 인데 [가게] 탭에 머물러 있으면 유저 모드 기본 탭(HoneyWay)으로 돌린다 */
+        if (st.tab === 'shop') { st.tab = 'autoreserve'; try { if (M && M.render) M.render(); } catch (eSW) { } }
       }
+      /* v416 ②: [가게] 탭 배지(예약방·가게 미읽음)가 탭바 재생성으로 사라졌을 때만 다시 붙인다(매번 호출 시 옵저버 무한 반복 방지) */
+      if (owner && !el('v415ShopTabBadge')) { try { var w9 = W389(); if (w9 && w9.badges && w9.badges.sync) w9.badges.sync(); } catch (eSB9) { } }
     }
     if (!owner) return;
     if (st.open && st.view === 'tabs' && st.tab === 'shop') { renderShopTab(app, st); return; }

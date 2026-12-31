@@ -1231,12 +1231,10 @@
     if (kind === 'hw' || kind === 'chat') return 'B';
     return '';
   }
-  /* v415 ③ 139번: 3분할에서 [대화] 로 연 예약 대화방 창을 분할 창 위 최상단으로 */
+  /* v415 ③ 139번: [대화] 로 연 예약 대화방 창을 분할 창 위 최상단으로 · v416 ③: 분할이 아니어도 항상 최상위(100066)로 연다 */
   function chatTop415() {
     try {
       var cw = el('v400ChatWin'); if (!cw || cw.hidden) return false;
-      var root = document.documentElement;
-      if (!hasClass(root, 'v403Split')) return false;
       var z = '100066';
       try { if (cw.style.getPropertyValue('z-index') !== z) cw.style.setProperty('z-index', z, 'important'); } catch (e0) { cw.style.zIndex = z; }
       return true;

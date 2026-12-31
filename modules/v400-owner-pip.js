@@ -425,13 +425,16 @@
       if (tt) setChatSub(tt);
       var st = ''; try { var s = J381() && J381().room && J381().room.state ? J381().room.state() : null; if (s) st = String(s.roomId || ''); } catch (e1) { }
       if (st) S.chat.roomId = st;
-      if (splitOn415()) chatTop415();
+      /* v416 ③: 최소화 상태에서도 방을 열면 항상 최상위로 (복원은 openChat 에서) */
+      chatTop415();
     }
   }
   function openChat(roomId) {
     if (!S.authed) return false;
     if (roomId) {
       try { var j = J381(); if (j && j.room && j.room.open) j.room.open(String(roomId)); else return false; } catch (e0) { return false; }
+      /* v416 ③: [가게] 탭에서 방을 누를 때 대화 창이 최소화(알약)·닫힘 상태면 즉시 복원 */
+      if (S.chat.state === 'min' || S.chat.state === 'closed') { S.chat.state = 'open'; applyLayout(); }
       checkRoomAttach();
       chatTop415();
       if (splitOn415()) { try { var t2 = window.jb402TabletDesktop; if (t2 && t2.bringToFront) t2.bringToFront('chat'); } catch (e2) { } }

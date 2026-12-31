@@ -357,6 +357,16 @@
     try { var w = window.jb389OwnerWin; if (w && w.checkAuth) w.checkAuth(true); if (w && w.applyWinLayout) w.applyWinLayout(); } catch (e2) { }
     try { var t = window.jb402TabletDesktop; if (t && t.state) { var ts = t.state(); if (ts && ts.split && t.exitSplit) t.exitSplit(true); } if (t && t.sync) t.sync(); } catch (e3) { }
     try { var p2 = window.jb400OwnerPip; if (p2 && p2.ownerMode && p2.ownerMode.setOptOut) p2.ownerMode.setOptOut(true); } catch (e4) { }
+    /* v416 ④: 오너 모드 OFF 즉시 일반 유저 모드로 — BeeChat 이 열려 있으면 닫아 하단 5칸 도크가 있는 유저 홈을 보여 주고,
+       BeeChat 하단 탭은 HoneyWay(자동 예약)를 기본으로 되돌려 두어 다음에 열면 HoneyWay 첫 화면이 나오게 한다 */
+    try {
+      var stCh = (window.JB_CH3_MESSENGER && JB_CH3_MESSENGER.getState) ? JB_CH3_MESSENGER.getState() : null;
+      if (stCh) { stCh.tab = 'autoreserve'; stCh.view = 'tabs'; stCh.roomId = null; stCh.sheet = null; }
+    } catch (e5) { }
+    try { var app5 = el('ch3App'); if (app5 && !app5.hidden && typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); } catch (e6) { }
+    try { var jr = O381(); if (jr && jr.book && jr.book.state) { var R0 = jr.book.state(); if (R0) { R0.view = 'shops'; R0.shop = null; R0.msg = ''; R0.err = ''; } } } catch (e7) { }
+    try { var ux = window.jb406Ux; if (ux && ux.tick) ux.tick(); } catch (e8) { }
+    try { var t3 = window.jb402TabletDesktop; if (t3 && t3.sync) t3.sync(); } catch (e9) { }
   }
   function enableOwnerUi() {
     try { var p = window.jb400OwnerPip; if (p && p.ownerMode && p.ownerMode.setOptOut) p.ownerMode.setOptOut(false); } catch (e0) { }

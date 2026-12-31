@@ -391,12 +391,25 @@
       return r;
     });
   }
+  /* v416 ①: 워커는 PUT /owner/schedule 의 dates[] 를 최대 31건까지 한 번에 저장한다 —
+     date 자리에 [{date, slots}, …] 배열을 넘기면 일괄 저장(마지막 인자 slots 는 무시). 문자열이면 기존처럼 하루 저장 */
   function putSchedule(shopId, sectionId, date, slots) {
     /* v401 56번: 직원 계정은 schedule 권한이 켜져 있을 때만 — 꺼져 있으면 요청 자체를 보내지 않는다 */
     if (isServerStaff() && !staffPerm('schedule')) { try { toast('권한이 꺼져 있어요'); } catch (eS401) { } return Promise.resolve({ ok: false, status: 403, error: 'permission_denied', permission: 'schedule' }); }
-    var body = { shopId: shopId, sectionId: sectionId, dates: [{ date: date, slots: slots }] };
+    var list = [];
+    if (Object.prototype.toString.call(date) === '[object Array]') {
+      for (var i = 0; i < date.length; i++) {
+        var e = date[i] || {};
+        list.push({ date: String(typeof e === 'string' ? e : (e.date || '')), slots: Array.isArray(e && e.slots) ? e.slots : (Array.isArray(slots) ? slots : []) });
+      }
+    } else {
+      list.push({ date: String(date || ''), slots: Array.isArray(slots) ? slots : [] });
+    }
+    if (!list.length) return Promise.resolve({ ok: false, status: 400, error: 'bad_fields', field: 'dates' });
+    if (list.length > 31) return Promise.resolve({ ok: false, status: 400, error: 'bad_fields', field: 'dates' });
+    var body = { shopId: shopId, sectionId: sectionId, dates: list };
     return httpJson('PUT', API_BASE + '/owner/schedule', body).then(function (r) {
-      if (r.ok && r.data && (typeof r.data.savedDays === 'number' || Array.isArray(r.data.days))) return { ok: true, shopId: r.data.shopId || shopId, sectionId: r.data.sectionId || sectionId, savedDays: r.data.savedDays || 1, days: r.data.days || [], live: true };
+      if (r.ok && r.data && (typeof r.data.savedDays === 'number' || Array.isArray(r.data.days))) return { ok: true, shopId: r.data.shopId || shopId, sectionId: r.data.sectionId || sectionId, savedDays: r.data.savedDays || list.length, days: r.data.days || [], batch: list.length, live: true };
       return r;
     });
   }
@@ -2609,7 +2622,8 @@
         var map = {}; var days = r.days || [];
         for (var i = 0; i < days.length; i++) map[days[i].date] = days[i].slots || [];
         O.calDays = map;
-        if (O.date) O.slots = (map[O.date] || []).map(function (x) { return { time: x.time, capacity: x.capacity, reserved: x.reserved || 0, open: x.open !== false, full: !!x.full }; });
+        /* v416 ①: 다중 선택 중 월을 넘긴 뒤에는 편집 중인 시간표 템플릿(O._tpl416)을 그대로 유지한다 */
+        if (O.date && !O._tpl416) O.slots = (map[O.date] || []).map(function (x) { return { time: x.time, capacity: x.capacity, reserved: x.reserved || 0, open: x.open !== false, full: !!x.full }; });
         if (!O.date) {
           var pick = '';
           for (var d = 1; d <= 31; d++) { var ds = y + '-' + pad2(m) + '-' + pad2(d); if (map[ds] && map[ds].length) { pick = ds; break; } }
@@ -2875,13 +2889,15 @@
         ownerLoadCal();
         renderOwner();
       } else {
-        var m = '시간표를 저장하지 못했어요';
+        var m = '';
         if (r && r.error === 'conflict' && r.detail === 'slot_has_reservations') m = '예약이 잡힌 시간대는 뺄 수 없어요';
         else if (r && r.error === 'bad_fields' && (r.field === 'capacity' || r.detail === 'capacity')) m = '정원은 예약된 인원보다 적게 줄일 수 없어요';
         else if (r && r.error === 'bad_fields' && (r.field === 'time' || r.detail === 'time')) m = '같은 시간대를 두 번 넣을 수 없어요';
         else if (r && r.error === 'permission_denied') m = '권한이 꺼져 있어요';
         else if (r && r.error === 'owner_required') m = '사장님만 할 수 있어요';
         else if (r && r.error === 'bad_fields' && (r.field === 'sectionId' || r.detail === 'sectionId')) m = '섹션을 먼저 저장해 주세요';
+        /* v416 ①: 매핑에 없는 오류(429 rate_limited · 401 · 5xx 등)도 실제 원인을 보여 준다 */
+        if (!m) { var aeS = apiErrText(r, ''); m = '시간표를 저장하지 못했어요' + (aeS ? (' · ' + aeS) : ''); }
         ownerSetNote(m, 'err'); try { toast('저장하지 못했어요 · ' + m); } catch (eTSc) { }
       }
     }, function () { O.busy = false; ownerSetNote('시간표를 저장하지 못했어요 · 인터넷 연결을 확인해 주세요', 'err'); try { toast('시간표를 저장하지 못했어요 · 인터넷 연결을 확인해 주세요'); } catch (eTSn) { } });
@@ -5294,17 +5310,35 @@
   function ownerCalShift(delta) {
     var cm = O.calMonth || (todayStr().slice(0, 7) + '-01'); var d = parseYmd(cm);
     d.setMonth(d.getMonth() + delta); O.calMonth = ymd(new Date(d.getFullYear(), d.getMonth(), 1));
+    /* v416 ①: 다중 날짜 선택 중에 달을 넘겨도 지금 편집 중인 시간표(O.slots)를 템플릿으로 지켜 준다 —
+       (예전에는 O.date · O.slots 를 비워 편집칸이 사라지고 [영업일로 적용] 이 빈 시간표로 중단됐다) */
+    var multiOn = false;
+    try { var m416 = window.jb406Ux && jb406Ux.multi && jb406Ux.multi.state ? jb406Ux.multi.state() : null; multiOn = !!(m416 && m416.mode); } catch (eM416) { }
+    if (multiOn) {
+      try { readOwnerSlots(); } catch (eRS416) { }
+      var tpl416 = (O._tpl416 && O._tpl416.length) ? O._tpl416 : ((O.slots && O.slots.length) ? O.slots : null);
+      if (tpl416 && tpl416.length) {
+        O._tpl416 = tpl416.map(function (x) { return { time: x.time, capacity: x.capacity, reserved: x.reserved || 0, open: x.open !== false, full: !!x.full }; });
+        O.date = O.calMonth;
+        O.slots = O._tpl416.map(function (x) { return { time: x.time, capacity: x.capacity, reserved: x.reserved || 0, open: x.open !== false, full: !!x.full }; });
+        O.calDays = null;
+        renderOwner(); ownerLoadCal();
+        return;
+      }
+    }
+    O._tpl416 = null;
     O.date = ''; O.slots = []; O.calDays = null;
     renderOwner(); ownerLoadCal();
   }
   function ownerSchedSecPick(id) {
     syncOwnerDom();
     if (id === O.schedSectionId) return;
-    O.schedSectionId = id; O.date = ''; O.slots = []; O.calDays = null;
+    O.schedSectionId = id; O.date = ''; O.slots = []; O.calDays = null; O._tpl416 = null;
     renderOwner(); ownerLoadCal();
   }
   function ownerCalDayPick(day) {
     if (!validDate(day)) return;
+    O._tpl416 = null;
     readOwnerSlots();
     if (O.date && O.calDays) O.calDays[O.date] = O.slots.map(function (x) { return { time: x.time, capacity: x.capacity, reserved: x.reserved || 0, open: x.open !== false }; });
     O.date = day;
@@ -5798,13 +5832,13 @@
       ownerShopsList: ownerShopsList, ownerMediaUpload: ownerMediaUpload,
       promoPostsList: promoPostsList, promoPostGet: promoPostGet, promoPostCreate: promoPostCreate, promoPostPatch: promoPostPatch, promoPostDelete: promoPostDelete,
       promoPostRequest: promoPostRequest, promoPostRequests: promoPostRequests, promoPostRequestAct: promoPostRequestAct,
-      shopsList: shopsList, shopGet: shopGet, getSchedule: getSchedule, putSchedule: putSchedule,
+      shopsList: shopsList, shopGet: shopGet, getSchedule: getSchedule, putSchedule: putSchedule, apiErrText: apiErrText,
       createBooking: createBooking, mineBookings: mineBookings, ownerBookings: ownerBookings, bookingAction: bookingAction,
       roomMessages: roomMessages, roomSend: roomSend, roomRead: roomRead,
       createScheduleMsg: createScheduleMsg, listScheduleMsgs: listScheduleMsgs, listRoomScheduleMsgs: listRoomScheduleMsgs, cancelScheduleMsg: cancelScheduleMsg,
       isLive: isLive
     },
-    owner: { open: openOwner, state: function () { return O; }, preview: ownerEnterPreview, recFill: ownerRecFill, render: renderOwner, saveAll: ownerSaveAll, setRole: function (r) { O.role = (String(r) === 'staff') ? 'staff' : 'owner'; try { if (O.step === 'home') renderOwner(); } catch (eRl) { } return O.role; }, isStaffLocked: isStaffLocked },
+    owner: { open: openOwner, state: function () { return O; }, preview: ownerEnterPreview, recFill: ownerRecFill, render: renderOwner, saveAll: ownerSaveAll, note: ownerSetNote, setRole: function (r) { O.role = (String(r) === 'staff') ? 'staff' : 'owner'; try { if (O.step === 'home') renderOwner(); } catch (eRl) { } return O.role; }, isStaffLocked: isStaffLocked },
     msg: { open: openReserveMsg, state: function () { return M; } },
     book: { state: function () { return R; }, previewState: function () { return P; }, paint: paintBookTab, refresh: ensureBookData, openShop: function (id) { uOpenShop(R, id); },
       paintState: function (st) { try { return uPaint(st || R); } catch (ePS) { return false; } },

@@ -56,6 +56,14 @@ for _n in _tree.body:
         except Exception:
             _NS[_n.targets[0].id] = eval(compile(ast.Expression(_n.value), '<x>', 'eval'), _NS)
 MOCK_JS = _NS['MOCK_JS']; SEED_FN = _NS['SEED_FN']; BRIDGE = _NS['BRIDGE']; INIT_JS = _NS['INIT_JS']
+
+# v416: 워커 v92 PUT /owner/schedule 은 dates[] 최대 31건 일괄 저장(실제 worker 와 동일하게 저장 · savedDays=날짜 수)
+_OLD_PUT416 = "var d5 = (body.dates && body.dates[0]) || {}; st.sched[body.shopId + '|' + body.sectionId + '|' + d5.date] = { shopId:body.shopId, sectionId:body.sectionId, date:d5.date, slots:d5.slots||[] };\n      return Promise.resolve(J({ ok:true, savedDays:1 }));"
+_NEW_PUT416 = ("var ds5 = body.dates || []; var out5 = [];\n"
+               "      for (var q5 = 0; q5 < ds5.length; q5++) { var d5 = ds5[q5] || {}; st.sched[body.shopId + '|' + body.sectionId + '|' + d5.date] = { shopId:body.shopId, sectionId:body.sectionId, date:d5.date, slots:d5.slots||[] }; out5.push({ date:d5.date, slotCount:(d5.slots||[]).length }); }\n"
+               "      return Promise.resolve(J({ ok:true, savedDays:out5.length, days: out5 }));")
+if _OLD_PUT416 in MOCK_JS:
+    MOCK_JS = MOCK_JS.replace(_OLD_PUT416, _NEW_PUT416)
 INIT_JS = INIT_JS + "try{localStorage.setItem('jb410_owner_mode_on','1');}catch(e){}"
 
 # ============================================================================
@@ -95,24 +103,24 @@ for f in mod_files:
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v406-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
 check('⓪-3 build.gradle.kts versionCode 408 · versionName "1.0.209"',
-      re.search(r'versionCode\s*=\s*415\b', gradle) is not None and 'versionName = "1.0.215"' in gradle)
+      re.search(r'versionCode\s*=\s*416\b', gradle) is not None and 'versionName = "1.0.216"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.209 — 푸터 2곳 · V265_VERSION 207/407 · ver 폴백 207 · 1.0.205 0회 · 크기 변화 0 B (v405 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.215') == 2 and "var V265_VERSION = '1.0.' + '215', V265_VERSION_CODE = 415;" in html
-      and "if(!ver) ver = '1.0.' + '215';" in html and '1.0.211' not in html
+      html.count('June bee Version 1.0.216') == 2 and "var V265_VERSION = '1.0.' + '216', V265_VERSION_CODE = 416;" in html
+      and "if(!ver) ver = '1.0.' + '216';" in html and '1.0.215' not in html
       and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.209 (7) · v349 1.0.209 (7) · v342 1.0.209/407 · v397 fallback 1.0.209',
-      v160.count('June bee Version 1.0.215') == 7 and v349.count('June bee Version 1.0.215') == 7
-      and "var VERSION = '1.0.215', VERSION_CODE = 415;" in v342 and "return '1.0.215';" in v397)
+      v160.count('June bee Version 1.0.216') == 7 and v349.count('June bee Version 1.0.216') == 7
+      and "var VERSION = '1.0.216', VERSION_CODE = 416;" in v342 and "return '1.0.216';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v415 업데이트'), ('en', 'June bee v415 Update'), ('ja', 'June bee v415 アップデート'),
-        ('zh', 'June bee v415 更新'), ('th', 'June bee v415 อัปเดต'), ('vi', 'June bee v415 cập nhật'), ('es', 'June bee v415 actualización')]
+ttls = [('ko', 'June bee v416 업데이트'), ('en', 'June bee v416 Update'), ('ja', 'June bee v416 アップデート'),
+        ('zh', 'June bee v416 更新'), ('th', 'June bee v416 อัปเดต'), ('vi', 'June bee v416 cập nhật'), ('es', 'June bee v416 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -121,7 +129,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v414'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v415'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v414 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v405 카드', ok_n, det_n[:5])
 check('⓪-7 v407 공지 핵심 항목 (한국어) — PIN 발급 · 오너 시작 · 화이트리스트 · 승인 요청 · 회원 탈퇴 · 로그아웃 · 작업 표시줄 · 내 가게 관리 · 예약 현황 · 섹션 사진 · 새로 올리기 · 새 지점',
@@ -525,12 +533,12 @@ with sync_playwright() as p:
     # 적용 전 슬롯(지금 편집 중인 시간표) 확인
     cur_slots = J(pg2, "() => JSON.stringify((jb381.owner.state().slots||[]).map(function(s){ return s.time+':'+s.capacity; }))")
     pg2.click('#v408ApplyOpen'); pg2.wait_for_timeout(1900)
-    m2 = J(pg2, r"""() => JSON.stringify({ reqs: window.__MOCK.reqs.filter(function(r){ return r.p==='/owner/schedule'; }).map(function(r){ var d=r.body.dates[0]; return d.date + ':' + d.slots.map(function(s){ return s.time + ':' + s.capacity; }).join(','); }),
+    m2 = J(pg2, r"""() => JSON.stringify({ reqs: (function(){ var out=[]; window.__MOCK.reqs.filter(function(r){ return r.p==='/owner/schedule'; }).forEach(function(r){ (r.body.dates||[]).forEach(function(d){ out.push(d.date + ':' + (d.slots||[]).map(function(s){ return s.time + ':' + s.capacity; }).join(',')); }); }); return out; })(), puts: window.__MOCK.reqs.filter(function(r){ return r.p==='/owner/schedule'; }).length,
       mode: jb406Ux.multi.state().mode, bar: !!document.getElementById('v408MultiBar'), toast: (document.getElementById('v397Toast')||{}).textContent||'',
       d1: ((jb381.owner.state().calDays||{})[%s]||[]).map(function(s){ return s.time + ':' + s.capacity; }), d2: ((jb381.owner.state().calDays||{})[%s]||[]).map(function(s){ return s.time + ':' + s.capacity; }) })""" % (json.dumps(days[1]), json.dumps(days[2])))
     exp_reqs = [days[1] + ':' + ','.join(cur_slots), days[2] + ':' + ','.join(cur_slots)]
-    check('⑨-4 (v408) [영업일로 적용] → 선택한 2일에 지금 편집 중인 시간표(시간대·정원)를 똑같이 한 번에 저장(PUT 2건) · 완료 안내 "2일 영업일 시간표를 저장했어요" · 선택 종료',
-          sorted(m2['reqs']) == sorted(exp_reqs) and m2['mode'] == '' and m2['bar'] is False and '2일 영업일 시간표를 저장했어요' in m2['toast']
+    check('⑨-4 (v408·v416) [영업일로 적용] → 선택한 2일에 지금 편집 중인 시간표(시간대·정원)를 dates[] 일괄 PUT 1건으로 저장 · 완료 안내 "2일 영업일 시간표를 저장했어요" · 선택 종료',
+          sorted(m2['reqs']) == sorted(exp_reqs) and m2['puts'] == 1 and m2['mode'] == '' and m2['bar'] is False and '2일 영업일 시간표를 저장했어요' in m2['toast']
           and m2['d1'] == cur_slots and m2['d2'] == cur_slots, (exp_reqs, m2))
     # 휴무 지정 → 휴무 해제 (저장 완료 토스트가 사라진 뒤 드래그)
     pg2.wait_for_timeout(2600)
@@ -657,11 +665,14 @@ with sync_playwright() as p:
           o0['st'] == '취소 요청' and o0['btns'] == ['취소 승인|cancelApprove', '거절|cancelReject', '대화|chat'] and 'st-cancel_requested' in o0['cls'], o0)
     shot(pg4, 'v406_owner_cancel_request_card_1280x800.png')
     pg4.evaluate("() => { window.__ownerActs = []; var orig = window.fetch; window.fetch = function(url, opt){ var u=String(url); if (u.indexOf('/bookings/')>=0 && u.indexOf('/action')>=0) { var b={}; try{ b=JSON.parse(opt.body||'{}'); }catch(e){} window.__ownerActs.push(b.action); return Promise.resolve(new Response(JSON.stringify({ok:true, booking:{bookingId:'bk_req1', status: b.action==='cancel_approve' ? 'cancelled' : 'approved'}}), {status:200, headers:{'Content-Type':'application/json'}})); } return orig(url, opt); }; }")
-    pg4.evaluate("() => { var b=document.querySelector('#v389BkList .v389Bk[data-v389-bk=\"bk_req1\"] [data-v389=\"cancelApprove\"]'); if (b) b.click(); }"); pg4.wait_for_timeout(700)
-    pg4.evaluate("() => { var b=document.querySelector('#v389BkList .v389Bk[data-v389-bk=\"bk_req1\"] [data-v389=\"cancelReject\"]'); if (b) b.click(); }"); pg4.wait_for_timeout(700)
+    pg4.evaluate("() => { var b=document.querySelector('#v389BkList .v389Bk[data-v389-bk=\"bk_req1\"] [data-v389=\"cancelApprove\"]'); if (b) b.click(); }"); pg4.wait_for_timeout(600)
+    o_cf1 = J(pg4, "() => JSON.stringify({ modal: !document.getElementById('v389Confirm').hidden, title: (document.getElementById('v389CfTtl')||{}).textContent||'', acts: window.__ownerActs.slice() })")
+    pg4.evaluate("() => { var b=document.getElementById('v389CfOk'); if (b) b.click(); }"); pg4.wait_for_timeout(700)
+    pg4.evaluate("() => { var b=document.querySelector('#v389BkList .v389Bk[data-v389-bk=\"bk_req1\"] [data-v389=\"cancelReject\"]'); if (b) b.click(); }"); pg4.wait_for_timeout(600)
+    pg4.evaluate("() => { var b=document.getElementById('v389CfOk'); if (b) b.click(); }"); pg4.wait_for_timeout(700)
     o1 = J(pg4, "() => JSON.stringify({ acts: window.__ownerActs, toast: (document.getElementById('v397Toast')||{}).textContent||'' })")
-    check('⑫-6 오너 [취소 승인] → action cancel_approve · [거절] → action cancel_reject 호출 (2건 모두 기록)',
-          o1['acts'] == ['cancel_approve', 'cancel_reject'], o1)
+    check('⑫-6 (v416) 오너 [취소 승인] → 확인창(\'%s\') → [취소 승인하기] → action cancel_approve · [거절] → 확인창 → [거절하기] → action cancel_reject (2건 모두 기록)' % o_cf1['title'],
+          o_cf1['modal'] and o_cf1['title'] == '이 예약의 취소를 승인할까요?' and o_cf1['acts'] == [] and o1['acts'] == ['cancel_approve', 'cancel_reject'], (o_cf1, o1))
     check('⑫ 오너 — pageerror 0 · console error 0', len(errs4) == 0 and len(cerrs4) == 0, (errs4[:4], cerrs4[:4]))
     c4.close()
 
