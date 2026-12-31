@@ -86,23 +86,23 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v394-booking.js · v396-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 413 · versionName "1.0.213" (v411 갱신)',
-      re.search(r'versionCode\s*=\s*413\b', gradle) is not None and 'versionName = "1.0.213"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 414 · versionName "1.0.214" (v411 갱신)',
+      re.search(r'versionCode\s*=\s*414\b', gradle) is not None and 'versionName = "1.0.214"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.211 — 푸터 2곳 · V265_VERSION 211/411 · ver 폴백 211 · 1.0.210 0회 · 크기 변화 0 B (v408 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B (v411 갱신)' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.213') == 2 and "var V265_VERSION = '1.0.' + '213', V265_VERSION_CODE = 413;" in html
-      and "if(!ver) ver = '1.0.' + '213';" in html and '1.0.211' not in html
+      html.count('June bee Version 1.0.214') == 2 and "var V265_VERSION = '1.0.' + '214', V265_VERSION_CODE = 414;" in html
+      and "if(!ver) ver = '1.0.' + '214';" in html and '1.0.211' not in html
       and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.211 (7) · v349 1.0.211 (7) · v342 1.0.211/411 · v397 fallback 1.0.211 (v411 갱신)',
-      v160.count('June bee Version 1.0.213') == 7 and v349.count('June bee Version 1.0.213') == 7
-      and "var VERSION = '1.0.213', VERSION_CODE = 413;" in v342 and "return '1.0.213'; }" in v397)
+      v160.count('June bee Version 1.0.214') == 7 and v349.count('June bee Version 1.0.214') == 7
+      and "var VERSION = '1.0.214', VERSION_CODE = 414;" in v342 and "return '1.0.214'; }" in v397)
 
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v413 업데이트'), ('en', 'June bee v413 Update'), ('ja', 'June bee v413 アップデート'),
-        ('zh', 'June bee v413 更新'), ('th', 'June bee v413 อัปเดต'), ('vi', 'June bee v413 cập nhật'), ('es', 'June bee v413 actualización')]
+ttls = [('ko', 'June bee v414 업데이트'), ('en', 'June bee v414 Update'), ('ja', 'June bee v414 アップデート'),
+        ('zh', 'June bee v414 更新'), ('th', 'June bee v414 อัปเดต'), ('vi', 'June bee v414 cập nhật'), ('es', 'June bee v414 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -111,9 +111,9 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v411'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = v.split('</div>', 3)[3].split('</div>', 1)[0] + '</div>'   # v413 갱신: 4번째 카드 = v409 공지
-check('⓪-6 notices.js 최상단 v413 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v411 카드 (v411 갱신)', ok_n, det_n[:5])
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v413'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = v.split('</div>', 4)[4].split('</div>', 1)[0] + '</div>'   # v413 갱신: 4번째 카드 = v409 공지
+check('⓪-6 notices.js 최상단 v414 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v411 카드 (v411 갱신)', ok_n, det_n[:5])
 check('⓪-7 v409 공지 핵심 항목 (한국어) — 글씨 크기 · 4단계 · 작게 · 더 크게 · 가장 크게 · Pro · 규정 확인 창 · 스크롤 · 예약하기 · 7개 국어',
       all(x in nb_ko for x in ['글씨 크기', '4단계', '작게', '더 크게', '가장 크게', 'Pro', '팝업', '규정 확인 창', '스크롤', '예약하기', '7개 국어']))
 
@@ -343,7 +343,7 @@ with sync_playwright() as p:
         pg2.evaluate("(s) => { jb396Ux.applyScale(s, true, true); }", sc); pg2.wait_for_timeout(300)
         nt[sc] = J(pg2, "() => { var t=document.querySelector('#noticeBody .nttl'); var x=document.querySelector('#noticeBody .ntx'); var nb=document.getElementById('noticeBody'); return JSON.stringify({ ttl: t?parseFloat(getComputedStyle(t).fontSize):0, ntx: x?parseFloat(getComputedStyle(x).fontSize):0, first: t?t.textContent:'', cards: nb?nb.querySelectorAll('.ncard').length:0, docW: document.documentElement.scrollWidth, over: nb?nb.scrollWidth-nb.clientWidth:0 }); }")
     check('②-4 공지사항 팝업(#noticeModal .mbox) 본문 — 맨 위 v409 공지 · 제목 16.5→23 · 본문 15→21 (작게도 기존 13/12 보다 큼) · 가로 넘침 0',
-          nt['md']['first'] == 'June bee v413 업데이트' and nt['md']['cards'] >= 10 and nt['md']['ttl'] == 16.5 and nt['xxl']['ttl'] == 23   # v413 다이어트: 평소 11장(최근 10판+v413), 더 보기 시 전체
+          nt['md']['first'] == 'June bee v414 업데이트' and nt['md']['cards'] >= 10 and nt['md']['ttl'] == 16.5 and nt['xxl']['ttl'] == 23   # v413 다이어트: 평소 11장(최근 10판+v413), 더 보기 시 전체
           and nt['md']['ntx'] == 15 and nt['xxl']['ntx'] == 21 and nt['xxl']['docW'] <= 390 and nt['xxl']['over'] <= 1, nt)
     pg2.evaluate("() => { var b=document.getElementById('noticeCloseBtn')||document.getElementById('noticeCloseTop'); if (b) b.click(); else document.getElementById('noticeModal').hidden=true; }"); pg2.wait_for_timeout(200)
 

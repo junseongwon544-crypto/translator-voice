@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v413 (1.0.213 / 413) QA — 성능·렉 다이어트 (기능 무손실)
-  ⓪ 정적 — 버전 1.0.213/413 · 미러 SHA-256 · esprima ES5 · 공지 아카이브 분리(v413 + 최근 10판 = 11장) ·
+June bee v413 (1.0.214 / 413) QA — 성능·렉 다이어트 (기능 무손실)
+  ⓪ 정적 — 버전 1.0.214/413 · 미러 SHA-256 · esprima ES5 · 공지 아카이브 분리(v413 + 최근 10판 = 11장) ·
      공지 아카이브 온디맨드 로더 · 변이 폭주 가드 3종(런처 bottom · 엣지 탭 aria/title · 자동 예약 라벨) ·
      hidden 가드 · backdrop-filter 완화 · links/privacy diff 0 · 변경 모듈 범위
   ① 390×844 방문자 런타임
@@ -10,7 +10,7 @@ June bee v413 (1.0.213 / 413) QA — 성능·렉 다이어트 (기능 무손실)
      · 유휴 2.5초 변이 폭주 0 (#ch3Launcher style · #v291TrCommTab aria-label/title · #v276LabAuto childList)
      · 런처가 원터치 말하기 버튼과 겹치지 않게 자리 비킴 (v371 adjustLauncher 캐시 동작 회귀)
      · 공지 열기 → 11장만 DOM · 아카이브는 한가할 때 미리 로드 · 이전 공지 더 보기 → 229장 전체 · 접기/닫기
-     · 새로고침 후에도 11장 · 영어 전환 시 v413 Update 카드
+     · 새로고침 후에도 11장 · 영어 전환 시 v414 Update 카드
      · v347 바텀시트 blur 제거 배경 97% · 유리 카드 blur 6px
   ② 390×844 다크 테마 부팅 — 0 오류 · v347 시트 다크 97% · blur 없음
   ③ 1280×800 오너(v410 QA 목 하네스) — 오너 모드 ON → 3분할 자동 진입 · HoneyWay 도시 배지 blur 없음 · 0 오류
@@ -67,7 +67,7 @@ def count_cards(raw):
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.213/413 · 미러 SHA-256 · esprima ES5 · 공지 아카이브 분리 · 변이 가드 · backdrop-filter 완화]')
+print('\n[⓪ 정적 — 버전 1.0.214/413 · 미러 SHA-256 · esprima ES5 · 공지 아카이브 분리 · 변이 가드 · backdrop-filter 완화]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -110,14 +110,14 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 413 · versionName "1.0.213"',
-      re.search(r'versionCode\s*=\s*413\b', gradle) is not None and 'versionName = "1.0.213"' in gradle)
-check('⓪-5 index.html 1.0.213 — 푸터 2곳 · V265_VERSION 213/413 · ver 폴백 213 · 1.0.211 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.213') == 2 and "var V265_VERSION = '1.0.' + '213', V265_VERSION_CODE = 413;" in html
-      and "if(!ver) ver = '1.0.' + '213';" in html and '1.0.211' not in html and idx_bytes <= 4300000)
-check('⓪-6 v160 1.0.213 (7) · v349 1.0.213 (7) · v342 1.0.213/413 · v397 fallback 1.0.213',
-      v160.count('June bee Version 1.0.213') == 7 and v349.count('June bee Version 1.0.213') == 7
-      and "var VERSION = '1.0.213', VERSION_CODE = 413;" in v342 and "return '1.0.213'; }" in v397)
+check('⓪-4 build.gradle.kts versionCode 414 · versionName "1.0.214"',
+      re.search(r'versionCode\s*=\s*414\b', gradle) is not None and 'versionName = "1.0.214"' in gradle)
+check('⓪-5 index.html 1.0.214 — 푸터 2곳 · V265_VERSION 214/414 · ver 폴백 214 · 1.0.211 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.214') == 2 and "var V265_VERSION = '1.0.' + '214', V265_VERSION_CODE = 414;" in html
+      and "if(!ver) ver = '1.0.' + '214';" in html and '1.0.211' not in html and idx_bytes <= 4300000)
+check('⓪-6 v160 1.0.214 (7) · v349 1.0.214 (7) · v342 1.0.214/414 · v397 fallback 1.0.214',
+      v160.count('June bee Version 1.0.214') == 7 and v349.count('June bee Version 1.0.214') == 7
+      and "var VERSION = '1.0.214', VERSION_CODE = 414;" in v342 and "return '1.0.214'; }" in v397)
 
 # ---- 공지 경량화: 최근 10판 + v413 = 11장 / 아카이브 온디맨드 ----
 core = parse_notice_langs(notices)
@@ -125,22 +125,22 @@ arch = parse_notice_langs(archive)
 core_n = {lg: count_cards(core[lg]) for lg in L7}
 arch_n = {lg: count_cards(arch[lg]) for lg in L7}
 total_n = {lg: core_n[lg] + arch_n[lg] for lg in L7}
-check('⓪-7 notices.js 크기 ≤ 120,000 B (%d B · 이전 1,548,824 B 대비 -%.1f%%) · 카드 11장(7개 국어 모두)' % (len(notices.encode()), 100.0 * (1 - len(notices.encode()) / 1548824.0)),
-      len(notices.encode()) <= 120000 and all(core_n[lg] == 11 for lg in L7), core_n)
-check('⓪-8 notices-archive.js 분리 — 7개 국어 · 카드 수 (core+archive) = 이전 전체 + v413 1장 (ko %d · ja %d · zh %d)' % (total_n['ko'], total_n['ja'], total_n['zh']),
-      len(archive.encode()) > 1000000 and all(total_n[lg] == n for lg, n in zip(L7, [229, 229, 230, 226, 228, 228, 228])), total_n)
+check('⓪-7 notices.js 크기 ≤ 120,000 B (%d B · 이전 1,548,824 B 대비 -%.1f%%) · 카드 12장(7개 국어 모두)' % (len(notices.encode()), 100.0 * (1 - len(notices.encode()) / 1548824.0)),
+      len(notices.encode()) <= 120000 and all(core_n[lg] == 12 for lg in L7), core_n)
+check('⓪-8 notices-archive.js 분리 — 7개 국어 · 카드 수 (core+archive) = 이전 전체 + v414 1장 (ko %d · ja %d · zh %d)' % (total_n['ko'], total_n['ja'], total_n['zh']),
+      len(archive.encode()) > 1000000 and all(total_n[lg] == n for lg, n in zip(L7, [230, 230, 231, 227, 229, 229, 229])), total_n)
 
-ttls = [('ko', 'June bee v413 업데이트'), ('en', 'June bee v413 Update'), ('ja', 'June bee v413 アップデート'),
-        ('zh', 'June bee v413 更新'), ('th', 'June bee v413 อัปเดต'), ('vi', 'June bee v413 cập nhật'), ('es', 'June bee v413 actualización')]
+ttls = [('ko', 'June bee v414 업데이트'), ('en', 'June bee v414 Update'), ('ja', 'June bee v414 アップデート'),
+        ('zh', 'June bee v414 更新'), ('th', 'June bee v414 อัปเดต'), ('vi', 'June bee v414 cập nhật'), ('es', 'June bee v414 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     v = core[lg]; head = v.split('</div>', 1)[0] + '</div>'
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v411'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = head
-check('⓪-9 notices.js 최상단 v413 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v411 카드', ok_n, det_n[:6])
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v413'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = v.split('</div>', 1)[1].split('</div>', 1)[0] + '</div>'   # v414 갱신: 2번째 카드 = v413 공지
+check('⓪-9 notices.js 최상단 v414 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v413 카드 (v413 유지)', ok_n, det_n[:6])
 check('⓪-10 v413 공지 핵심 항목 (한국어) — 최근 글만 · 이전 공지 더 보기 · 반복되던 새로 그리기 · 배터리와 발열 · 블러 · 기능은 하나도 · 7개 국어',
       all(x in nb_ko for x in ['최근 글만', '이전 공지 더 보기', '반복되던 새로 그리기', '배터리와 발열', '블러', '기능은 하나도', '7개 국어']), nb_ko[:200])
 check('⓪-11 코어 마지막 카드 v402 · 아카이브 첫 카드 v401 (7개 국어) · 아카이브 끝은 v170 카드',
@@ -199,8 +199,8 @@ chg_set = set([x for x in chg.splitlines() if x.strip()])
 V413_CHG = {'modules/notices.js', 'modules/notices-archive.js', 'modules/v160-i18n.js', 'modules/v310-polish.js', 'modules/v318-stereo-tier.js',
             'modules/v337-mode-and-keepalive.js', 'modules/v341-qr-share.js', 'modules/v342-beechat-error-report.js', 'modules/v346-polish.js',
             'modules/v347-quick-sheet.js', 'modules/v349-fixes.js', 'modules/v366-beechat-clean.js', 'modules/v371-screen-modes.js',
-            'modules/v372-icons.js', 'modules/v386-booking-ui.js', 'modules/v397-ux.js'}
-check('⓪-24 변경 모듈 범위 — v413 다이어트 16개(공지 분리 2 · 버전 4+notices · 변이 가드 5 · 블러 6)만 변경',
+            'modules/v372-icons.js', 'modules/v386-booking-ui.js', 'modules/v397-ux.js', 'modules/v410-ai.js'}
+check('⓪-24 변경 모듈 범위 — v413 다이어트 16개 + v414 에 올린 v412-ai(v410-ai.js)만 변경',
       chg_set == V413_CHG, sorted(chg_set ^ V413_CHG))
 d_idx = _git('diff', '--numstat', BASE_SHA, '--', 'index.html')
 check('⓪-25 index.html 변경 — 버전 4줄 + 공지 아카이브 로더(약 30줄) + 엣지 탭 가드 + 관찰자 hidden 가드 + 유리 카드 blur 6px분만',
@@ -278,26 +278,26 @@ with sync_playwright() as p:
     pg.evaluate("() => { var b=document.getElementById('topNoticeBtn'); if (b) b.click(); }")
     pg.wait_for_timeout(500)
     n0 = json.loads(pg.evaluate(r"""() => { var b=document.getElementById('noticeBody'); var t=b?b.querySelector('.nttl'):null; return JSON.stringify({ open: !document.getElementById('noticeModal').hidden, cards: b?b.querySelectorAll('.ncard').length:0, first: t?t.textContent:'', more: !!document.getElementById('noticeMoreBtn'), aria: (document.getElementById('noticeMoreBtn')||{getAttribute:function(){return null;}}).getAttribute('aria-expanded'), oldHidden: (function(){var w=document.getElementById('noticeOldWrap'); return w?w.hidden:null;})(), htmlLen: b?b.innerHTML.length:0, archiveYet: typeof window.JB290_NOTICES_ARCHIVE, fullYet: typeof window.JB290_NOTICES_FULL }); }"""))
-    check('①-7 공지 열기 — v413 공지 맨 위 · DOM 카드 11장만(이전 228장) · innerHTML %d자(이전 100,052자) · [이전 공지 더 보기] 접힘' % n0['htmlLen'],
-          n0['open'] and n0['cards'] == 11 and n0['first'] == 'June bee v413 업데이트' and n0['more'] and n0['aria'] == 'false' and n0['oldHidden'] is True and n0['htmlLen'] < 12000, n0)
+    check('①-7 공지 열기 — v414 공지 맨 위 · DOM 카드 12장만 · innerHTML %d자 · [이전 공지 더 보기] 접힘' % n0['htmlLen'],
+          n0['open'] and n0['cards'] == 12 and n0['first'] == 'June bee v414 업데이트' and n0['more'] and n0['aria'] == 'false' and n0['oldHidden'] is True and n0['htmlLen'] < 12000, n0)
     shot(pg, 'v413_notice_open_390.png')
     # 유휴 프리페치로 아카이브 로드 → 병합
     pg.wait_for_function("() => typeof window.JB290_NOTICES_ARCHIVE !== 'undefined' && typeof window.JB290_NOTICES_FULL !== 'undefined'", timeout=8000)
     pg.wait_for_timeout(200)
     mg = json.loads(pg.evaluate(r"""() => { var f=window.JB290_NOTICES_FULL, c=window.JB290_NOTICES.noticeBody, a=window.JB290_NOTICES_ARCHIVE.noticeBody; var ok=true; for (var k in c){ if (f[k] !== c[k] + a[k]) ok=false; } return JSON.stringify({ merged: ok, koLen: f.ko.length, coreKo: c.ko.length, archKo: a.ko.length, vbLen: window.V160_T.noticeBody.ko.length, same: window.V160_T.noticeBody === f, cardsStill: document.querySelectorAll('#noticeBody .ncard').length }); }"""))
-    check('①-8 아카이브는 공지를 연 뒤 한가할 때 프리페치 — core+archive 이어 붙임(ko %d자) · 아직 11장(더 보기 전에는 다시 그리지 않음)' % mg['koLen'],
-          mg['merged'] and mg['same'] and mg['vbLen'] == mg['koLen'] and mg['cardsStill'] == 11, mg)
+    check('①-8 아카이브는 공지를 연 뒤 한가할 때 프리페치 — core+archive 이어 붙임(ko %d자) · 아직 12장(더 보기 전에는 다시 그리지 않음)' % mg['koLen'],
+          mg['merged'] and mg['same'] and mg['vbLen'] == mg['koLen'] and mg['cardsStill'] == 12, mg)
     pg.evaluate("() => { var b=document.getElementById('noticeMoreBtn'); if (b) b.click(); }")
     pg.wait_for_function("() => { var w=document.getElementById('noticeOldWrap'); return w && !w.hidden && w.querySelectorAll('.ncard').length >= 220; }", timeout=8000)
     pg.wait_for_timeout(250)
     n1 = json.loads(pg.evaluate(r"""() => { var b=document.getElementById('noticeBody'); var w=document.getElementById('noticeOldWrap'); var all=b.querySelectorAll('.ncard'); var last=all[all.length-1] ? all[all.length-1].querySelector('.nttl') : null; return JSON.stringify({ cards: all.length, oldCards: w?w.querySelectorAll('.ncard').length:0, aria: document.getElementById('noticeMoreBtn').getAttribute('aria-expanded'), oldHidden: w?w.hidden:null, lastTitle: last?last.textContent:'', has401: b.innerHTML.indexOf('June bee v401') > 0 }); }"""))
-    check('①-9 [이전 공지 더 보기] → 전체 %d장(아카이브 포함, 이전 228 + v413 1) · 옛 카드 %d장 · aria-expanded true · v401 카드 포함' % (n1['cards'], n1['oldCards']),
-          n1['cards'] == 229 and n1['oldCards'] == 224 and n1['aria'] == 'true' and n1['oldHidden'] is False and n1['has401'], n1)
+    check('①-9 [이전 공지 더 보기] → 전체 %d장(아카이브 포함) · 옛 카드 %d장 · aria-expanded true · v401 카드 포함' % (n1['cards'], n1['oldCards']),
+          n1['cards'] == 230 and n1['oldCards'] == 225 and n1['aria'] == 'true' and n1['oldHidden'] is False and n1['has401'], n1)
     shot(pg, 'v413_notice_old_390.png')
     pg.evaluate("() => { var b=document.getElementById('noticeMoreBtn'); if (b) b.click(); }")
     pg.wait_for_timeout(300)
     n2 = json.loads(pg.evaluate(r"""() => { var w=document.getElementById('noticeOldWrap'); return JSON.stringify({ aria: document.getElementById('noticeMoreBtn').getAttribute('aria-expanded'), oldHidden: w?w.hidden:null, cards: document.querySelectorAll('#noticeBody .ncard').length }); }"""))
-    check('①-10 [이전 공지 접기] → oldWrap hidden · aria-expanded false · 카드 229 유지', n2['aria'] == 'false' and n2['oldHidden'] is True and n2['cards'] == 229, n2)
+    check('①-10 [이전 공지 접기] → oldWrap hidden · aria-expanded false · 카드 230 유지', n2['aria'] == 'false' and n2['oldHidden'] is True and n2['cards'] == 230, n2)
     pg.evaluate("() => { var b=document.getElementById('noticeCloseBtn')||document.getElementById('noticeCloseTop'); if (b) b.click(); else document.getElementById('noticeModal').hidden=true; }")
     pg.wait_for_timeout(200)
 
@@ -307,11 +307,11 @@ with sync_playwright() as p:
     pg.evaluate("() => { var b=document.getElementById('topNoticeBtn'); if (b) b.click(); }")
     pg.wait_for_timeout(350)
     r1 = json.loads(pg.evaluate("() => { var b=document.getElementById('noticeBody'); return JSON.stringify({ cards: b?b.querySelectorAll('.ncard').length:0, first: (b.querySelector('.nttl')||{}).textContent||'' }); }"))
-    check('①-11 새로고침 후 — 부팅 때 다시 지연(notices=%s archive=%s) · 공지 열면 다시 11장 · v413 카드' % (r0['notices'], r0['archive']),
-          r0['notices'] == 'undefined' and r0['archive'] == 'undefined' and r1['cards'] == 11 and r1['first'] == 'June bee v413 업데이트', (r0, r1))
+    check('①-11 새로고침 후 — 부팅 때 다시 지연(notices=%s archive=%s) · 공지 열면 다시 12장 · v414 카드' % (r0['notices'], r0['archive']),
+          r0['notices'] == 'undefined' and r0['archive'] == 'undefined' and r1['cards'] == 12 and r1['first'] == 'June bee v414 업데이트', (r0, r1))
     pg.evaluate("() => { var b=document.getElementById('noticeCloseBtn')||document.getElementById('noticeCloseTop'); if (b) b.click(); else document.getElementById('noticeModal').hidden=true; }")
 
-    # --- 영어 전환 시 v413 Update 카드 (병합 후에도 7개 국어 유지) ---
+    # --- 영어 전환 시 v414 Update 카드 (병합 후에도 7개 국어 유지) ---
     pg.evaluate("() => { var s=document.getElementById('uiLangSel'); if (s) { s.value='en'; s.dispatchEvent(new Event('change', {bubbles:true})); } }")
     pg.wait_for_timeout(900)
     pg.evaluate("() => { var b=document.getElementById('topNoticeBtn'); if (b) b.click(); }")
@@ -320,8 +320,8 @@ with sync_playwright() as p:
     pg.evaluate("() => { var b=document.getElementById('noticeMoreBtn'); if (b) b.click(); }")
     pg.wait_for_function("() => { var w=document.getElementById('noticeOldWrap'); return w && !w.hidden && w.querySelectorAll('.ncard').length >= 220; }", timeout=8000)
     en1 = json.loads(pg.evaluate("() => { var b=document.getElementById('noticeBody'); var all=b.querySelectorAll('.ncard'); return JSON.stringify({ cards: all.length, hasOld: b.innerHTML.indexOf('June bee v170') > 0 || b.innerHTML.indexOf('June bee v171') > 0 }); }"))
-    check('①-12 영어(en) — 첫 카드 "June bee v413 Update" · 더 보기 → %d장 · 옛 카드 있음 (아카이브가 이미 메모리에 있으면 처음부터 229장, 없으면 11장)' % en1['cards'],
-          en0['first'] == 'June bee v413 Update' and en0['cards'] in (11, 229) and en1['cards'] == 229 and en1['hasOld'], (en0, en1))
+    check('①-12 영어(en) — 첫 카드 "June bee v414 Update" · 더 보기 → %d장 · 옛 카드 있음 (아카이브가 이미 메모리에 있으면 처음부터 230장, 없으면 12장)' % en1['cards'],
+          en0['first'] == 'June bee v414 Update' and en0['cards'] in (12, 230) and en1['cards'] == 230 and en1['hasOld'], (en0, en1))
     shot(pg, 'v413_notice_en_390.png')
     pg.evaluate("() => { var b=document.getElementById('noticeCloseBtn')||document.getElementById('noticeCloseTop'); if (b) b.click(); else document.getElementById('noticeModal').hidden=true; }")
     pg.evaluate("() => { var s=document.getElementById('uiLangSel'); if (s) { s.value='ko'; s.dispatchEvent(new Event('change', {bubbles:true})); } }")
@@ -354,7 +354,7 @@ with sync_playwright() as p:
     pg.evaluate("() => { try{ window.jb347Sheet.closeAll(); }catch(e){} }"); pg.wait_for_timeout(250)
     pg.evaluate("() => { var b=document.getElementById('topNoticeBtn'); if (b) b.click(); }"); pg.wait_for_timeout(450)
     nd = json.loads(pg.evaluate("() => { var b=document.getElementById('noticeBody'); return JSON.stringify({ cards: b?b.querySelectorAll('.ncard').length:0, first: (b.querySelector('.nttl')||{}).textContent||'' }); }"))
-    check('②-2 다크 — 공지 열면 11장 · v413 카드', nd['cards'] == 11 and nd['first'] == 'June bee v413 업데이트', nd)
+    check('②-2 다크 — 공지 열면 12장 · v414 카드', nd['cards'] == 12 and nd['first'] == 'June bee v414 업데이트', nd)
     shot(pg, 'v413_notice_dark_390.png')
     ctx.close()
 

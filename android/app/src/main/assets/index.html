@@ -3156,7 +3156,6 @@ window.addEventListener('unhandledrejection', function(e){
     #v210HubMore,#v210HubMore > button,#aiTripRow3.v210fork > #v210HubBtn .v205bico{transition:none;animation:none}
   }
   /* ==== /v205 ==== */
-  /* ==== v209 css — 🚦 숙소 막차 직관화(신호등 배너 · 큰 배지 · 상세 접힘 · 지도 팝업) · 🆘 긴급 복사 · 🚕 택시용 큰 글씨 · 🍽️🧳 PPT 스타일 폴더 ==== */
   /* ---- 🚦 맨 위 신호등 요약 한 줄 ---- */
   .ltsig{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;padding:13px 14px;border-radius:16px;
     border:2px solid #16a34a;background:linear-gradient(150deg,rgba(22,163,74,.16),rgba(255,255,255,.92) 72%);
@@ -5397,7 +5396,6 @@ window.addEventListener('unhandledrejection', function(e){
     #v269CamFolder,#v269QuickRow{transition:none}
     #v273AsHint .v273ahIco,#v273AsHint.on .v273ahBub{animation:none}
   }
-  /* ==== v275 👆 꾹 누르기 코치마크 — 손가락만 중앙 → 대상 아이콘으로 이동·꾹 누르기 + 말풍선 · v277: 꾹 누른 직후 실제 하위 메뉴 부채꼴 펼침 · 5.8초 자동 닫힘 ==== */
   #v275Coach{position:fixed;inset:0;z-index:2700;background:transparent;cursor:pointer}
   #v275Coach[hidden]{display:none!important}
   #v275Coach .v275Finger{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:-8px 0 0 -28px;font-size:46px;line-height:1;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28));opacity:0;transform:translate(0,0) rotate(-12deg) scale(1.1);will-change:transform}
@@ -5783,7 +5781,6 @@ window.addEventListener('unhandledrejection', function(e){
   body.v274barhidden .pad{height:calc(10px + var(--jb-sab))}
   body #v274BarShowBtn{padding-bottom:var(--jb-sab)}
   #v210AiFooter{padding-bottom:max(10px, var(--jb-sab))}
-  /* ② 하단 맨 앞 📷 버튼 테두리 옆·모서리에 살짝 삐꼼 나오는 미니 아이콘 배지 (🖼️ · ✏️ · 🎙️) — 누르거나 꾹 누르면 앨범·낙서·녹음 퀵메뉴가 열린다는 표시 */
   .v269mini{position:absolute;inset:0;pointer-events:none;z-index:2}
   .v269mini i{position:absolute;display:flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 4px rgba(15,23,42,.24);font-style:normal;font-size:9.5px;line-height:1;opacity:.95}
   .v269mini i:nth-child(1){right:-3px;top:-1px}
@@ -7271,7 +7268,7 @@ window.addEventListener('unhandledrejection', function(e){
       <a class="footlink" id="adSlot" href="mailto:junbeesupport@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
       <button type="button" class="footlink footpro" id="footerUpgradeBtn">💎 Pro</button>
     </div>
-    <div class="footver">June bee Version 1.0.213</div>
+    <div class="footver">June bee Version 1.0.214</div>
   </footer>
   <div class="pad"></div>
 </div>
@@ -8449,7 +8446,7 @@ window.addEventListener('unhandledrejection', function(e){
           <a class="footlink" id="aiTripAdSlot" href="mailto:junbeesupport@gmail.com?subject=June%20bee%20Sponsor%20Inquiry" rel="noopener">광고 · 협찬 문의</a>
           <button type="button" class="footlink footpro" id="aiTripProBtn">Pro</button>
         </div>
-        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.213</div>
+        <div class="footver aitripver" id="aiTripVer">June bee Version 1.0.214</div>
       </div><!-- /#v210AiFooter -->
     </div>
     <!-- ==== v238 🔰 초보자용 AI 연결 화면 — 쉬운 말 카드 2장 · 1분 무료 키 가이드 · 개발자 용어는 ⚙️ 고급 설정 안으로 ==== -->
@@ -12047,7 +12044,6 @@ window.addEventListener('unhandledrejection', function(e){
     txt('airportFlightAwareMapBtn', 'afcMapBtn');
     txt('airportCloseBtn', 'xClose');
 
-    /* ---- v281 ⚙️ 설정 더보기 · 하단 푸터 — 7개 국어 (더보기 · 앱 언어 · 번역 글씨 크기 · 가-/가+ · 읽기속도 · 위젯 · 공지 · 설명서 · 언어 바꾸기 · 오프라인팩 · 최근 오류 로그 복사 · 푸터 문구/광고 문의) ---- */
     try{
       (function v281SettingsLang(){
         function txAt(id, key){ var e = el(id); if(!e) return; var sv = v160T(key); try{ e.textContent = sv; }catch(e0){} try{ e.setAttribute('aria-label', sv); e.title = sv; }catch(e1){} }
@@ -21001,7 +20997,7 @@ window.addEventListener('unhandledrejection', function(e){
   function v256ErrMailSubject(){
     var ver = '';
     try{ ver = String(v215T('appVersion') || '').replace(/^.*Version\s*/, '').trim(); }catch(e0){}
-    if(!ver) ver = '1.0.' + '213';
+    if(!ver) ver = '1.0.' + '214';
     var tmpl = '';
     try{ tmpl = String(v215T('v256ErrMailSubject') || ''); }catch(e1){}
     if(!tmpl || tmpl === 'v256ErrMailSubject') return 'June bee 오류 로그 (v' + ver + ')';
@@ -28643,7 +28639,6 @@ window.addEventListener('unhandledrejection', function(e){
       if(!sp) return;
       sp.hidden = true;
       try{ sp.classList.remove('jb-splash-out'); }catch(e){}
-      /* v289: 스플래시가 사라지는 순간이 부팅 첫 화면 기준 — 비서 모드 ON 이면 여행 비서를 먼저 확실히 연다 (아래 peek·번역기 설명서보다 먼저) */
       try{ if(typeof v289OnSplashGone === 'function') v289OnSplashGone(); }catch(e289s){}
       // v165: 스플래시가 사라지면 오른쪽 여행 비서 peek 를 한 번 보여 준다
       try{ if(typeof v165Peek === 'function') v165Peek(); }catch(e2){}
@@ -39862,7 +39857,6 @@ window.addEventListener('unhandledrejection', function(e){
     var box = v175El('v175HomeBox'), ba = v175El('v175HomeAssistant');
     if(box) try{ box.setAttribute('data-mode', mode); }catch(e){}
     if(ba) try{ ba.setAttribute('data-locked', v175ProUnlocked() ? '0' : '1'); }catch(e2){}
-    /* v287: ⚙️ 꾹 누르기 부채꼴의 🧳 비서 모드 항목도 같은 상태로 동기화 (v285 맨 위 스위치는 부채꼴로 이동 · 설정 여행비서 기본과 같은 저장값) */
     try{ if(typeof v287SyncFanMode === 'function') v287SyncFanMode(mode); }catch(e7){}
     return mode;
   }
@@ -40473,7 +40467,6 @@ window.addEventListener('unhandledrejection', function(e){
     { id:'sosModal',      close:function(){ try{ sosClose(); }catch(e){} }, body:'sosOpen' },
     { id:'taxiModal',     close:function(){ try{ taxiClose(); }catch(e){} }, body:'taxiOpen' },
     { id:'airportModal',  close:function(){ try{ v163ApClose(); }catch(e){} }, body:'airportOpen' },
-    /* v252: 🚆 나라별 교통(transitModal)은 여행 비서 위에 뜨는 시트다 — 목록에서 #aiModal 보다 위(먼저)에 둬야 스와이프·뒤로가기로 먼저 닫힌다 */
     { id:'transitModal',  close:function(){ try{ closeTransitModal(); }catch(e){} } },
     { id:'stayModal',     close:function(){ try{ v174StayClose(); }catch(e){} }, body:'stayOpen' },
     { id:'entryModal',    close:function(){ try{ entryClose(); }catch(e){} }, body:'entryOpen' },
@@ -41960,7 +41953,6 @@ window.addEventListener('unhandledrejection', function(e){
     try{ if(typeof v203FqFill === 'function') v203FqFill(); }catch(e203){}
     try{ if(typeof v202SyncFlightAlerts === 'function') v202SyncFlightAlerts(); }catch(e203a){}
     try{ if(typeof v290SavedToast === 'function') v290SavedToast(); else v179Toast(v179T('v179ReturnDone', '🛬 리턴 티켓을 등록했어요 · 출국심사 모드로 바뀌었어요')); }catch(eT290rt){}
-    /* v299: 편명+날짜만 저장해도 워커 ?flight= 로 출발·도착 공항·예정 시각을 자동 조회해 채운다 — 항공권 사진이 없어도 동시간대 혼잡도가 바로 계산된다 */
     try{ if(flight && (!from || !to) && typeof v299FlightEnrich === 'function') v299FlightEnrich(flight); }catch(e299f){}
     return rec;
   }
@@ -42281,7 +42273,6 @@ function v185SetMode(kind, fromClick){
   if(dep) dep.className = 'apxMode' + (kind === 'departure' ? ' on' : '');
   if(arr) arr.className = 'apxMode' + (kind === 'arrival' ? ' on' : '');
   try{ window.jb185Mode = kind; }catch(e){}
-  /* v299: 아래 [출발 모드]/[귀국 모드]만 눌러도 위쪽 모드(출발(입국)/리턴(출국))를 같이 바꾸고 그 모드 항공권으로 혼잡도를 바로 다시 계산한다 */
   if(fromClick){
     var arrOn = (kind === 'arrival');
     try{ if(typeof v179SetReturnMode === 'function') v179SetReturnMode(arrOn, true); }catch(e0){}
@@ -47055,7 +47046,6 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ if(typeof v245OpenReturnSheet === 'function' && v245OpenReturnSheet(el, id)) return true; }catch(eR245){}
     var def = v215FanDefById(id);
     if(!def || !el) return false;
-    /* v245: 꺼낸 항목은 부채꼴에서 빠진다 — 남은 항목이 없으면 빈 부채꼴 대신 안내만 (true 를 돌려 드래그 엔진의 꾹 누름을 처리된 것으로 둔다) */
     var nLeft = def.items.length;
     try{ if(typeof v245FanItems === 'function') nLeft = v245FanItems(def).length; }catch(eN245){}
     if(nLeft <= 0){ try{ v215Toast(v215T('v245FanEmpty')); }catch(eT245){} return true; }
@@ -47065,7 +47055,6 @@ try{ v206ApplyLang(); }catch(e206L){}
     try{ if(typeof v245SheetHide === 'function') v245SheetHide(); }catch(eS245){}
     var root = v215El('v215Fan'), box = v215El('v215FanItems');
     if(!root) return false;
-    /* v289: 닫는 즉시 꾹 누르기(350ms) 타이머를 끊고 닫힘 표시를 붙여 마스크·항목이 터치를 놓는다 — 렉 때 펼쳐진 채 멈춘 것처럼 보이던 문제 */
     try{ if(typeof v245FanHoldCancel === 'function') v245FanHoldCancel(); }catch(eH289){}
     try{ root.classList.remove('show'); root.classList.add('v215fanclosing'); }catch(eC289b){ try{ root.classList.remove('show'); }catch(eC289c){} }
     try{ v215TapState = null; }catch(eT289b){}
@@ -48709,7 +48698,6 @@ try{ v206ApplyLang(); }catch(e206L){}
     return true;
   }
   function v215SosHoldFromWidget(){
-    /* 위젯 🆘 — 앱이 열리면 여권 정보의 비상 연락처·위치·문구로 긴급 문자를 바로 연다. 연락처가 없으면 여권 정보 비상연락처 입력으로 안내 */
     return v215SosHold(true);
   }
   function v215SosHold(fromWidget){
@@ -49061,7 +49049,6 @@ try{ v206ApplyLang(); }catch(e206L){}
     on('v228ProModal', 'click', function(e){ if(e && e.target === v215El('v228ProModal')) v228ProClose(); });
   })();
 
-  /* ==== v217 🛍️ 라이브 구조화 결과(환산·신호등·링크 열기) · 🧾 택스 리펀드(공항별 세관·환급) · 💳 결제·교통 앱 · 💸 항공권 싼 시기 · 🛂 까다로운 입국 대비 ==== */
   var V217_CUR_BY_LANG = { ko:'KRW', en:'USD', ja:'JPY', zh:'CNY', th:'THB', vi:'VND', es:'EUR' };
   var V217_CC_BY_CUR = { JPY:'JP', THB:'TH', EUR:'EU', KRW:'KR', SGD:'SG', TWD:'TW', CNY:'CN', HKD:'HK', GBP:'GB', VND:'VN', MYR:'MY', AUD:'AU', USD:'US', CAD:'CA', PHP:'PH', IDR:'ID', INR:'IN' };
   /* ==== v267 🛒 라이브 쇼핑 어필리에이트(쿠팡 파트너스) 변환 훅 ==== */
@@ -49465,7 +49452,6 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(act === 'taxap'){ V217_LIVE.taxAp = String(n.getAttribute('data-v217-ap') || ''); v217LiveCardPaint(); return; }
     if(act === 'lens'){ try{ v299LensFind(); }catch(eL){ } return; }
   }
-  /* ==== v299 📷 사진 모양으로 똑같은 제품 찾기 (구글 렌즈) — 마지막 촬영·선택 이미지를 앱 브리지로 넘긴다 · 웹은 구글 이미지 검색 안내 ==== */
   function v299RememberImage(dataUrl){
     var s2 = String(dataUrl == null ? '' : dataUrl);
     if(!/^data:image\//i.test(s2)) return false;
@@ -51737,7 +51723,6 @@ try{ v206ApplyLang(); }catch(e206L){}
     var btn = v215El('v221EarBtn');
     if(btn){
       try{ btn.classList.toggle('on', !!v221EarOn); }catch(e0){}
-      /* v256 🎧 켜짐/꺼짐 표시 — 꺼짐: 「🎧 이어폰 모드」 · 켜짐: 「🎧 이어폰 모드 · 켜짐」 + 「듣는 중」(작은 점 깜빡임) · 오른쪽 ON/OFF 토글 스위치 */
       var earLab256 = v215T('v222Ear');
       var earSt256 = ' · ' + v215T('v256EarOn');
       var earLv256 = v215T('v256EarLive');
@@ -52279,7 +52264,6 @@ try{ v206ApplyLang(); }catch(e206L){}
     if(!ok){ try{ return !!v230WebCue(k); }catch(e2){} }
     return ok;
   }
-  /* v254 🔔 차례 알림음은 「L/R 분리(한쪽씩 나눠 끼기)」 출력일 때만 — 「양쪽 모두」면 두 사람이 같은 소리를 들어 필요 없다 (준 2026-12-20 04:22) */
   function v254CueSplitOnly(){ try{ return v221OutMode() === 'split'; }catch(e){ return false; } }
   function v230TurnCue(kind){
     if(!v221EarOn) return false;
@@ -53041,7 +53025,6 @@ try{ v206ApplyLang(); }catch(e206L){}
         if(typeof last !== 'undefined' && last){ last.q = t; last.text = tx; last.to = to; }
         if(typeof pushRecent === 'function') pushRecent(t, tx, from, to);
         if(typeof showEnglish === 'function') showEnglish(t, from, to, (typeof enReq !== 'undefined') ? enReq : 0);
-        /* v259 ✨ 이어폰 모드(폰 마이크·주머니 모드 둘 다) — 구글 번역으로 바로 읽고, Gemini 가 다르면 화면 글씨만 바꿔치기 (TTS·속도 그대로) */
         try{ if(tx) v259RefineOut(t, from, to, function(){ return shownTx; }, function(v){ shownTx = v; }); }catch(eV259e){}
       }catch(eOut){}
       if(!tx){ v256EarSetBusy(false); if(v221EarOn) v221EarKick(80); return false; }
@@ -59677,7 +59660,7 @@ try{ v206ApplyLang(); }catch(e206L){}
      F) 🔑 API 키 한 번에 연결 — 붙여넣기/클립보드 자동 입력 + 「확인」 한 번으로 저장·연결·닫기
      G) 🐞 심각한 오류만 조용히 워커 /errlog 로 자동 전송 (코드별 24시간 1회 · 개인정보 제거 · 재시도 없음) */
 
-  var V265_VERSION = '1.0.' + '213', V265_VERSION_CODE = 413;
+  var V265_VERSION = '1.0.' + '214', V265_VERSION_CODE = 414;
   window.__jb346h={d:function(){return v265Diary;},ds:v265DiaryStart,dc:v265DiaryClose,dr:v265DiaryRender,oa:openAiModal,ca:closeAiModal,oc:v276OpenCommunity,cb:v276CommBack,ct:v283CommToTranslator,cf:v285OpenCommunityFromTranslator,ch:v275CoachHide,ts:toast};
 
   /* ---- 7개 국어 문구 (V215_I18N 에 합친다) ---- */
@@ -61512,7 +61495,6 @@ try{ v206ApplyLang(); }catch(e206L){}
         if(window.v234Haptic) window.v234Haptic(8);
       }catch(e){}
     }
-    /* v299: 꾹 누르면(0.42초) 📷 버튼 옆 미니 아이콘(🖼️ · ✏️ · 🎙️)이 말하듯 앨범·낙서·녹음 퀵메뉴가 열린다 — 손을 떼며 생기는 click 은 삼킨다 */
     var v269LpTimer = 0, v269LpFired = false;
     function v269LpOpen(){ if(folder.classList.contains('on')) return; toggle(); return true; }
     btn.addEventListener('pointerdown', function(){
@@ -63022,7 +63004,6 @@ try{ v206ApplyLang(); }catch(e206L){}
     tab.addEventListener('touchcancel', tend, { passive:true });
     tab.addEventListener('keydown', function(ev){ if(ev && (ev.key === 'Enter' || ev.key === ' ')){ try{ ev.preventDefault(); }catch(e4){} openTab(); } });
   })();
-  /* ==== v291 엣지 알약 탭 배선 — 커뮤니티 왼쪽 🧳 비서(오른쪽 스와이프/탭) · 오른쪽 🎙️ 번역기(왼쪽 스와이프/탭) · 번역기 왼쪽 🌏 커뮤니티 ==== */
   (function v291EdgeTabWire(){
     function gid(id){ try{ return document.getElementById(id); }catch(e0){ return null; } }
     function wireTab(id, swipeDir, act){

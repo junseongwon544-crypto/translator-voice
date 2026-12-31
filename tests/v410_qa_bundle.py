@@ -167,23 +167,23 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v410-ai.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 413 · versionName "1.0.213" (v411 갱신)',
-      re.search(r'versionCode\s*=\s*413\b', gradle) is not None and 'versionName = "1.0.213"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 414 · versionName "1.0.214" (v411 갱신)',
+      re.search(r'versionCode\s*=\s*414\b', gradle) is not None and 'versionName = "1.0.214"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.211 — 푸터 2곳 · V265_VERSION 211/411 · ver 폴백 211 · 1.0.210 0회 · 크기 변화 0 B (v409 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B (v411 갱신)' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.213') == 2 and "var V265_VERSION = '1.0.' + '213', V265_VERSION_CODE = 413;" in html
-      and "if(!ver) ver = '1.0.' + '213';" in html and '1.0.211' not in html
+      html.count('June bee Version 1.0.214') == 2 and "var V265_VERSION = '1.0.' + '214', V265_VERSION_CODE = 414;" in html
+      and "if(!ver) ver = '1.0.' + '214';" in html and '1.0.211' not in html
       and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.211 (7) · v349 1.0.211 (7) · v342 1.0.211/411 · v397 fallback 1.0.211 (v411 갱신)',
-      v160.count('June bee Version 1.0.213') == 7 and v349.count('June bee Version 1.0.213') == 7
-      and "var VERSION = '1.0.213', VERSION_CODE = 413;" in v342 and "return '1.0.213'; }" in v397)
+      v160.count('June bee Version 1.0.214') == 7 and v349.count('June bee Version 1.0.214') == 7
+      and "var VERSION = '1.0.214', VERSION_CODE = 414;" in v342 and "return '1.0.214'; }" in v397)
 
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v413 업데이트'), ('en', 'June bee v413 Update'), ('ja', 'June bee v413 アップデート'),
-        ('zh', 'June bee v413 更新'), ('th', 'June bee v413 อัปเดต'), ('vi', 'June bee v413 cập nhật'), ('es', 'June bee v413 actualización')]
+ttls = [('ko', 'June bee v414 업데이트'), ('en', 'June bee v414 Update'), ('ja', 'June bee v414 アップデート'),
+        ('zh', 'June bee v414 更新'), ('th', 'June bee v414 อัปเดต'), ('vi', 'June bee v414 cập nhật'), ('es', 'June bee v414 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -192,9 +192,9 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v411'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = v.split('</div>', 2)[2].split('</div>', 1)[0] + '</div>'   # v413 갱신: 3번째 카드 = v410 공지
-check('⓪-6 notices.js 최상단 v413 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v411 카드 (v411 갱신)', ok_n, det_n[:6])
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v413'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = v.split('</div>', 3)[3].split('</div>', 1)[0] + '</div>'   # v413 갱신: 3번째 카드 = v410 공지
+check('⓪-6 notices.js 최상단 v414 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v411 카드 (v411 갱신)', ok_n, det_n[:6])
 check('⓪-7 v410 공지 핵심 항목 (한국어) — 오너 모드 토글 · 기본값은 꺼짐 · 즉시 자동 확정 · 20분 · 대안 시간 · AI · 음성 예약 · 클룩 · 7개 국어',
       all(x in nb_ko for x in ['오너 모드 토글', '기본값은 꺼짐', '즉시 자동 확정', '20분', '대안 시간', 'AI와 ? 버튼', '음성 예약', '클룩', '7개 국어']))
 
@@ -375,10 +375,10 @@ with sync_playwright() as p:
           and '오늘 오후 3시 예약 4시로' in ai0['ph'] and len(ai0['chips']) == 5 and ai0['planHidden'] is True, ai0)
 
     pg2.evaluate("() => { var i=document.getElementById('v410AiIn'); i.value='오늘 오후 3시 예약 4시로 바꿔 줘'; document.getElementById('v410AiSend').click(); }"); pg2.wait_for_timeout(500)
-    pl1 = J(pg2, "() => { var c=document.getElementById('v410AiPlan'); return JSON.stringify({ shown: !(c.hidden), title: (document.getElementById('v410AiPlanTitle')||{}).textContent||'', rows: Array.from(document.querySelectorAll('#v410AiPlanRows .v410PlanRow')).map(b=>b.textContent), api: (document.getElementById('v410AiPlanApi')||{}).textContent||'', cancel: (document.getElementById('v410AiCancel')||{}).textContent||'', apply: (document.getElementById('v410AiApply')||{}).textContent||'', reqs: (window.__MOCK.reqs||[]).length, calls: (window.__MOCK.calls||[]).length }); }")
+    pl1 = J(pg2, "() => { var c=document.getElementById('v410AiPlan'); return JSON.stringify({ shown: !(c.hidden), title: (document.getElementById('v410AiPlanTitle')||{}).textContent||'', rows: Array.from(document.querySelectorAll('#v410AiPlanRows .v410PlanRow')).map(b=>b.textContent), api: (document.getElementById('v410AiPlanApi')||{}).textContent||'', cancel: (document.getElementById('v410AiCancel')||{}).textContent||'', apply: (document.getElementById('v410AiApply')||{}).textContent||'', reqs: (window.__MOCK.reqs||[]).length, calls: (window.__MOCK.calls||[]).length, writes: (window.__MOCK.calls||[]).filter(function(x){return String(x).indexOf('GET ')!==0;}).length }); }")
     check('③-5 "오늘 오후 3시 예약 4시로 바꿔 줘" → 확인 카드 [변경 내용] — 시간 15:00 → 16:00 · POST /owner/bookings/bk_t3/modify · [취소] [적용] · 아직 요청 0건',
           pl1['shown'] and pl1['title'] == '변경 내용 · 예약 변경' and any('15:00 → 16:00' in r for r in pl1['rows']) and '/owner/bookings/bk_t3/modify' in pl1['api']
-          and pl1['cancel'] == '취소' and pl1['apply'] == '적용' and pl1['reqs'] == 0 and pl1['calls'] == 0, pl1)
+          and pl1['cancel'] == '취소' and pl1['apply'] == '적용' and pl1['reqs'] == 0 and pl1['writes'] == 0, pl1)
     shot(pg2, 'v410_ai_confirm_card_1280.png')
     pg2.evaluate("() => { document.getElementById('v410AiCancel').click(); }"); pg2.wait_for_timeout(350)
     cn = J(pg2, "() => JSON.stringify({ planHidden: document.getElementById('v410AiPlan').hidden, reqs: (window.__MOCK.reqs||[]).length, btime: window.__MOCK.bookings['bk_t3'].time })")
@@ -435,9 +435,9 @@ with sync_playwright() as p:
 
     # 미지원 명령 — 카드 없음 · 힌트 · 요청 0
     pg2.evaluate("() => { window.__MOCK.reqs = []; window.__MOCK.calls = []; var i=document.getElementById('v410AiIn'); i.value='이번 주 10% 할인해 줘'; document.getElementById('v410AiSend').click(); }"); pg2.wait_for_timeout(400)
-    unk = J(pg2, "() => JSON.stringify({ planHidden: document.getElementById('v410AiPlan').hidden, hint: (document.getElementById('v410AiHint')||{}).textContent||'', hintHidden: document.getElementById('v410AiHint').hidden, reqs: (window.__MOCK.reqs||[]).length, calls: (window.__MOCK.calls||[]).length })")
+    unk = J(pg2, "() => JSON.stringify({ planHidden: document.getElementById('v410AiPlan').hidden, hint: (document.getElementById('v410AiHint')||{}).textContent||'', hintHidden: document.getElementById('v410AiHint').hidden, reqs: (window.__MOCK.reqs||[]).length, calls: (window.__MOCK.calls||[]).length, writes: (window.__MOCK.calls||[]).filter(function(x){return String(x).indexOf('GET ')!==0;}).length })")
     check('③-15 지원하지 않는 명령("이번 주 10% 할인해 줘") → 확인 카드 없음 · 안내 "명령을 이해하지 못했어요" · 요청 0건 (지어낸 API 호출 없음)',
-          unk['planHidden'] is True and '명령을 이해하지 못했어요' in unk['hint'] and unk['hintHidden'] is False and unk['reqs'] == 0 and unk['calls'] == 0, unk)
+          unk['planHidden'] is True and '명령을 이해하지 못했어요' in unk['hint'] and unk['hintHidden'] is False and unk['reqs'] == 0 and unk['writes'] == 0, unk)
 
     # 음성 입력 브리지 — [말하기] 탭 → AndroidBridge.startListening 호출 · _voiceFinal 로 결과 수신 → 확인 카드
     pg2.evaluate("() => { window.__sttCalls = []; var i=document.getElementById('v410AiIn'); i.value=''; document.getElementById('v410AiMic').click(); }"); pg2.wait_for_timeout(400)

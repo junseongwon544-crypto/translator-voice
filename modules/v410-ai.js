@@ -1,5 +1,7 @@
 /* =====================================================================
-   v410 June bee (1.0.210 / 410) — 오너 모드 토글 · 116번 Soft Hold UI · 사장님 AI 음성 비서 · 무터치 음성 예약 + 클룩 fallback
+   v410 June bee (1.0.210 / 410 → v412 1.0.212 / 412 패치 포함) — 오너 모드 토글 · 116번 Soft Hold UI · 사장님 AI 음성 비서 · 무터치 음성 예약 + 클룩 fallback
+   · v412 ① 131번 음성 인식 오류 안내 세분화 — srError 코드별(권한 / 무음 / 네트워크 / 바쁨 / 미지원) 안내 분리 · 빈 srFinal 은 무음 안내 · stopVoice() 가 듣고 있어요 힌트를 정리(방금 찍은 오류 힌트는 유지)
+   · v412 ② 132번 사장님 AI 음성 확인(TTS + 무터치) — 음성 요청 → 확인 카드 + TTS 낭독(요청 요약 + "수락을 원하시면 확인이라고 말씀해 주세요. 거절을 원하시면 취소라고 말씀해 주세요.") → 마이크 자동 재오픈 → 말로 확인/취소(7개 국어) → 자동 적용/취소 + 결과 TTS · 무음 1회 재질문 후 수동 버튼 안내 · 버튼/닫기 시 즉시 정리
    ---------------------------------------------------------------------
    · ① HoneyWay [가] 설정 시트 상단 [오너 모드] 토글 (기본값 OFF · localStorage jb410_owner_mode_on)
         · OFF: 사장님/직원 계정이어도 일반 여행자 화면 — 포스 창 · 하단 작업 표시줄 · [내 가게 관리] 등 숨김
@@ -31,7 +33,7 @@
   if (typeof window === 'undefined') return;
   if (window.jb410) return;
 
-  var VERSION = 410;
+  var VERSION = 412;
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
   var LS_OWNER = 'jb410_owner_mode_on';
   var LANG7 = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
@@ -95,6 +97,13 @@
     aiFailed: { ko: '적용하지 못했어요', en: 'Could not apply', ja: '適用できませんでした', zh: '应用失败', th: 'ใช้งานไม่สำเร็จ', vi: 'Không áp dụng được', es: 'No se pudo aplicar' },
     aiNoVoice: { ko: '이 기기에서는 음성 입력을 쓸 수 없어요 · 아래에 입력해 주세요', en: 'Voice input is not available on this device · Please type below', ja: 'この端末では音声入力が使えません · 下に入力してください', zh: '此设备无法使用语音输入 · 请在下方输入', th: 'อุปกรณ์นี้ใช้การป้อนด้วยเสียงไม่ได้ · พิมพ์ด้านล่าง', vi: 'Thiết bị này không dùng được nhập bằng giọng nói · Hãy nhập bên dưới', es: 'La entrada de voz no está disponible en este dispositivo · Escribe abajo' },
     aiMicDenied: { ko: '마이크 권한이 필요해요', en: 'Microphone permission is needed', ja: 'マイクの権限が必要です', zh: '需要麦克风权限', th: 'ต้องอนุญาตไมโครโฟน', vi: 'Cần quyền micrô', es: 'Se necesita permiso de micrófono' },
+    aiNoSpeech: { ko: '아무 말도 들리지 않았어요 · 다시 말해 주세요', en: 'I heard nothing · Please say it again', ja: '何も聞こえませんでした · もう一度話してください', zh: '没有听到声音 · 请再说一次', th: 'ไม่ได้ยินเสียง · โปรดพูดอีกครั้ง', vi: 'Không nghe được gì · Hãy nói lại', es: 'No se oyó nada · Vuelve a hablar' },
+    aiNetErr: { ko: '음성 인식 연결이 불안정해요 · 다시 말해 주세요', en: 'The voice recognition connection is unstable · Please say it again', ja: '音声認識の接続が不安定です · もう一度話してください', zh: '语音识别连接不稳定 · 请再说一次', th: 'การเชื่อมต่อการรู้จำเสียงไม่เสถียร · โปรดพูดอีกครั้ง', vi: 'Kết nối nhận dạng giọng nói không ổn định · Hãy nói lại', es: 'La conexión de reconocimiento de voz es inestable · Vuelve a hablar' },
+    aiMicBusy: { ko: '음성 인식이 잠시 바빠요 · 잠시 후 다시 말해 주세요', en: 'Voice recognition is busy · Please try again in a moment', ja: '音声認識が一時的に混み合っています · 少し後でもう一度話してください', zh: '语音识别暂时繁忙 · 请稍后再说一次', th: 'การรู้จำเสียงไม่ว่างชั่วคราว · โปรดพูดอีกครั้งในอีกสักครู่', vi: 'Nhận dạng giọng nói đang bận · Hãy nói lại sau giây lát', es: 'El reconocimiento de voz está ocupado · Vuelve a hablar en un momento' },
+    aiTtsAsk: { ko: '수락을 원하시면 확인이라고 말씀해 주세요. 거절을 원하시면 취소라고 말씀해 주세요.', en: 'Say confirm to accept, or cancel to decline.', ja: '承諾する場合は確認、お断りする場合はキャンセルとお話しください。', zh: '要接受请说确认，要拒绝请说取消。', th: 'หากต้องการยอมรับ ให้พูดว่ายืนยัน หากต้องการปฏิเสธ ให้พูดว่ายกเลิก', vi: 'Nếu muốn chấp nhận, hãy nói xác nhận. Nếu muốn từ chối, hãy nói hủy.', es: 'Di confirmar para aceptar, o cancelar para rechazar.' },
+    aiVoiceWait: { ko: '말로 \'확인\' 또는 \'취소\'라고 말해 주세요', en: 'Say \'confirm\' or \'cancel\' out loud', ja: '「確認」または「キャンセル」と話してください', zh: '请说“确认”或“取消”', th: 'พูดว่า \'ยืนยัน\' หรือ \'ยกเลิก\' ออกเสียง', vi: 'Hãy nói \'xác nhận\' hoặc \'hủy\' thành tiếng', es: 'Di en voz alta \'confirmar\' o \'cancelar\'' },
+    aiCancelled: { ko: '취소했어요', en: 'Cancelled', ja: 'キャンセルしました', zh: '已取消', th: 'ยกเลิกแล้ว', vi: 'Đã hủy', es: 'Cancelado' },
+    aiTapButtons: { ko: '버튼으로 [적용] 또는 [취소]를 눌러 주세요', en: 'Tap Apply or Cancel below', ja: '下の[適用]または[キャンセル]を押してください', zh: '请按下方[应用]或[取消]', th: 'กด [ใช้งาน] หรือ [ยกเลิก] ด้านล่าง', vi: 'Hãy nhấn [Áp dụng] hoặc [Hủy] bên dưới', es: 'Pulsa Aplicar o Cancelar abajo' },
     aiEmpty: { ko: '무엇을 바꿀지 말하거나 입력해 주세요', en: 'Say or type what to change', ja: '何を変更するか話すか入力してください', zh: '请说出或输入要改什么', th: 'พูดหรือพิมพ์สิ่งที่จะเปลี่ยน', vi: 'Hãy nói hoặc nhập điều cần thay đổi', es: 'Di o escribe qué cambiar' },
     aiNoUnderstand: { ko: '명령을 이해하지 못했어요 · 예시를 눌러 보세요', en: 'I did not understand · Try an example', ja: 'コマンドを理解できませんでした · 例を押してみてください', zh: '没能理解指令 · 试试示例', th: 'ไม่เข้าใจคำสั่ง · ลองกดตัวอย่าง', vi: 'Không hiểu lệnh · Hãy thử ví dụ', es: 'No entendí la orden · Prueba un ejemplo' },
     aiNoBooking: { ko: '해당하는 예약을 찾지 못했어요', en: 'No matching booking found', ja: '該当する予約が見つかりません', zh: '没找到对应的预约', th: 'ไม่พบการจองที่ตรงกัน', vi: 'Không tìm thấy lịch hẹn phù hợp', es: 'No se encontró una reserva que coincida' },
@@ -154,6 +163,7 @@
     aiOpen: false, helpOpen: false, voiceOpen: false,
     listening: false, listenMode: '', rec: null, nativeOn: false, partial: '', listenErr: '',
     plan: null, applying: false, lastResult: '',
+    voiceFlow: false, awaitConfirm: false, confirmTried: 0, speaking: false, ttsTimer: 0, ttsTok: 0, lastTts: '', ttsLog: [],
     vbParsed: null, vbMatches: null, vbFallbackUrl: '', vbLoading: false, vbBusy: false,
     sweepAt: 0, lastBadgeSig: ''
   };
@@ -1119,7 +1129,7 @@
     try { setTimeout(function () { var i = el('v410AiIn'); if (i && i.focus) i.focus(); }, 60); } catch (e) { }
     return true;
   }
-  function closeAiSheet() { S.aiOpen = false; stopVoice(); var sh = el('v410AiSheet'); if (sh) sh.hidden = true; }
+  function closeAiSheet() { S.aiOpen = false; voiceCleanup(); stopVoice(); var sh = el('v410AiSheet'); if (sh) sh.hidden = true; }
   function openHelpSheet() { injectSheets(); S.helpOpen = true; refreshSheetTexts(); var sh = el('v410HelpSheet'); if (sh) sh.hidden = false; return true; }
   function closeHelpSheet() { S.helpOpen = false; var sh = el('v410HelpSheet'); if (sh) sh.hidden = true; }
   function openVoiceSheet() { injectSheets(); S.voiceOpen = true; refreshSheetTexts(); setHint('v410VoiceHint', ''); var sh = el('v410VoiceSheet'); if (sh) sh.hidden = false; return true; }
@@ -1132,6 +1142,12 @@
     if (!plan || !plan.ok) {
       card.hidden = true;
       if (plan && plan.err) setHint('v410AiHint', tr(plan.err), true);
+      else if (!plan) setHint('v410AiHint', '');
+      if (S.voiceFlow && plan && plan.err) {
+        /* v412: 음성 요청이 실패한 경우에도 짧게 음성으로 안내 */
+        S.voiceFlow = false; S.awaitConfirm = false; S.confirmTried = 0;
+        speakTts(tr(plan.err), null);
+      }
       return;
     }
     setHint('v410AiHint', '');
@@ -1142,8 +1158,13 @@
     if (rows) rows.innerHTML = h;
     var api = el('v410AiPlanApi'); if (api) api.textContent = plan.apiLabel || '';
     var ap = el('v410AiApply'); if (ap) ap.disabled = false;
+    /* v412 132번: 음성으로 들어온 요청이면 확인 카드와 함께 TTS로 요약 + 확인/취소 질문을 읽고 마이크를 다시 연다 */
+    if (S.voiceFlow) startPlanVoice(plan);
   }
-  function runAiCommand(text) {
+  function runAiCommand(text, fromVoice) {
+    var fv = !!fromVoice;
+    voiceCleanup();
+    S.voiceFlow = fv;
     var plan = parseCommand(text);
     showPlan(plan);
     return plan;
@@ -1227,13 +1248,60 @@
     try { if (typeof window.__jbOn === 'function') { window.__jbOn(ev, fn); return; } } catch (e0) { }
     try { window.addEventListener('android:' + ev, function (e) { try { fn((e && e.detail) || {}); } catch (x) { } }); } catch (e1) { }
   }
+  /* ---- v412 ① 131번: 음성 인식 오류 코드별 안내 ---- */
+  function srErrKey(code) {
+    var c = String(code == null ? '' : code).toLowerCase();
+    if (/service-not-allowed/.test(c)) return 'aiNoVoice';
+    if (/not-allowed|permission/.test(c)) return 'aiMicDenied';
+    if (/no-speech|no_speech|nomatch|timeout|(^|[^0-9])7([^0-9]|$)/.test(c)) return 'aiNoSpeech';
+    if (/network|(^|[^0-9])2([^0-9]|$)|(^|[^0-9])1([^0-9]|$)/.test(c)) return 'aiNetErr';
+    if (/busy|(^|[^0-9])8([^0-9]|$)/.test(c)) return 'aiMicBusy';
+    return 'aiMicBusy';
+  }
+  function hintIdForMode(mode) { return mode === 'voice' ? 'v410VoiceHint' : 'v410AiHint'; }
+  function clearListeningHint(id) {
+    var n = el(id); if (!n || n.hidden) return;
+    var tx = String(n.textContent || '');
+    if (tx === tr('aiListening') || tx === tr('aiVoiceWait')) setHint(id, '', false);
+  }
+  function srFail(code) {
+    var key = srErrKey(code);
+    var hid = hintIdForMode(S.listenMode);
+    stopVoice();
+    if (S.awaitConfirm && S.plan && S.plan.ok) { confirmRetryOrGiveUp(key === 'aiNoSpeech' ? 'aiNoSpeech' : ''); return key; }
+    setHint(hid, tr(key), true);
+    if (key !== 'aiNoSpeech') toast(tr(key));
+    return key;
+  }
+  function srEmpty() {
+    var hid = hintIdForMode(S.listenMode);
+    if (S.awaitConfirm && S.plan && S.plan.ok) { confirmRetryOrGiveUp('aiNoSpeech'); return 'aiNoSpeech'; }
+    setHint(hid, tr('aiNoSpeech'), true);
+    return 'aiNoSpeech';
+  }
   var nativeWired = false;
   function wireNative() {
     if (nativeWired) return; nativeWired = true;
-    onNative('srPartial', function (d) { if (!S.nativeOn) return; var tx = String((d && d.text) || '').trim(); if (tx) { S.partial = tx; setInputText(S.listenMode, tx); } });
-    onNative('srFinal', function (d) { if (!S.nativeOn) return; var tx = String((d && d.text) || S.partial || '').trim(); stopVoice(); if (tx) onVoiceFinal(tx); else toast(tr('aiNoVoice')); });
-    onNative('srError', function (d) { if (!S.nativeOn) return; var code = String((d && (d.code || d.error)) || 'other'); stopVoice(); if (/not-allowed|permission/.test(code)) toast(tr('aiMicDenied')); else toast(tr('aiNoVoice')); });
-    onNative('srEnd', function () { if (!S.nativeOn) return; var tx = String(S.partial || '').trim(); stopVoice(); if (tx) onVoiceFinal(tx); });
+    onNative('srPartial', function (d) { if (!S.nativeOn) return; var tx = String((d && d.text) || '').trim(); if (tx) { S.partial = tx; if (!S.awaitConfirm) setInputText(S.listenMode, tx); } });
+    onNative('srFinal', function (d) {
+      if (!S.nativeOn) return;
+      var tx = String((d && d.text) || S.partial || '').trim();
+      stopVoice();
+      if (tx) onVoiceFinal(tx);
+      else srEmpty();
+    });
+    onNative('srError', function (d) {
+      if (!S.nativeOn) return;
+      var code = String((d && (d.code || d.error)) || 'other');
+      srFail(code);
+    });
+    onNative('srEnd', function () {
+      if (!S.nativeOn) return;
+      var tx = String(S.partial || '').trim();
+      stopVoice();
+      if (tx) onVoiceFinal(tx);
+      else srEmpty();
+    });
   }
   function setInputText(mode, txt) {
     var id = mode === 'voice' ? 'v410VoiceIn' : 'v410AiIn';
@@ -1250,11 +1318,17 @@
     S.rec = null;
     var m1 = el('v410AiMic'); if (m1) { m1.textContent = tr('aiMic'); if (m1.classList) m1.classList.remove('on'); }
     var m2 = el('v410VoiceMic'); if (m2) { m2.textContent = tr('aiMic'); if (m2.classList) m2.classList.remove('on'); }
+    /* v412 131번: 듣고 있어요 힌트를 정리한다 — 방금 찍은 오류 힌트(err)는 그대로 둔다 */
+    clearListeningHint('v410AiHint');
+    clearListeningHint('v410VoiceHint');
   }
   function startVoice(mode) {
     S.listenMode = mode || 'ai';
     if (S.listening) { stopVoice(); return true; }
-    var hintId = mode === 'voice' ? 'v410VoiceHint' : 'v410AiHint';
+    if (mode === 'voice' && S.awaitConfirm) voiceCleanup();
+    if (S.speaking) stopTtsAll();
+    var hintId = hintIdForMode(mode);
+    var waitTxt = (S.awaitConfirm && mode !== 'voice') ? tr('aiVoiceWait') : tr('aiListening');
     var NB = nativeBridge();
     if (NB) {
       try {
@@ -1263,7 +1337,7 @@
         try { if (NB.setBeechatVoiceBasic) NB.setBeechatVoiceBasic(true); } catch (e0) { }
         NB.startListening(langTag(), false, true);
         var mb = el(mode === 'voice' ? 'v410VoiceMic' : 'v410AiMic'); if (mb) { mb.textContent = tr('aiListening'); if (mb.classList) mb.classList.add('on'); }
-        setHint(hintId, tr('aiListening'), false);
+        setHint(hintId, waitTxt, false);
         return true;
       } catch (e1) { S.nativeOn = false; S.listening = false; }
     }
@@ -1279,28 +1353,235 @@
           var fin = '', inter = '';
           var n = (ev && ev.results && ev.results.length) || 0;
           for (var i = (ev && ev.resultIndex) || 0; i < n; i++) { var res = ev.results[i]; if (!res) continue; var tx = (res[0] && res[0].transcript) || ''; if (res.isFinal) fin += tx; else inter += tx; }
-          var got = String(fin || inter || '').trim(); if (got) setInputText(S.listenMode, got);
+          var got = String(fin || inter || '').trim();
+          if (got) { S.partial = got; if (!S.awaitConfirm) setInputText(S.listenMode, got); }
           if (String(fin).trim()) { var say = String(fin).trim(); stopVoice(); onVoiceFinal(say); }
         } catch (e5) { }
       };
-      r.onerror = function (ev) { var code = (ev && (ev.error || ev.code)) || ''; stopVoice(); setHint(hintId, /not-allowed|permission/.test(code) ? tr('aiMicDenied') : tr('aiNoVoice'), true); };
-      r.onend = function () { if (S.listening) stopVoice(); };
-      S.rec = r; S.listening = true;
+      r.onerror = function (ev) { if (!S.listening) return; var code = (ev && (ev.error || ev.code)) || ''; srFail(code); };
+      r.onend = function () {
+        if (!S.listening) return;
+        var tx = String(S.partial || '').trim();
+        stopVoice();
+        if (tx) onVoiceFinal(tx); else srEmpty();
+      };
+      S.rec = r; S.listening = true; S.partial = '';
       var mb2 = el(mode === 'voice' ? 'v410VoiceMic' : 'v410AiMic'); if (mb2) { mb2.textContent = tr('aiListening'); if (mb2.classList) mb2.classList.add('on'); }
-      setHint(hintId, tr('aiListening'), false);
+      setHint(hintId, waitTxt, false);
       r.start();
       return true;
-    } catch (e6) { S.listening = false; toast(tr('aiNoVoice')); return false; }
+    } catch (e6) { S.listening = false; toast(tr('aiNoVoice')); setHint(hintId, tr('aiNoVoice'), true); return false; }
   }
   function onVoiceFinal(text) {
     var tx = String(text == null ? '' : text).trim(); if (!tx) return;
+    /* v412 132번: 확인 대기 중이면 말로 확인/취소를 받아 자동으로 적용/취소 */
+    if (S.awaitConfirm && S.plan && S.plan.ok) { handleConfirmReply(tx); return; }
     if (S.listenMode === 'voice') {
       setInputText('voice', tx);
       runVoiceBooking(tx);
     } else {
       setInputText('ai', tx);
-      runAiCommand(tx);
+      runAiCommand(tx, true);
     }
+  }
+
+  /* =====================================================================
+     v412 ② 132번 — TTS 낭독 + 말로 확인/취소 (무터치)
+     경로: AndroidNative.speak(4인자 완료 콜백) → AndroidBridge.speak(글자 수 안전 타이머) → speechSynthesis(onend/onerror + 안전 타이머)
+     ===================================================================== */
+  function stopTtsAll() {
+    S.ttsTok++;
+    if (S.ttsTimer) { try { clearTimeout(S.ttsTimer); } catch (e0) { } S.ttsTimer = 0; }
+    S.speaking = false;
+    try { if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (e1) { }
+    try { var N = window.AndroidNative; if (N && typeof N.stopSpeech === 'function') N.stopSpeech(); } catch (e2) { }
+    try { var N2 = window.AndroidNative; if (N2 && typeof N2.stopSpeak === 'function') N2.stopSpeak(); } catch (e2b) { }
+    try { var B = window.AndroidBridge; if (B && typeof B.stopSpeaking === 'function') B.stopSpeaking(); } catch (e3) { }
+    try { var B2 = window.AndroidBridge; if (B2 && typeof B2.stopSpeak === 'function') B2.stopSpeak(); } catch (e3b) { }
+    try { var B3 = window.AndroidBridge; if (B3 && typeof B3.ttsStop === 'function') B3.ttsStop(); } catch (e3c) { }
+  }
+  function speakTts(text, onDone) {
+    var say = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!say) { if (onDone) { try { onDone(false); } catch (e0) { } } return false; }
+    stopTtsAll();
+    var tok = S.ttsTok;
+    S.lastTts = say; S.speaking = true;
+    S.ttsLog.push({ text: say.length > 300 ? say.slice(0, 300) : say, at: Date.now() });
+    if (S.ttsLog.length > 20) S.ttsLog.shift();
+    try { window.__jb410Tts = { text: say, at: Date.now() }; } catch (eW0) { }
+    var finished = false;
+    function finish(ok) {
+      if (finished) return; finished = true;
+      if (tok !== S.ttsTok) return;
+      if (S.ttsTimer) { try { clearTimeout(S.ttsTimer); } catch (eT) { } S.ttsTimer = 0; }
+      S.speaking = false;
+      if (onDone) { try { onDone(ok !== false); } catch (eC) { } }
+    }
+    var lang = langTag();
+    /* ① AndroidNative.speak(문장, 언어, onDone, 덕킹) — ttsDone 이벤트로 완료 */
+    var N = null; try { N = window.AndroidNative; } catch (e1) { }
+    if (N && N.ok && typeof N.speak === 'function') {
+      var sync = true, syncRes = null;
+      try {
+        N.speak(say, lang, function (ok) {
+          if (sync) { syncRes = !!ok; return; }
+          finish(ok !== false);
+        }, true);
+      } catch (eN) { syncRes = false; }
+      sync = false;
+      if (syncRes === null) {
+        var g1 = Math.max(4000, Math.min(20000, say.length * 260)) + 800;
+        S.ttsTimer = setTimeout(function () { finish(true); }, g1);
+        return true;
+      }
+    }
+    /* ② AndroidBridge.speak(문장, 언어, 덕킹) — 완료 콜백 없는 브리지 → 글자 수 기반 안전 타이머 */
+    var B = null; try { B = window.AndroidBridge; } catch (e2) { }
+    if (B && typeof B.speak === 'function') {
+      var rid = '';
+      try { rid = B.speak(say, lang, true); } catch (eB1) { try { rid = B.speak(say, lang); } catch (eB2) { rid = ''; } }
+      if (rid !== '' && rid !== undefined && rid !== null) {
+        var ms = Math.max(1500, Math.min(12000, say.length * 200 + 800));
+        S.ttsTimer = setTimeout(function () { finish(true); }, ms);
+        return true;
+      }
+    }
+    /* ③ 웹 speechSynthesis — onend/onerror + 안전 타이머 */
+    try {
+      if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined') {
+        var u = new window.SpeechSynthesisUtterance(say);
+        u.lang = lang; u.rate = 1; u.pitch = 1;
+        u.onend = function () { finish(true); };
+        u.onerror = function () { finish(false); };
+        try { if (typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (eC) { }
+        window.speechSynthesis.speak(u);
+        var wms = Math.max(2000, Math.min(15000, say.length * 180 + 1200));
+        S.ttsTimer = setTimeout(function () { finish(true); }, wms);
+        return true;
+      }
+    } catch (eW) { }
+    S.speaking = false;
+    if (onDone) { try { onDone(false); } catch (eD) { } }
+    return false;
+  }
+  function voiceCleanup() {
+    stopTtsAll();
+    S.awaitConfirm = false; S.voiceFlow = false; S.confirmTried = 0;
+    if (S.listening) stopVoice();
+  }
+  function planSpeechText(plan) {
+    if (!plan || !plan.ok) return (plan && plan.err) ? tr(plan.err) : '';
+    var parts = [];
+    if (plan.title) parts.push(String(plan.title));
+    var rows = plan.rows || [];
+    for (var i = 0; i < rows.length && i < 5; i++) {
+      var r = rows[i] || {};
+      var k = String(r.k || ''), v = String(r.v || '');
+      if (!v) continue;
+      if (k === tr('aiPlanTitle')) continue;
+      v = v.replace(/\s*→\s*/g, ', ');
+      parts.push((k ? k + ' ' : '') + v);
+    }
+    var body = parts.join('. ');
+    return (body ? body + '. ' : '') + tr('aiTtsAsk');
+  }
+  function startPlanVoice(plan) {
+    if (!S.voiceFlow || !plan || !plan.ok) return false;
+    S.awaitConfirm = true; S.confirmTried = 0; S.partial = '';
+    setHint('v410AiHint', tr('aiVoiceWait'), false);
+    speakTts(planSpeechText(plan), function () { reopenMicAfterTts(); });
+    return true;
+  }
+  function reopenMicAfterTts() {
+    if (!S.awaitConfirm || !S.aiOpen || !S.plan || !S.plan.ok) return false;
+    if (S.listening) return true;
+    return startVoice('ai');
+  }
+  /* ---- 7개 국어 긍정/부정 판별 ---- */
+  var CONF_POS = [
+    '확인', '적용', '수락', '승인', '오케이', '좋아', '해줘', '맞아', '그래',
+    '=응', '=네', '=예', '=어', '=넵', '=넹',
+    'confirm', '=yes', '=yeah', '=yep', '=ok', '=okay', 'apply', 'accept', 'approve', 'sure', 'correct',
+    '確認', 'はい', 'ええ', 'オーケー', 'いいよ', 'お願い', '承諾', '了解', '=うん',
+    '确认', '好的', '可以', '接受', '同意', '没错', '=是', '=好', '=行', '=对',
+    'ยืนยัน', 'ใช่', 'ครับ', 'ค่ะ', 'โอเค', 'ได้', 'ตกลง', 'ยอมรับ',
+    'xác nhận', '=vâng', '=có', '=được', 'đồng ý', '=ừ',
+    'confirmar', '=sí', '=si', '=vale', 'aceptar', 'de acuerdo', '=claro', 'correcto', 'hazlo'
+  ];
+  var CONF_NEG = [
+    '취소', '아니', '아뇨', '그만', '안해', '안돼', '거절', '말고', '하지마', '하지 마', '싫어', '안할래',
+    'cancel', 'decline', 'reject', 'nevermind', '=no', '=nope', '=stop', '=dont', "don't", 'not now', '=never',
+    'キャンセル', 'いいえ', 'いや', 'やめ', 'だめ', '拒否', 'しない', '不要', 'けっこう', '=ない',
+    '取消', '不要', '不是', '不行', '拒绝', '算了', '不好', '不可以', '不用', '不了',
+    'ยกเลิก', 'ไม่', 'หยุด', 'ไม่ต้อง', 'ไม่ใช่',
+    'hủy', 'huỷ', 'không', 'thôi', 'từ chối', '=dừng', '=thoi', '=khong',
+    'cancelar', 'nunca', 'detener', 'rechazar'
+  ];
+  function normSpeech(s) {
+    var x = String(s == null ? '' : s).toLowerCase();
+    try { if (x.normalize) x = x.normalize('NFD'); } catch (e0) { }
+    x = x.replace(/[\u0300-\u036f]/g, '');
+    x = x.replace(/[\s.,!?~。、！？，·…"'“”‘’()\[\]{}:;\/\\\-]/g, '');
+    return x;
+  }
+  function confirmVerdict(text) {
+    var raw = String(text == null ? '' : text).toLowerCase();
+    var toks = raw.split(/[\s.,!?~。、！？，·…"'“”‘’()\[\]{}:;\/\\\-]+/);
+    var normToks = [];
+    for (var t = 0; t < toks.length; t++) { var nt = normSpeech(toks[t]); if (nt) normToks.push(nt); }
+    var compact = normSpeech(raw);
+    function hit(list) {
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i]; var exact = e.charAt(0) === '=';
+        var kn = normSpeech(exact ? e.slice(1) : e);
+        if (!kn) continue;
+        if (exact) {
+          for (var k = 0; k < normToks.length; k++) if (normToks[k] === kn) return true;
+        } else if (compact.indexOf(kn) >= 0) return true;
+      }
+      return false;
+    }
+    if (hit(CONF_NEG)) return 'neg';
+    if (hit(CONF_POS)) return 'pos';
+    return '';
+  }
+  function handleConfirmReply(text) {
+    var v = confirmVerdict(text);
+    var plan = S.plan;
+    if (!plan || !plan.ok) { S.awaitConfirm = false; return v; }
+    if (v === 'neg') {
+      S.awaitConfirm = false; S.voiceFlow = false; S.confirmTried = 0; S.plan = null;
+      var card = el('v410AiPlan'); if (card) card.hidden = true;
+      setHint('v410AiHint', '');
+      speakTts(tr('aiCancelled'), null);
+      return 'neg';
+    }
+    if (v === 'pos') {
+      S.awaitConfirm = false; S.voiceFlow = false; S.confirmTried = 0;
+      setHint('v410AiHint', '');
+      applyPlan(plan).then(function (r) {
+        speakTts(tr((r && r.ok) ? 'aiApplied' : 'aiFailed'), null);
+      });
+      return 'pos';
+    }
+    confirmRetryOrGiveUp('');
+    return '';
+  }
+  function confirmRetryOrGiveUp(reasonKey) {
+    if (!S.awaitConfirm || !S.plan || !S.plan.ok) return false;
+    stopTtsAll();
+    if (S.listening) stopVoice();
+    if (S.confirmTried < 1) {
+      S.confirmTried++;
+      setHint('v410AiHint', tr('aiVoiceWait'), false);
+      var say = (reasonKey ? tr(reasonKey) + ' ' : '') + tr('aiTtsAsk');
+      speakTts(say, function () { reopenMicAfterTts(); });
+      return true;
+    }
+    /* 두 번째 실패 — 무한 재질문 금지: 확인 대기만 끄고 수동 버튼을 안내 */
+    S.awaitConfirm = false; S.voiceFlow = false;
+    setHint('v410AiHint', tr('aiTapButtons'), false);
+    return false;
   }
 
   /* =====================================================================
@@ -1569,8 +1850,13 @@
         var idx = Number(n.getAttribute('data-idx')); var exKey = ['aiEx1', 'aiEx2', 'aiEx3', 'aiEx4', 'aiEx5'][idx] || '';
         setInputText('ai', tr(exKey)); runAiCommand(tr(exKey)); return;
       }
-      if (act === 'aiCancel') { S.plan = null; showPlan(null); setHint('v410AiHint', ''); var card = el('v410AiPlan'); if (card) card.hidden = true; return; }
-      if (act === 'aiApply') { applyPlan(S.plan); return; }
+      if (act === 'aiCancel') { voiceCleanup(); S.plan = null; showPlan(null); setHint('v410AiHint', ''); var card = el('v410AiPlan'); if (card) card.hidden = true; return; }
+      if (act === 'aiApply') {
+        var wasVoiceApply = !!(S.voiceFlow || S.awaitConfirm);
+        voiceCleanup();
+        applyPlan(S.plan).then(function (r) { if (wasVoiceApply) speakTts(tr((r && r.ok) ? 'aiApplied' : 'aiFailed'), null); });
+        return;
+      }
       if (act === 'voiceBook') { openVoiceSheet(); return; }
       if (act === 'voiceGo') {
         var vi = el('v410VoiceIn'); var vtx = vi ? String(vi.value || '').trim() : '';
@@ -1639,6 +1925,10 @@
     rebookAt: rebookAt,
     parse: { findTimeTokens: findTimeTokens, findDateTokens: findDateTokens, findParty: findParty, extractNote: extractNote, findFx: findFx, findMood: findMood },
     _voiceFinal: function (text, mode) { S.listenMode = mode || 'ai'; stopVoice(); onVoiceFinal(text); },
+    _voice: {
+      speak: speakTts, stop: stopTtsAll, cleanup: voiceCleanup, verdict: confirmVerdict, srErrKey: srErrKey, planSpeech: planSpeechText,
+      state: function () { return { speaking: S.speaking, lastTts: S.lastTts, ttsLog: S.ttsLog.slice(), awaitConfirm: S.awaitConfirm, voiceFlow: S.voiceFlow, confirmTried: S.confirmTried, listening: S.listening, listenMode: S.listenMode, partial: S.partial }; }
+    },
     _sweep: sweep
   };
 
