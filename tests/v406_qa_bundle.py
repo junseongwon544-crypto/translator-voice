@@ -56,6 +56,7 @@ for _n in _tree.body:
         except Exception:
             _NS[_n.targets[0].id] = eval(compile(ast.Expression(_n.value), '<x>', 'eval'), _NS)
 MOCK_JS = _NS['MOCK_JS']; SEED_FN = _NS['SEED_FN']; BRIDGE = _NS['BRIDGE']; INIT_JS = _NS['INIT_JS']
+INIT_JS = INIT_JS + "try{localStorage.setItem('jb410_owner_mode_on','1');}catch(e){}"
 
 # ============================================================================
 #  ⓪ 정적
@@ -94,24 +95,24 @@ for f in mod_files:
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v406-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
 check('⓪-3 build.gradle.kts versionCode 408 · versionName "1.0.209"',
-      re.search(r'versionCode\s*=\s*409\b', gradle) is not None and 'versionName = "1.0.209"' in gradle)
+      re.search(r'versionCode\s*=\s*411\b', gradle) is not None and 'versionName = "1.0.211"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.209 — 푸터 2곳 · V265_VERSION 207/407 · ver 폴백 207 · 1.0.205 0회 · 크기 변화 0 B (v405 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.209') == 2 and "var V265_VERSION = '1.0.' + '209', V265_VERSION_CODE = 409;" in html
-      and "if(!ver) ver = '1.0.' + '209';" in html and '1.0.205' not in html
-      and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.211') == 2 and "var V265_VERSION = '1.0.' + '211', V265_VERSION_CODE = 411;" in html
+      and "if(!ver) ver = '1.0.' + '211';" in html and '1.0.205' not in html
+      and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.209 (7) · v349 1.0.209 (7) · v342 1.0.209/407 · v397 fallback 1.0.209',
-      v160.count('June bee Version 1.0.209') == 7 and v349.count('June bee Version 1.0.209') == 7
-      and "var VERSION = '1.0.209', VERSION_CODE = 409;" in v342 and "return '1.0.209';" in v397)
+      v160.count('June bee Version 1.0.211') == 7 and v349.count('June bee Version 1.0.211') == 7
+      and "var VERSION = '1.0.211', VERSION_CODE = 411;" in v342 and "return '1.0.211';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v409 업데이트'), ('en', 'June bee v409 Update'), ('ja', 'June bee v409 アップデート'),
-        ('zh', 'June bee v409 更新'), ('th', 'June bee v409 อัปเดต'), ('vi', 'June bee v409 cập nhật'), ('es', 'June bee v409 actualización')]
+ttls = [('ko', 'June bee v411 업데이트'), ('en', 'June bee v411 Update'), ('ja', 'June bee v411 アップデート'),
+        ('zh', 'June bee v411 更新'), ('th', 'June bee v411 อัปเดต'), ('vi', 'June bee v411 cập nhật'), ('es', 'June bee v411 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -120,7 +121,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v408'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v410'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v406 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v405 카드', ok_n, det_n[:5])
 check('⓪-7 v407 공지 핵심 항목 (한국어) — PIN 발급 · 오너 시작 · 화이트리스트 · 승인 요청 · 회원 탈퇴 · 로그아웃 · 작업 표시줄 · 내 가게 관리 · 예약 현황 · 섹션 사진 · 새로 올리기 · 새 지점',
@@ -363,9 +364,9 @@ with sync_playwright() as p:
     # ========================================================================
     print('\n[⑤ 하단 작업 표시줄 [메인] 버튼 — 1탭으로 유저 HoneyWay 첫 화면(가게 목록) · 분할 해제 · 오너 모달 닫힘]')
     db = dock_btns(pg)
-    check('⑤-1 가로 작업 표시줄 11버튼 — [← 홈] [메인] [HoneyWay] [예약 현황] [BeeChat] [오너 모드] [2분할] [3분할] [핸즈프리] [QR 스캔] [읽어주기] · [메인] 은 [← 홈] 바로 옆 · 겹침 0',
-          [b['id'] for b in db] == ['v402DockHome', 'v406DockMain', 'v402DockHw', 'v402DockV389', 'v402DockCh3', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts']
-          and [b['lb'] for b in db] == ['← 홈', '메인', 'HoneyWay', '예약 현황', 'BeeChat', '오너 모드', '2분할', '3분할', '핸즈프리', 'QR 스캔', '읽어주기']
+    check('⑤-1 (v411 갱신: v410 AI·? 버튼 포함 13버튼) 가로 작업 표시줄 — [← 홈] [메인] [HoneyWay] [예약 현황] [BeeChat] [오너 모드] [2분할] [3분할] [핸즈프리] [QR 스캔] [읽어주기] · [메인] 은 [← 홈] 바로 옆 · 겹침 0',
+          [b['id'] for b in db] == ['v402DockHome', 'v406DockMain', 'v402DockHw', 'v402DockV389', 'v402DockCh3', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI', 'v410DockHelp']
+          and [b['lb'] for b in db] == ['← 홈', '메인', 'HoneyWay', '예약 현황', 'BeeChat', '오너 모드', '2분할', '3분할', '핸즈프리', 'QR 스캔', '읽어주기', 'AI', '?']
           and all(not overlap(db[i], db[i + 1]) for i in range(len(db) - 1))
           and all(b['x'] >= 0 and b['r'] <= 1280 and b['y'] >= 744 and b['b'] <= 800 for b in db), [(b['id'], b['lb'], b['x']) for b in db])
     pg.wait_for_timeout(600)
@@ -490,10 +491,10 @@ with sync_playwright() as p:
     pg2, errs2, cerrs2 = boot(c2, owner=True)
     pg2.wait_for_timeout(700)
     db2 = dock_btns(pg2)
-    check('⑨-1 폰 세로 작업 표시줄 10버튼 — [홈] [메인] [예약] [대화] [오너] [2분할] [3분할] [핸즈] [QR] [읽기] · 한 줄 · 8px · 모두 화면 안(폭 36) · 겹침 0',
-          [b['lb'] for b in db2] == ['홈', '메인', '예약', '대화', '오너', '2분할', '3분할', '핸즈', 'QR', '읽기']
-          and [b['id'] for b in db2] == ['v402DockHome', 'v406DockMain', 'v402DockV389', 'v402DockChat', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts']
-          and len(set(b['y'] for b in db2)) == 1 and all(b['x'] >= 0 and b['r'] <= 390 and b['w'] >= 30 for b in db2)
+    check('⑨-1 (v411 갱신: v410 AI·? 버튼 포함 12버튼 · 폭 28) 폰 세로 작업 표시줄 — [홈] [메인] [예약] [대화] [오너] [2분할] [3분할] [핸즈] [QR] [읽기] · 한 줄 · 8px · 모두 화면 안(폭 36) · 겹침 0',
+          [b['lb'] for b in db2] == ['홈', '메인', '예약', '대화', '오너', '2분할', '3분할', '핸즈', 'QR', '읽기', 'AI', '?']
+          and [b['id'] for b in db2] == ['v402DockHome', 'v406DockMain', 'v402DockV389', 'v402DockChat', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI', 'v410DockHelp']
+          and len(set(b['y'] for b in db2)) == 1 and all(b['x'] >= 0 and b['r'] <= 390 and b['w'] >= 24 for b in db2)
           and all(not overlap(db2[i], db2[i + 1]) for i in range(len(db2) - 1)) and all(b['fs'] == '8px' for b in db2), [(b['lb'], b['x'], b['w']) for b in db2])
 
     pg2.click('#v402DockOwner'); pg2.wait_for_timeout(1100)

@@ -985,3 +985,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v411-loader — index.html 스크립트 줄을 늘리지 않고 v411 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v411-owner-ai.js : ① 118-7번 메뉴판 사진 스캔(다중 페이지 누적 · 체크 번호순 정렬 · 순서 조정 · 선택 품목 추가)
+                         ② 118-2번 고객 요청 메모 핵심 요약·하이라이트(로컬 규칙 · API 0원)
+                         ③ 118-9번 하루 요약 브리핑(총 건수 · 승인 · 대기 · 취소 · 노쇼 · 예상 매출 · 로컬 계산) (v411) */
+(function v411Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v411-owner-ai.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v411-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

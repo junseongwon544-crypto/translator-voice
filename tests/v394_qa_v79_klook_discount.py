@@ -62,17 +62,17 @@ V347 = rd(os.path.join(ROOT, 'modules/v347-gems.js'))
 V394 = rd(os.path.join(ROOT, 'modules/v394-booking.js'))
 
 check('⓪-1 (v409 갱신) build.gradle.kts versionCode 409 · versionName "1.0.209"',
-      re.search(r'versionCode\s*=\s*409\b', gradle) is not None and 'versionName = "1.0.209"' in gradle)
+      re.search(r'versionCode\s*=\s*411\b', gradle) is not None and 'versionName = "1.0.211"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-2 (v409 갱신) index.html 1.0.209 — 푸터 2곳 · V265_VERSION 209/409 · ver 폴백 209 · 1.0.208 0회 · ≤ 4,300,000 B (이전 %d B → %d B)' % (prev_idx_bytes, idx_bytes),
-      html.count('June bee Version 1.0.209') == 2 and "var V265_VERSION = '1.0.' + '209', V265_VERSION_CODE = 409;" in html
-      and "if(!ver) ver = '1.0.' + '209';" in html and '1.0.208' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.211') == 2 and "var V265_VERSION = '1.0.' + '211', V265_VERSION_CODE = 411;" in html
+      and "if(!ver) ver = '1.0.' + '211';" in html and '1.0.208' not in html and idx_bytes <= 4300000)
 check('⓪-3 (v409 갱신) v160 1.0.209 (7) · v349 1.0.209 (7) · v342 1.0.209/409',
-      v160.count('June bee Version 1.0.209') == 7 and v349.count('June bee Version 1.0.209') == 7
-      and "var VERSION = '1.0.209', VERSION_CODE = 409;" in v342)
+      v160.count('June bee Version 1.0.211') == 7 and v349.count('June bee Version 1.0.211') == 7
+      and "var VERSION = '1.0.211', VERSION_CODE = 411;" in v342)
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 mod_files = sorted([f for f in os.listdir(os.path.join(ROOT, 'modules')) if f.endswith('.js')])
@@ -92,8 +92,8 @@ check('⓪-5 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v394-booking.js
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\uFE0F\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v409 업데이트'), ('en', 'June bee v409 Update'), ('ja', 'June bee v409 アップデート'),
-        ('zh', 'June bee v409 更新'), ('th', 'June bee v409 อัปเดต'), ('vi', 'June bee v409 cập nhật'), ('es', 'June bee v409 actualización')]
+ttls = [('ko', 'June bee v411 업데이트'), ('en', 'June bee v411 Update'), ('ja', 'June bee v411 アップデート'),
+        ('zh', 'June bee v411 更新'), ('th', 'June bee v411 อัปเดต'), ('vi', 'June bee v411 cập nhật'), ('es', 'June bee v411 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -103,7 +103,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v408'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v410'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = notices
 check('⓪-6 (v409 갱신) notices.js 최상단 v409 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v408 카드', ok_n, det_n[:5])
 check('⓪-7 공지 핵심 항목 (v394 키워드)',
@@ -307,6 +307,8 @@ INIT_JS = ("try{localStorage.setItem('ui_lang_v1','ko');localStorage.setItem('jb
            "localStorage.setItem('jb265_first_notice_v1','1');localStorage.setItem('jb310_coach_done_v1','1');localStorage.setItem('jb310_coach_n_v1','3');"
            "localStorage.setItem('ai_onboard_done_v1','1');localStorage.setItem('jb342_qr_hint_v1','1');localStorage.setItem('jb381_promo_v2','{\"posts\":[]}');"
            "localStorage.setItem('jb382_nudge_done','1');localStorage.setItem('jb389_owner_win_pref_v1', JSON.stringify({closed:false}));}catch(e){}")
+# v411 갱신: v410 부터 오너 모드 토글이 기본 OFF → 기존 회귀는 ON 으로 둔다
+INIT_JS = INIT_JS + "try{localStorage.setItem('jb410_owner_mode_on','1');}catch(e){}"
 
 SEED_FN = r"""(cfg) => {
   const st = window.__MOCK; const now = Date.now(); const PH = __PH__;
