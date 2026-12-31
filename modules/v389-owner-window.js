@@ -1932,9 +1932,11 @@
     if (it.avatarSrc) av = '<span class="ch3-av ch3-av-photo v393BkAv"><img src="' + esc(it.avatarSrc) + '" alt="" loading="lazy"></span>';
     else av = '<span class="ch3-av v393BkAv"><span class="v393BkAvInit">' + esc(String(it.displayName || '예').charAt(0)) + '</span></span>';
     var badge = (it.unread > 0) ? '<span class="ch3-unread">' + (it.unread > 99 ? '99+' : it.unread) + '</span>' : '';
-    var brChip = (W.owner && it.branch) ? '<span class="v396BranchChip" data-branch="' + esc(it.branch) + '">' + esc(it.branch) + '</span>' : '';
-    return '<div class="ch3-room v393BkRoomRow" data-v393-bkroom="' + esc(it.roomId) + '" role="button" tabindex="0" aria-label="' + esc(it.displayName) + ' 예약 대화방">' + av +
-      '<div class="ch3-roommid"><div class="ch3-roomtop"><b>' + esc(it.displayName) + '</b>' + brChip + chip + '<span class="ch3-time">' + esc(rowTime389(it.at)) + '</span></div>' +
+    /* v420 146번: 1호점 / 2호점 배지를 카드 왼쪽 아바타 쪽으로 옮겨 카드 안 1호점 1줄을 없앤다 */
+    var brChip = (W.owner && it.branch) ? '<em class="v396BranchChip v420AvBranch" data-branch="' + esc(it.branch) + '">' + esc(it.branch) + '</em>' : '';
+    var avWrap = '<span class="v393BkAvWrap">' + av + brChip + '</span>';
+    return '<div class="ch3-room v393BkRoomRow" data-v393-bkroom="' + esc(it.roomId) + '" role="button" tabindex="0" aria-label="' + esc(it.displayName) + ' 예약 대화방">' + avWrap +
+      '<div class="ch3-roommid"><div class="ch3-roomtop"><b>' + esc(it.displayName) + '</b>' + chip + '<span class="ch3-time">' + esc(rowTime389(it.at)) + '</span></div>' +
       '<div class="ch3-roomsub">' + esc(it.preview || '') + '</div></div>' +
       '<div class="ch3-roomright">' + badge + '</div></div>';
   }

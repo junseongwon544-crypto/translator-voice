@@ -1058,3 +1058,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v420-loader — index.html 스크립트 줄을 늘리지 않고 v420 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v420-ux.js : ① 커뮤니티 꿀단지(HoneyWay) · 특가(2열 사진 카드 · [특가 신청] · 위치 기반 첫 화면 특가 · 등급별 할인권)
+                   · 업체 홍보 게시판 단순화 · ③ 4대 카테고리별 오너 플랫폼(ESC/POS stub) · ④ 142/145/146 (v420) */
+(function v420Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v420-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v420-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

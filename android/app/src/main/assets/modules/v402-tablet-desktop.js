@@ -352,7 +352,7 @@
   function cssText() {
     return [
       /* ---------- ① 하단 작업 표시줄 ---------- */
-      '#v402Dock{position:fixed;left:0;right:0;bottom:0;z-index:' + Z_DOCK + ';display:flex;align-items:center;gap:6px;min-height:56px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.97);border-top:1.5px solid #E3CF92;box-shadow:0 -6px 20px rgba(15,23,42,.14);box-sizing:border-box;font-family:-apple-system,system-ui,"Roboto","Noto Sans KR",sans-serif;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-tap-highlight-color:transparent}',
+      '#v402Dock{position:fixed;left:0;right:0;bottom:0;z-index:' + Z_DOCK + ';display:flex;align-items:center;gap:6px;min-height:56px;padding:6px 10px calc(6px + var(--jb-sab, env(safe-area-inset-bottom,0px)));background:rgba(255,255,255,.97);border-top:1.5px solid #E3CF92;box-shadow:0 -6px 20px rgba(15,23,42,.14);box-sizing:border-box;font-family:-apple-system,system-ui,"Roboto","Noto Sans KR",sans-serif;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-tap-highlight-color:transparent}',
       '#v402Dock::-webkit-scrollbar{display:none}',
       '#v402Dock[hidden]{display:none !important}',
       '#v402Dock .v402DockBtn[hidden]{display:none !important}',
@@ -371,7 +371,11 @@
       '.v402DockRoom{max-width:190px;overflow:hidden;text-overflow:ellipsis}',
       '.v402DockRoom[hidden]{display:none !important}',
       /* 작업 표시줄이 켜지면 화면 맨 아래 요소들이 가리지 않게 위로 비운다 */
-      'html.v402DockOn #ch3App{bottom:var(--v402DockH,0px) !important}',
+      'html.v402DockOn #ch3App{bottom:var(--v402DockH,0px) !important;margin-bottom:0 !important}',
+      /* v420 145번: 도크 ON 이면 내부 ch3 하단 탭·본문 아래 여백 0 밀착 (세로 2분할 이중 여백 제거) */
+      'html.v402DockOn #ch3App .ch3-tabs{padding-bottom:4px !important}',
+      'html.v402DockOn #ch3App .ch3-main{padding-bottom:10px !important}',
+      'html.v402DockOn.v403Split.v404Stack #ch3App{bottom:var(--v402DockH,0px) !important}',
       'html.v402DockOn .v381Overlay{bottom:var(--v402DockH,0px) !important}',
       'html.v402DockOn .btools{bottom:var(--v402DockH,0px) !important}',
       'html.v402DockOn .pad{height:calc(var(--jb-barh) + var(--jb-sab) + var(--v402DockH,0px)) !important}',
@@ -461,7 +465,7 @@
       /* v404 2분할에서는 BeeChat 이 분할 칸에 끼지 않게 제 박스(전체 화면 기본 · z 99990)로 둔다 — 2분할 분할 창(z 100062)이 위를 덮는다 */
       'html.v403Split.v404Split2 #ch3App{left:0 !important;right:0 !important;top:0 !important;bottom:0 !important;width:auto !important;height:auto !important;border:0 !important;border-radius:0 !important;z-index:99990 !important}',
       /* ---------- ⑪ v404 폰 콤팩트 단일 행 작업 표시줄 (≤599px) ---------- */
-      '@media (max-width:949px){#v402Dock{gap:2px;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));min-height:0;align-items:stretch}}',
+      '@media (max-width:949px){#v402Dock{gap:2px;padding:4px 4px calc(4px + var(--jb-sab, env(safe-area-inset-bottom,0px)));min-height:0;align-items:stretch}}',
       '@media (max-width:949px){#v402Dock .v402DockBtn{flex:1 1 0 !important;min-width:0;flex-direction:column;justify-content:center;gap:1px;padding:0 1px;min-height:46px;border-radius:9px;font-size:8px;font-weight:800;line-height:1.05;letter-spacing:-.3px;overflow:visible;position:relative}}',
       '@media (max-width:949px){#v402Dock .v402DockBtn::before{content:attr(data-ic);display:block;font-size:15px;line-height:1;font-weight:400;letter-spacing:0}}',
       '@media (max-width:949px){#v402Dock .v402DockSep,#v402Dock .v402DockSp{display:none}}',

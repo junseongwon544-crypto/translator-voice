@@ -338,6 +338,23 @@
      ① 오너 모드 토글 (기본 OFF)
      ===================================================================== */
   function readOwnerOn() { try { return localStorage.getItem(LS_OWNER) === '1'; } catch (e) { return false; } }
+  /* v420 ① 142번 보강 : 일반 유저 기본 OFF 유지 · 제휴 업체·직원 계정(isOwnerAccount)은 localStorage 최초(null)일 때 자동 ON.
+     이후 수동 ON/OFF 값 '1'/'0' 을 기억하고, 비동기 인증이 끝난 뒤 sweep 마다 재평가한다. */
+  function autoOwnerOn() {
+    var raw = null;
+    try { raw = localStorage.getItem(LS_OWNER); } catch (e0) { return false; }
+    if (raw === '1' || raw === '0') return false;
+    if (S.ownerOn) return false;
+    var ok = false;
+    try { ok = isOwnerAccount(); } catch (e1) { ok = false; }
+    if (!ok) return false;
+    try { localStorage.setItem(LS_OWNER, '1'); } catch (e2) { }
+    S.ownerOn = true; applyRoot();
+    try { updateOwnerToggleRow(); } catch (e3) { }
+    try { enableOwnerUi(); } catch (e4) { }
+    try { sweep(); } catch (e5) { }
+    return true;
+  }
   function isOwnerAccount() {
     try { var j = O381(); if (j && j.sector && j.sector.isAuthed && j.sector.isAuthed()) return true; } catch (e0) { }
     try { if (window.jb400OwnerPip && window.jb400OwnerPip.isAuthed && window.jb400OwnerPip.isAuthed()) return true; } catch (e1) { }
@@ -379,6 +396,8 @@
   function setOwnerOn(on) {
     on = !!on;
     var was = S.ownerOn;
+    /* v420 142: 이미 같은 상태면 UI를 다시 열지 않는다 (자동 ON 후 중복 호출로 오너 설정 창이 튀어나오는 것 방지) */
+    if (on === was) { try { localStorage.setItem(LS_OWNER, on ? '1' : '0'); } catch (eSame) { } applyRoot(); try { updateOwnerToggleRow(); } catch (eSame2) { } return S.ownerOn; }
     S.ownerOn = on;
     try { localStorage.setItem(LS_OWNER, on ? '1' : '0'); } catch (e0) { }
     applyRoot();
@@ -1803,6 +1822,7 @@
   }
   function sweep() {
     S.sweepAt = Date.now();
+    try { autoOwnerOn(); } catch (eA0) { }
     applyRoot();
     try { ensureDockButtons(); } catch (e0) { }
     try { ensureVoiceBookBtn(); } catch (e1) { }
@@ -1913,7 +1933,7 @@
     LS: LS_OWNER,
     isOn: function () { return !!S.ownerOn; },
     setOn: setOwnerOn, toggle: toggleOwnerMode,
-    isOwnerAccount: isOwnerAccount
+    isOwnerAccount: isOwnerAccount, autoOwnerOn: autoOwnerOn
   };
   window.jb410 = {
     version: VERSION, LS_OWNER: LS_OWNER, LANG7: LANG7, T: T,

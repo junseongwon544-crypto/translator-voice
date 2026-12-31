@@ -92,22 +92,22 @@
          '#v389Win .v415NewBar{margin:0 0 5px !important;padding:5px 8px !important;font-size:11px !important}' +
          '#v389Win .v415NewBar button{min-height:28px !important;padding:0 8px !important;font-size:10.5px !important}' +
          '#v389Win .v415PendHead{margin:2px 0 5px !important;font-size:11px !important}' +
-         /* 2열 격자 — 한 화면에 최대한 많은 미니 카드 */
-         '#v389BkList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}' +
+         /* v420 긴급(원준성 님 04:26): 한 줄에 3개 · 상하로 긴 노트/메모지 비율 */
+         '#v389BkList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start}' +
          '#v389BkList .v389Bk.v419Bk{position:relative;margin:0 !important;padding:0 !important;border-radius:12px !important;overflow:visible !important;min-height:0}' +
-         '#v389BkList .v389Bk.v419Bk .v419BkSum{display:flex;align-items:center;gap:4px;width:100%;min-height:44px;padding:5px 7px;border:0;border-radius:12px;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+         '#v389BkList .v389Bk.v419Bk .v419BkSum{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;align-content:space-between;gap:2px 4px;width:100%;min-height:76px;padding:7px 8px;border:0;border-radius:12px;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
          /* v410 상태 배지(임시 자리 확보·자동 확정 등) — 접힌 미니 카드에서는 한 줄 작은 알약으로 */
          '#v389BkList .v389Bk .v410BkBadges{display:block;padding:4px 6px 0 !important;gap:0 !important;flex-wrap:nowrap !important;overflow:hidden;white-space:nowrap;box-sizing:border-box;line-height:15px;height:19px}' +
          '#v389BkList .v389Bk .v410BkBadges .v410Bdg{display:inline-block;min-height:0 !important;height:15px;line-height:13px;padding:0 5px;font-size:9px !important;border-radius:999px;vertical-align:top;max-width:100%;overflow:hidden;text-overflow:ellipsis}' +
-         '#v389BkList .v389Bk.v419Bk .v419BkDot{flex:none;width:8px;height:8px;border-radius:50%;background:#94A3B8}' +
+         '#v389BkList .v389Bk.v419Bk .v419BkDot{order:3;flex:none;width:8px;height:8px;border-radius:50%;background:#94A3B8}' +
          '#v389BkList .v389Bk.v419Bk .v419BkDot.st-requested{background:#F59E0B}' +
          '#v389BkList .v389Bk.v419Bk .v419BkDot.st-counter_proposed{background:#2563EB}' +
          '#v389BkList .v389Bk.v419Bk .v419BkDot.st-cancel_requested{background:#DC2626}' +
          '#v389BkList .v389Bk.v419Bk .v419BkDot.st-approved{background:#16A34A}' +
          '#v389BkList .v389Bk.v419Bk .v419BkDot.st-completed{background:#64748B}' +
          '#v389BkList .v389Bk.v419Bk .v419BkDot.st-rejected,#v389BkList .v389Bk.v419Bk .v419BkDot.st-cancelled,#v389BkList .v389Bk.v419Bk .v419BkDot.st-expired{background:#94A3B8}' +
-         '#v389BkList .v389Bk.v419Bk .v419BkItem{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111318}' +
-         '#v389BkList .v389Bk.v419Bk .v419BkTime{flex:none;font-size:12px;font-weight:900;color:#111318;letter-spacing:-.2px}' +
+         '#v389BkList .v389Bk.v419Bk .v419BkItem{order:1;flex:0 0 100%;width:100%;min-width:0;font-size:11.5px;font-weight:900;line-height:1.25;white-space:normal;display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all;overflow-wrap:anywhere;color:#111318}' +
+         '#v389BkList .v389Bk.v419Bk .v419BkTime{order:2;flex:1 1 auto;min-width:0;margin-top:auto;font-size:12px;font-weight:900;color:#111318;letter-spacing:-.2px;white-space:nowrap}' +
          'html[data-theme="dark"] #v389BkList .v389Bk.v419Bk .v419BkItem,html[data-theme="dark"] #v389BkList .v389Bk.v419Bk .v419BkTime{color:#F2F4F8}' +
          /* 접힌 카드 — 상세 숨김 · 펼친 카드 — 두 칸 전체 폭 + 골드/주황 선택 강조 */
          '#v389BkList .v389Bk.v419Bk .v419BkDet{display:none}' +

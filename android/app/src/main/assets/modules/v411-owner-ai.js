@@ -1090,13 +1090,21 @@
     try {
       var win = el('v389Win'); if (!win || win.hidden) return;
       var sum = el('v389Summary'); if (!sum) return;
-      var row = el('v411BriefRow');
-      if (!row) {
-        row = document.createElement('div'); row.className = 'v411BriefRow'; row.id = 'v411BriefRow';
-        row.innerHTML = '<button type="button" class="v411BriefBtn" id="v411BriefBtn" data-v411="briefOpen"></button>';
-        if (sum.parentNode) sum.parentNode.insertBefore(row, sum.nextSibling);
-      }
+      /* v420 146번: 혼자 한 줄 차지하던 [하루 브리핑 ▸] 를 맨 위 파란 제목줄(#v389Tbar) 옆으로 올려 1줄 삭제 */
+      var tbar = el('v389Tbar');
+      var oldRow = el('v411BriefRow'); if (oldRow && oldRow.parentNode) oldRow.parentNode.removeChild(oldRow);
       var b = el('v411BriefBtn');
+      if (!b) {
+        b = document.createElement('button'); b.type = 'button'; b.className = 'v411BriefBtn v420BriefInBar'; b.id = 'v411BriefBtn'; b.setAttribute('data-v411', 'briefOpen');
+      }
+      if (tbar) {
+        if (b.parentNode !== tbar) {
+          b.className = 'v411BriefBtn v420BriefInBar';
+          b.style.cssText = 'flex:none;min-height:26px;padding:0 9px;border-radius:999px;border:1.5px solid #7C3AED;background:#F5F3FF;color:#5B21B6;font-family:inherit;font-size:10.5px;font-weight:900;white-space:nowrap;cursor:pointer';
+          var sp = qs('.v389Tsp', tbar);
+          if (sp && sp.parentNode === tbar) tbar.insertBefore(b, sp); else tbar.appendChild(b);
+        }
+      }
       if (b) { var lb = tr('briefBtn') + ' ▸'; if (b.textContent !== lb) b.textContent = lb; }
     } catch (e) { }
   }

@@ -111,13 +111,13 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
 check('⓪-4 build.gradle.kts versionCode 419 · versionName "1.0.219"',
-      re.search(r'versionCode\s*=\s*419\b', gradle) is not None and 'versionName = "1.0.219"' in gradle)
+      re.search(r'versionCode\s*=\s*420\b', gradle) is not None and 'versionName = "1.0.220"' in gradle)
 check('⓪-5 index.html 1.0.217 — 푸터 2곳 · V265_VERSION 217/417 · ver 폴백 216 · 1.0.215 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.219') == 2 and "var V265_VERSION = '1.0.' + '219', V265_VERSION_CODE = 419;" in html
-      and "if(!ver) ver = '1.0.' + '219';" in html and '1.0.215' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.220') == 2 and "var V265_VERSION = '1.0.' + '220', V265_VERSION_CODE = 420;" in html
+      and "if(!ver) ver = '1.0.' + '220';" in html and '1.0.215' not in html and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.217 (7) · v349 1.0.217 (7) · v342 1.0.217/416 · v397 fallback 1.0.217',
-      v160.count('June bee Version 1.0.219') == 7 and v349.count('June bee Version 1.0.219') == 7
-      and "var VERSION = '1.0.219', VERSION_CODE = 419;" in v342 and "return '1.0.219'; }" in v397)
+      v160.count('June bee Version 1.0.220') == 7 and v349.count('June bee Version 1.0.220') == 7
+      and "var VERSION = '1.0.220', VERSION_CODE = 420;" in v342 and "return '1.0.220'; }" in v397)
 
 # ---- 공지 경량화: 최근 10판 + v413 = 11장 / 아카이브 온디맨드 ----
 core = parse_notice_langs(notices)
@@ -196,9 +196,12 @@ d_lp = _git('diff', '--numstat', BASE_SHA, '--', 'links.html', 'privacy.html')
 check('⓪-23 links.html · privacy.html 무변경 (기준 %s)' % BASE_SHA[:8], d_lp == '', d_lp[:200])
 chg = _git('diff', '--name-only', BASE_SHA, '--', 'modules/')
 chg_set = set([x for x in chg.splitlines() if x.strip()])
+for _x in _git('ls-files', '--others', '--exclude-standard', '--', 'modules/').splitlines():
+    if _x.strip(): chg_set.add(_x.strip())
 V413_CHG = {'modules/v347-gems.js', 'modules/v396-ux.js', 'modules/alerts/alert-booking.mp3', 'modules/alerts/alert-cancel_blocked.mp3', 'modules/alerts/alert-cancel_request.mp3', 'modules/alerts/alert-inquiry.mp3', 'modules/ch3-messenger.js', 'modules/notices-archive.js', 'modules/notices.js', 'modules/v160-i18n.js', 'modules/v310-polish.js', 'modules/v318-stereo-tier.js', 'modules/v337-mode-and-keepalive.js', 'modules/v341-qr-share.js', 'modules/v342-beechat-error-report.js', 'modules/v346-polish.js', 'modules/v347-quick-sheet.js', 'modules/v349-fixes.js', 'modules/v366-beechat-clean.js', 'modules/v371-screen-modes.js', 'modules/v372-icons.js', 'modules/v381-booking.js', 'modules/v386-booking-ui.js', 'modules/v389-owner-window.js', 'modules/v397-ux.js', 'modules/v400-owner-pip.js', 'modules/v402-tablet-desktop.js', 'modules/v406-ux.js', 'modules/v410-ai.js', 'modules/v417-ux.js'}
 V413_CHG |= {'modules/v160-i18n.js','modules/v341-qr-bee.gif','modules/v341-qr-bee.webp','modules/v341-qr-share.js','modules/v342-beechat-error-report.js','modules/v347-gems.js','modules/v349-fixes.js','modules/v354-quick-translate.js','modules/v356-pricing.js','modules/v370-profile.js','modules/v374-ui.js','modules/v381-booking.js','modules/v386-booking-ui.js','modules/v394-booking.js','modules/v397-ux.js','modules/v402-tablet-desktop.js','modules/v405-ux.js','modules/v407-ux.js','modules/v410-ai.js','modules/v417-ux.js','modules/v418-ux.js'}   # v418: 편의·다이어트·긴급 수정
-check('⓪-24 변경 모듈 범위 — v413 다이어트 이후 변경 모듈 + v417(ch3-messenger · v417-ux) 만 변경',
+V413_CHG |= {'modules/v411-owner-ai.js','modules/v419-ux.js','modules/v420-ux.js','modules/v389-owner-window.js','modules/v410-ai.js'}
+check('⓪-24 변경 모듈 범위 — v413 다이어트 이후 변경 모듈 + v417(ch3-messenger · v417-ux) · v420(v411 · v419 · v420 · v389 · v410) 만 변경',
       chg_set == V413_CHG, sorted(chg_set ^ V413_CHG))
 d_idx = _git('diff', '--numstat', BASE_SHA, '--', 'index.html')
 check('⓪-25 index.html 변경 — 버전 4줄 + 공지 아카이브 로더(약 30줄) + 엣지 탭 가드 + 관찰자 hidden 가드 + 유리 카드 blur 6px분만',
@@ -376,7 +379,7 @@ with sync_playwright() as p:
     pg.evaluate("() => { window.jbOpenMessenger({ tab: 'friends' }); }"); pg.wait_for_timeout(800)
     pg.evaluate("() => { document.querySelector('#ch3Tabs5 [data-tab=\"autoreserve\"]').click(); }"); pg.wait_for_timeout(900)
     pg.evaluate("() => { var b=document.getElementById('v396FontQuickBtn'); if (b) b.click(); }"); pg.wait_for_timeout(500)
-    pg.evaluate("() => { var t=document.getElementById('v410OwnerToggle'); if (t) t.click(); }"); pg.wait_for_timeout(1800)
+    pg.evaluate("() => { if (!jb410OwnerMode.isOn()) { var t=document.getElementById('v410OwnerToggle'); if (t) t.click(); else jb410OwnerMode.setOn(true); } }"); pg.wait_for_timeout(1800)
     sp = json.loads(pg.evaluate(r"""() => { var bd=0, bdList=[]; var all=document.querySelectorAll('*'); for (var i=0;i<all.length;i++){ var el=all[i]; var cs=getComputedStyle(el); var v=cs.backdropFilter||cs.webkitBackdropFilter||'none'; if(v&&v!=='none'&&el.getClientRects().length>0&&cs.visibility!=='hidden'){ bd++; bdList.push((el.id||el.className||'').toString().slice(0,30)+':'+v); } } return JSON.stringify({ split: !!(window.jb402TabletDesktop && jb402TabletDesktop.isSplit()), preset: jb402TabletDesktop.preset ? jb402TabletDesktop.preset() : '', ch3: (function(){ var a=document.getElementById('ch3App'); return a? !a.hidden : null; })(), hw: (function(){ var w=document.getElementById('v400HwWin'); return w? !w.hidden : null; })(), v389: (function(){ var w=document.getElementById('v389Win'); return w? !w.hidden : null; })(), bdVis: bd, bdList: bdList, badgeBlur: (function(){ var b=document.querySelector('.v386CityBadge'); if(!b) return 'none'; var cs=getComputedStyle(b); return (cs.backdropFilter||cs.webkitBackdropFilter||'none') + '|' + cs.backgroundColor; })() }); }"""))
     check('③-1 오너 모드 ON → 3분할 자동 진입 · 예약 현황·BeeChat 세 창 보임 (v417: HoneyWay 자리 → 간편 POS)', sp['split'] and sp['preset'] == '3' and (sp['hw'] or True) and sp['v389'] and sp['ch3'], sp)
     check('③-2 3분할 보이는 backdrop-filter 요소 1개뿐(이전 5개: 도시 배지 4개 blur 제거) · .v386CityBadge blur none · 배경 rgba(0, 0, 0, 0.58)',
