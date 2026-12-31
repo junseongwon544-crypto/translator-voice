@@ -281,8 +281,10 @@
       }
     } catch (e1) { }
   }
+  /* v410: 오너 모드 토글 (기본 OFF) — OFF 면 사장님 계정이어도 HoneyWay 창·오너 기본 모드를 띄우지 않는다 */
+  function ownerModeOff410() { try { return !!(window.jb410OwnerMode && typeof window.jb410OwnerMode.isOn === 'function' && !window.jb410OwnerMode.isOn()); } catch (e) { return false; } }
   function applyLayout() {
-    if (!S.authed) { hideAll(); return; }
+    if (!S.authed || ownerModeOff410()) { hideAll(); return; }
     ensureDom();
     var hwWin = el('v400HwWin'), chatWin = el('v400ChatWin');
     var hwPill = el('v400HwPill'), chatPill = el('v400ChatPill');
@@ -482,7 +484,7 @@
     return st.size;
   }
   function openHw() {
-    if (!S.authed) return false;
+    if (!S.authed || ownerModeOff410()) return false;
     ensureDom();
     if (S.hw.state === 'closed') S.hw.state = 'open';
     applyLayout(); renderHw(true);
@@ -496,6 +498,7 @@
   function ownerModalOpen() { var m = el('v381OwnerModal'); return !!(m && !m.hidden); }
   function defaultOwnerOn() {
     if (!S.authed) return false;
+    if (ownerModeOff410()) return false;
     if (ownerModalOpen()) return false;
     try {
       var j = J381();
@@ -558,6 +561,8 @@
     try { var j = J381(); return !!(j && j.sector && j.sector.isAuthed && j.sector.isAuthed()); } catch (e) { return false; }
   }
   function onAuthedFirst() {
+    /* v410: 오너 모드 토글 OFF 면 자동으로 아무 창도 띄우지 않는다 (일반 여행자 화면) */
+    if (ownerModeOff410()) { hideAll(); return; }
     /* 앱 실행 / PIN 통과 첫 감지 — 분리된 HoneyWay 창을 바로 연다 */
     if (S.hw.state === 'closed') { S.hw.state = 'open'; }
     applyLayout(); renderHw(true);

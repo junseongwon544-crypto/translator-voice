@@ -381,7 +381,9 @@
       return true;
     } catch (e) { return false; }
   }
-  function pillShouldShow() { return !!(W.owner && W.win === 'min') && !ownShopDetailActive(); }
+  /* v410: 오너 모드 토글 (기본 OFF) — OFF 면 예약 현황 창·배지·오너 폴링을 쉬고 일반 여행자 화면으로 둔다 */
+  function ownerModeOff410() { try { return !!(window.jb410OwnerMode && typeof window.jb410OwnerMode.isOn === 'function' && !window.jb410OwnerMode.isOn()); } catch (e) { return false; } }
+  function pillShouldShow() { return !!(W.owner && !ownerModeOff410() && W.win === 'min') && !ownShopDetailActive(); }
   function refreshPill() {
     var p = el('v389Pill'); if (!p) return;
     p.hidden = !pillShouldShow();
@@ -390,7 +392,7 @@
   function applyWinLayout() {
     var w = ensureWin(); if (!w) return;
     var pill = el('v389Pill');
-    var open = W.owner && (W.win === 'open' || W.win === 'max');
+    var open = W.owner && !ownerModeOff410() && (W.win === 'open' || W.win === 'max');
     w.hidden = !open;
     if (pill) { pill.hidden = !pillShouldShow(); try { if (pillShouldShow()) pill.classList.remove('v395PillHide'); else pill.classList.add('v395PillHide'); } catch (eP) { } }
     if (!open) return;
@@ -1264,6 +1266,7 @@
       j.sector.check(function (ok) {
         W.authBusy = false;
         if (ok && bookingsBlocked401()) { setOwner(false); return; }
+        if (ok && ownerModeOff410()) { setOwner(false); return; }
         if (ok) {
           try {
             var O = j.owner && j.owner.state ? j.owner.state() : null;

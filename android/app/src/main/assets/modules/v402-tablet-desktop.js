@@ -103,6 +103,8 @@
     try { var p = P400(); if (p && typeof p.isAuthed === 'function' && p.isAuthed()) return true; } catch (e1) { }
     return false;
   }
+  /* v410: 오너 모드 토글 (기본 OFF) — OFF 면 사장님 계정이어도 포스 창·작업 표시줄을 띄우지 않는다 */
+  function ownerModeOff410() { try { return !!(window.jb410OwnerMode && typeof window.jb410OwnerMode.isOn === 'function' && !window.jb410OwnerMode.isOn()); } catch (e) { return false; } }
   function isWide() {
     try { return (window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0) >= WIDE_PX; } catch (e) { return false; }
   }
@@ -126,7 +128,7 @@
   function loadPreset() { try { var v = localStorage.getItem(LS_PRESET); if (v === '2' || v === '3') return v; } catch (e) { } return defaultPreset(); }
   function savePreset(p) { try { localStorage.setItem(LS_PRESET, String(p)); } catch (e) { } }
   /* v404: 오너·직원 세션이면 화면 폭과 상관없이 포스 창(가로 ≥900 · 세로·폰 390×844 · 768×1024) */
-  function splitEligible() { return !!isAuthed(); }
+  function splitEligible() { return !!isAuthed() && !ownerModeOff410(); }
   function splitOptOut() { try { return sessionStorage.getItem(SS_SPLIT_OPTOUT) === '1'; } catch (e) { return false; } }
   function setSplitOptOut(on) { try { if (on) sessionStorage.setItem(SS_SPLIT_OPTOUT, '1'); else sessionStorage.removeItem(SS_SPLIT_OPTOUT); } catch (e) { } }
   function isSplit() { return !!S.split; }
@@ -436,8 +438,9 @@
     return true;
   }
   function syncDock() {
-    /* v404: 오너·직원 세션이면 화면 폭과 상관없이 작업 표시줄 표시 (가로 ≥900 · 세로·폰 390×844 · 768×1024) */
-    var show = isAuthed();
+    /* v404: 오너·직원 세션이면 화면 폭과 상관없이 작업 표시줄 표시 (가로 ≥900 · 세로·폰 390×844 · 768×1024)
+       v410: 오너 모드 토글 OFF 면 숨김 */
+    var show = isAuthed() && !ownerModeOff410();
     return setDockVisible(show);
   }
   function badgeNum(which) {

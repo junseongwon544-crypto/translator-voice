@@ -967,3 +967,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v410-loader — index.html 스크립트 줄을 늘리지 않고 v410 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v410-ai.js : ① HoneyWay [가] 설정 시트 [오너 모드] 토글(기본 OFF · jb410_owner_mode_on)
+                  ② 116번 Soft Hold · autoConfirm UI (20분 임시 자리 확보 · 응답 마감 5분 전 · 20분 무응답 자동 취소 + 대안 시간 칩 · 자동 확정)
+                  ③ 사장님 [AI] + [?] 음성 비서 (확인 카드 → [적용] 에만 API) · ④ 무터치 음성 예약 + 클룩 제휴 링크 fallback (v410) */
+(function v410Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v410-ai.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v410-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

@@ -51,6 +51,8 @@ for _n in _tree.body:
         except Exception:
             _NS[_n.targets[0].id] = eval(compile(ast.Expression(_n.value), '<x>', 'eval'), _NS)
 MOCK_JS = _NS['MOCK_JS']; SEED_FN = _NS['SEED_FN']; BRIDGE = _NS['BRIDGE']; INIT_JS = _NS['INIT_JS']
+# v410 갱신: v408 회귀는 기존 v408/v409 오너 기본 동작을 검증하므로 오너 모드 토글을 ON 으로 둔다
+INIT_JS = INIT_JS + "try{localStorage.setItem('jb410_owner_mode_on','1');}catch(e){}"
 
 # ============================================================================
 #  ⓪ 정적
@@ -89,25 +91,25 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v408-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 408 · versionName "1.0.209"',
-      re.search(r'versionCode\s*=\s*409\b', gradle) is not None and 'versionName = "1.0.209"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 410 · versionName "1.0.210" (v410 갱신)',
+      re.search(r'versionCode\s*=\s*410\b', gradle) is not None and 'versionName = "1.0.210"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
-check('⓪-4 index.html 1.0.209 — 푸터 2곳 · V265_VERSION 208/408 · ver 폴백 208 · 1.0.207 0회 · 크기 변화 0 B (v407 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.209') == 2 and "var V265_VERSION = '1.0.' + '209', V265_VERSION_CODE = 409;" in html
-      and "if(!ver) ver = '1.0.' + '209';" in html and '1.0.207' not in html
+check('⓪-4 index.html 1.0.210 — 푸터 2곳 · V265_VERSION 210/410 · ver 폴백 210 · 1.0.209 0회 · 크기 변화 0 B (v407 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
+      html.count('June bee Version 1.0.210') == 2 and "var V265_VERSION = '1.0.' + '210', V265_VERSION_CODE = 410;" in html
+      and "if(!ver) ver = '1.0.' + '210';" in html and '1.0.209' not in html
       and idx_bytes == prev_idx_bytes and idx_bytes <= 4300000)
-check('⓪-5 v160 1.0.209 (7) · v349 1.0.209 (7) · v342 1.0.209/408 · v397 fallback 1.0.209',
-      v160.count('June bee Version 1.0.209') == 7 and v349.count('June bee Version 1.0.209') == 7
-      and "var VERSION = '1.0.209', VERSION_CODE = 409;" in v342 and "return '1.0.209'; }" in v397)
+check('⓪-5 v160 1.0.210 (7) · v349 1.0.210 (7) · v342 1.0.210/410 · v397 fallback 1.0.210 (v410 갱신)',
+      v160.count('June bee Version 1.0.210') == 7 and v349.count('June bee Version 1.0.210') == 7
+      and "var VERSION = '1.0.210', VERSION_CODE = 410;" in v342 and "return '1.0.210'; }" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v409 업데이트'), ('en', 'June bee v409 Update'), ('ja', 'June bee v409 アップデート'),
-        ('zh', 'June bee v409 更新'), ('th', 'June bee v409 อัปเดต'), ('vi', 'June bee v409 cập nhật'), ('es', 'June bee v409 actualización')]
+ttls = [('ko', 'June bee v410 업데이트'), ('en', 'June bee v410 Update'), ('ja', 'June bee v410 アップデート'),
+        ('zh', 'June bee v410 更新'), ('th', 'June bee v410 อัปเดต'), ('vi', 'June bee v410 cập nhật'), ('es', 'June bee v410 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -116,7 +118,7 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v408'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v409'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = notices
 check('⓪-6 notices.js 최상단 v408 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v407 카드', ok_n, det_n[:5])
 check('⓪-7 v408 공지 핵심 항목 (한국어) — 달력 · 드래그 · 저장되었습니다 · BeeChat · 문의 · 읽어주기 · 전환 효과 · 밝기 · 글씨체 34종 · 작업 표시줄',
@@ -146,8 +148,10 @@ chg_set = set([x for x in chg.splitlines() if x.strip()])
 # v409 갱신: v408 기준(7bb5450) 이후 v408 변경분 + v409(114·115번 + 7개 국어) 범위만 허용
 expect_chg409 = {'modules/v160-i18n.js', 'modules/v349-fixes.js', 'modules/v342-beechat-error-report.js', 'modules/v347-gems.js', 'modules/notices.js',
                  'modules/v381-booking.js', 'modules/v389-owner-window.js', 'modules/v396-ux.js', 'modules/v397-ux.js', 'modules/v402-tablet-desktop.js', 'modules/v405-ux.js', 'modules/v394-booking.js'}
-check('⓪-11 변경 모듈 범위 — v408-ux.js 신규 + v409 는 %s 범위만 (그 외 무변경)' % sorted(x.split('/')[-1] for x in expect_chg409),
-      expect_chg409.issubset(chg_set) and (chg_set - expect_chg409) <= {'modules/v408-ux.js'}, sorted(chg_set))
+# v410 갱신: v408 기준 이후 v409·v410 변경분 허용
+expect_chg410_add = {'modules/v400-owner-pip.js', 'modules/v410-ai.js'}
+check('⓪-11 변경 모듈 범위 — v408-ux.js 신규 + v409·v410 변경분만 (그 외 무변경)',
+      expect_chg409.issubset(chg_set) and (chg_set - expect_chg409) <= ({'modules/v408-ux.js'} | expect_chg410_add), sorted(chg_set))
 
 # ============================================================================
 #  공통 헬퍼
