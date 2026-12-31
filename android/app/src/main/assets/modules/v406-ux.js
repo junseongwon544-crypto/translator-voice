@@ -112,7 +112,7 @@
     for (var i = 0; i < a.length; i++) { var s = a[i] || {}; if (String(s.shopId || '') === shopId || String(s._draftId || '') === shopId) return s; }
     return null;
   }
-  function baseNameOf(shop, idx) { var nm = String((shop && shop.name) || '').trim(); return nm || (idx ? (idx + '번 가게') : '내 가게'); }
+  function baseNameOf(shop, idx) { var nm = String((shop && shop.name) || '').trim(); return nm || (idx ? (idx + '호점') : '내 가게'); }
   function shopLabel(shop, idx) {
     if (typeof shop === 'string') { idx = shopIndexById(shop); shop = shopById(shop); }
     if (!shop) return '';

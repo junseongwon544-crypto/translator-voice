@@ -151,8 +151,8 @@
   };
   /* ---------- v417 슬롯 도우미 ---------- */
   var LS_SLOTS = 'jb417_slots_v1';
-  var SLOT_KINDS = ['v389', 'ch3', 'pos', 'trans', 'owner'];
-  var SLOT_LABEL = { v389: '예약 현황', ch3: 'BeeChat', pos: '간편 POS', trans: '번역기', owner: '내 가게 관리' };
+  var SLOT_KINDS = ['v389', 'ch3', 'pos', 'trans', 'owner', 'hands', 'ai'];
+  var SLOT_LABEL = { v389: '예약 현황', ch3: 'BeeChat', pos: '간편 POS', trans: '번역기', owner: '내 가게 관리', hands: '핸즈프리', ai: 'AI' };
   var V417_BARH = 30;
   function loadSlots() {
     try {
@@ -164,8 +164,9 @@
         return out.length ? out : null;
       }
       var a3 = clean(o.s3), a2 = clean(o.s2);
-      if (a3) { while (a3.length < 3) { var miss = ''; for (var i0 = 0; i0 < SLOT_KINDS.length; i0++) if (a3.indexOf(SLOT_KINDS[i0]) < 0 && SLOT_KINDS[i0] !== 'trans' && SLOT_KINDS[i0] !== 'owner') { miss = SLOT_KINDS[i0]; break; } if (!miss) break; a3.push(miss); } S.slots3 = a3.slice(0, 3); }
-      if (a2) { while (a2.length < 2) { var miss2 = ''; for (var i1 = 0; i1 < SLOT_KINDS.length; i1++) if (a2.indexOf(SLOT_KINDS[i1]) < 0 && SLOT_KINDS[i1] !== 'trans' && SLOT_KINDS[i1] !== 'owner') { miss2 = SLOT_KINDS[i1]; break; } if (!miss2) break; a2.push(miss2); } S.slots2 = a2.slice(0, 2); }
+      function autoFillable(k) { return k !== 'trans' && k !== 'owner' && k !== 'hands' && k !== 'ai'; }
+      if (a3) { while (a3.length < 3) { var miss = ''; for (var i0 = 0; i0 < SLOT_KINDS.length; i0++) if (a3.indexOf(SLOT_KINDS[i0]) < 0 && autoFillable(SLOT_KINDS[i0])) { miss = SLOT_KINDS[i0]; break; } if (!miss) break; a3.push(miss); } S.slots3 = a3.slice(0, 3); }
+      if (a2) { while (a2.length < 2) { var miss2 = ''; for (var i1 = 0; i1 < SLOT_KINDS.length; i1++) if (a2.indexOf(SLOT_KINDS[i1]) < 0 && autoFillable(SLOT_KINDS[i1])) { miss2 = SLOT_KINDS[i1]; break; } if (!miss2) break; a2.push(miss2); } S.slots2 = a2.slice(0, 2); }
     } catch (e) { }
   }
   function saveSlots() { try { localStorage.setItem(LS_SLOTS, JSON.stringify({ s3: S.slots3, s2: S.slots2 })); } catch (e) { } }
@@ -177,6 +178,8 @@
     if (kind === 'ch3') return el('ch3App');
     if (kind === 'pos') return el('v417Pos');
     if (kind === 'owner') return el('v381OwnerModal');
+    if (kind === 'hands') return el('v422HandsWin');
+    if (kind === 'ai') return el('v422AiWin');
     return null;
   }
   function kindVisible(kind) {
@@ -185,6 +188,8 @@
       if (kind === 'ch3') return h3open415();
       if (kind === 'pos') return !!(window.jb417Ux && window.jb417Ux.posVisible ? window.jb417Ux.posVisible() : false);
       if (kind === 'owner') return ownerOpen415();
+      if (kind === 'hands') return !!(window.jb422Ux && window.jb422Ux.paneVisible('hands'));
+      if (kind === 'ai') return !!(window.jb422Ux && window.jb422Ux.paneVisible('ai'));
       if (kind === 'trans') return true;
     } catch (e) { }
     return false;
@@ -195,6 +200,8 @@
       if (kind === 'ch3') { if (!h3open415()) { if (typeof window.jbOpenMessenger === 'function') window.jbOpenMessenger({ tab: 'shop' }); S.ch3Auto = true; } return; }
       if (kind === 'pos') { if (window.jb417Ux && window.jb417Ux.posShow) window.jb417Ux.posShow(true); return; }
       if (kind === 'owner') { var om = el('v381OwnerModal'); if (om && om.hidden) { var j = J381(); if (j && j.owner && typeof j.owner.open === 'function') j.owner.open(); } return; }
+      if (kind === 'hands') { if (window.jb422Ux) window.jb422Ux.openPane('hands'); return; }
+      if (kind === 'ai') { if (window.jb422Ux) window.jb422Ux.openPane('ai'); return; }
     } catch (e) { }
   }
   function kindEnsureClose(kind) {
@@ -203,6 +210,8 @@
       if (kind === 'ch3') { if (h3open415() && typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); return; }
       if (kind === 'pos') { if (window.jb417Ux && window.jb417Ux.posShow) window.jb417Ux.posShow(false); return; }
       if (kind === 'owner') { var om = el('v381OwnerModal'); if (om && !om.hidden) om.hidden = true; return; }
+      if (kind === 'hands') { if (window.jb422Ux) window.jb422Ux.closePane('hands'); return; }
+      if (kind === 'ai') { if (window.jb422Ux) window.jb422Ux.closePane('ai'); return; }
     } catch (e) { }
   }
   function ensureSlotUi417() {
@@ -345,6 +354,31 @@
       return toggleSlotIdx417(idx);
     } catch (e) { return false; }
   }
+  /* v422 ⑦: 꺼서 비워 둔 슬롯이 있으면 하단 도크/드롭다운으로 누른 창을 그 빈 자리에 바로 도킹한다 */
+  function emptySlotIdx417() {
+    try {
+      if (!(S.split && !S.posHome)) return -1;
+      var n = slotCount(); var a = slotArr();
+      for (var i = 0; i < n; i++) {
+        var sl = ['A', 'B', 'C'][i];
+        if (S.slotOff[sl]) return i;
+      }
+    } catch (e) { }
+    return -1;
+  }
+  function dockKindToEmpty417(kind) {
+    try {
+      if (SLOT_KINDS.indexOf(kind) < 0 || kind === 'trans') return false;
+      if (!(S.split && !S.posHome)) return false;
+      var idx = emptySlotIdx417(); if (idx < 0) return false;
+      if (kindVisible(kind)) {
+        var cur = slotFor(kind);
+        if (cur && !S.slotOff[cur]) return false;   /* 이미 보이는 칸에 있으면 기존 토글에 맡긴다 */
+      }
+      return setSlotKind417(idx, kind);
+    } catch (e) { return false; }
+  }
+  window.__v422DockKindToEmpty = dockKindToEmpty417;
 
   /* =====================================================================
      CSS
@@ -843,7 +877,7 @@
     if (S.capText || (el('v405Cap') && hasClass(el('v405Cap'), 'on'))) captionHide();
   }
 
-  function mainOnly417() { return ownerOpen415(); }
+  function mainOnly417() { return ownerOpen415() || !!window.__v422MainOnly; }
   function renderDock() {
     if (!S.dockVisible) return;
     try { applyDockOrientation(); } catch (eOri) { }
@@ -950,14 +984,26 @@
     var h = H221();
     if (!h || typeof h.earToggle !== 'function') { toast('핸즈프리는 지원되지 않는 기기예요'); return false; }
     var was = handsOn();
+    var preTts = !!S.tts;
     try { h.earToggle(); } catch (e0) { }
     var now = handsOn();
     S.hands = now;
-    if (now && S.tts) { setTts(false); toast('읽어주기를 껐어요 · 핸즈프리와 함께 켤 수 없어요'); }
-    if (now) { captionArm(); } else { captionHide(); }
+    /* v422 ⑧: 핸즈프리 ON → 읽어주기 자동 OFF · OFF → 켜기 직전 상태 그대로 복구(기본 ON) */
+    if (now) {
+      S.handsTtsPrev = preTts ? 1 : 0;
+      if (S.tts) { try { setTts(false, true); } catch (eT0) { S.tts = false; } }
+      captionArm();
+      try { toast('핸즈프리를 켜서 읽어주기를 자동으로 껐어요'); } catch (eT1) { }
+    } else {
+      captionHide();
+      var want = (S.handsTtsPrev === null || S.handsTtsPrev === undefined) ? true : !!S.handsTtsPrev;
+      S.handsTtsPrev = null;
+      if (want && !S.tts) { try { setTts(true, true); } catch (eT2) { } }
+      else if (!want && S.tts) { try { setTts(false, true); } catch (eT3) { } }
+      if (was && !now) { try { toast(want ? '핸즈프리를 껐어요 · 읽어주기를 다시 켰어요' : '핸즈프리 모드를 껐어요'); } catch (eT4) { } }
+    }
     setOn('v402DockHands', now); setPressed('v402DockHands', now);
     setOn('v402DockTts', !!S.tts); setPressed('v402DockTts', !!S.tts);
-    try { if (was && !now) toast('핸즈프리 모드를 껐어요'); } catch (e1) { }
     return now;
   }
   /* v405: 네이티브(AndroidNative.speak → AndroidBridge.speak) 우선 · 없으면 웹 speechSynthesis */
@@ -1028,9 +1074,10 @@
   function setTts(on, quiet) {
     on = !!on;
     if (on) {
-      if (!ttsSupported()) { toast('이 기기에서는 읽어주기를 지원하지 않아요'); return false; }
+      if (!ttsSupported()) { if (!quiet) toast('이 기기에서는 읽어주기를 지원하지 않아요'); return false; }
       if (handsOn()) {
         try { var h = H221(); if (h && typeof h.earStop === 'function') h.earStop(); else if (h && typeof h.earToggle === 'function') h.earToggle(); } catch (e0) { }
+        S.handsTtsPrev = null;
         if (!quiet) toast('핸즈프리를 껐어요 · 읽어주기와 함께 켤 수 없어요');
       }
       S.tts = true;
@@ -1215,7 +1262,17 @@
     if (act === 'home') { if (S.posHome) { enterPos(); } else { goHome(); } return; }
     if (act === 'split') { toggleSplit(true); return; }
     if (act === 'split2') { toggleSplit2(true); return; }
-    if (act === 'hands') { toggleHands(); return; }
+    if (act === 'hands') {
+      var wasH = handsOn();
+      toggleHands();
+      var nowH = handsOn();
+      if (nowH && S.split) { try { dockKindToEmpty417('hands'); } catch (eHD) { } }
+      else if (!nowH && S.split) {
+        var hs = slotFor('hands');
+        if (hs && !S.slotOff[hs]) { try { toggleSlotIdx417(['A', 'B', 'C'].indexOf(hs)); } catch (eHS) { } }
+      }
+      return;
+    }
     if (act === 'qr') { qrScanToggle(); return; }
     if (act === 'tts') { toggleTts(); return; }
     closeDialerIfOpen();
@@ -1235,22 +1292,24 @@
         try { reapplyLayouts(); } catch (eOR) { }
       } else {
         /* v417: 슬롯에 [내 가게 관리] 가 배치돼 있으면 그 칸에, 아니면 분할 위 오버레이로 연다 */
+        /* v422 ⑦: 꺼 둔 빈 슬롯이 있으면 그 자리에 오너 모드를 도킹 */
         S.ownerPinnedAt = Date.now(); S.ownerUserOpen = true;
-        if (S.split && slotFor('owner')) { toggleSlotKind417('owner'); }
+        if (S.split && dockKindToEmpty417('owner')) { /* 빈 슬롯에 도킹됨 */ }
+        else if (S.split && slotFor('owner')) { toggleSlotKind417('owner'); }
         else { openOwnerFromDock(); }
       }
       updateHomeBtn(); renderDock();
       return;
     }
     if (act === 'pos') {
-      if (S.split) { toggleSlotKind417('pos'); updateHomeBtn(); renderDock(); return; }
+      if (S.split) { if (!dockKindToEmpty417('pos')) toggleSlotKind417('pos'); updateHomeBtn(); renderDock(); return; }
       try { if (window.jb417Ux && window.jb417Ux.posToggle) window.jb417Ux.posToggle(); } catch (eP) { }
       updateHomeBtn(); renderDock();
       return;
     }
     if (act === 'ch3' || act === 'chat' || act === 'chatRoom' || act === 'hw') {
       /* v417: 예약 대화/HoneyWay 버튼 폐지 — 모두 BeeChat 한 곳에서 */
-      if (S.split) { toggleSlotKind417('ch3'); updateHomeBtn(); renderDock(); return; }
+      if (S.split) { if (!dockKindToEmpty417('ch3')) toggleSlotKind417('ch3'); updateHomeBtn(); renderDock(); return; }
       try {
         if (winVis('ch3')) { if (typeof window.jbCloseMessenger === 'function') window.jbCloseMessenger(); }
         else {
@@ -1266,7 +1325,7 @@
       try {
         var s = w.state();
         var vis = (s.win === 'open' || s.win === 'max') && isShown(el('v389Win'));
-        if (S.split) { toggleSlotKind417('v389'); updateHomeBtn(); renderDock(); return; }
+        if (S.split) { if (!dockKindToEmpty417('v389')) toggleSlotKind417('v389'); updateHomeBtn(); renderDock(); return; }
         if (vis) {
           if (frontKind() === 'v389') w.minimize(); else bringToFront('v389');
         } else if (s.win === 'min') { w.restore(); bringToFront('v389'); }

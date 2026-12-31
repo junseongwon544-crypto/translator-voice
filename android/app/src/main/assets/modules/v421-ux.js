@@ -90,6 +90,7 @@
     '새 요청': { en: 'New', ja: '新規', zh: '新请求', th: 'คำขอใหม่', vi: 'Yêu cầu mới', es: 'Nueva' },
     '승인': { en: 'Approved', ja: '承認', zh: '已批准', th: 'อนุมัติ', vi: 'Đã duyệt', es: 'Aprobada' },
     '대기': { en: 'Waiting', ja: '待機', zh: '等待', th: 'รอรับ', vi: 'Đang chờ', es: 'En espera' },
+    '방문 대기': { en: 'Visiting', ja: '来店待ち', zh: '到店等待', th: 'รอมาใช้บริการ', vi: 'Chờ đến', es: 'Visita hoy' },
     '종료': { en: 'Closed', ja: '終了', zh: '已结束', th: 'สิ้นสุด', vi: 'Đã kết thúc', es: 'Cerradas' },
     '예약 현황': { en: 'Bookings', ja: '予約状況', zh: '预约现状', th: 'สถานะการจอง', vi: 'Tình trạng đặt chỗ', es: 'Reservas' },
     '오늘': { en: 'Today', ja: '今日', zh: '今天', th: 'วันนี้', vi: 'Hôm nay', es: 'Hoy' },
@@ -180,7 +181,7 @@
     var e = T421[ko]; if (!e) return ko;
     return e[l] || e.en || ko;
   }
-  var CHIP_RE = /^(전체|새 요청|승인|대기|종료)\s+(\d+)$/;
+  var CHIP_RE = /^(전체|새 요청|승인|방문 대기|대기|종료)\s+(\d+)$/;
   function trText421(txt) {
     var raw = String(txt == null ? '' : txt);
     var key = raw.replace(/^\s+|\s+$/g, '');
@@ -457,7 +458,7 @@
       /* v420 의 SHOP_FILTER 가 바뀌었으면(칩 클릭 위임) 그 값을 따른다 — 필터 상태 한 곳으로 통일 */
       try { var xf = U420(); if (xf && xf.shop && typeof xf.shop.filter === 'function') { var vf = normFilter421(xf.shop.filter()); SHOPF.f = vf; cur = vf; } } catch (eF0) { }
       var h = '';
-      var defs = [['all', '전체'], ['new', '새 요청'], ['approved', '승인'], ['pending', '대기'], ['closed', '종료']];
+      var defs = [['all', '전체'], ['new', '새 요청'], ['approved', '승인'], ['pending', '방문 대기'], ['closed', '종료']];
       for (var d = 0; d < defs.length; d++) h += '<button type="button" class="v420ShopChip' + (cur === defs[d][0] ? ' on' : '') + '" data-v420-act="shopFilter" data-f="' + defs[d][0] + '" role="tab" aria-selected="' + (cur === defs[d][0] ? 'true' : 'false') + '">' + defs[d][1] + ' ' + cnt[defs[d][0]] + '</button>';
       if (chips.getAttribute('data-sig') !== h) { chips.innerHTML = h; chips.setAttribute('data-sig', h); }
       /* 선택된 방(1번 예약 현황과 공유) — 최상단 + 골드 강조 */

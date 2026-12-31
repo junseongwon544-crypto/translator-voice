@@ -108,19 +108,19 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v406-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 408 · versionName "1.0.209"',
-      re.search(r'versionCode\s*=\s*421\b', gradle) is not None and 'versionName = "1.0.221"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 422 · versionName "1.0.222"',
+      re.search(r'versionCode\s*=\s*422\b', gradle) is not None and 'versionName = "1.0.222"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.209 — 푸터 2곳 · V265_VERSION 207/407 · ver 폴백 207 · 1.0.205 0회 · 크기 변화 0 B (v405 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.221') == 2 and "var V265_VERSION = '1.0.' + '221', V265_VERSION_CODE = 421;" in html
-      and "if(!ver) ver = '1.0.' + '221';" in html and '1.0.215' not in html
+      html.count('June bee Version 1.0.222') == 2 and "var V265_VERSION = '1.0.' + '222', V265_VERSION_CODE = 422;" in html
+      and "if(!ver) ver = '1.0.' + '222';" in html and '1.0.215' not in html
       and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.209 (7) · v349 1.0.209 (7) · v342 1.0.209/407 · v397 fallback 1.0.209',
-      v160.count('June bee Version 1.0.221') == 7 and v349.count('June bee Version 1.0.221') == 7
-      and "var VERSION = '1.0.221', VERSION_CODE = 421;" in v342 and "return '1.0.221';" in v397)
+      v160.count('June bee Version 1.0.222') == 7 and v349.count('June bee Version 1.0.222') == 7
+      and "var VERSION = '1.0.222', VERSION_CODE = 422;" in v342 and "return '1.0.222';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
@@ -258,7 +258,7 @@ with sync_playwright() as p:
     di = a0['di']
     chs = a0.get('sumChips') or []
     check('①-5 (v419 갱신) 예약 현황 상단 점선 박스(#v406DayInfo 오너 설정) 제거 — 공간을 카드에 양보 · 대신 클릭 가능한 요약 칩 [전체·새 요청·승인·대기·종료] · 카드 2열 격자',
-          di is None and len(chs) == 5 and chs[0].startswith('전체 ') and chs[1].startswith('새 요청 ') and chs[2].startswith('승인 ') and chs[3].startswith('대기 ') and chs[4].startswith('종료 ')
+          di is None and len(chs) == 5 and chs[0].startswith('전체 ') and chs[1].startswith('새 요청 ') and chs[2].startswith('승인 ') and chs[3].startswith('방문 대기 ') and chs[4].startswith('종료 ')
           and a0.get('gridCols') == 3, (di, chs, a0.get('gridCols')))
     shot(pg, 'v406_shop_colors_sync_1280x800.png')
 

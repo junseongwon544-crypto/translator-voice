@@ -109,14 +109,14 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 419 · versionName "1.0.219"',
-      re.search(r'versionCode\s*=\s*421\b', gradle) is not None and 'versionName = "1.0.221"' in gradle)
+check('⓪-4 build.gradle.kts versionCode 422 · versionName "1.0.222"',
+      re.search(r'versionCode\s*=\s*422\b', gradle) is not None and 'versionName = "1.0.222"' in gradle)
 check('⓪-5 index.html 1.0.217 — 푸터 2곳 · V265_VERSION 217/417 · ver 폴백 217 · 1.0.216 0회 · 크기 v416 그대로 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.221') == 2 and "var V265_VERSION = '1.0.' + '221', V265_VERSION_CODE = 421;" in html
-      and "if(!ver) ver = '1.0.' + '221';" in html and '1.0.216' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.222') == 2 and "var V265_VERSION = '1.0.' + '222', V265_VERSION_CODE = 422;" in html
+      and "if(!ver) ver = '1.0.' + '222';" in html and '1.0.216' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.217 (7) · v349 1.0.217 (7) · v342 1.0.217/417 · v397 fallback 1.0.217',
-      v160.count('June bee Version 1.0.221') == 7 and v349.count('June bee Version 1.0.221') == 7
-      and "var VERSION = '1.0.221', VERSION_CODE = 421;" in v342 and "return '1.0.221'; }" in v397)
+      v160.count('June bee Version 1.0.222') == 7 and v349.count('June bee Version 1.0.222') == 7
+      and "var VERSION = '1.0.222', VERSION_CODE = 422;" in v342 and "return '1.0.222'; }" in v397)
 
 core = parse_notice_langs(notices)
 core_n = {lg: count_cards(core[lg]) for lg in L7}
@@ -231,10 +231,10 @@ with sync_playwright() as p:
           and rc['v389Win'] and rc['ch3App'] and rc['v417Pos'] and rc['v389Win']['inSlot'] and rc['ch3App']['inSlot'] and rc['v417Pos']['inSlot']
           and abs(rc['v389Win']['l'] - 0) <= 2 and abs(rc['ch3App']['l'] - rc['v389Win']['w']) <= 2 and abs(rc['v417Pos']['l'] - (rc['ch3App']['l'] + rc['ch3App']['w'])) <= 2
           and abs(rc['v389Win']['w'] - 1280 / 3) <= 4 and rc['v417Pos']['w'] >= 400 and rc['v389Win']['t'] == 30 and rc['v389Win']['h'] >= 700 and a0['ch3Tab'] == 'shop', (a0['slots'], rc, a0['ch3Tab']))
-    check('③-2 오너 BeeChat 기본 탭 = [가게] (예약·문의 1:1 대화 통합) · 3분할 3칸 상단 바 — 각 칸 창 이름 드롭다운(5종: 예약 현황·BeeChat·간편 POS·번역기·내 가게 관리) + ON/OFF 버튼',
+    check('③-2 오너 BeeChat 기본 탭 = [가게] (예약·문의 1:1 대화 통합) · 3분할 3칸 상단 바 — 각 칸 창 이름 드롭다운(7종: 예약 현황·BeeChat·간편 POS·번역기·내 가게 관리·핸즈프리·AI) + ON/OFF 버튼',
           a0['ch3Tab'] == 'shop' and all(b and not b['hidden'] and b['h'] == 30 for b in a0['bars'])
           and a0['bars'][0]['v'] == 'v389' and a0['bars'][1]['v'] == 'ch3' and a0['bars'][2]['v'] == 'pos'
-          and a0['bars'][0]['opts'] == ['v389', 'ch3', 'pos', 'trans', 'owner'], a0['bars'])
+          and a0['bars'][0]['opts'] == ['v389', 'ch3', 'pos', 'trans', 'owner', 'hands', 'ai'], a0['bars'])
     p33 = J(pg, "(function(){ function q(id){return document.getElementById(id);} var d={ tabs: Array.prototype.map.call(document.querySelectorAll('#v419PosTabs .v419PosTab'), function(b){return b.textContent;}), cats: Array.prototype.map.call(document.querySelectorAll('#v419PosCats .v419Cat'), function(b){return b.textContent;}), tiles: document.querySelectorAll('#v419PosGrid .v419Tile').length, acts: Array.prototype.map.call(document.querySelectorAll('.v419PosActs button'), function(b){return b.textContent;}), pay: (q('v419PosPay')||{}).textContent||'' }; jb417Ux.pos.setTab('sales'); d.sales = !!q('v417PosSales'); d.count = !!q('v417PosCount'); d.rows = document.querySelectorAll('#v417PosList .v417PosRow').length; d.payBtn = document.querySelectorAll('[data-v417-pay]').length; d.rcBtn = document.querySelectorAll('[data-v417-receipt]').length; jb417Ux.pos.setTab('resv'); d.slots = document.querySelectorAll('#v417PosSlots .v417PosSlot').length; d.walkinBtn = document.querySelectorAll('[data-v417-walkin]').length; d.addBtn = document.querySelectorAll('[data-v419-add], #v421ResvSave').length; jb417Ux.pos.setTab('pay'); return d; })()")
     check('③-3 (v419 세로형 POS) 기본 결제 탭 — 상단 탭 [결제·예약·매출] · 카테고리 [메뉴 등록·가게 섹션·직접입력] · 상품 타일 2열 · 하단 장바구니 [메모·할인·분할 결제] · [0] 0 THB 결제 버튼 / 매출 탭(오늘 매출·건수·예약 목록 결제 완료·영수증) · 예약 탭(오늘 예약 [담기] · 워크인 시간대 잔여·금액·접수)',
           p33['tabs'] == ['결제', '예약', '매출'] and p33['cats'][-1] == '메뉴 등록' and '직접입력' in p33['cats'] and p33['tiles'] >= 2

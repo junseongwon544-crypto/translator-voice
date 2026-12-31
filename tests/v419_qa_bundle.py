@@ -90,14 +90,14 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 419 · versionName "1.0.219"',
-      re.search(r'versionCode\s*=\s*421\b', gradle) is not None and 'versionName = "1.0.221"' in gradle)
+check('⓪-4 build.gradle.kts versionCode 422 · versionName "1.0.222"',
+      re.search(r'versionCode\s*=\s*422\b', gradle) is not None and 'versionName = "1.0.222"' in gradle)
 check('⓪-5 index.html 1.0.219 — 푸터 2곳 · V265_VERSION 219/419 · ver 폴백 219 · 1.0.218 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.221') == 2 and "var V265_VERSION = '1.0.' + '221', V265_VERSION_CODE = 421;" in html
-      and "if(!ver) ver = '1.0.' + '221';" in html and '1.0.218' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.222') == 2 and "var V265_VERSION = '1.0.' + '222', V265_VERSION_CODE = 422;" in html
+      and "if(!ver) ver = '1.0.' + '222';" in html and '1.0.218' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.219 (7) · v349 1.0.219 (7) · v342 1.0.219/419 · v397 fallback 1.0.219',
-      v160.count('June bee Version 1.0.221') == 7 and v349.count('June bee Version 1.0.221') == 7
-      and "var VERSION = '1.0.221', VERSION_CODE = 421;" in v342 and "return '1.0.221'; }" in v397)
+      v160.count('June bee Version 1.0.222') == 7 and v349.count('June bee Version 1.0.222') == 7
+      and "var VERSION = '1.0.222', VERSION_CODE = 422;" in v342 and "return '1.0.222'; }" in v397)
 check('⓪-7 v347 v419-loader — v419-ux.js 추가 (index.html 스크립트 줄 무증가)',
       "var files = ['v419-ux.js'];" in v347 and "setAttribute('data-v419-mod', files[i])" in v347)
 check('⓪-8 정적 표식 — v419-ux(jb419Ux · v419BkSum · v419BkDet · v419NewBadge · v419RoomSel · v419Sel · applyDock · LS_SEEN · 137번 순서) · v389(v419Pend · data-f="pending" · v419Chip · bkPend419 · bookingId) · v406(v406DayInfo 제거) · v417(#v419PosTabs · 메뉴 등록 · 메뉴 추가 · 품절 · data-v419-soldout · data-v419-hide · data-v419-paybtn · v419PaySheet · v417PosMin · v417PosMax · v419PosMax · data-v419-qi)',
@@ -187,7 +187,7 @@ with sync_playwright() as p:
           a0['dayInfo'] is False and a0['cols'] == 3 and len(a0['chips']) == 5
           and [c['f'] for c in a0['chips']] == ['all', 'new', 'approved', 'pending', 'closed']
           and a0['chips'][0]['t'].startswith('전체 ') and a0['chips'][1]['t'].startswith('새 요청 ') and a0['chips'][2]['t'].startswith('승인 ')
-          and a0['chips'][3]['t'].startswith('대기 ') and a0['chips'][4]['t'].startswith('종료 ') and a0['chips'][0]['on'] is True, a0['chips'])
+          and a0['chips'][3]['t'].startswith('방문 대기 ') and a0['chips'][4]['t'].startswith('종료 ') and a0['chips'][0]['on'] is True, a0['chips'])
     pendN = [c for c in cards if c['st'] in ('requested', 'counter_proposed', 'cancel_requested')]
     check('①-2 초컴팩트 미니 카드(접힘) — 품목 + 시간 + 상태 점만 표시(손님 이름 숨김) · 상세 숨김 · 2열(각 폭 < 절반 640px, 카드 높이 ≤ 68px) · 빨간 "1" 배지는 새 요청 카드에만(%d장)' % len(pendN),
           len(cards) >= 5 and all(not c['detShown'] for c in cards)

@@ -1093,3 +1093,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v422-loader — index.html 스크립트 줄을 늘리지 않고 v422 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v422-ux.js : ① 번역기 홈 폭 복구 · ②③ BeeChat 유저 헤더/HoneyWay 프로필 줄 숨김 · ④ 전 화면 배경 통일
+                  · ⑤ HoneyWay 카드 황금 비율 · ⑥ 감성 글씨체 고정 + [가] 삭제 · ⑦ 빈 슬롯 자동 도킹(핸즈프리·AI 창)
+                  · ⑩ 3분할 헤더 48px · 지점 테마 프레임 · ⑪ 예약 미니 카드 동일 높이 (v422) */
+(function v422Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v422-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v422-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

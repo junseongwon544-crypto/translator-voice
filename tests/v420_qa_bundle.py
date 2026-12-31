@@ -91,13 +91,13 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
 check('⓪-4 build.gradle.kts versionCode 420 · versionName "1.0.220"',
-      re.search(r'versionCode\s*=\s*421\b', gradle) is not None and 'versionName = "1.0.221"' in gradle)
+      re.search(r'versionCode\s*=\s*422\b', gradle) is not None and 'versionName = "1.0.222"' in gradle)
 check('⓪-5 index.html 1.0.220 — 푸터 2곳 · V265_VERSION 220/420 · ver 폴백 220 · 1.0.219 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.221') == 2 and "var V265_VERSION = '1.0.' + '221', V265_VERSION_CODE = 421;" in html
-      and "if(!ver) ver = '1.0.' + '221';" in html and '1.0.220' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.222') == 2 and "var V265_VERSION = '1.0.' + '222', V265_VERSION_CODE = 422;" in html
+      and "if(!ver) ver = '1.0.' + '222';" in html and '1.0.220' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.220 (7) · v349 1.0.220 (7) · v342 1.0.220/420 · v397 fallback 1.0.220',
-      v160.count('June bee Version 1.0.221') == 7 and v349.count('June bee Version 1.0.221') == 7
-      and "var VERSION = '1.0.221', VERSION_CODE = 421;" in v342 and "return '1.0.221'; }" in v397)
+      v160.count('June bee Version 1.0.222') == 7 and v349.count('June bee Version 1.0.222') == 7
+      and "var VERSION = '1.0.222', VERSION_CODE = 422;" in v342 and "return '1.0.222'; }" in v397)
 check('⓪-7 v347 v420-loader — v420-ux.js 추가 (index.html 스크립트 줄 무증가)',
       "var files = ['v420-ux.js'];" in v347 and "setAttribute('data-v420-mod', files[i])" in v347)
 check('⓪-8 정적 표식 — v420(jb420Ux · HONEYPOT · v420Deals · v420FirstDeal · v420ApplyWarn · jb420PrinterAdapter · TIER_KEYS · v420ShopChips · v366ProfileLine) · v417(tileColor · showCustomer · imageUrl · durationMin · V419_PALETTE · repeat(3) · repeat(4)) · v402(var(--jb-sab) · ch3-tabs padding 4px) · v410(autoOwnerOn) · v411(v420BriefInBar) · v389(v420AvBranch)',
@@ -373,7 +373,7 @@ with sync_playwright() as p:
     # v421 ②③: 상태 칩 5종(전체·새 요청·승인·대기·종료) 통일
     sp0['chips'] = J(pg, "Array.prototype.map.call(document.querySelectorAll('#v420ShopChips .v420ShopChip'), function(b){ return { f:b.getAttribute('data-f'), t:b.textContent, on:b.classList.contains('on') }; })")
     check('⑥-2 상태 필터 칩 [전체|새 요청|승인|대기|종료] (v421 5칩 통일) · 칩 라벨에 건수 표시',
-          [c['f'] for c in sp0.get('chips', [])] == ['all', 'new', 'approved', 'pending', 'closed'] and [c['t'].split(' ')[0] for c in sp0.get('chips', [])] == ['전체', '새', '승인', '대기', '종료']
+          [c['f'] for c in sp0.get('chips', [])] == ['all', 'new', 'approved', 'pending', 'closed'] and [c['t'].split(' ')[0] for c in sp0.get('chips', [])] == ['전체', '새', '승인', '방문', '종료']
           and sum(1 for c in sp0.get('chips', []) if c['on']) == 1, sp0.get('chips'))
     # v421 ③: 예약 현황 칩 클릭이 [가게] 필터를 자동 전환할 수 있으므로 [전체]로 되돌린 뒤 확인
     pg.evaluate("() => { document.querySelector('#v420ShopChips [data-f=all]').click(); }"); pg.wait_for_timeout(500)

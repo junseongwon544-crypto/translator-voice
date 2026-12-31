@@ -85,14 +85,14 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 421 · versionName "1.0.221"',
-      re.search(r'versionCode\s*=\s*421\b', gradle) is not None and 'versionName = "1.0.221"' in gradle)
+check('⓪-4 build.gradle.kts versionCode 422 · versionName "1.0.222"',
+      re.search(r'versionCode\s*=\s*422\b', gradle) is not None and 'versionName = "1.0.222"' in gradle)
 check('⓪-5 index.html 1.0.221 — 푸터 2곳 · V265_VERSION 221/421 · ver 폴백 221 · 1.0.220 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.221') == 2 and "var V265_VERSION = '1.0.' + '221', V265_VERSION_CODE = 421;" in html
-      and "if(!ver) ver = '1.0.' + '221';" in html and '1.0.220' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.222') == 2 and "var V265_VERSION = '1.0.' + '222', V265_VERSION_CODE = 422;" in html
+      and "if(!ver) ver = '1.0.' + '222';" in html and '1.0.220' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.221 (7) · v349 1.0.221 (7) · v342 1.0.221/421 · v397 fallback 1.0.221',
-      v160.count('June bee Version 1.0.221') == 7 and v349.count('June bee Version 1.0.221') == 7
-      and "var VERSION = '1.0.221', VERSION_CODE = 421;" in v342 and "return '1.0.221'; }" in v397)
+      v160.count('June bee Version 1.0.222') == 7 and v349.count('June bee Version 1.0.222') == 7
+      and "var VERSION = '1.0.222', VERSION_CODE = 422;" in v342 and "return '1.0.222'; }" in v397)
 check('⓪-7 v347 v421-loader — v421-ux.js 추가 (index.html 스크립트 줄 무증가)',
       "var files = ['v421-ux.js'];" in v347 and "setAttribute('data-v421-mod', files[i])" in v347)
 check('⓪-8 정적 표식 — v421(jb421Ux · v421Css · v421ShopItem · v421ShopBranch · v421ShopAdd · v421ResvForm · v421TipPanel · v421HoldPanel · v421DelConfirm · v421Cell · v421CommCell · v421TripCell · data-v421-branch · onBookingFilter · onSelectBooking · DAY24)',
@@ -155,7 +155,7 @@ with sync_playwright() as p:
     c0 = J(pg, """(function(){ var chips = Array.prototype.map.call(document.querySelectorAll('#v389Fchips .v419Chip'), function(b){ return { f:b.getAttribute('data-f'), t:b.textContent, n:Number((b.textContent.split(' ').pop()||'0')) }; });
       return { chips: chips, cards: document.querySelectorAll('#v389BkList .v389Bk').length }; })()""")
     check('②-1 예약 현황 상태 칩 5개 [전체·새 요청·승인·대기·종료] · 숫자 표시',
-          [c['f'] for c in c0['chips']] == ['all', 'new', 'approved', 'pending', 'closed'] and [c['t'].split(' ')[0] for c in c0['chips']] == ['전체', '새', '승인', '대기', '종료']
+          [c['f'] for c in c0['chips']] == ['all', 'new', 'approved', 'pending', 'closed'] and [c['t'].split(' ')[0] for c in c0['chips']] == ['전체', '새', '승인', '방문', '종료']
           and all(c['n'] >= 0 for c in c0['chips']), c0['chips'])
     mismatches = []
     for f in ['all', 'new', 'approved', 'pending', 'closed']:
@@ -398,9 +398,9 @@ with sync_playwright() as p:
     en = J(pg, """(function(){ return { tabs: Array.prototype.map.call(document.querySelectorAll('#v419PosTabs .v419PosTab'), function(b){ return b.textContent; }), cats: Array.prototype.map.call(document.querySelectorAll('#v419PosCats .v419Cat'), function(b){ return b.textContent; }),
       chips: Array.prototype.map.call(document.querySelectorAll('#v389Fchips .v419Chip'), function(b){ return b.textContent; }), shopChips: Array.prototype.map.call(document.querySelectorAll('#v420ShopChips .v420ShopChip'), function(b){ return b.textContent; }),
       acts: Array.prototype.map.call(document.querySelectorAll('.v419PosActs button'), function(b){ return b.textContent; }), ttl: (document.querySelector('#v389Win .v389Ttl')||{}).textContent||'' }; })()""")
-    check('⑧-1 영어(en) 실시간 전환 — POS 탭 [Pay|Bookings|Sales] · 예약 현황 칩 [All 8|New 5|Approved 2|Waiting 2|Closed 1] · [가게] 칩 [All|New|Approved|Waiting|Closed] · 버튼 [Reset|Tip|Discount|Hold]',
-          en['tabs'] == ['Pay', 'Bookings', 'Sales'] and en['chips'][0].startswith('All ') and en['chips'][1].startswith('New ') and en['chips'][2].startswith('Approved ') and en['chips'][3].startswith('Waiting ') and en['chips'][4].startswith('Closed ')
-          and en['shopChips'][0].startswith('All ') and en['shopChips'][3].startswith('Waiting ') and en['acts'] == ['Reset', 'Tip', 'Discount', 'Hold'] and en['cats'][0] == 'Massage' and en['cats'][-1] == 'Menu', en)
+    check('⑧-1 영어(en) 실시간 전환 — POS 탭 [Pay|Bookings|Sales] · 예약 현황 칩 [All 8|New 5|Approved 2|Visiting 2|Closed 1] · [가게] 칩 [All|New|Approved|Visiting|Closed] · 버튼 [Reset|Tip|Discount|Hold]',
+          en['tabs'] == ['Pay', 'Bookings', 'Sales'] and en['chips'][0].startswith('All ') and en['chips'][1].startswith('New ') and en['chips'][2].startswith('Approved ') and en['chips'][3].startswith('Visiting ') and en['chips'][4].startswith('Closed ')
+          and en['shopChips'][0].startswith('All ') and en['shopChips'][3].startswith('Visiting ') and en['acts'] == ['Reset', 'Tip', 'Discount', 'Hold'] and en['cats'][0] == 'Massage' and en['cats'][-1] == 'Menu', en)
     pg.evaluate("() => { document.querySelector('#v417Pos [data-v419-postab=\"resv\"]').click(); }"); pg.wait_for_timeout(700)
     en2 = J(pg, """(function(){ var f=document.getElementById('v421ResvForm'); return { head: (document.querySelector('.v421ResvHead b')||{}).textContent||'', save: (document.getElementById('v421ResvSave')||{}).textContent||'', date: (document.querySelector('.v421RFld span')||{}).textContent||'', shopItem: (document.querySelector('#v406ShopList .v421ShopItem')||{}).textContent||'' }; })()""")
     check('⑧-2 POS 수동 예약 폼도 영어로 전환 — 제목 "Phone / walk-in booking" · [Add booking] · 라벨 Date/Time', en2['head'] == 'Phone / walk-in booking' and en2['save'] == 'Add booking' and en2['date'] == 'Date', en2)

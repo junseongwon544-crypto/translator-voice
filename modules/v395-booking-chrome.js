@@ -37,6 +37,8 @@
     return false;
   }
   function isOwner() {
+    /* v422 ②③: 오너 모드 OFF 면 사장님 계정이어도 BeeChat 은 일반 유저 화면과 똑같이(프로필 줄 숨김 · 플로팅 뒤로/닫기) */
+    try { if (window.jb410OwnerMode && typeof window.jb410OwnerMode.isOn === 'function' && !window.jb410OwnerMode.isOn()) return false; } catch (eOff) { }
     try { var j = JB(); if (j && j.sector && j.sector.isAuthed) return !!j.sector.isAuthed(); } catch (e0) { }
     return false;
   }

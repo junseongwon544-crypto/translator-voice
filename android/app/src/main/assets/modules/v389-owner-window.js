@@ -1494,7 +1494,7 @@
       var on = cur === sid;
       var nm = String(s.name || '').trim();
       var bc = shopBadgeCount(sid);
-      h += '<button type="button" class="v396ShopChip' + (on ? ' on' : '') + '" data-v389="shopchip" data-id="' + esc(sid) + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" title="' + esc(nm) + '">' + (i + 1) + '번 가게' +
+      h += '<button type="button" class="v396ShopChip' + (on ? ' on' : '') + '" data-v389="shopchip" data-id="' + esc(sid) + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" title="' + esc(nm) + '">' + (i + 1) + '호점' +
         (bc > 0 ? '<em class="v396ShopChipBadge">' + (bc > 99 ? '99+' : bc) + '</em>' : '') + '</button>';
     }
     return h + '</div>';
@@ -1529,7 +1529,7 @@
       '<button type="button" class="v389Fchip v419Chip' + (sf === 'all' ? ' on' : '') + '" data-v389="sfilter" data-f="all" role="tab" aria-selected="' + (sf === 'all') + '" title="오늘 총 ' + tN + '건">전체 ' + tN + '</button>' +
       '<button type="button" class="v389Fchip v419Chip' + (sf === 'new' ? ' on' : '') + '" data-v389="sfilter" data-f="new" role="tab" aria-selected="' + (sf === 'new') + '">새 요청 ' + paN + '</button>' +
       '<button type="button" class="v389Fchip v419Chip' + (sf === 'approved' ? ' on' : '') + '" data-v389="sfilter" data-f="approved" role="tab" aria-selected="' + (sf === 'approved') + '">승인 ' + aN + '</button>' +
-      '<button type="button" class="v389Fchip v419Chip' + (sf === 'pending' ? ' on' : '') + '" data-v389="sfilter" data-f="pending" role="tab" aria-selected="' + (sf === 'pending') + '">대기 ' + pN + '</button>' +
+      '<button type="button" class="v389Fchip v419Chip' + (sf === 'pending' ? ' on' : '') + '" data-v389="sfilter" data-f="pending" role="tab" aria-selected="' + (sf === 'pending') + '">방문 대기 ' + pN + '</button>' +
       '<button type="button" class="v389Fchip v419Chip' + (sf === 'closed' ? ' on' : '') + '" data-v389="sfilter" data-f="closed" role="tab" aria-selected="' + (sf === 'closed') + '">종료 ' + cN + '</button>' +
       '</div></div>';
     h += slotsHtml(ds);
