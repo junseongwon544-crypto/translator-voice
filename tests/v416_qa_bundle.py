@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v416 (1.0.216 / versionCode 416) QA — 안정화 전용 패치 6건
-  ⓪ 정적 — 버전 1.0.216/416 · 미러 SHA-256 · esprima ES5 · 공지 v416 7개 국어(14장) · 표식 · links/privacy diff 0 · index.html 크기 유지
+June bee v416 (1.0.217 / versionCode 417) QA — 안정화 전용 패치 6건
+  ⓪ 정적 — 버전 1.0.217/416 · 미러 SHA-256 · esprima ES5 · 공지 v416 7개 국어(14장) · 표식 · links/privacy diff 0 · index.html 크기 유지
   ① 다중 날짜 월 넘김 — 12/31 → (자동 월 넘김) 1/1 → 1/2 드래그: 편집칸·시간표 템플릿 유지 → [영업일로 적용] PUT 1건(dates[] 3일) 저장 ·
      31일 청크(40일 = PUT 2건: 31+9) · 429 rate_limited → 실제 오류 배너·실패 날짜 유지 · [저장 · 미리 보기] 429 실제 오류 배너
   ② BeeChat 하단 탭 배지 분리 — [가게] 탭 배지 = 예약방·가게 문의 미읽음 합계(서버 unreadOwner 포함 · 목록 .ch3-unread 합계와 일치) ·
@@ -61,7 +61,7 @@ def count_cards(raw): return len(raw.split('<div class="ncard">')) - 1
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.216/416 · 미러 SHA · esprima ES5 · 공지 v416 7개 국어 · 6건 표식 · links/privacy 무변경]')
+print('\n[⓪ 정적 — 버전 1.0.217/416 · 미러 SHA · esprima ES5 · 공지 v416 7개 국어 · 6건 표식 · links/privacy 무변경]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -103,31 +103,31 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 416 · versionName "1.0.216"',
-      re.search(r'versionCode\s*=\s*416\b', gradle) is not None and 'versionName = "1.0.216"' in gradle)
-check('⓪-5 index.html 1.0.216 — 푸터 2곳 · V265_VERSION 216/416 · ver 폴백 216 · 1.0.215 0회 · 크기 v415 그대로 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.216') == 2 and "var V265_VERSION = '1.0.' + '216', V265_VERSION_CODE = 416;" in html
-      and "if(!ver) ver = '1.0.' + '216';" in html and '1.0.215' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
-check('⓪-6 v160 1.0.216 (7) · v349 1.0.216 (7) · v342 1.0.216/416 · v397 fallback 1.0.216',
-      v160.count('June bee Version 1.0.216') == 7 and v349.count('June bee Version 1.0.216') == 7
-      and "var VERSION = '1.0.216', VERSION_CODE = 416;" in v342 and "return '1.0.216'; }" in v397)
+check('⓪-4 build.gradle.kts versionCode 417 · versionName "1.0.217"',
+      re.search(r'versionCode\s*=\s*417\b', gradle) is not None and 'versionName = "1.0.217"' in gradle)
+check('⓪-5 index.html 1.0.217 — 푸터 2곳 · V265_VERSION 217/417 · ver 폴백 216 · 1.0.215 0회 · 크기 v415 그대로 4,289,843 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.217') == 2 and "var V265_VERSION = '1.0.' + '217', V265_VERSION_CODE = 417;" in html
+      and "if(!ver) ver = '1.0.' + '217';" in html and '1.0.215' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+check('⓪-6 v160 1.0.217 (7) · v349 1.0.217 (7) · v342 1.0.217/416 · v397 fallback 1.0.217',
+      v160.count('June bee Version 1.0.217') == 7 and v349.count('June bee Version 1.0.217') == 7
+      and "var VERSION = '1.0.217', VERSION_CODE = 417;" in v342 and "return '1.0.217'; }" in v397)
 
 core = parse_notice_langs(notices)
 core_n = {lg: count_cards(core[lg]) for lg in L7}
-ttls = [('ko', 'June bee v416 업데이트'), ('en', 'June bee v416 Update'), ('ja', 'June bee v416 アップデート'),
-        ('zh', 'June bee v416 更新'), ('th', 'June bee v416 อัปเดต'), ('vi', 'June bee v416 cập nhật'), ('es', 'June bee v416 actualización')]
+ttls = [('ko', 'June bee v417 업데이트'), ('en', 'June bee v417 Update'), ('ja', 'June bee v417 アップデート'),
+        ('zh', 'June bee v417 更新'), ('th', 'June bee v417 อัปเดต'), ('vi', 'June bee v417 cập nhật'), ('es', 'June bee v417 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     v = core[lg]; head = v.split('</div>', 1)[0] + '</div>'
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v415'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v416'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = head
-check('⓪-7 notices.js 최상단 v416 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v415 카드 · 코어 %d장 · ≤ 120,000 B (%d B)' % (core_n['ko'], len(notices.encode())),
-      ok_n and all(x == 14 for x in core_n.values()) and len(notices.encode()) <= 120000, (det_n[:6], core_n))
-check('⓪-8 v416 공지 핵심 항목 (한국어) — 다중 날짜 · 한 번에 저장 · 가게 탭 배지 · 채팅 탭 배지 · 최소화 · 오너 모드를 끄면 · 확인한 뒤에 처리 · 모서리에 반쯤 · 7개 국어',
-      all(x in nb_ko for x in ['다중 날짜', '한 번에 저장', '가게 탭 배지', '채팅 탭 배지', '최소화', '오너 모드를 끄면', '확인한 뒤에 처리', '모서리에 반쯤', '7개 국어']))
+check('⓪-7 notices.js 최상단 v417 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v416 카드 · 코어 %d장 · ≤ 120,000 B (%d B)' % (core_n['ko'], len(notices.encode())),
+      ok_n and all(x == 13 for x in core_n.values()) and len(notices.encode()) <= 120000, (det_n[:6], core_n))
+check('⓪-8 v417 공지 핵심 항목 (한국어) — BeeChat 하나 · 간편 POS · 켜고 끄거나 · 20분 마감 알림 · 메인 버튼 하나만 · 미리 보기 · 34가지 글씨체 · 7개 국어',
+      all(x in nb_ko for x in ['BeeChat 하나', '간편 POS', '켜고 끄거나', '20분 마감 알림', '메인 버튼 하나만', '미리 보기', '34가지 글씨체', '7개 국어']))
 
 check('⓪-9 v381 정적 표식 — putSchedule 일괄(batch · array dates) · _tpl416 · ownerCalShift/ownerLoadCal/ownerCalDayPick 템플릿 유지 · ownerSaveSchedule apiErrText · apiErrText 노출',
       all(x in v381 for x in ["Object.prototype.toString.call(date) === '[object Array]'", 'batch: list.length', 'O._tpl416', 'if (O.date && !O._tpl416) O.slots',
@@ -142,9 +142,9 @@ check('⓪-11 v389 정적 표식 — bookingChatUnread 서버 unreadOwner 합산
                               'v396ChatBkBadge', 'W.msgUnseen, W.msgLast]); } catch (e) { return \'\'; }', 'var known = { accept: 1, reject: 1, complete: 1, cancel_approve: 1, cancel_reject: 1 };',
                               "e.getAttribute('data-v389-dual') !== h", 'confirmAction(caid, \'cancel_approve\'', 'confirmAction(crid, \'cancel_reject\'', 'confirmAction(cid, \'complete\'', '이 예약의 취소를 승인할까요?', '방문 완료로 표시할까요?', "p4.openChat(rid)"])
       and "if (act === 'cancelApprove') { ev.preventDefault(); ev.stopPropagation(); doAction(" not in v389)
-check('⓪-12 v400·v402·v410 정적 표식 — openChat 이 min/closed 즉시 복원(open+applyLayout) · checkRoomAttach chatTop415 · chatTop415 항상 100066 · closeOwnerUi 가 BeeChat 닫고 autoreserve 탭 복귀',
-      all(x in v400 for x in ["if (S.chat.state === 'min' || S.chat.state === 'closed') { S.chat.state = 'open'; applyLayout(); }", 'chatTop415();'])
-      and all(x in v402 for x in ["var z = '100066';", "cw.style.setProperty('z-index', z, 'important')"]) and "if (!hasClass(root, 'v403Split')) return false;" not in v402
+check('⓪-12 v400·v402·v410 정적 표식 (v417 회귀 갱신) — 분리 창 폐지(openHoney false · jb417OpenBookingRoom) · 3분할 슬롯 [v389·ch3·pos] · 간편 POS 도크 · closeOwnerUi 가 BeeChat 닫고 autoreserve 탭 복귀',
+      all(x in v400 for x in ["openHoney: function () { return false; }", 'jb417OpenBookingRoom', "hw: { state: 'closed'"])
+      and all(x in v402 for x in ["slots3: ['v389', 'ch3', 'pos']", 'function layoutSlots417', 'function mainOnly417', 'id="v402DockPos"']) and 'id="v402DockHw"' not in v402
       and all(x in v410 for x in ["stCh.tab = 'autoreserve'", "window.jbCloseMessenger()", 'var ux = window.jb406Ux; if (ux && ux.tick) ux.tick();']))
 check('⓪-13 links.html · privacy.html 무변경 (기준 %s)' % BASE_SHA[:8], _git('diff', '--numstat', BASE_SHA, '--', 'links.html', 'privacy.html') == '')
 
@@ -167,8 +167,14 @@ def shot(pg, name):
     try: pg.screenshot(path=os.path.join(SHOTS, name))
     except Exception: pass
 
-def new_owner_ctx(br, w=1280, h=800):
+DATE_FIX_V416_1231 = """(function(){ try {
+  var OD = Date; var OFF = 86400000;
+  function D(){ if (!(this instanceof D)) return new OD(OD.now() - OFF).toString(); if (arguments.length === 0) return new OD(OD.now() - OFF); return new (Function.prototype.bind.apply(OD, [null].concat(Array.prototype.slice.call(arguments))))(); }
+  D.now = function(){ return OD.now() - OFF; }; D.parse = OD.parse; D.UTC = OD.UTC; D.prototype = OD.prototype; window.Date = D;
+} catch(e){} })();"""
+def new_owner_ctx(br, w=1280, h=800, date_fix=False):
     ctx = br.new_context(viewport={'width': w, 'height': h}, timezone_id='Asia/Seoul', color_scheme='light')
+    if date_fix: ctx.add_init_script(DATE_FIX_V416_1231)
     ctx.add_init_script(H['BRIDGE']); ctx.add_init_script(H['INIT_JS'])
     ctx.route('**/*', lambda route: route.continue_() if route.request.url.startswith('file://') else route.fulfill(status=200, content_type='application/json', body='{}'))
     pg = ctx.new_page(); errs = []
@@ -253,29 +259,27 @@ with sync_playwright() as p:
           b3['unseen'] == 0 and b3['shopUnread'] == 2 and b3['shopBadge'] == '2' and b3['chats'] == '1', b3)
 
     # ========================================================================
-    print('\n[③ [가게] 탭 방 클릭 — 최소화(min) 대화창 즉시 복원 + 최상위(z 100066)]')
+    print('\n[③ [가게] 탭 방 클릭 → v417 BeeChat 칸 안에서 바로 예약 대화 (별도 플로팅 창 없음) · [←] 목록 복귀]')
     pg.evaluate("() => { var b=document.querySelector('#v406ShopList .ch3-room[data-v393-bkroom=\"br_t3\"]'); if (b) b.click(); }")
     pg.wait_for_timeout(1600)
-    c0 = J(pg, """({ chatState: jb400OwnerPip.state().chat.state, win: (function(){ var e=document.getElementById('v400ChatWin'); if(!e) return null; var r=e.getBoundingClientRect(); return { hidden:e.hidden, z:getComputedStyle(e).zIndex, w:Math.round(r.width), h:Math.round(r.height) }; })(),
-      sub: (document.getElementById('v400ChatSub')||{}).textContent || '', split: jb402TabletDesktop.isSplit(), hw: !document.getElementById('v400HwWin').hidden })""")
-    check('③-1 [가게] 탭 br_t3 방 클릭 → 예약 대화방 창 열림(대화 중 · 3분할 유지 · HoneyWay 칸 유지 · z 100066)',
-          c0['chatState'] == 'open' and c0['win'] and c0['win']['hidden'] is False and c0['win']['z'] == '100066' and c0['win']['w'] > 100 and c0['split'] and c0['hw'], c0)
-    pg.evaluate("() => { var b=document.getElementById('v400ChatMinBtn'); if (b) b.click(); }"); pg.wait_for_timeout(800)
-    c1 = J(pg, """({ chatState: jb400OwnerPip.state().chat.state, winHidden: document.getElementById('v400ChatWin').hidden, pill: !document.getElementById('v400ChatPill').hidden, split: jb402TabletDesktop.isSplit() })""")
-    check('③-2 대화 창 — 최소화 → 창 숨김 · 알약(#v400ChatPill) 표시 · chat.state "min" · 3분할 유지', c1['chatState'] == 'min' and c1['winHidden'] is True and c1['pill'] is True and c1['split'], c1)
-    shot(pg, 'v416_03_chat_minimized_1280.png')
-    pg.evaluate("() => { var b=document.querySelector('#v406ShopList .ch3-room[data-v393-bkroom=\"br_hold12\"]'); if (b) b.click(); }")
-    pg.wait_for_timeout(1600)
-    c2 = J(pg, """({ chatState: jb400OwnerPip.state().chat.state, win: (function(){ var e=document.getElementById('v400ChatWin'); if(!e) return null; var r=e.getBoundingClientRect(); var cs=getComputedStyle(e);
-        var cx=Math.round(r.left + r.width/2), cy=Math.round(r.top + Math.min(r.height/2, 120)); var top=document.elementFromPoint(cx, cy);
-        return { hidden:e.hidden, z:cs.zIndex, l:Math.round(r.left), t:Math.round(r.top), w:Math.round(r.width), h:Math.round(r.height), inside: !!(top && top.closest && top.closest('#v400ChatWin')) }; })(),
-      pill: !document.getElementById('v400ChatPill').hidden, split: jb402TabletDesktop.isSplit(), hw: !document.getElementById('v400HwWin').hidden,
-      sub: (document.getElementById('v400ChatSub')||{}).textContent || '', title: (document.getElementById('v393RoomTitle')||{}).textContent || '',
-      roomId: (jb381.room.state()||{}).roomId || '' })""")
-    check('③-3 최소화 상태에서 [가게] 탭 br_hold12 방 클릭 → 즉시 복원(open) · 알약 사라짐 · 창 표시 · z 100066(화면 맨 위 elementFromPoint=대화창) · 분할 유지',
-          c2['chatState'] == 'open' and c2['win'] and c2['win']['hidden'] is False and c2['win']['z'] == '100066' and c2['win']['inside'] and c2['pill'] is False and c2['split'] and c2['hw']
-          and c2['roomId'] == 'br_hold12' and ('최' in c2['title'] or '박' in c2['title'] or c2['title'] != ''), c2)
-    shot(pg, 'v416_03_chat_restored_top_1280.png')
+    c0 = J(pg, """(function(){ var rm=document.getElementById('v381RoomModal'); var rc=rm?rm.getBoundingClientRect():null; var cc=document.getElementById('ch3App').getBoundingClientRect();
+      return { hosted: jb417Ux.roomHosted(), roomId: (jb381.room.state()||{}).roomId||'', hidden: rm?rm.hidden:null, back: !!document.getElementById('v417RoomBack'),
+        chatWin: !!document.getElementById('v400ChatWin'), hwWin: !!document.getElementById('v400HwWin'), split: jb402TabletDesktop.isSplit(),
+        inPane: !!(rc && Math.abs(rc.left-cc.left)<=2 && Math.abs(rc.top-cc.top)<=2 && Math.abs(rc.width-cc.width)<=4), title: (document.getElementById('v393RoomTitle')||{}).textContent||'' }; })()""")
+    check('③-1 [가게] 탭 br_t3 방 클릭 → BeeChat 칸 안에서 예약 대화방 열림(호스팅 · 칸과 같은 자리) · 별도 플로팅 창(#v400ChatWin) 없음 · [←] 뒤로 버튼 · 분할 유지',
+          c0['hosted'] and c0['roomId'] == 'br_t3' and c0['hidden'] is False and c0['back'] and c0['chatWin'] is False and c0['hwWin'] is False and c0['split'] and c0['inPane'], c0)
+    shot(pg, 'v416_03_room_hosted_in_beechat_1280.png')
+    pg.evaluate("() => { var b=document.getElementById('v417RoomBack'); if (b) b.click(); }"); pg.wait_for_timeout(900)
+    c1 = J(pg, "({ hosted: jb417Ux.roomHosted(), roomHidden: document.getElementById('v381RoomModal').hidden, shopList: !!document.getElementById('v406ShopList'), split: jb402TabletDesktop.isSplit() })")
+    check('③-2 [←] 뒤로 → 대화방 닫힘 · BeeChat [가게] 목록 복귀 · 호스팅 해제 · 분할 유지', c1['hosted'] is False and c1['roomHidden'] is True and c1['shopList'] and c1['split'], c1)
+    pg.evaluate("() => { var b=document.querySelector('#v406ShopList .ch3-room[data-v393-bkroom=\"br_hold12\"]'); if (b) b.click(); }"); pg.wait_for_timeout(1600)
+    c2 = J(pg, """(function(){ var rm=document.getElementById('v381RoomModal'); var rc=rm?rm.getBoundingClientRect():null; var cc=document.getElementById('ch3App').getBoundingClientRect();
+      return { hosted: jb417Ux.roomHosted(), roomId: (jb381.room.state()||{}).roomId||'', hidden: rm?rm.hidden:null, split: jb402TabletDesktop.isSplit(),
+        inPane: !!(rc && Math.abs(rc.left-cc.left)<=2 && Math.abs(rc.top-cc.top)<=2 && Math.abs(rc.width-cc.width)<=4), back: !!document.getElementById('v417RoomBack') }; })()""")
+    check('③-3 다른 방(br_hold12) 클릭 → 같은 BeeChat 칸 안에서 대화방 전환 · 뒤로 버튼 유지 · 분할 유지',
+          c2['hosted'] and c2['roomId'] == 'br_hold12' and c2['hidden'] is False and c2['back'] and c2['split'] and c2['inPane'], c2)
+    shot(pg, 'v416_03_room_switch_1280.png')
+    pg.evaluate("() => { var b=document.getElementById('v417RoomBack'); if (b) b.click(); }"); pg.wait_for_timeout(800)
 
     # ========================================================================
     print('\n[⑤ 취소 승인 · 취소 거절 · 완료 — 1탭 즉시 POST 없이 2단계 확인창]')
@@ -381,7 +385,7 @@ with sync_playwright() as p:
       ownerPos: (function(){ try { return jb406Ux.state && true; } catch(e) { return null; } })() })""")
     check('④-1 [오너 모드] OFF 즉시 — BeeChat 닫힘(hidden · open false) · 3분할 해제 · 작업 표시줄 숨김 · HoneyWay/대화방/예약현황/오너 모달 모두 닫힘 · html.v410OwnerOff',
           h0['on'] is False and h0['ls'] == '0' and h0['rootOff'] and h0['split'] is False and h0['ch3Hidden'] and h0['ch3Open'] is False
-          and h0['dockVisible'] is False and h0['dockHidden'] and h0['hw'] is False and h0['chat'] is False and h0['v389'] is False and h0['om'] is False, h0)
+          and h0['dockVisible'] is False and h0['dockHidden'] and h0['hw'] in (False, None) and h0['chat'] in (False, None) and h0['v389'] is False and h0['om'] is False, h0)
     check('④-2 유저 모드 복귀 — 하단 5칸 도크(#bottomToolsBar .btools) 화면에 보임(%s×%s) · BeeChat 기본 탭 = HoneyWay(autoreserve · %s)' % (
         h0['btools']['w'] if h0['btools'] else '-', h0['btools']['h'] if h0['btools'] else '-', h0['tab']),
         h0['btools'] and h0['btools']['vis'] and h0['btools']['w'] > 200 and h0['tab'] == 'autoreserve', h0)
@@ -404,7 +408,7 @@ with sync_playwright() as p:
     #  Context B — ① 다중 날짜 월 넘김 · 31일 청크 · 429 실제 오류
     # ========================================================================
     print('\n[① 다중 날짜 시간표 — 12/31 → 1/1(자동 월 넘김) → 1/2 드래그 · 템플릿 유지 · dates[] 일괄 PUT 1건 · 429 오류 표면화]')
-    ctx, pg, errs = new_owner_ctx(br)
+    ctx, pg, errs = new_owner_ctx(br, date_fix=True)
     # 12월 31일만 시간표가 있게 정리 (v410 시드의 1월 1~7일 슬롯 제거) · 템플릿 = 10:00·19:00 두 개
     pg.evaluate("""() => { const st = window.__MOCK;
       for (var k in st.sched) { if (String(k).indexOf('shp_my|sec_my|') === 0) delete st.sched[k]; }

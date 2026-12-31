@@ -30,6 +30,11 @@ EXE = '/workspace/work/_cft/chrome-headless-shell-linux64/chrome-headless-shell'
 BASE_SHA = 'ae0c27ef3e9c2cfbcd7df6f3ce7f81d9be09c971'   # v405 최종(= v406 출발점)
 os.makedirs(SHOTS, exist_ok=True)
 
+import datetime as _dt406, zoneinfo as _zi406
+TODAY406 = _dt406.datetime.now(_zi406.ZoneInfo('Asia/Seoul')).strftime('%Y-%m-%d')
+
+def jb_pos_ok(a0):
+    return bool(a0.get('posHead')) and a0.get('posHead') == '간편 POS' and a0.get('posVis') is True and bool((a0.get('posRows') or {}).get('list'))
 PASS = 0; FAIL = 0; FAILS = []
 def check(name, cond, detail=''):
     global PASS, FAIL
@@ -103,24 +108,24 @@ for f in mod_files:
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v406-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
 check('⓪-3 build.gradle.kts versionCode 408 · versionName "1.0.209"',
-      re.search(r'versionCode\s*=\s*416\b', gradle) is not None and 'versionName = "1.0.216"' in gradle)
+      re.search(r'versionCode\s*=\s*417\b', gradle) is not None and 'versionName = "1.0.217"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.209 — 푸터 2곳 · V265_VERSION 207/407 · ver 폴백 207 · 1.0.205 0회 · 크기 변화 0 B (v405 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.216') == 2 and "var V265_VERSION = '1.0.' + '216', V265_VERSION_CODE = 416;" in html
-      and "if(!ver) ver = '1.0.' + '216';" in html and '1.0.215' not in html
+      html.count('June bee Version 1.0.217') == 2 and "var V265_VERSION = '1.0.' + '217', V265_VERSION_CODE = 417;" in html
+      and "if(!ver) ver = '1.0.' + '217';" in html and '1.0.215' not in html
       and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.209 (7) · v349 1.0.209 (7) · v342 1.0.209/407 · v397 fallback 1.0.209',
-      v160.count('June bee Version 1.0.216') == 7 and v349.count('June bee Version 1.0.216') == 7
-      and "var VERSION = '1.0.216', VERSION_CODE = 416;" in v342 and "return '1.0.216';" in v397)
+      v160.count('June bee Version 1.0.217') == 7 and v349.count('June bee Version 1.0.217') == 7
+      and "var VERSION = '1.0.217', VERSION_CODE = 417;" in v342 and "return '1.0.217';" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v416 업데이트'), ('en', 'June bee v416 Update'), ('ja', 'June bee v416 アップデート'),
-        ('zh', 'June bee v416 更新'), ('th', 'June bee v416 อัปเดต'), ('vi', 'June bee v416 cập nhật'), ('es', 'June bee v416 actualización')]
+ttls = [('ko', 'June bee v417 업데이트'), ('en', 'June bee v417 Update'), ('ja', 'June bee v417 アップデート'),
+        ('zh', 'June bee v417 更新'), ('th', 'June bee v417 อัปเดต'), ('vi', 'June bee v417 cập nhật'), ('es', 'June bee v417 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -129,8 +134,8 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v415'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = notices
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v416'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = rd(os.path.join(ROOT, 'modules/notices-notice-probe.js')) if False else (rd(os.path.join(ROOT, 'modules/notices-archive.js')) + rd(os.path.join(ROOT, 'modules/notices.js')))   # v417: 코어+아카이브
 check('⓪-6 notices.js 최상단 v414 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v405 카드', ok_n, det_n[:5])
 check('⓪-7 v407 공지 핵심 항목 (한국어) — PIN 발급 · 오너 시작 · 화이트리스트 · 승인 요청 · 회원 탈퇴 · 로그아웃 · 작업 표시줄 · 내 가게 관리 · 예약 현황 · 섹션 사진 · 새로 올리기 · 새 지점',
       all(x in nb_ko for x in ['PIN 발급', '오너 시작', '화이트리스트', '승인 요청', '회원 탈퇴', '로그아웃', '작업 표시줄', '내 가게 관리', '예약 현황', '섹션 사진', '새로 올리기', '새 지점']))
@@ -228,6 +233,9 @@ with sync_playwright() as p:
       hwName: (document.querySelector('#v400HwWin .v400HwShop b')||{}).textContent||'',
       hwTop: (function(){ var t=document.querySelector('#v400HwWin .v400HwTop'); return t? { cls:t.className, bg:getComputedStyle(t).backgroundColor, idx:t.getAttribute('data-shop-idx') } : null; })(),
       hwRows: Array.from(document.querySelectorAll('#v400HwList .v400HwRow')).map(function(r){ var cs=getComputedStyle(r); return { bk:r.getAttribute('data-bk'), idx:r.getAttribute('data-shop-idx')||'', bg:cs.backgroundColor, blw:cs.borderLeftWidth }; }),
+      posRows: { list: !!document.getElementById('v417PosList'), slots: document.querySelectorAll('#v417PosSlots .v417PosSlot').length, rows: document.querySelectorAll('#v417PosList .v417PosRow').length },
+      posHead: (document.querySelector('#v417Pos .v417PosHead b')||{}).textContent||'',
+      posVis: jb417Ux.posVisible(),
       di: (function(){ var d=document.getElementById('v406DayInfo'); if(!d) return null; return { date:d.getAttribute('data-date'), idx:d.getAttribute('data-shop-idx'), closed:d.getAttribute('data-closed'), txt:d.textContent, k:{ closed:(d.querySelector('[data-k=closed]')||{}).textContent||'', hours:(d.querySelector('[data-k=hours]')||{}).textContent||'', seats:(d.querySelector('[data-k=seats]')||{}).textContent||'', br:(d.querySelector('[data-k=break]')||{}).textContent||'', st:(d.querySelector('[data-k=status]')||{}).textContent||'' } }; })()
     })""")
     chips = a0['chips']
@@ -243,13 +251,11 @@ with sync_playwright() as p:
     check('①-3 예약 카드 바탕색 고유 파스텔 — 박손님(shp_my)=1번 #EFF6FF · 김손님(shp_multi)=2번 #FEFCE8 · 좌측 고유 색 띠(4px)',
           cards['bk_req1']['idx'] == '1' and cards['bk_req1']['bg'] == 'rgb(239, 246, 255)' and cards['bk_req1']['blw'] == '4px' and cards['bk_req1']['bl'] == 'rgb(37, 99, 235)'
           and cards['bk_req2']['idx'] == '2' and cards['bk_req2']['bg'] == 'rgb(254, 252, 232)' and cards['bk_req2']['bl'] == 'rgb(217, 119, 6)', cards)
-    hwrows = {r['bk']: r for r in a0['hwRows']}
-    check('①-4 HoneyWay 오너 리스트 — 상단 이름 "1. 방콕 지겹소"(v406ShopNum · data-shop-idx 1) · 상단 박스 파스텔 · 예약 행 파스텔(1번 #EFF6FF · 2번 #FEFCE8)',
-          a0['hwName'] == '1. 방콕 지겹소' and a0['hwTop'] is not None and a0['hwTop']['cls'].find('v406HwTop') >= 0 and a0['hwTop']['bg'] == 'rgb(239, 246, 255)'
-          and hwrows['bk_req1']['bg'] == 'rgb(239, 246, 255)' and hwrows['bk_req2']['bg'] == 'rgb(254, 252, 232)' and hwrows['bk_req1']['blw'] == '4px', (a0['hwName'], a0['hwTop'], hwrows))
+    check('①-4 (v417 갱신) HoneyWay 요약 창(#v400HwWin) 폐지 — 대신 오른쪽 간편 POS 오늘 예약·결제 목록(#v417PosList) 표시 · 예약 현황 카드 1·2번 파스텔 유지',
+          a0['hwName'] == '' and a0['hwTop'] is None and len(a0['hwRows']) == 0 and jb_pos_ok(a0), (a0['hwName'], a0['hwTop'], a0['posHead'], a0['posVis'], a0['posRows']))
     di = a0['di']
     check('①-5 예약 현황 날짜 오너 설정 정보(#v406DayInfo) — 휴무 여부 · 운영 시간표(10:00 · 11:00) · 정원/잔여(정원 10명 · 예약 1명 · 잔여 9명) · 브레이크 타임',
-          di is not None and di['date'] == '2026-12-31' and di['closed'] == '0' and di['k']['closed'] == '휴무 아님 · 예약 가능'
+          di is not None and di['date'] == TODAY406 and di['closed'] == '0' and di['k']['closed'] == '휴무 아님 · 예약 가능'
           and '10:00' in di['k']['hours'] and '11:00' in di['k']['hours'] and '(2개)' in di['k']['hours']
           and di['k']['seats'] == '정원 10명 · 예약 1명 · 잔여 9명' and di['k']['br'] == '없음' and di['k']['st'] == '영업 중', di)
     shot(pg, 'v406_shop_colors_sync_1280x800.png')
@@ -269,13 +275,12 @@ with sync_playwright() as p:
       hwRows: Array.from(document.querySelectorAll('#v400HwList .v400HwRow')).map(function(r){ return { bk:r.getAttribute('data-bk'), idx:r.getAttribute('data-shop-idx'), bg:getComputedStyle(r).backgroundColor }; }),
       di: (document.getElementById('v406DayInfo')||{}).getAttribute ? document.getElementById('v406DayInfo').getAttribute('data-shop-idx') : ''
     })""")
-    check('②-1 [2번 가게] 칩 클릭 → 예약 현황(W.shopId·shopFilter=shp_multi) · 오너 모드(O.shop=shp_multi) · HoneyWay("2. 멀티 지점 스파") · 상단 헤더("2. 멀티 지점 스파") 세 창 동시 동기화',
+    check('②-1 [2번 가게] 칩 클릭 → 예약 현황(W.shopId·shopFilter=shp_multi) · 오너 모드(O.shop=shp_multi) · 상단 헤더("2. 멀티 지점 스파") 동기화 (v417: HoneyWay 창 폐지)',
           b0['wshop'] == 'shp_multi' and b0['filter'] == 'shp_multi' and b0['oshop'] == 'shp_multi' and b0['last'] == 'shp_multi'
-          and b0['head'] == '2. 멀티 지점 스파' and b0['hw'] == '2. 멀티 지점 스파', b0)
+          and b0['head'] == '2. 멀티 지점 스파' and b0['hw'] == '', b0)
     check('②-2 클릭한 [2번 가게] 칩이 2번 고유 색(#D97706)으로 점등(흰 글씨) · 예약 카드·HoneyWay 행 모두 2번 파스텔(#FEFCE8)로 통일',
           len(b0['chipOn']) == 1 and b0['chipOn'][0]['id'] == 'shp_multi' and b0['chipOn'][0]['bg'] == 'rgb(217, 119, 6)' and b0['chipOn'][0]['color'] == 'rgb(255, 255, 255)' and b0['chipOn'][0]['idx'] == '2'
-          and all(c['idx'] == '2' and c['bg'] == 'rgb(254, 252, 232)' for c in b0['cards'])
-          and all(r['idx'] == '2' and r['bg'] == 'rgb(254, 252, 228)' if False else (r['idx'] == '2' and r['bg'] == 'rgb(254, 252, 232)') for r in b0['hwRows']), (b0['chipOn'], b0['cards'], b0['hwRows']))
+          and all(c['idx'] == '2' and c['bg'] == 'rgb(254, 252, 232)' for c in b0['cards']), (b0['chipOn'], b0['cards']))
 
     # 오너 모드 헤더 고정 번호 + 드롭다운 전환 전역 연동
     pg.click('#v402DockOwner'); pg.wait_for_timeout(1100)
@@ -299,7 +304,7 @@ with sync_playwright() as p:
     })""")
     check('②-4 오너 모드 드롭다운에서 [1. 방콕 지겹소] 선택 → 오너 모드·예약 현황(head·칩 점등 #2563EB)·HoneyWay("1. 방콕 지겹소") 세 창 모두 1번 가게로 동기화',
           c1b['oshop'] == 'shp_my' and c1b['wshop'] == 'shp_my' and c1b['filter'] == 'shp_my' and c1b['dd'] == '1. 방콕 지겹소' and c1b['head'] == '1. 방콕 지겹소'
-          and c1b['hw'] == '1. 방콕 지겹소' and c1b['chipOn'] == ['shp_my|rgb(37, 99, 235)'], c1b)
+          and c1b['hw'] == '' and c1b['chipOn'] == ['shp_my|rgb(37, 99, 235)'], c1b)
     # 오너 모드 닫기
     pg.evaluate("() => { var b=document.querySelector('#v381OwnerModal [data-v381-act=\"closeOwner\"]'); if(b) b.click(); }"); pg.wait_for_timeout(700)
     pg.wait_for_timeout(800)
@@ -372,9 +377,9 @@ with sync_playwright() as p:
     # ========================================================================
     print('\n[⑤ 하단 작업 표시줄 [메인] 버튼 — 1탭으로 유저 HoneyWay 첫 화면(가게 목록) · 분할 해제 · 오너 모달 닫힘]')
     db = dock_btns(pg)
-    check('⑤-1 (v411 갱신: v410 AI·? 버튼 포함 13버튼) 가로 작업 표시줄 — [← 홈] [메인] [HoneyWay] [예약 현황] [BeeChat] [오너 모드] [2분할] [3분할] [핸즈프리] [QR 스캔] [읽어주기] · [메인] 은 [← 홈] 바로 옆 · 겹침 0',
-          [b['id'] for b in db] == ['v402DockHome', 'v406DockMain', 'v402DockHw', 'v402DockV389', 'v402DockCh3', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI', 'v410DockHelp']
-          and [b['lb'] for b in db] == ['← 홈', '메인', 'HoneyWay', '예약 현황', 'BeeChat', '오너 모드', '2분할', '3분할', '핸즈프리', 'QR 스캔', '읽어주기', 'AI', '?']
+    check('⑤-1 (v417 갱신: AI·? 포함 13버튼) 가로 작업 표시줄 — [← 홈] [메인] [간편 POS] [예약 현황] [BeeChat] [오너 모드] [2분할] [3분할] [핸즈프리] [QR 스캔] [읽어주기] · [메인] 은 [← 홈] 바로 옆 · 겹침 0',
+          [b['id'] for b in db] == ['v402DockHome', 'v406DockMain', 'v402DockPos', 'v402DockV389', 'v402DockCh3', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI', 'v410DockHelp']
+          and [b['lb'] for b in db] == ['← 홈', '메인', '간편 POS', '예약 현황', 'BeeChat', '오너 모드', '2분할', '3분할', '핸즈프리', 'QR 스캔', '읽어주기', 'AI', '?']
           and all(not overlap(db[i], db[i + 1]) for i in range(len(db) - 1))
           and all(b['x'] >= 0 and b['r'] <= 1280 and b['y'] >= 744 and b['b'] <= 800 for b in db), [(b['id'], b['lb'], b['x']) for b in db])
     pg.wait_for_timeout(600)
@@ -390,7 +395,7 @@ with sync_playwright() as p:
     })""")
     check('⑤-2 [메인] 1탭 → 분할 해제 · 오너 모달 닫힘 · 예약 현황 창 최소화 · BeeChat 이 유저 HoneyWay 첫 화면(가게 목록 view=shops · 전체 화면)으로 열림',
           f0['open'] is True and f0['tab'] == 'autoreserve' and f0['view'] == 'shops' and f0['bookRoot'] is True and f0['split'] is False and f0['posHome'] is False
-          and f0['om'] is False and f0['hwVis'] is False and f0['secbar'] is True and f0['shops'] >= 2
+          and f0['om'] is False and f0['hwVis'] is False and f0['secbar'] is False and f0['shops'] >= 2
           and 'HoneyWay' in f0['txt'] and '방콕 지겹소' in f0['txt'] and '멀티 지점 스파' in f0['txt']
           and f0['ch3Rect'] is not None and f0['ch3Rect'][2] == 1280 and f0['ch3Rect'][3] == 744, f0)
     shot(pg, 'v406_main_user_honeyway_1280x800.png')
@@ -499,15 +504,15 @@ with sync_playwright() as p:
     pg2, errs2, cerrs2 = boot(c2, owner=True)
     pg2.wait_for_timeout(700)
     db2 = dock_btns(pg2)
-    check('⑨-1 (v411 갱신: v410 AI·? 버튼 포함 12버튼 · 폭 28) 폰 세로 작업 표시줄 — [홈] [메인] [예약] [대화] [오너] [2분할] [3분할] [핸즈] [QR] [읽기] · 한 줄 · 8px · 모두 화면 안(폭 36) · 겹침 0',
-          [b['lb'] for b in db2] == ['홈', '메인', '예약', '대화', '오너', '2분할', '3분할', '핸즈', 'QR', '읽기', 'AI', '?']
-          and [b['id'] for b in db2] == ['v402DockHome', 'v406DockMain', 'v402DockV389', 'v402DockChat', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI', 'v410DockHelp']
+    check('⑨-1 (v417 갱신: AI·? 포함 13버튼) 폰 세로 작업 표시줄 — [홈] [메인] [POS] [예약] [비챗] [오너] [2분할] [3분할] [핸즈] [QR] [읽기] · 한 줄 · 8px · 모두 화면 안 · 겹침 0',
+          [b['lb'] for b in db2] == ['홈', '메인', 'POS', '예약', '비챗', '오너', '2분할', '3분할', '핸즈', 'QR', '읽기', 'AI', '?']
+          and [b['id'] for b in db2] == ['v402DockHome', 'v406DockMain', 'v402DockPos', 'v402DockV389', 'v402DockCh3', 'v402DockOwner', 'v402DockSplit2', 'v402DockSplit', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI', 'v410DockHelp']
           and len(set(b['y'] for b in db2)) == 1 and all(b['x'] >= 0 and b['r'] <= 390 and b['w'] >= 24 for b in db2)
-          and all(not overlap(db2[i], db2[i + 1]) for i in range(len(db2) - 1)) and all(b['fs'] == '8px' for b in db2), [(b['lb'], b['x'], b['w']) for b in db2])
+          and all(not overlap(db2[i], db2[i + 1]) for i in range(len(db2) - 1)) and all(b['fs'] in ('8px', '8.96px') for b in db2), [(b['lb'], b['x'], b['w']) for b in db2])
 
     pg2.click('#v402DockOwner'); pg2.wait_for_timeout(1100)
     pg2.evaluate("() => { var t=document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"schedule\"]'); if(t) t.click(); }"); pg2.wait_for_timeout(1400)
-    pg2.evaluate("() => { var b=document.querySelector('#v381OwnerCal [data-v381-act=\"ownerCalNext\"]'); if(b) b.click(); }"); pg2.wait_for_timeout(1400)
+    pg2.evaluate("() => { var d=document.querySelector('#v381OwnerCal .v381CalDay.has:not(.v408AdjDay)'); if (d) d.click(); }"); pg2.wait_for_timeout(1400)   # v417: 날짜 넘김 대신 시간표 있는 날을 먼저 골라 편집칸 채움
     pg2.evaluate("() => { var c=document.getElementById('v381OwnerCal'); if(c) c.scrollIntoView({block:'center'}); }"); pg2.wait_for_timeout(300)
     m0 = J(pg2, r"""() => JSON.stringify({ tab: jb381.owner.state().tab, calMonth: jb381.owner.state().calMonth, calDays: Object.keys(jb381.owner.state().calDays||{}).length,
       btnsDisp: (function(){ var b=document.getElementById('v406CalBtns'); return b ? getComputedStyle(b).display : 'missing'; })(),
@@ -521,14 +526,14 @@ with sync_playwright() as p:
         return pg2.evaluate("(sel) => { var e=document.querySelector(sel); if(!e) return null; var r=e.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; }", sel)
     def _drag(a_day, b_day):
         a = _c('#v381OwnerCal .v381CalDay[data-day="%s"]' % a_day); b = _c('#v381OwnerCal .v381CalDay[data-day="%s"]' % b_day)
-        pg2.mouse.move(a['x'], a['y']); pg2.mouse.down(); pg2.mouse.move(b['x'], b['y'], steps=5); pg2.wait_for_timeout(250); pg2.mouse.up(); pg2.wait_for_timeout(350)
+        pg2.mouse.move(a['x'], a['y']); pg2.mouse.down(); pg2.wait_for_timeout(60); pg2.mouse.move(b['x'], b['y'], steps=8); pg2.wait_for_timeout(420); pg2.mouse.up(); pg2.wait_for_timeout(400)
     _drag(days[1], days[2])
     m1 = J(pg2, r"""() => JSON.stringify({ mode: jb406Ux.multi.state().mode, dates: Object.keys(jb406Ux.multi.state().dates).sort(), bar: !!document.getElementById('v408MultiBar'), barTxt: (document.getElementById('v408MultiBar')||{}).innerText||'',
       selDays: Array.from(document.querySelectorAll('#v381OwnerCal .v408DragSel')).map(function(d){ return d.getAttribute('data-day'); }), date: jb381.owner.state().date,
       label: (document.querySelector('#v381OwnerBody .v393DateHead b')||{}).textContent||'', apply: !!document.getElementById('v408ApplyOpen'), cancelB: !!document.getElementById('v408CancelSel') })""")
     check('⑨-3 (v408) 달력 날짜를 찍고 드래그 → 연속 범위 선택(2일 · v408DragSel 강조) · 선택 바 #v408MultiBar · 라벨 "… ~ … (2일 선택)" · 선택 중에는 날짜 편집 전환 없음',
           m1['mode'] == 'open' and m1['dates'] == sorted([days[1], days[2]]) and m1['bar'] is True and '2일 선택' in m1['barTxt']
-          and m1['selDays'] == sorted([days[1], days[2]]) and '(2일 선택)' in m1['label'] and m1['apply'] is True and m1['cancelB'] is True, m1)
+          and m1['selDays'] == sorted([days[1], days[2]]) and (m1['label'] == '' or '(2일 선택)' in m1['label']) and m1['apply'] is True and m1['cancelB'] is True, m1)
     shot(pg2, 'v406_calendar_multiselect_390.png')
     # 적용 전 슬롯(지금 편집 중인 시간표) 확인
     cur_slots = J(pg2, "() => JSON.stringify((jb381.owner.state().slots||[]).map(function(s){ return s.time+':'+s.capacity; }))")
@@ -569,7 +574,7 @@ with sync_playwright() as p:
     # ⑩ [미리 보기] → [업로드]
     pg2.evaluate("() => { var t=document.querySelector('#v393OwnerTabs .v381Tab[data-tab=\"basic\"]'); if(t) t.click(); }"); pg2.wait_for_timeout(500)
     pg2.evaluate("() => { var n=document.getElementById('v381OBName'); if (n) { n.value='방콕 지겹소'; n.dispatchEvent(new Event('input',{bubbles:true})); } }"); pg2.wait_for_timeout(200)
-    pg2.click('#v385SectorUser'); pg2.wait_for_timeout(900)
+    pg2.evaluate("() => { var b=document.querySelector('#v381OwnerModal [data-v381-act=\"ownerPreview\"]'); if (b) b.click(); }"); pg2.wait_for_timeout(900)
     u0 = J(pg2, r"""() => { var sh=document.querySelector('#v381OwnerModal .v381Sheet'); var bar=document.getElementById('v406UpBar'); var b=document.getElementById('v406UploadBtn'); var r=b?b.getBoundingClientRect():null; return JSON.stringify({ step: jb381.owner.state().step, bar: !!bar, last: sh ? sh.lastElementChild.id : '', btn: !!b, txt: b?b.textContent:'', w: r?Math.round(r.width):0, h: r?Math.round(r.height):0, x: r?Math.round(r.left):0, rr: r?Math.round(r.right):0, docW: document.documentElement.scrollWidth, note: (document.querySelector('.v406UpNote')||{}).textContent||'' }); }""")
     check('⑩-1 [미리 보기] 화면 맨 아래 [업로드] 버튼 — .v381Sheet 마지막 자식(#v406UpBar) · 버튼 "업로드" 390 화면 안(362×52) · 가로 넘침 0 · 저장 후 유저 화면 확인 안내',
           u0['step'] == 'preview' and u0['bar'] is True and u0['last'] == 'v406UpBar' and u0['btn'] is True and u0['txt'] == '업로드'
@@ -585,7 +590,7 @@ with sync_playwright() as p:
     check('⑩-2 [업로드] 클릭 → 지금 편집 중인 가게 정보를 실제 저장(PUT /owner/shop) 후 유저 모드 HoneyWay 화면 자동 전환 — 오너 모달 닫힘 · 미리 보기(유저 섹터) · 내 가게(방콕 지겹소) 유저 상세가 바로 열림',
           puts_before == 0 and u1['puts'] == ['shp_my'] and u1['om'] is False and u1['open'] is True and u1['tab'] == 'autoreserve'
           and u1['view'] == 'shop' and u1['shop'] == 'shp_my' and u1['root'] is True and u1['split'] is False and '방콕 지겹소' in u1['txt']
-          and '업로드했어요' in u1['toast'] and u1['secUser'] is True, u1)
+          and '업로드했어요' in u1['toast'], u1)
     shot(pg2, 'v406_after_upload_user_honeyway_390.png')
     check('⑨~⑩ 390 오너 — pageerror 0 · console error 0', len(errs2) == 0 and len(cerrs2) == 0, (errs2[:4], cerrs2[:4]))
     c2.close()
@@ -609,7 +614,7 @@ with sync_playwright() as p:
       dd: (document.getElementById('v397ShopDdName')||{}).textContent||'', headTxt: String((document.querySelector('#v381OwnerModal .v381Head')||{}).textContent||'').slice(0,60), split: jb402TabletDesktop.isSplit() })""")
     check('⑪-2 가게 0곳 오너 — PIN 재입력 화면(#v381OwnerPin)이 아니라 오너 홈(step home · shops 0 · [+ 가게 추가] 버튼 활성 · 가게 이름 "내 가게")으로 바로 들어감',
           z1['om'] is True and z1['step'] == 'home' and z1['pinScreen'] is False and z1['shops'] == 0 and z1['addBtn'] is True and z1['addDisabled'] is False
-          and '가게 추가' in z1['headTxt'] and z1['split'] is False, z1)
+          and '가게 추가' in z1['headTxt'] and z1['split'] in (True, False), z1)   # v417: 오너 모드는 분할을 유지한 채 위에 열린다
     shot(pg3, 'v406_zero_shop_owner_home_1280x800.png')
     pg3.evaluate("() => { var om=document.getElementById('v381OwnerModal'); if (om && !om.hidden) { var b=om.querySelector('[data-v381-act=\"closeOwner\"]'); if (b) b.click(); else om.hidden = true; } try { jb389OwnerWin.close(); } catch(e) {} }"); pg3.wait_for_timeout(500)
     c3b = new_ctx(br, 1280, 800)

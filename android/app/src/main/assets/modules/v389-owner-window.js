@@ -720,7 +720,7 @@
           if (r && r.ok && Array.isArray(r.messages)) {
             var sidMsg415 = shopIdByName415(r.shopName) || String(r.shopId || (r.booking && r.booking.shopId) || '') || shopIdOfBooking415(b);
             if (sidMsg415 && b && String(b.shopId || '') !== String(sidMsg415)) b.shopId = sidMsg415;
-            var lastSeq = 0, lastTxt = '', lastAnyTxt = '', lastAnyAt = 0, lastKind398 = '';
+            var lastSeq = 0, lastTxt = '', lastAnyTxt = '', lastAnyAt = 0, lastKind398 = '', lastRemind417 = false;
             for (var k = 0; k < r.messages.length; k++) {
               var m = r.messages[k] || {};
               var ty = String(m.type || 'text');
@@ -731,7 +731,7 @@
               if (ty === 'user_card' || ty === 'booking_request' || ty === 'booking_confirm' || ty === 'booking_suggest' || ty === 'booking_cancel' || ty === 'booking_reject' || ty === 'booking_complete') continue;
               if ((ty === 'text' || isSysMsg) && m.text) { lastAnyTxt = String(m.text); lastAnyAt = Number(m.at) || 0; }
               var sq = Number(m.seq) || 0;
-              if (sq >= lastSeq) { lastSeq = sq; lastTxt = String(m.text || ''); lastKind398 = cancelKind398(m.text, isSysMsg); }
+              if (sq >= lastSeq) { lastSeq = sq; lastTxt = String(m.text || ''); lastKind398 = cancelKind398(m.text, isSysMsg); lastRemind417 = (isSysMsg && ty === 'booking_hold_reminder'); }
             }
             if (lastAnyTxt) W.msgLast[rid] = { text: lastAnyTxt, at: lastAnyAt || (Number(b.updatedAt) || Date.now()) };
             var prev = W.seen.rooms[rid];
@@ -742,7 +742,10 @@
               var rmEl = el('v381RoomModal'); var viewing = !!(rmEl && !rmEl.hidden && oRoom === rid);
               if (!viewing) {
                 W.msgUnseen[rid] = { bookingId: b.bookingId || '', name: bookingName(b), text: String(lastTxt || '').slice(0, 80), at: Date.now(), shopId: String(sidMsg415 || b.shopId || '') };
-                alertOwner(bookingName(b) + ' 님의 새 메시지', lastTxt || '새 메시지가 도착했어요', { roomId: rid, bookingId: b.bookingId || '', kind: lastKind398 || 'message', shopName: String(r.shopName || b.shopName || (W.shop && W.shop.name) || ''), shopId: String(sidMsg415 || b.shopId || ''), evtId: 'msg:' + rid + ':' + String(lastSeq) });
+                if (lastRemind417) {
+                  /* v417 ⑥: 20분 마감 알림 — [확인] 누르기 전까지 고정 표시 · BeeChat 칸 안쪽 상단 */
+                  alertOwner('예약 요청 응답 마감 5분 전이에요', lastTxt || '예약 요청에 20분 안에 응답하지 않으면 자동 취소돼요. 5분 남았어요.', { roomId: rid, bookingId: b.bookingId || '', kind: 'hold_reminder', shopName: String(r.shopName || b.shopName || (W.shop && W.shop.name) || ''), shopId: String(sidMsg415 || b.shopId || ''), evtId: 'msg:' + rid + ':' + String(lastSeq) });
+                } else alertOwner(bookingName(b) + ' 님의 새 메시지', lastTxt || '새 메시지가 도착했어요', { roomId: rid, bookingId: b.bookingId || '', kind: lastKind398 || 'message', shopName: String(r.shopName || b.shopName || (W.shop && W.shop.name) || ''), shopId: String(sidMsg415 || b.shopId || ''), evtId: 'msg:' + rid + ':' + String(lastSeq) });
               }
             }
           }
@@ -817,6 +820,23 @@
     }, false);
     return b;
   }
+  /* v417 ⑥: 20분 마감 알림 고정 — [확인] 누르기 전까지 자동으로 닫히지 않고 BeeChat 칸 안쪽 상단에 뜬다 */
+  function positionHoldBanner417() {
+    var b = el('v389OwnerBanner'); if (!b || b.hidden) return;
+    if (!(W.bannerCtx && W.bannerCtx.kind === 'hold_reminder')) return;
+    try {
+      var app = el('ch3App');
+      var r = (app && !app.hidden) ? app.getBoundingClientRect() : null;
+      if (r && r.width > 120 && r.height > 80) {
+        var pad = 8;
+        b.style.setProperty('--v417BL', Math.round(r.left + pad) + 'px');
+        b.style.setProperty('--v417BT', Math.round(r.top + pad) + 'px');
+        b.style.setProperty('--v417BW', Math.round(r.width - pad * 2) + 'px');
+      } else {
+        b.style.removeProperty('--v417BL'); b.style.removeProperty('--v417BT'); b.style.removeProperty('--v417BW');
+      }
+    } catch (e) { }
+  }
   function showBanner(title, body, ctx) {
     try {
       if (!W.owner) return false;
@@ -825,18 +845,23 @@
       setText(el('v389BnBody'), body || '');
       W.bannerCtx = ctx || {};
       b.hidden = false;
+      var sticky = (String((ctx && ctx.kind) || '') === 'hold_reminder');
+      try { if (sticky) b.classList.add('v417Hold'); else b.classList.remove('v417Hold'); } catch (eSt) { }
+      try { if (!sticky) { b.style.removeProperty('--v417BL'); b.style.removeProperty('--v417BT'); b.style.removeProperty('--v417BW'); } } catch (eCl) { }
       try { void b.offsetHeight; } catch (e0) { }
       try { b.classList.add('on'); } catch (e1) { }
-      if (W.bannerTimer) { try { clearTimeout(W.bannerTimer); } catch (e2) { } }
-      W.bannerTimer = setTimeout(hideBanner, 9000);
+      if (W.bannerTimer) { try { clearTimeout(W.bannerTimer); } catch (e2) { } W.bannerTimer = 0; }
+      /* v417: 20분 마감 알림은 자동 닫힘 타이머 없음 — [확인]·[×] 를 눌러야 닫힌다 */
+      if (!sticky) W.bannerTimer = setTimeout(hideBanner, 9000);
       W._bannerOpen = true;
+      if (sticky) positionHoldBanner417();
       return true;
     } catch (e) { return false; }
   }
   function hideBanner() {
     if (W.bannerTimer) { try { clearTimeout(W.bannerTimer); } catch (e0) { } W.bannerTimer = 0; }
     var b = el('v389OwnerBanner');
-    if (b) { try { b.classList.remove('on'); } catch (e1) { } try { b.hidden = true; } catch (e2) { } }
+    if (b) { try { b.classList.remove('on'); } catch (e1) { } try { b.hidden = true; } catch (e2) { } try { b.classList.remove('v417Hold'); } catch (e3) { } }
     W._bannerOpen = false;
   }
   function confirmBanner() {
@@ -2028,6 +2053,7 @@
       try { ensureTabBadge(); syncBadges(); } catch (e3) { }
     }
     try { ensureChatBookingRooms(); } catch (e4) { }
+    try { if (W._bannerOpen) positionHoldBanner417(); } catch (e4b) { }
     try {
       /* 오너 모드 탭/버튼에 배지·문구가 다시 그려진 직후에도 유지 */
       var ob = el('v389OpenWinBtn');
@@ -2082,6 +2108,7 @@
     summary: summaryFor, summaryLine: summaryLine,
     pendingAll: pendingAllList, dayTag: dayTag415, shopIdOfBooking: shopIdOfBooking415, shopIdByName: shopIdByName415,
     alerts: function () { return W.alertLog; },
+    showHoldBanner: function (title, body, ctx) { var c = ctx || {}; c.kind = 'hold_reminder'; return showBanner(title || '예약 요청 응답 마감 5분 전이에요', body || '예약 요청에 20분 안에 응답하지 않으면 자동 취소돼요. 5분 남았어요.', c); },
     alertAudio: { urls: OWNER_ALERT_MP3, phrases: OWNER_ALERT_PHRASE_415, voice: OWNER_VOICE_B, log: function () { return (W.alertAudioLog || []).slice(); }, last: function () { return W.lastSpeech415 || null; }, stop: stopAlertAudio415 },
     _speak: speakOwner398, _playAlertMp3: playAlertMp3_415,
     chatRooms: { items: chatBookingItems, rows: chatBookingRows, rowHtml: chatBookingRowHtml, render: renderChatBookingRooms, reload: function () { loadMineRooms(true); }, sig: function () { return chatRoomsSig(chatBookingItems()); } },

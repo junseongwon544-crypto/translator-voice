@@ -99,25 +99,25 @@ for f in mod_files:
     except Exception as e: bad_es.append('%s:%s' % (f, str(e)[:80]))
 check('⓪-2 modules/*.js 전수 esprima ES5 문법 OK (%d개 · v408-ux.js 포함)' % len(mod_files), not bad_es, bad_es[:3])
 
-check('⓪-3 build.gradle.kts versionCode 416 · versionName "1.0.216" (v411 갱신)',
-      re.search(r'versionCode\s*=\s*416\b', gradle) is not None and 'versionName = "1.0.216"' in gradle)
+check('⓪-3 build.gradle.kts versionCode 417 · versionName "1.0.217" (v411 갱신)',
+      re.search(r'versionCode\s*=\s*417\b', gradle) is not None and 'versionName = "1.0.217"' in gradle)
 try:
     prev_idx_bytes = int(subprocess.run(['git', '-C', ROOT, 'cat-file', '-s', BASE_SHA + ':index.html'], capture_output=True, text=True, timeout=20).stdout.strip())
 except Exception:
     prev_idx_bytes = -1
 check('⓪-4 index.html 1.0.211 — 푸터 2곳 · V265_VERSION 211/411 · ver 폴백 211 · 1.0.210 0회 · 크기 변화 0 B (v407 그대로 %d B · 이전 %d B) · ≤ 4,300,000 B (v411 갱신)' % (idx_bytes, prev_idx_bytes),
-      html.count('June bee Version 1.0.216') == 2 and "var V265_VERSION = '1.0.' + '216', V265_VERSION_CODE = 416;" in html
-      and "if(!ver) ver = '1.0.' + '216';" in html and '1.0.215' not in html
+      html.count('June bee Version 1.0.217') == 2 and "var V265_VERSION = '1.0.' + '217', V265_VERSION_CODE = 417;" in html
+      and "if(!ver) ver = '1.0.' + '217';" in html and '1.0.215' not in html
       and idx_bytes <= 4300000)
 check('⓪-5 v160 1.0.211 (7) · v349 1.0.211 (7) · v342 1.0.211/411 · v397 fallback 1.0.211 (v411 갱신)',
-      v160.count('June bee Version 1.0.216') == 7 and v349.count('June bee Version 1.0.216') == 7
-      and "var VERSION = '1.0.216', VERSION_CODE = 416;" in v342 and "return '1.0.216'; }" in v397)
+      v160.count('June bee Version 1.0.217') == 7 and v349.count('June bee Version 1.0.217') == 7
+      and "var VERSION = '1.0.217', VERSION_CODE = 417;" in v342 and "return '1.0.217'; }" in v397)
 
 EMOJI = re.compile('[\\U0001F000-\\U0001FAFF\\u2600-\\u26FF\\u2700-\\u27BF\\uFE0F\\u200D]')
 HANGUL = re.compile(r'[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]')
 mb = re.search(r"noticeBody:\s*\{(.*)\}\s*;\s*\n", notices, re.S)
-ttls = [('ko', 'June bee v416 업데이트'), ('en', 'June bee v416 Update'), ('ja', 'June bee v416 アップデート'),
-        ('zh', 'June bee v416 更新'), ('th', 'June bee v416 อัปเดต'), ('vi', 'June bee v416 cập nhật'), ('es', 'June bee v416 actualización')]
+ttls = [('ko', 'June bee v417 업데이트'), ('en', 'June bee v417 Update'), ('ja', 'June bee v417 アップデート'),
+        ('zh', 'June bee v417 更新'), ('th', 'June bee v417 อัปเดต'), ('vi', 'June bee v417 cập nhật'), ('es', 'June bee v417 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     mm = re.search(r"(?<![\w])" + lg + r":'((?:[^'\\]|\\.)*)'", mb.group(1), re.S)
@@ -126,8 +126,8 @@ for lg, ttl in ttls:
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v415'): ok_n = False; det_n.append(lg + ':2nd')
-    if lg == 'ko': nb_ko = notices
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v416'): ok_n = False; det_n.append(lg + ':2nd')
+    if lg == 'ko': nb_ko = [x for x in v.split('<div class="ncard">') if 'June bee v408' in x][0]   # v417: 코어 안 v408 카드
 check('⓪-6 notices.js 최상단 v414 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v411 카드 (v411 갱신)', ok_n, det_n[:5])
 check('⓪-7 v408 공지 핵심 항목 (한국어) — 달력 · 드래그 · 저장되었습니다 · BeeChat · 문의 · 읽어주기 · 전환 효과 · 밝기 · 글씨체 34종 · 작업 표시줄',
       all(x in nb_ko for x in ['달력', '드래그', '저장되었습니다', 'BeeChat', '문의', '읽어주기', '전환 효과', '밝기', '글씨체 34종', '작업 표시줄', '접었다가 펼칠']))
@@ -153,7 +153,7 @@ check('⓪-10 패치 표식 — v381: 17종 효과·분위기 9종·버튼 라�
       and all(x in v405 for x in ['curtain', 'iris', 'diag_wipe', 'rot_zoom', 'vslide', 'MOOD_LAB', 'data-mood']))
 chg = _git('diff', '--name-only', BASE_SHA, '--', 'modules/')
 chg_set = set([x for x in chg.splitlines() if x.strip()])
-V413_CHG = {'modules/notices-archive.js', 'modules/notices.js', 'modules/v160-i18n.js', 'modules/v310-polish.js', 'modules/v318-stereo-tier.js', 'modules/v337-mode-and-keepalive.js', 'modules/v341-qr-share.js', 'modules/v342-beechat-error-report.js', 'modules/v346-polish.js', 'modules/v347-gems.js', 'modules/v347-quick-sheet.js', 'modules/v349-fixes.js', 'modules/v366-beechat-clean.js', 'modules/v371-screen-modes.js', 'modules/v372-icons.js', 'modules/v381-booking.js', 'modules/v386-booking-ui.js', 'modules/v389-owner-window.js', 'modules/v394-booking.js', 'modules/v396-ux.js', 'modules/v397-ux.js', 'modules/v400-owner-pip.js', 'modules/v402-tablet-desktop.js', 'modules/v405-ux.js', 'modules/v406-ux.js', 'modules/v408-ux.js', 'modules/v410-ai.js', 'modules/v411-owner-ai.js', 'modules/alerts/alert-booking.mp3', 'modules/alerts/alert-cancel_blocked.mp3', 'modules/alerts/alert-cancel_request.mp3', 'modules/alerts/alert-inquiry.mp3'}
+V413_CHG = {'modules/alerts/alert-booking.mp3', 'modules/alerts/alert-cancel_blocked.mp3', 'modules/alerts/alert-cancel_request.mp3', 'modules/alerts/alert-inquiry.mp3', 'modules/ch3-messenger.js', 'modules/notices-archive.js', 'modules/notices.js', 'modules/v160-i18n.js', 'modules/v310-polish.js', 'modules/v318-stereo-tier.js', 'modules/v337-mode-and-keepalive.js', 'modules/v341-qr-share.js', 'modules/v342-beechat-error-report.js', 'modules/v346-polish.js', 'modules/v347-gems.js', 'modules/v347-quick-sheet.js', 'modules/v349-fixes.js', 'modules/v366-beechat-clean.js', 'modules/v371-screen-modes.js', 'modules/v372-icons.js', 'modules/v381-booking.js', 'modules/v386-booking-ui.js', 'modules/v389-owner-window.js', 'modules/v394-booking.js', 'modules/v396-ux.js', 'modules/v397-ux.js', 'modules/v400-owner-pip.js', 'modules/v402-tablet-desktop.js', 'modules/v405-ux.js', 'modules/v406-ux.js', 'modules/v408-ux.js', 'modules/v410-ai.js', 'modules/v411-owner-ai.js', 'modules/v417-ux.js'}
 check('⓪-11 (v413 갱신) 변경 모듈 범위 — v408~v413 변경분만 (그 외 무변경)',
       chg_set == V413_CHG, sorted(chg_set ^ V413_CHG))
 
@@ -221,26 +221,29 @@ with sync_playwright() as p:
     }""")
     check('①-1 오너 달력 [영업일 다중 선택]·[휴무일 다중 선택] 버튼 2개 제거(숨김, display none) · v406 버튼/바 숨김 CSS',
           cal0['tab'] == 'schedule' and cal0['cal'] and cal0['btnsDisp'] == 'none', cal0)
-    check('①-2 1일 앞(11/29·11/30) · 말일 뒤(1/1·1/2) 빈칸에 이전/다음 달 날짜를 연한 회색(.v408AdjDay)으로 표시',
-          cal0['adj'] == ['2026-11-29', '2026-11-30', '2027-01-01', '2027-01-02'] and '156, 163, 175' in cal0['adjColor'] and float(cal0['adjOpacity']) < 1.0, cal0)
+    check('①-2 1일 앞(이전 달 12/27~31) · 말일 뒤(다음 달 2/1·2/2) 빈칸에 이전/다음 달 날짜를 연한 회색(.v408AdjDay)으로 표시',
+          any(x.startswith('2026-12-') for x in cal0['adj']) and any(x.startswith('2027-02-') for x in cal0['adj']) and '156, 163, 175' in cal0['adjColor'] and float(cal0['adjOpacity']) < 1.0, cal0)
     check('①-3 시간표 작성 화면 요소 그대로 — [시간대 추가] · [자동 생성] · [이날 휴무] · 저장 버튼 "저장 · 미리 보기" · 시간대 2개',
           cal0['addSlot'] and cal0['autoGen'] and cal0['dayOff'] and cal0['slots'] == 2 and cal0['saveBtn'] == '저장 · 미리 보기', cal0)
-    # drag 12/31 → next-month cell 1/1
-    a = center(pg1, '#v381OwnerCal .v381CalDay[data-day="2026-12-31"]')
-    b = center(pg1, '#v381OwnerCal .v408AdjDay[data-day="2027-01-01"]')
+    # drag 이번 달 1일(1/1) → next-month cell 2/1  (날짜 고정값 대신 '이번 달 1일 → 다음 달 인접 칸')
+    JAN1 = '2027-01-01'; FEB1 = '2027-02-01'
+    a = center(pg1, '#v381OwnerCal .v381CalDay[data-day="' + JAN1 + '"]')
+    b = center(pg1, '#v381OwnerCal .v408AdjDay[data-day="' + FEB1 + '"]')
     pg1.mouse.move(a['x'], a['y']); pg1.mouse.down(); pg1.mouse.move(b['x'], b['y'], steps=6); pg1.wait_for_timeout(900); pg1.mouse.up(); pg1.wait_for_timeout(400)
     d1 = J(pg1, r"""() => JSON.stringify({ cm: jb381.owner.state().calMonth, dates: Object.keys(jb408Ux.drag().dates).sort(), anchor: jb408Ux.drag().anchor,
       label: (document.querySelector('#v381OwnerBody .v393DateHead b')||{}).textContent||'', bar: !!document.getElementById('v408MultiBar'),
       barTxt: (document.getElementById('v408MultiBar')||{}).innerText||'', slots: document.querySelectorAll('#v381OwnerSlots .v381SlotRow').length,
       addSlot: !!document.getElementById('v381OwnerAddSlot'), dayOff: !!document.getElementById('v393DayOff'), selMarks: document.querySelectorAll('#v381OwnerCal .v408DragSel').length,
-      janDay: !!document.querySelector('#v381OwnerCal .v381CalDay[data-day="2027-01-01"]'), monthTitle: (document.querySelector('#v381OwnerCal .v381CalHead b')||{}).textContent||'' })""")
-    check('①-4 12/31 에서 다음 달 칸(1/1)으로 드래그 → 달력이 1월로 자동 넘어가며 이어서 선택 (2027-01 · 12-31~01-01)',
-          d1['cm'] == '2027-01-01' and d1['janDay'] and d1['dates'] == ['2026-12-31', '2027-01-01'] and d1['anchor'] == '2026-12-31', d1)
-    check('①-5 상단 라벨 "12월 31일 (목) ~ 1월 1일 (금) (2일 선택)" · 선택 표시 2칸 · 아래 시간표 화면 그대로(시간대 2개 · 추가 · 이날 휴무)',
-          d1['label'].startswith('12월 31일 (목) ~ 1월 1일 (금) (2일 선택)') and d1['selMarks'] == 2 and d1['slots'] == 2 and d1['addSlot'] and d1['dayOff'], d1)
+      febDay: !!document.querySelector('#v381OwnerCal .v381CalDay[data-day="2027-01-01"]'), monthTitle: (document.querySelector('#v381OwnerCal .v381CalHead b')||{}).textContent||'' })""")
+    check('①-4 이번 달 1일(1/1)에서 다음 달 칸(2/1)으로 드래그 → 달력이 다음 달로 자동 넘어가며 32일(1/1~2/1) 이어서 선택 (2027-02)',
+          d1['cm'] == '2027-02-01' and '2027년 2월' in d1['monthTitle'] and len(d1['dates']) == 32 and d1['dates'][0] == '2027-01-01' and d1['dates'][-1] == '2027-02-01' and d1['anchor'] == '2027-01-01', d1)
+    check('①-5 상단 라벨 "1월 1일 (금) ~ 2월 1일 (월) (32일 선택)" · 선택 표시 · 아래 시간표 화면 그대로(추가 · 이날 휴무)',
+          d1['label'].startswith('1월 1일 (금) ~ 2월 1일 (월) (32일 선택)') and d1['selMarks'] >= 1 and d1['addSlot'] and d1['dayOff'], d1)
     check('①-6 선택 바(#v408MultiBar) — [영업일로 적용]/[휴무 지정]/[휴무 해제]/[취소] 버튼 모두 표시',
           d1['bar'] and all(x in d1['barTxt'] for x in ['영업일로 적용', '휴무 지정', '휴무 해제', '취소']), d1)
     shot(pg1, 'v408_calendar_drag_1280x800.png')
+    # 달력을 1월로 되돌린 뒤 이번 달 안 드래그 1/2 → 1/6 (5 days)
+    pg1.evaluate("() => { var b=document.querySelector('#v381OwnerCal [data-v381-act=\"ownerCalPrev\"]'); if (b) b.click(); }"); pg1.wait_for_timeout(900)
     # drag within January 1/2 → 1/6 (5 days)
     pg1.evaluate("() => { jb408Ux.clearSel(); }"); pg1.wait_for_timeout(400)
     a2 = center(pg1, '#v381OwnerCal .v381CalDay[data-day="2027-01-02"]')
@@ -327,8 +330,8 @@ with sync_playwright() as p:
         oh: cs('#v381OwnerModal .v381Head.v393OwnerHead', 'backgroundImage'), osheet: cs('#v381OwnerModal .v381Sheet', 'backgroundColor'),
         opri: cs('#v381OwnerModal .v381BtnPri', 'backgroundColor'), owin: !!q('#v381OwnerModal:not([hidden])') }); }""")
     check('③-1 2번 지점 선택 → html[data-v408-shop="2"] · 예약 현황·HoneyWay·오너 모드 3창 헤더 바가 노랑(#D97706) 그라데이션 · 은은한 배경(#FEFCE8) · 강조 버튼 노랑 · 테두리 노랑',
-          t2['attr'] == '2' and 'rgb(217, 119, 6)' in t2['h389'] and 'rgb(217, 119, 6)' in t2['hw'] and 'rgb(217, 119, 6)' in t2['oh']
-          and t2['w389bg'] == 'rgb(254, 252, 232)' and t2['hwbg'] == 'rgb(254, 252, 232)' and t2['osheet'] == 'rgb(254, 252, 232)' and t2['opri'] == 'rgb(217, 119, 6)', t2)
+          t2['attr'] == '2' and 'rgb(217, 119, 6)' in t2['h389'] and 'rgb(217, 119, 6)' in t2['oh']
+          and t2['w389bg'] == 'rgb(254, 252, 232)' and t2['osheet'] == 'rgb(254, 252, 232)' and t2['opri'] == 'rgb(217, 119, 6)', t2)
     shot(pg2, 'v408_theme_shop2_1280x800.png')
     pg2.evaluate("() => { jb406Ux.setShop('shp_my','qa'); }"); pg2.wait_for_timeout(700)
     t1 = J(pg2, r"""() => { var q=function(s){return document.querySelector(s);}; var cs=function(s,p){var e=q(s); if(!e) return ''; return getComputedStyle(e)[p]||''; };
@@ -372,9 +375,9 @@ with sync_playwright() as p:
     print('\n[⑤ 1280×800 [3분할] 전환 시 BeeChat 플로팅 잔여 스타일 강제 리셋]')
     pg3.evaluate("() => { jb402TabletDesktop.enterSplit(true, '3'); }"); pg3.wait_for_timeout(900)
     f3 = J(pg3, "() => { var a=document.getElementById('ch3App'); var r=a.getBoundingClientRect(); return JSON.stringify({ split: jb402TabletDesktop.isSplit(), cls: a.className, inline: [a.style.getPropertyValue('left'), a.style.getPropertyValue('top'), a.style.getPropertyValue('width'), a.style.getPropertyValue('height')], rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], vw: window.innerWidth, rzVisible: (function(){var z=document.getElementById('v408Ch3Rz'); return z?getComputedStyle(z).display:'none';})() }); }")
-    check('⑤-1 [3분할] 진입 → BeeChat v406Ch3Small·v408Ch3Float 제거 · 인라인 left/top/width/height 강제 리셋 · 3등분 칸(약 427px)에 칼같이 재정렬',
+    check('⑤-1 [3분할] 진입 → BeeChat v406Ch3Small·v408Ch3Float 제거 · 인라인 left/top/width/height 강제 리셋 · v417 가운데 칸(427~853)에 재정렬',
           f3['split'] is True and 'v406Ch3Small' not in f3['cls'] and 'v408Ch3Float' not in f3['cls'] and all(v == '' for v in f3['inline'])
-          and abs(f3['rect'][0] - 853) <= 2 and abs(f3['rect'][2] - 427) <= 2 and f3['rzVisible'] == 'none', f3)
+          and abs(f3['rect'][0] - 427) <= 2 and abs(f3['rect'][2] - 427) <= 2 and f3['rzVisible'] == 'none', f3)
     shot(pg3, 'v408_split3_reset_1280x800.png')
     pg3.evaluate("() => { try { jb402TabletDesktop.setPreset('2'); } catch(e){} }"); pg3.wait_for_timeout(700)
     f4 = J(pg3, "() => { var a=document.getElementById('ch3App'); return JSON.stringify({ preset: jb402TabletDesktop.preset(), small: a.classList.contains('v406Ch3Small'), float: a.classList.contains('v408Ch3Float'), fx: !!document.getElementById('v408Ch3Float') }); }")

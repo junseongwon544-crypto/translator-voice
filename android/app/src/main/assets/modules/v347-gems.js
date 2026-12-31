@@ -1003,3 +1003,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v417-loader — index.html 스크립트 줄을 늘리지 않고 v417 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v417-ux.js : ① 예약 대화방 BeeChat 통합 호스팅(오너 [가게] 방 클릭 → BeeChat 칸 안) · 유저 [일반 채팅]|[예약 채팅] 2폴더
+                   ③ 간편 POS(워크인 1탭 접수 · 결제 완료/영수증 · 오늘 매출/건수 · jb417PosAdapter 확장 훅)
+                   ⑥ 20분 마감 알림 고정 CSS · ⑨ QR/친구 등록 모달 z-index 100090+ · ⑩ 글꼴·글씨 크기 전 화면 통일 (v417) */
+(function v417Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v417-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v417-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

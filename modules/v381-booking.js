@@ -1256,11 +1256,9 @@
     for (var i = 0; i < a.length; i++) { try { a[i](ok); } catch (e) { } }
   }
   function sectorBarHtml(active) {
-    /* v388 61번: [미리 보기 | 오너 모드] 탭바는 좌우 스와이프로 넘기지 않는다 — data-no-swipe=1 차단 (v405: [일반 모드] → [미리 보기]) */
-    return '<div class="v385SectorBar" id="v385SectorBar" role="tablist" aria-label="모드 전환" data-no-swipe="1">' +
-      '<button type="button" class="v385SectorBtn' + (active === 'owner' ? '' : ' on') + '" id="v385SectorUser" data-v385-sector="user" role="tab" aria-selected="' + (active === 'owner' ? 'false' : 'true') + '">미리 보기</button>' +
-      '<button type="button" class="v385SectorBtn' + (active === 'owner' ? ' on' : '') + '" id="v385SectorOwner" data-v385-sector="owner" role="tab" aria-selected="' + (active === 'owner' ? 'true' : 'false') + '">오너 모드</button>' +
-      '</div>';
+    /* v417 ⑧: 상단 [미리 보기 | 오너 모드] 전환 바 제거 — 하단 작업 표시줄 [오너 모드]·[메인] 버튼과 중복이라
+       HoneyWay 상단 공간을 확보한다. (호환용으로 빈 문자열 반환) */
+    return '';
   }
   function closeOwnerToUser() {
     /* v399 102번: 아래 일반 모드 화면은 그대로 두고 모달만 닫는다 — 전체 재렌더·네트워크 대기 없음 */

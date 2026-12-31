@@ -1650,26 +1650,39 @@
      v393 74번-11: 예약 1:1 대화방도 일반 채팅방과 같은 스타일·같은 리스트에 섞어 최신순으로 보여 준다 */
   function chatsHtml() {
     var rows = [], seenR = {};
-    for (var n = 0; n < state.rooms.length; n++) {
-      if (state.rooms[n].type === 'group') continue;
-      rows.push({ at: Number(state.rooms[n].lastAt) || 0, roomId: String(state.rooms[n].roomId || ''), html: roomRowHtml(state.rooms[n]) });
-      if (state.rooms[n].roomId) seenR[String(state.rooms[n].roomId)] = 1;
-    }
-    try {
-      var bk = window.jb389OwnerWin && window.jb389OwnerWin.chatRooms && window.jb389OwnerWin.chatRooms.rows ? window.jb389OwnerWin.chatRooms.rows() : null;
-      if (Array.isArray(bk)) {
-        for (var b = 0; b < bk.length; b++) {
-          var it = bk[b]; if (!it || !it.roomId || seenR[String(it.roomId)]) continue;
-          seenR[String(it.roomId)] = 1;
-          rows.push({ at: Number(it.at) || 0, roomId: String(it.roomId), html: it.html });
-        }
+    /* v417 ①: 유저 [채팅] 탭 상단 2폴더 [일반 채팅] | [예약 채팅] — window.jb417ChatFolder 훅으로 폴더 분리 */
+    var folder417 = '';
+    try { if (typeof window.jb417ChatFolder === 'function') folder417 = String(window.jb417ChatFolder() || ''); } catch (eF0) { }
+    var showGeneral = (folder417 !== 'booking');
+    var showBooking = (folder417 !== 'general');
+    if (showGeneral) {
+      for (var n = 0; n < state.rooms.length; n++) {
+        if (state.rooms[n].type === 'group') continue;
+        rows.push({ at: Number(state.rooms[n].lastAt) || 0, roomId: String(state.rooms[n].roomId || ''), html: roomRowHtml(state.rooms[n]) });
+        if (state.rooms[n].roomId) seenR[String(state.rooms[n].roomId)] = 1;
       }
-    } catch (eBk) { }
-    if (!rows.length) return '<div class="ch3-empty" id="ch3ChatsEmpty" style="padding-top:48px">' + esc(t('noChats')) + '</div>';
-    rows.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
-    var html = '';
-    for (var i = 0; i < rows.length; i++) html += rows[i].html;
-    return html;
+    }
+    if (showBooking) {
+      try {
+        var bk = window.jb389OwnerWin && window.jb389OwnerWin.chatRooms && window.jb389OwnerWin.chatRooms.rows ? window.jb389OwnerWin.chatRooms.rows() : null;
+        if (Array.isArray(bk)) {
+          for (var b = 0; b < bk.length; b++) {
+            var it = bk[b]; if (!it || !it.roomId || seenR[String(it.roomId)]) continue;
+            seenR[String(it.roomId)] = 1;
+            rows.push({ at: Number(it.at) || 0, roomId: String(it.roomId), html: it.html });
+          }
+        }
+      } catch (eBk) { }
+    }
+    var body417 = '';
+    if (!rows.length) body417 = '<div class="ch3-empty" id="ch3ChatsEmpty" style="padding-top:48px">' + esc(t('noChats')) + '</div>';
+    else {
+      rows.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+      for (var i = 0; i < rows.length; i++) body417 += rows[i].html;
+    }
+    var fb417 = '';
+    try { if (typeof window.jb417ChatFolderBar === 'function') fb417 = String(window.jb417ChatFolderBar() || ''); } catch (eF1) { }
+    return fb417 + body417;
   }
 
   /* v366 (#30) 단체방 탭 대청소 — 상단 탭 2개(1. 커뮤니티 무료 / 2. 동행·번개방 PRO) + BeeChat 단체방 리스트만.

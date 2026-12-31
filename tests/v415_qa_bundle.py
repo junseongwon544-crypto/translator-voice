@@ -31,6 +31,9 @@ os.makedirs(SHOTS, exist_ok=True)
 sys.path.insert(0, HERE)
 
 PASS = 0; FAIL = 0; FAILS = []
+import datetime as _dt415, zoneinfo as _zi415
+TOM415 = (_dt415.datetime.now(_zi415.ZoneInfo('Asia/Seoul')) + _dt415.timedelta(days=1)).strftime('%m/%d')
+
 def check(name, cond, detail=''):
     global PASS, FAIL
     if cond:
@@ -104,31 +107,31 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 416 · versionName "1.0.216"',
-      re.search(r'versionCode\s*=\s*416\b', gradle) is not None and 'versionName = "1.0.216"' in gradle)
-check('⓪-5 index.html 1.0.216 — 푸터 2곳 · V265_VERSION 216/416 · ver 폴백 216 · 1.0.215 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.216') == 2 and "var V265_VERSION = '1.0.' + '216', V265_VERSION_CODE = 416;" in html
-      and "if(!ver) ver = '1.0.' + '216';" in html and '1.0.215' not in html and idx_bytes <= 4300000)
-check('⓪-6 v160 1.0.216 (7) · v349 1.0.216 (7) · v342 1.0.216/416 · v397 fallback 1.0.216',
-      v160.count('June bee Version 1.0.216') == 7 and v349.count('June bee Version 1.0.216') == 7
-      and "var VERSION = '1.0.216', VERSION_CODE = 416;" in v342 and "return '1.0.216'; }" in v397)
+check('⓪-4 build.gradle.kts versionCode 417 · versionName "1.0.217"',
+      re.search(r'versionCode\s*=\s*417\b', gradle) is not None and 'versionName = "1.0.217"' in gradle)
+check('⓪-5 index.html 1.0.217 — 푸터 2곳 · V265_VERSION 217/417 · ver 폴백 216 · 1.0.215 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.217') == 2 and "var V265_VERSION = '1.0.' + '217', V265_VERSION_CODE = 417;" in html
+      and "if(!ver) ver = '1.0.' + '217';" in html and '1.0.215' not in html and idx_bytes <= 4300000)
+check('⓪-6 v160 1.0.217 (7) · v349 1.0.217 (7) · v342 1.0.217/416 · v397 fallback 1.0.217',
+      v160.count('June bee Version 1.0.217') == 7 and v349.count('June bee Version 1.0.217') == 7
+      and "var VERSION = '1.0.217', VERSION_CODE = 417;" in v342 and "return '1.0.217'; }" in v397)
 
 core = parse_notice_langs(notices)
 core_n = {lg: count_cards(core[lg]) for lg in L7}
-ttls = [('ko', 'June bee v416 업데이트'), ('en', 'June bee v416 Update'), ('ja', 'June bee v416 アップデート'),
-        ('zh', 'June bee v416 更新'), ('th', 'June bee v416 อัปเดต'), ('vi', 'June bee v416 cập nhật'), ('es', 'June bee v416 actualización')]
+ttls = [('ko', 'June bee v417 업데이트'), ('en', 'June bee v417 Update'), ('ja', 'June bee v417 アップデート'),
+        ('zh', 'June bee v417 更新'), ('th', 'June bee v417 อัปเดต'), ('vi', 'June bee v417 cập nhật'), ('es', 'June bee v417 actualización')]
 ok_n = True; det_n = []; nb_ko = ''
 for lg, ttl in ttls:
     v = core[lg]; head = v.split('</div>', 1)[0] + '</div>'
     if not v.startswith('<div class="ncard"><b class="nttl">' + ttl + '</b>'): ok_n = False; det_n.append(lg + ':title')
     if EMOJI.search(head): ok_n = False; det_n.append(lg + ':emoji')
     if lg != 'ko' and HANGUL.search(head): ok_n = False; det_n.append(lg + ':hangul')
-    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v415'): ok_n = False; det_n.append(lg + ':2nd')
+    if not v.split('</div>', 1)[1].startswith('<div class="ncard"><b class="nttl">June bee v416'): ok_n = False; det_n.append(lg + ':2nd')
     if lg == 'ko': nb_ko = head
-check('⓪-7 notices.js 최상단 v416 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v415 카드 · 코어 %d장' % core_n['ko'],
-      ok_n and all(x == 14 for x in core_n.values()), (det_n[:6], core_n))
-check('⓪-8 v416 공지 핵심 항목 (한국어) — 다중 날짜 · 한 번에 저장 · 가게 탭 배지 · 채팅 탭 배지 · 최소화 · 오너 모드를 끄면 · 확인한 뒤에 처리 · 모서리에 반쯤 · 7개 국어',
-      all(x in nb_ko for x in ['다중 날짜', '한 번에 저장', '가게 탭 배지', '채팅 탭 배지', '최소화', '오너 모드를 끄면', '확인한 뒤에 처리', '모서리에 반쯤', '7개 국어']))
+check('⓪-7 notices.js 최상단 v417 공지 7개 국어 · 이모지 0 · 비한국어 한글 0 · 바로 아래 v416 카드 · 코어 %d장' % core_n['ko'],
+      ok_n and all(x == 13 for x in core_n.values()), (det_n[:6], core_n))
+check('⓪-8 v417 공지 핵심 항목 (한국어) — BeeChat 하나 · 간편 POS · 켜고 끄거나 · 20분 마감 알림 · 메인 버튼 하나만 · 미리 보기 · 34가지 글씨체 · 7개 국어',
+      all(x in nb_ko for x in ['BeeChat 하나', '간편 POS', '켜고 끄거나', '20분 마감 알림', '메인 버튼 하나만', '미리 보기', '34가지 글씨체', '7개 국어']))
 
 sizes = {f: os.path.getsize(os.path.join(ALERTS, f)) for f in mp3_files}
 hdrs = {}
@@ -145,12 +148,11 @@ check('⓪-10 v389 정적 표식 — OWNER_ALERT_MP3 4종 · OWNER_ALERT_PHRASE_
                               'audio_mp3', 'dup_event', 'playAlertMp3_415', 'speakOwnerTTS398', 'v415ShopTabBadge', 'v415NewBar', 'v415BkDate',
                               'pendingAllList', 'shopIdByName415', 'shopIdOfBooking415', 'normalizeBookings415', 'function syncShopTabBadge', 'jb415sync'])
       and 'syncChatTabBadge(bookingChatUnread())' not in v389 and 'function ownerSpeechText408' in v389)
-check('⓪-11 v402 정적 표식 — #v357QrScan z 100500 · v415QrOn · qrScanToggle · v415Slot/v415Slots · paintSlots415 · slotEmptyList415 · ownerDockOpen415 · 100066 예약 대화방 · splitOn415 아님(v400)',
+check('⓪-11 v402 정적 표식 (v417 회귀 갱신) — #v357QrScan z 100500 · v415QrOn · qrScanToggle · v417 슬롯(v417Bar/v417Empty · layoutSlots417 · paintSlots415 · slotEmptyList415 · ownerDockOpen415) · v417OpenBookingRoom 라우팅',
       all(x in v402 for x in ['#v357QrScan{z-index:100500 !important}', 'v415QrOn', 'function qrScanToggle', 'function qrScanClose415', 'function qrForceTop415',
-                              '.v415Slot{', 'v415Slots', 'function paintSlots415', 'function slotEmptyList415', 'function ownerDockOpen415', 'function dockWindow415',
-                              'html.v403Split #v400ChatWin{z-index:100066 !important}', 'data-v415-owner-slot', 'data-v415-slot-open', 'function chatTop415'])
-      and all(x in v400 for x in ['function splitOn415', 'function chatTop415', '!splitOn415()'])
-      and 'jb415sync' in v406)
+                              'v417Bar', 'v417Empty', 'function paintSlots415', 'function slotEmptyList415', 'function ownerDockOpen415', 'function dockWindow415',
+                              'data-v415-owner-slot', 'function chatTop415', 'function layoutSlots417'])
+      and 'jb417OpenBookingRoom' in v400 and 'jb415sync' in v406)
 check('⓪-12 index.html 무증가 (%d B · v414 그대로) · links.html · privacy.html 무변경' % idx_bytes,
       idx_bytes == 4289843 and _git('diff', '--numstat', BASE_SHA, '--', 'links.html', 'privacy.html') == '')
 
@@ -191,8 +193,8 @@ with sync_playwright() as p:
     # ========================================================================
     print('\n[① 139번 — 지점별 배지 정확 귀속 · 새 요청(전체 날짜) · 채팅/가게 탭 배지 분리 · 가게 탭 최상단 · 대화 최상단]')
     ctx, pg, errs = boot_owner(br)
-    st0 = J(pg, "({ split: jb402TabletDesktop.isSplit(), preset: jb402TabletDesktop.preset(), hw: !document.getElementById('v400HwWin').hidden, v389: !document.getElementById('v389Win').hidden, ch3: JB_CH3_MESSENGER.getState().open })")
-    check('①-0 오너 모드 ON → 3분할 자동 진입 · 세 창 표시', st0['split'] and st0['preset'] == '3' and st0['hw'] and st0['v389'] and st0['ch3'], st0)
+    st0 = J(pg, "({ split: jb402TabletDesktop.isSplit(), preset: jb402TabletDesktop.preset(), slots: jb402TabletDesktop.slots.list(), hwWin: !!document.getElementById('v400HwWin'), v389: !document.getElementById('v389Win').hidden, ch3: JB_CH3_MESSENGER.getState().open, pos: jb417Ux.posVisible() })")
+    check('①-0 오너 모드 ON → 3분할 자동 진입 · [예약 현황 | BeeChat | 간편 POS] 세 창 표시 (v417)', st0['split'] and st0['preset'] == '3' and st0['slots'] == ['v389', 'ch3', 'pos'] and st0['hwWin'] is False and st0['v389'] and st0['ch3'] and st0['pos'], st0)
     pg.evaluate("() => { var c=document.querySelector('#v389ShopChips [data-id=\"shp_my\"]'); if (c) c.click(); }"); pg.wait_for_timeout(1600)
     ch0 = J(pg, "(function(){ function bn(s){ var c=document.querySelector('#v389ShopChips [data-id=\"'+s+'\"]'); var b=c?c.querySelector('.v396ShopChipBadge'):null; return b?b.textContent:'-'; } return { one:bn('shp_my'), two:bn('shp_multi'), filter: jb389OwnerWin.state().shopFilter, pending: jb389OwnerWin.badges.pending() }; })()")
     # 2번 가게(멀티 지점 스파) 새 예약 요청 — 내일 01/01 11:00, 서버 shopId 가 잘못(shp_my) 와도 shopName 으로 2번 가게에 귀속돼야 한다
@@ -212,7 +214,7 @@ with sync_playwright() as p:
     check('①-1 새 요청(내일 01/01, 2번 가게) — 서버 shopId 가 1번으로 잘못 와도 shopName 으로 2번 가게에만 귀속(2번 가게 %s→%s · 1번 가게 %s→%s)' % (ch0['two'], ch1['two'], ch0['one'], ch1['one']),
           ch1['resolvedShop'] == 'shp_multi' and ch1['two'] != '-' and int(ch1['two']) == int(ch0['two'] if ch0['two'] != '-' else 0) + 1 and ch1['one'] == ch0['one'], (ch0, ch1))
     check('①-2 [새 요청] 칩 카운트 = 전체 날짜 미처리 기준(%s) · 상단 미처리 알림 막대(#v415NewBar: %s)' % (ch1['newChip'], ch1['bar']),
-          ch1['pending'] >= 1 and ('새 요청 ' + str(ch1['pending'])) == ch1['newChip'].replace(' ', ' ') and '새 예약 요청' in ch1['bar'] and '2. 멀티 지점 스파' in ch1['bar'] and '내일 01/01' in ch1['bar'], ch1)
+          ch1['pending'] >= 1 and ('새 요청 ' + str(ch1['pending'])) == ch1['newChip'].replace(' ', ' ') and '새 예약 요청' in ch1['bar'] and '2. 멀티 지점 스파' in ch1['bar'] and ('내일 ' + TOM415) in ch1['bar'], ch1)
     pg.screenshot(path=os.path.join(SHOTS, 'v415_139_branch_badge_newbar_1280.png'))
     # 새 요청 보기 → 오늘 날짜 필터를 무시하고 전체 날짜 미처리 요청이 최상단(최신순)
     pg.evaluate("() => { var b=document.querySelector('#v415NewBar button'); if (b) b.click(); }"); pg.wait_for_timeout(800)
@@ -222,7 +224,7 @@ with sync_playwright() as p:
     first = nf['cards'][0] if nf['cards'] else {}
     allPending = J(pg, "jb389OwnerWin.pendingAll().map(function(b){ return b.bookingId; })")
     check('①-3 [새 요청] 탭 — 선택 날짜(%s)와 무관하게 전체 날짜 미처리(%d건) · 최신 요청(bk_new139)이 맨 위 · 날짜 배지 "내일 01/01" · 지점 배지 "2. 멀티 지점 스파"' % (nf['dateSel'], len(allPending)),
-          nf['head'] and '전체 날짜' in nf['head'] and first.get('id') == 'bk_new139' and first.get('dateBadge') == '내일 01/01' and first.get('br') == '2. 멀티 지점 스파'
+          nf['head'] and '전체 날짜' in nf['head'] and first.get('id') == 'bk_new139' and first.get('dateBadge') == ('내일 ' + TOM415) and first.get('br') == '2. 멀티 지점 스파'
           and set([c['id'] for c in nf['cards']]) == set(allPending) and all(c['dateBadge'] for c in nf['cards']), (nf['head'], first, allPending))
     pg.screenshot(path=os.path.join(SHOTS, 'v415_139_new_tab_all_dates_1280.png'))
     # 채팅 탭 배지 오염 없음 · 가게 탭 배지 전용
@@ -242,13 +244,15 @@ with sync_playwright() as p:
     check('①-5 예약 대화방 새 메시지 → [가게] 탭 배지 %s · 채팅 탭 배지 %s→%s (예약 안 읽음이 채팅 탭에 붙지 않음)' % (tb1['shopBadge'], tb0['chats'], tb1['chats']),
           tb1['unseen'] == 1 and tb1['shopBadge'] == '1' and tb1['chats'] == tb0['chats'] and tb1['shopUnread'] >= 1, (tb0, tb1))
     pg.screenshot(path=os.path.join(SHOTS, 'v415_139_shop_tab_badge_1280.png'))
-    # 3분할에서 예약 현황 카드 [대화] → 예약 대화방(#v400ChatWin)이 분할 창 위 최상단(z 100066)
+    # 3분할에서 예약 현황 카드 [대화] → v417: 예약 대화방이 BeeChat 칸 안에서 바로 열림(별도 창 없음)
     pg.evaluate("() => { jb389OwnerWin._setDate(jb389OwnerWin.state().dateSel); }"); pg.wait_for_timeout(300)
     pg.evaluate("() => { var b=document.querySelector('#v389BkList [data-v389=\"chat\"]'); if (b) b.click(); }"); pg.wait_for_timeout(1600)
-    ch = J(pg, """({ chat: (function(){ var e=document.getElementById('v400ChatWin'); if(!e) return null; var r=e.getBoundingClientRect(); var cs=getComputedStyle(e); var top=document.elementFromPoint(Math.round(r.left+r.width/2), Math.round(r.top+r.height/2)); return { hidden:e.hidden, z:cs.zIndex, l:Math.round(r.left), t:Math.round(r.top), w:Math.round(r.width), inside: !!(top && top.closest && top.closest('#v400ChatWin')) }; })(),
-      hw: !document.getElementById('v400HwWin').hidden, split: jb402TabletDesktop.isSplit(), room: (function(){ var rm=document.getElementById('v381RoomModal'); return rm ? !rm.hidden : null; })() })""")
-    check('①-6 3분할에서 [대화] → 숨겨진 예약 대화방 창(#v400ChatWin)이 분할 창 위 최상단(z 100066)에 열리고 HoneyWay 칸 유지',
-          ch['chat'] and ch['chat']['hidden'] is False and ch['chat']['z'] == '100066' and ch['chat']['inside'] and ch['hw'] and ch['split'] and ch['room'], ch)
+    ch = J(pg, """(function(){ var rm=document.getElementById('v381RoomModal'); var rc=rm?rm.getBoundingClientRect():null; var cc=document.getElementById('ch3App').getBoundingClientRect();
+      return { hosted: jb417Ux.roomHosted(), room: rm ? !rm.hidden : null, chatWin: !!document.getElementById('v400ChatWin'), split: jb402TabletDesktop.isSplit(),
+        inPane: !!(rc && Math.abs(rc.left-cc.left)<=2 && Math.abs(rc.top-cc.top)<=2 && Math.abs(rc.width-cc.width)<=4), back: !!document.getElementById('v417RoomBack') }; })()""")
+    check('①-6 3분할에서 예약 현황 카드 [대화] → v417 BeeChat 칸 안에서 예약 대화방 열림(별도 #v400ChatWin 없음) · [←] 뒤로 · 분할 유지',
+          ch['hosted'] and ch['room'] and ch['chatWin'] is False and ch['split'] and ch['inPane'] and ch['back'], ch)
+    pg.evaluate("() => { var b=document.getElementById('v417RoomBack'); if (b) b.click(); }"); pg.wait_for_timeout(700)
     pg.screenshot(path=os.path.join(SHOTS, 'v415_139_chat_room_top_1280.png'))
     check('①-7 139 흐름 pageerror 0', errs == [], errs[:3])
 
@@ -262,7 +266,7 @@ with sync_playwright() as p:
     }""")
     pg.click('#v402DockQr'); pg.wait_for_timeout(900)
     q1 = J(pg, """({ vis: jb402TabletDesktop.qrScanVisible(), z: (function(){ var o=document.getElementById('v357QrScan'); return o?getComputedStyle(o).zIndex:null; })(),
-      splitZ: [getComputedStyle(document.getElementById('v389Win')).zIndex, getComputedStyle(document.getElementById('v400HwWin')).zIndex, getComputedStyle(document.getElementById('v400ChatWin')).zIndex],
+      splitZ: [getComputedStyle(document.getElementById('v389Win')).zIndex, getComputedStyle(document.getElementById('ch3App')).zIndex, getComputedStyle(document.getElementById('v417Pos')).zIndex],
       cls: document.documentElement.classList.contains('v415QrOn'), pressed: document.getElementById('v402DockQr').getAttribute('aria-pressed'), on: document.getElementById('v402DockQr').classList.contains('on'),
       topCenter: (function(){ var e=document.elementFromPoint(640,300); return e?(e.id||e.tagName):''; })(),
       topDock: (function(){ var b=document.getElementById('v402DockQr').getBoundingClientRect(); var e=document.elementFromPoint(Math.round(b.left+b.width/2), Math.round(b.top+b.height/2)); return !!(e && e.closest && e.closest('#v402DockQr')); })(),
@@ -278,54 +282,43 @@ with sync_playwright() as p:
     # ========================================================================
     #  ③ 141번 태블릿 3분할 고정 슬롯 타일링
     # ========================================================================
-    print('\n[③ 141번 — 3분할 창 하나 닫아도 나머지 고정 · 빈 슬롯 · 하단 바 자동 도킹]')
-    pg.evaluate("() => { var c=document.getElementById('v400ChatCloseBtn'); if (c) c.click(); }"); pg.wait_for_timeout(700)
-    pg.evaluate("() => { jb402TabletDesktop.slots.paint(); }"); pg.wait_for_timeout(400)
+    print('\n[③ 141번 → v417 슬롯 — 3분할 칸별 ON/OFF · 빈 칸 안내 · 상단 바 스위치(칸마다 창 교체)]')
+    pg.evaluate("() => { var b=document.getElementById('v417RoomBack'); if (b) b.click(); }"); pg.wait_for_timeout(500)
     def snapslots():
-        return J(pg, """({ split: jb402TabletDesktop.isSplit(), preset: jb402TabletDesktop.preset(),
-          hw: (function(){ var e=document.getElementById('v400HwWin'); var r=e.getBoundingClientRect(); return {h:e.hidden, l:Math.round(r.left), w:Math.round(r.width)}; })(),
+        return J(pg, """({ split: jb402TabletDesktop.isSplit(), preset: jb402TabletDesktop.preset(), off: jb402TabletDesktop.state().slotOff, slots: jb402TabletDesktop.slots.list(), empty: jb402TabletDesktop.slots.empty(), ownerSlot: jb402TabletDesktop.slots.ownerSlot(),
           v389: (function(){ var e=document.getElementById('v389Win'); var r=e.getBoundingClientRect(); return {h:e.hidden, l:Math.round(r.left), w:Math.round(r.width)}; })(),
           ch3: (function(){ var e=document.getElementById('ch3App'); var r=e.getBoundingClientRect(); return {h:e.hidden, l:Math.round(r.left), w:Math.round(r.width), open: JB_CH3_MESSENGER.getState().open}; })(),
-          slots: ['A','B','C'].map(function(s){ var e=document.getElementById('v415Slot'+s); if(!e) return s+':none'; var r=e.getBoundingClientRect(); return { s:s, on:!e.hidden, l:Math.round(r.left), w:Math.round(r.width), label:(e.querySelector('b')||{}).textContent||'' }; }),
-          empty: jb402TabletDesktop.slots.empty(), ownerSlot: jb402TabletDesktop.slots.ownerSlot(),
+          pos: (function(){ var e=document.getElementById('v417Pos'); var r=e.getBoundingClientRect(); return {h:e.hidden, l:Math.round(r.left), w:Math.round(r.width), vis: jb417Ux.posVisible()}; })(),
+          emp: ['A','B','C'].map(function(s){ var e=document.getElementById('v417Empty'+s); if(!e) return {s:s, on:false, l:0, w:0, label:''}; var r=e.getBoundingClientRect(); return { s:s, on:!e.hidden, l:Math.round(r.left), w:Math.round(r.width), label:(e.querySelector('b')||{}).textContent||'' }; }),
           owner: (function(){ var e=document.getElementById('v381OwnerModal'); if(!e) return null; var r=e.getBoundingClientRect(); return {h:e.hidden, l:Math.round(r.left), w:Math.round(r.width)}; })() })""")
-    s_init = snapslots()
-    pg.click('#v402DockHw'); pg.wait_for_timeout(1000)
+    s0 = snapslots()
+    check('③-0 v417 3분할 기본 — [예약 현황 0~427 | BeeChat 427~853 | 간편 POS 853~1280] · 꺼진 칸 없음', s0['split'] and s0['slots'] == ['v389', 'ch3', 'pos'] and s0['empty'] == [] and s0['v389']['l'] == 0 and s0['ch3']['l'] == 427 and s0['pos']['l'] == 853 and s0['v389']['w'] == 427, s0)
+    pg.click('[data-v417-off="B"]'); pg.wait_for_timeout(1000)
     s1 = snapslots()
-    slotB = [x for x in s1['slots'] if x['s'] == 'B'][0]
-    check('③-1 3분할에서 [HoneyWay] 닫힘 — 분할 유지(preset 3) · 예약 현황(0~427)·BeeChat(853~1280) 고정 · 가운데만 빈 슬롯("HoneyWay 자리", 427~853)',
-          s1['split'] and s1['preset'] == '3' and s1['hw']['h'] is True and s1['v389']['h'] is False and s1['v389']['l'] == 0 and s1['v389']['w'] == 427
-          and s1['ch3']['open'] and s1['ch3']['l'] == 853 and s1['ch3']['w'] == 427 and slotB['on'] and slotB['l'] == 427 and slotB['w'] == 427 and 'HoneyWay' in slotB['label'] and s1['empty'] == ['B'], s1)
-    pg.click('#v402DockHw'); pg.wait_for_timeout(1000)
+    slotB = s1['emp'][1]
+    check('③-1 가운데 칸 상단 바 OFF 버튼 → BeeChat 닫힘 · 분할 유지(preset 3) · 예약 현황(0~427)·간편 POS(853~1280) 고정 · 가운데만 빈 칸 안내("BeeChat 자리")',
+          s1['split'] and s1['preset'] == '3' and s1['ch3']['open'] is False and s1['ch3']['h'] is True and s1['v389']['l'] == 0 and s1['v389']['w'] == 427 and s1['pos']['l'] == 853 and s1['pos']['w'] == 427
+          and slotB['on'] and slotB['l'] == 427 and slotB['w'] == 427 and 'BeeChat' in slotB['label'] and s1['empty'] == ['B'], s1)
+    pg.click('#v417EmptyB button'); pg.wait_for_timeout(1200)
     s2 = snapslots()
-    check('③-2 빈 슬롯에서 하단 바 [HoneyWay] → 가운데 슬롯(427~853)에 자동 도킹 · 빈 슬롯 사라짐',
-          s2['split'] and s2['hw']['h'] is False and s2['hw']['l'] == 427 and s2['hw']['w'] == 427 and s2['empty'] == [] and all(not x['on'] for x in s2['slots']), s2)
+    check('③-2 빈 칸 [켜기] 버튼 → 가운데 칸(427~853)에 BeeChat 다시 열림 · 빈 칸 안내 사라짐', s2['split'] and s2['ch3']['open'] and s2['ch3']['h'] is False and s2['ch3']['l'] == 427 and s2['ch3']['w'] == 427 and s2['empty'] == [], s2)
     pg.click('#v389CloseBtn'); pg.wait_for_timeout(1000)
     s3 = snapslots()
-    slotA = [x for x in s3['slots'] if x['s'] == 'A'][0]
-    check('③-3 예약 현황 창 ✕ 닫힘 — 왼쪽만 빈 슬롯("예약 현황 자리", 0~427) · HoneyWay·BeeChat 고정',
-          s3['split'] and s3['v389']['h'] is True and slotA['on'] and slotA['l'] == 0 and slotA['w'] == 427 and '예약 현황' in slotA['label'] and s3['hw']['h'] is False and s3['hw']['l'] == 427 and s3['ch3']['open'] and s3['ch3']['l'] == 853, s3)
-    pg.evaluate("() => { var b=document.querySelector('#v415SlotA button[data-v415-slot-open=\"A\"]'); if (b) b.click(); }"); pg.wait_for_timeout(1000)
+    slotA = s3['emp'][0]
+    check('③-3 예약 현황 창 머리글 ✕ → 왼쪽 칸만 OFF(빈 칸 "예약 현황 자리") · BeeChat·간편 POS 고정', s3['split'] and s3['v389']['h'] is True and slotA['on'] and slotA['l'] == 0 and slotA['w'] == 427 and '예약 현황' in slotA['label'] and s3['ch3']['l'] == 427 and s3['pos']['l'] == 853, s3)
+    pg.evaluate("() => { document.querySelector('#v417EmptyA button').click(); }"); pg.wait_for_timeout(1200)
     s4 = snapslots()
-    check('③-4 빈 슬롯 [예약 현황 열기] 버튼 → 왼쪽 슬롯(0~427)에 다시 도킹',
-          s4['split'] and s4['v389']['h'] is False and s4['v389']['l'] == 0 and s4['v389']['w'] == 427 and s4['empty'] == [], s4)
-    # 오너 모드 빈 슬롯 자동 도킹: BeeChat 닫기 → 오른쪽 빈 슬롯 → [오너 모드] → 오른쪽 슬롯 타일
-    pg.click('[data-v403-ch3="min"]'); pg.wait_for_timeout(1000)
+    check('③-4 빈 칸 [켜기] → 왼쪽 칸(0~427)에 예약 현황 다시 열림', s4['split'] and s4['v389']['h'] is False and s4['v389']['l'] == 0 and s4['v389']['w'] == 427 and s4['empty'] == [], s4)
+    # 칸 스위치로 [내 가게 관리] 를 오른쪽 칸에
+    pg.evaluate("() => { var s=document.querySelector('[data-v417-sel=\"C\"]'); s.value='owner'; s.dispatchEvent(new Event('change',{bubbles:true})); }"); pg.wait_for_timeout(1400)
     s5 = snapslots()
-    slotC = [x for x in s5['slots'] if x['s'] == 'C'][0]
-    check('③-5 3분할 BeeChat 칸 — 버튼으로 닫아도 2분할로 바뀌지 않고 오른쪽만 빈 슬롯("BeeChat 자리", 853~1280)',
-          s5['split'] and s5['preset'] == '3' and s5['ch3']['open'] is False and slotC['on'] and slotC['l'] == 853 and slotC['w'] == 427 and 'BeeChat' in slotC['label'] and s5['empty'] == ['C'], s5)
-    pg.click('#v402DockOwner'); pg.wait_for_timeout(1400)
-    s6 = snapslots()
-    check('③-6 빈 오른쪽 슬롯에서 하단 바 [오너 모드] → 오너 모드 창이 오른쪽 빈 슬롯(853~1280) 타일로 도킹 · 분할 유지',
-          s6['split'] and s6['ownerSlot'] == 'C' and s6['owner'] and s6['owner']['h'] is False and s6['owner']['l'] == 853 and s6['owner']['w'] == 427 and s6['empty'] == [], s6)
+    check('③-5 오른쪽 칸 스위치 → [내 가게 관리] : 오너 모드가 오른쪽 칸(853~1280)에 타일로 열림 · 간편 POS 닫힘 · 빈 칸 없음',
+          s5['split'] and s5['ownerSlot'] == 'C' and s5['owner'] and s5['owner']['h'] is False and s5['owner']['l'] == 853 and s5['owner']['w'] == 427 and s5['pos']['vis'] is False and s5['empty'] == [], s5)
     pg.screenshot(path=os.path.join(SHOTS, 'v415_141_slot_owner_dock_1280.png'))
-    pg.click('#v402DockOwner'); pg.wait_for_timeout(1000)
-    s7 = snapslots()
-    pg.click('#v402DockCh3'); pg.wait_for_timeout(1100)
-    s8 = snapslots()
-    check('③-7 [오너 모드] 다시 누르면 닫힘 → 빈 슬롯 복귀 · 하단 바 [BeeChat] → 오른쪽 슬롯(853~1280)에 자동 도킹',
-          s7['split'] and s7['ownerSlot'] == '' and s7['empty'] == ['C'] and s8['ch3']['open'] and s8['ch3']['h'] is False and s8['ch3']['l'] == 853 and s8['ch3']['w'] == 427 and s8['empty'] == [], (s7, s8))
+    pg.evaluate("() => { var s=document.querySelector('[data-v417-sel=\"C\"]'); s.value='pos'; s.dispatchEvent(new Event('change',{bubbles:true})); }"); pg.wait_for_timeout(1400)
+    pg.evaluate("() => { try { jb381.util.closeOverlay('v381OwnerModal'); } catch(e) { document.getElementById('v381OwnerModal').hidden = true; } }"); pg.wait_for_timeout(500)
+    s6 = snapslots()
+    check('③-6 오른쪽 칸을 도로 [간편 POS] 로 → 간편 POS 다시 표시 · 오너 모드 내려감 · 분할 유지', s6['split'] and s6['slots'] == ['v389', 'ch3', 'pos'] and s6['pos']['vis'] and s6['pos']['l'] == 853 and s6['ownerSlot'] == '' and s6['empty'] == [], s6)
     pg.screenshot(path=os.path.join(SHOTS, 'v415_141_slots_3split_1280.png'))
     check('③-8 140·141 흐름 pageerror 0', errs == [], errs[:3])
     ctx.close()
