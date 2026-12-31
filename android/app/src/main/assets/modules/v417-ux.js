@@ -99,16 +99,164 @@
          '.v417Folder.on{background:linear-gradient(135deg,#FFD43B,#F59E0B);color:#2B1D00}' +
          'html[data-theme="dark"] .v417Folder{color:#BAC2CF}' +
          'html[data-theme="dark"] .v417Folder.on{color:#2B1D00}';
-    /* ③ 간편 POS */
+    /* ③ 간편 POS — v419 토스 스타일 세로형 상용 UI (상단 탭 · 카테고리 · 타일 2열 · 하단 장바구니 · 결제 시트) */
     s += '#v417Pos{position:fixed;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 24px));height:min(540px,calc(100dvh - 140px));z-index:100055;display:flex;flex-direction:column;background:#FFFFFF;color:#111318;border:1.5px solid #2B2110;border-radius:16px;box-shadow:0 14px 40px rgba(15,23,42,.34);overflow:hidden;box-sizing:border-box;font-family:-apple-system,system-ui,"Roboto","Noto Sans KR",sans-serif}' +
          'html[data-theme="dark"] #v417Pos{background:#161A22;color:#F2F4F8;border-color:#C9A300}' +
          '#v417Pos[hidden]{display:none !important}' +
+         '#v417Pos *{box-sizing:border-box}' +
          '.v417PosHead{flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 6px 0 12px;background:linear-gradient(135deg,#FFE08A,#F5B301);color:#2B1D00;font-family:inherit}' +
          '.v417PosHead b{font-size:14px;font-weight:900;white-space:nowrap}' +
          '.v417PosHead span{flex:1;min-width:0;font-size:11.5px;font-weight:800;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
          '.v417PosClose{flex:none;width:30px;height:30px;border:0;border-radius:9px;background:rgba(43,29,0,.12);color:#2B1D00;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;padding:0}' +
-         '#v417PosBody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px;-webkit-overflow-scrolling:touch;box-sizing:border-box}' +
-         '.v417PosSum{display:flex;gap:8px;margin-bottom:10px}' +
+         '.v417PosWb{flex:none;width:30px;height:30px;border:0;border-radius:9px;background:rgba(43,29,0,.12);color:#2B1D00;font-family:inherit;font-size:15px;font-weight:900;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}' +
+         '.v417PosWb:active,.v417PosClose:active{transform:scale(.94)}' +
+         '.v419PosWrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}' +
+         /* [□] 전체 화면 — 3분할 밖 전체 폭 · 가로 2열(왼쪽 메뉴 타일 격자 | 오른쪽 장바구니) */
+         'html.v419PosMax #v417Pos{left:0 !important;top:0 !important;right:auto !important;bottom:var(--v402DockH,0px) !important;width:100vw !important;height:calc(100dvh - var(--v402DockH,0px)) !important;max-width:none !important;max-height:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;z-index:100067 !important}' +
+         'html.v419PosMax .v417PosHead{height:46px;padding:0 10px 0 16px}' +
+         'html.v419PosMax .v417PosHead b{font-size:16px}' +
+         'html.v419PosMax .v419PosTabs{justify-content:flex-start}' +
+         'html.v419PosMax .v419PosTab{flex:0 0 auto;min-width:120px;height:48px;font-size:15px}' +
+         '@media (min-width:700px){html.v419PosMax .v419PosWrap{flex-direction:row}html.v419PosMax .v419PosWrap .v419PosMain{flex:1 1 auto;order:1;padding:14px 14px 12px}html.v419PosMax .v419PosWrap .v419PosCart{flex:0 0 36%;min-width:300px;max-width:460px;order:2;max-height:none;border-top:0;border-left:1.5px solid #E5E8EB;padding:12px 14px 14px}html.v419PosMax .v419PosGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}html.v419PosMax .v419Tile{min-height:84px;padding:12px}html.v419PosMax .v419Tile b{font-size:14.5px}html.v419PosMax .v419Tile span{font-size:13px}html.v419PosMax .v419Cat{min-height:38px;font-size:13.5px;padding:0 16px}html.v419PosMax .v419LineTop b,html.v419PosMax .v419LineTop span{font-size:14px}html.v419PosMax .v419PayBtn{min-height:58px;font-size:17px}html.v419PosMax .v417PosSumCard b{font-size:26px}}' +
+         '#v417PosBody{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0}' +
+         /* 상단 탭 결제 | 예약 | 매출 — 토스 블루 */
+         '.v419PosTabs{flex:none;display:flex;border-bottom:1px solid #E5E8EB;background:#FFFFFF}' +
+         'html[data-theme="dark"] .v419PosTabs{background:#161A22;border-bottom-color:#2B313C}' +
+         '.v419PosTab{flex:1 1 0;min-width:0;height:42px;border:0;background:transparent;color:#6B7684;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;position:relative;padding:0;-webkit-tap-highlight-color:transparent}' +
+         '.v419PosTab.on{color:#3182F6;font-weight:900}' +
+         '.v419PosTab.on::after{content:"";position:absolute;left:16%;right:16%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#3182F6}' +
+         'html[data-theme="dark"] .v419PosTab{color:#8B95A1}' +
+         'html[data-theme="dark"] .v419PosTab.on{color:#6CA6FF}' +
+         '.v419PosMain{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 8px 6px}' +
+         /* 카테고리 탭 */
+         '.v419PosCats{display:flex;gap:5px;overflow-x:auto;padding:0 0 7px;scrollbar-width:none}' +
+         '.v419PosCats::-webkit-scrollbar{display:none}' +
+         '.v419Cat{flex:none;min-height:31px;padding:0 11px;border-radius:999px;border:1.5px solid #E5E8EB;background:#F2F4F6;color:#4E5968;font-family:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}' +
+         '.v419Cat.on{background:#3182F6;border-color:#3182F6;color:#FFFFFF;font-weight:900}' +
+         'html[data-theme="dark"] .v419Cat{background:#1C2028;border-color:#2B313C;color:#B0B8C1}' +
+         'html[data-theme="dark"] .v419Cat.on{background:#3182F6;border-color:#3182F6;color:#FFFFFF}' +
+         /* 상품 타일 2열 격자 */
+         '.v419PosGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}' +
+         '.v419Tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:4px;min-height:64px;padding:8px 8px 7px;border-radius:14px;border:1.5px solid #E3E8EE;background:#F7F8FA;color:#111318;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}' +
+         '.v419Tile:active{transform:scale(.97)}' +
+         '.v419Tile:focus-visible{outline:2.5px solid #3182F6;outline-offset:-1px}' +
+         '.v419Tile b{display:-webkit-box;width:100%;font-size:12.5px;font-weight:900;line-height:1.25;word-break:keep-all;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
+         '.v419Tile span{font-size:11.5px;font-weight:800;color:#3182F6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}' +
+         '.v419TileFav{position:absolute;top:3px;right:4px;font-style:normal;font-size:12px;line-height:1;color:#B0B8C1;padding:3px;cursor:pointer}' +
+         '.v419TileFav.on{color:#F5A623}' +
+         '.v419Tile.out{opacity:.55;background:#F2F4F6}' +
+         '.v419Tile.out span{color:#8B95A1}' +
+         '.v419SoldOut{position:absolute;right:6px;bottom:6px;padding:1px 6px;border-radius:6px;background:#111318;color:#FFFFFF;font-style:normal;font-size:10px;font-weight:900}' +
+         'html[data-theme="dark"] .v419Tile{background:#1C2028;border-color:#2B313C;color:#F2F4F8}' +
+         'html[data-theme="dark"] .v419Tile.out{background:#151922}' +
+         'html[data-theme="dark"] .v419Tile b{color:#F2F4F8}' +
+         '.v419GridHint{padding:12px 6px;text-align:center;font-size:11.5px;font-weight:700;line-height:1.45;color:#8B95A1;word-break:keep-all}' +
+         /* 직접입력 */
+         '.v419Manual{display:flex;flex-direction:column;gap:6px;padding:4px 0}' +
+         '.v419Manual input{width:100%;min-height:42px;padding:0 12px;border-radius:12px;border:1.5px solid #E3E8EE;background:#F7F8FA;color:inherit;font-family:inherit;font-size:13.5px;font-weight:800}' +
+         'html[data-theme="dark"] .v419Manual input{background:#1C2028;border-color:#2B313C}' +
+         '.v419ManualAdd{min-height:44px;border-radius:12px;border:1.5px solid #3182F6;background:#3182F6;color:#FFFFFF;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}' +
+         /* 하단 장바구니 */
+         '.v419PosCart{flex:none;border-top:1.5px solid #E5E8EB;background:#FFFFFF;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));max-height:58%;overflow-y:auto;overscroll-behavior:contain}' +
+         'html[data-theme="dark"] .v419PosCart{background:#161A22;border-top-color:#2B313C}' +
+         '.v419CartEmpty{padding:8px 4px;text-align:center;font-size:11.5px;font-weight:800;color:#8B95A1}' +
+         '.v419Line{padding:5px 2px;border-bottom:1px dashed #E5E8EB}' +
+         'html[data-theme="dark"] .v419Line{border-bottom-color:#2B313C}' +
+         '.v419LineTop{display:flex;align-items:baseline;gap:6px}' +
+         '.v419LineTop b{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+         '.v419LineTop span{flex:none;font-size:12.5px;font-weight:900;color:#3182F6}' +
+         '.v419LineBot{display:flex;align-items:center;gap:6px;margin-top:3px}' +
+         '.v419Qty{display:inline-flex;align-items:center;border:1.5px solid #E3E8EE;border-radius:10px;overflow:hidden}' +
+         '.v419Qty button{width:32px;height:30px;border:0;background:#F2F4F6;color:#111318;font-family:inherit;font-size:16px;font-weight:900;line-height:1;cursor:pointer;padding:0}' +
+         '.v419Qty em{min-width:26px;text-align:center;font-style:normal;font-size:13px;font-weight:900}' +
+         '.v419LineDel{margin-left:auto;min-height:30px;padding:0 10px;border-radius:9px;border:1.5px solid #E3E8EE;background:transparent;color:#8B95A1;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}' +
+         'html[data-theme="dark"] .v419Qty button{background:#242933;color:#F2F4F8}' +
+         '.v419CartWho{margin:5px 2px 0;font-size:11.5px;font-weight:800;color:#4E5968}' +
+         '.v419CartWho b{font-weight:900;color:#111318}' +
+         '.v419CartWho span{padding:1px 6px;border-radius:999px;background:#E8F3FF;color:#1B64DA;font-size:10px;font-weight:900}' +
+         'html[data-theme="dark"] .v419CartWho{color:#B0B8C1}' +
+         'html[data-theme="dark"] .v419CartWho b{color:#F2F4F8}' +
+         '.v419CartNotes{display:flex;flex-wrap:wrap;gap:4px;margin:4px 2px 0}' +
+         '.v419CartDisc{padding:2px 7px;border-radius:999px;background:#FEE2E2;color:#B91C1C;font-size:10.5px;font-weight:900}' +
+         '.v419CartMemo{max-width:100%;padding:2px 7px;border-radius:999px;background:#F2F4F6;color:#4E5968;font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+         '.v419PosActs{display:flex;gap:5px;margin:6px 0 0}' +
+         '.v419PosActs button{flex:1 1 0;min-width:0;min-height:34px;border-radius:10px;border:1.5px solid #E3E8EE;background:#FFFFFF;color:#4E5968;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}' +
+         '.v419PosActs button.on{border-color:#3182F6;background:#E8F3FF;color:#1B64DA;font-weight:900}' +
+         'html[data-theme="dark"] .v419PosActs button{background:#1C2028;border-color:#2B313C;color:#B0B8C1}' +
+         'html[data-theme="dark"] .v419PosActs button.on{background:#172554;border-color:#3182F6;color:#93C5FD}' +
+         '.v419CartPanel{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 0;padding:6px 7px;border-radius:11px;border:1.5px solid #E3E8EE;background:#F7F8FA}' +
+         'html[data-theme="dark"] .v419CartPanel{background:#1C2028;border-color:#2B313C}' +
+         '.v419CartPanel input{flex:1 1 auto;min-width:0;min-height:34px;padding:0 9px;border-radius:9px;border:1.5px solid #E3E8EE;background:#FFFFFF;color:inherit;font-family:inherit;font-size:12.5px;font-weight:800}' +
+         'html[data-theme="dark"] .v419CartPanel input{background:#11151C;border-color:#2B313C}' +
+         '.v419CartPanel button{min-height:34px;padding:0 10px;border-radius:9px;border:1.5px solid #E3E8EE;background:#FFFFFF;color:#4E5968;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}' +
+         '.v419CartPanel button.on{border-color:#3182F6;background:#3182F6;color:#FFFFFF}' +
+         'html[data-theme="dark"] .v419CartPanel button{background:#242933;border-color:#2B313C;color:#B0B8C1}' +
+         'html[data-theme="dark"] .v419CartPanel button.on{background:#3182F6;border-color:#3182F6;color:#FFFFFF}' +
+         '.v419DiscRow{display:flex;flex:1 1 100%;gap:5px}' +
+         '.v419DiscQuick{display:flex;flex:1 1 100%;gap:4px;flex-wrap:wrap}' +
+         '.v419SplitLab{flex:1 1 auto;font-size:11.5px;font-weight:900;color:#4E5968}' +
+         /* 맨 아래 메인 결제 버튼 */
+         '.v419PayBtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;margin:7px 0 0;border-radius:14px;border:0;background:#3182F6;color:#FFFFFF;font-family:inherit;font-size:15px;font-weight:900;letter-spacing:-.2px;cursor:pointer;box-shadow:0 4px 12px rgba(49,130,246,.32)}' +
+         '.v419PayBtn b{font-size:14px;font-weight:900;opacity:.92}' +
+         '.v419PayBtn:active{transform:scale(.985)}' +
+         '.v419PayBtn:disabled{background:#D1D6DB;color:#8B95A1;box-shadow:none;cursor:default}' +
+         'html[data-theme="dark"] .v419PayBtn:disabled{background:#2B313C;color:#6B7684}' +
+         /* 결제 수단 시트 */
+         '.v419PaySheet{position:absolute;inset:0;z-index:100105;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,12,16,.5);padding:10px}' +
+         '.v419PaySheetCard{width:100%;border-radius:18px;background:#FFFFFF;color:#111318;padding:14px 12px 10px;box-shadow:0 16px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px}' +
+         'html[data-theme="dark"] .v419PaySheetCard{background:#1C2028;color:#F2F4F8}' +
+         '.v419PayTtl{font-size:14.5px;font-weight:900;text-align:center}' +
+         '.v419PayAmt{text-align:center;font-size:19px;font-weight:900;color:#3182F6}' +
+         '.v419PayMethods{display:flex;gap:6px}' +
+         '.v419PayMethods button{flex:1 1 0;min-height:54px;border-radius:14px;border:1.5px solid #3182F6;background:#E8F3FF;color:#1B64DA;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}' +
+         '.v419PayMethods button:active{transform:scale(.97)}' +
+         'html[data-theme="dark"] .v419PayMethods button{background:#172554;color:#93C5FD}' +
+         '.v419PayCancel{min-height:40px;border-radius:12px;border:1.5px solid #E3E8EE;background:transparent;color:#6B7684;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}' +
+         /* 예약 탭 */
+         '.v419ResvHead{display:flex;align-items:baseline;gap:6px;margin:0 2px 6px}' +
+         '.v419ResvHead b{font-size:13.5px;font-weight:900}' +
+         '.v419ResvHead span{font-size:11px;font-weight:700;color:#8B95A1}' +
+         '.v419ResvRow{padding:7px 9px;margin-bottom:6px;border-radius:12px;border:1.5px solid #E3E8EE;background:#F7F8FA}' +
+         '.v419ResvRow.on{border-color:#3182F6;background:#E8F3FF;box-shadow:0 0 0 2px rgba(49,130,246,.18)}' +
+         'html[data-theme="dark"] .v419ResvRow{background:#1C2028;border-color:#2B313C}' +
+         '.v419ResvTop{display:flex;align-items:center;gap:6px}' +
+         '.v419ResvTop b{font-size:13px;font-weight:900;white-space:nowrap}' +
+         '.v419ResvName{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}' +
+         '.v419ResvMid{margin:2px 0 5px;font-size:11.5px;font-weight:800;color:#4E5968}' +
+         'html[data-theme="dark"] .v419ResvMid{color:#B0B8C1}' +
+         '.v419ResvActs{display:flex;gap:5px}' +
+         '.v419ResvActs button{flex:1 1 0;min-height:32px;padding:0 6px;border-radius:9px;border:1.5px solid #E3E8EE;background:#FFFFFF;color:#111318;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}' +
+         '.v419ResvActs .v419Add{border-color:#3182F6;background:#3182F6;color:#FFFFFF}' +
+         'html[data-theme="dark"] .v419ResvActs button{background:#242933;border-color:#2B313C;color:#F2F4F8}' +
+         'html[data-theme="dark"] .v419ResvActs .v419Add{background:#3182F6;border-color:#3182F6;color:#FFFFFF}' +
+         '.v419SalesSub{margin:0 2px 6px;font-size:11.5px;font-weight:800;color:#6B7684}' +
+         /* [메뉴 등록] 탭 — 메뉴판 관리 (품절 · 숨김 · 메뉴 추가) */
+         '.v419MngHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 2px 5px}' +
+         '.v419MngHead b{font-size:13px;font-weight:900}' +
+         '.v419MngAdd{min-height:34px;padding:0 12px;border-radius:10px;border:0;background:#3182F6;color:#FFFFFF;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer}' +
+         '.v419MenuAdd{display:flex;flex-direction:column;gap:5px;margin:0 0 7px;padding:7px;border-radius:12px;border:1.5px solid #3182F6;background:#F4F9FF}' +
+         'html[data-theme="dark"] .v419MenuAdd{background:#172033;border-color:#3182F6}' +
+         '.v419MenuAdd input,.v419MenuAdd select{width:100%;min-height:38px;padding:0 10px;border-radius:10px;border:1.5px solid #E3E8EE;background:#FFFFFF;color:inherit;font-family:inherit;font-size:12.5px;font-weight:800}' +
+         'html[data-theme="dark"] .v419MenuAdd input,html[data-theme="dark"] .v419MenuAdd select{background:#11151C;border-color:#2B313C}' +
+         '.v419MenuAddSave{min-height:40px;border-radius:10px;border:1.5px solid #3182F6;background:#3182F6;color:#FFFFFF;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}' +
+         '.v419MngHint{margin:0 2px 6px;font-size:10.5px;font-weight:700;line-height:1.4;color:#8B95A1;word-break:keep-all}' +
+         '.v419MngSec{display:flex;align-items:baseline;gap:6px;margin:6px 2px 4px}' +
+         '.v419MngSec b{font-size:12px;font-weight:900}' +
+         '.v419MngSec span{font-size:10.5px;font-weight:800;color:#8B95A1}' +
+         '.v419MngRow{padding:6px 8px;margin-bottom:5px;border-radius:11px;border:1.5px solid #E3E8EE;background:#F7F8FA}' +
+         '.v419MngRow.sold{background:#FFF1F1;border-color:#FCA5A5}' +
+         '.v419MngRow.hid{opacity:.55}' +
+         'html[data-theme="dark"] .v419MngRow{background:#1C2028;border-color:#2B313C}' +
+         '.v419MngTop{display:flex;align-items:baseline;gap:6px}' +
+         '.v419MngTop b{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+         '.v419MngTop span{flex:none;font-size:11.5px;font-weight:900;color:#3182F6}' +
+         '.v419MngActs{display:flex;gap:5px;margin-top:5px}' +
+         '.v419MngActs button{flex:1 1 0;min-height:30px;border-radius:9px;border:1.5px solid #E3E8EE;background:#FFFFFF;color:#4E5968;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;padding:0 4px}' +
+         '.v419MngActs button.on{border-color:#DC2626;background:#FEE2E2;color:#B91C1C}' +
+         'html[data-theme="dark"] .v419MngActs button{background:#242933;border-color:#2B313C;color:#B0B8C1}' +
+         'html[data-theme="dark"] .v419MngActs button.on{background:#4C1D1D;border-color:#DC2626;color:#FCA5A5}' +
+         /* 매출 탭 합계 카드 · 예약/매출 공용 거래 행 · 워크인 시간대 행 · 영수증 모달 */
+         '.v417PosSum{display:flex;gap:8px;margin-bottom:8px}' +
          '.v417PosSumCard{flex:1 1 0;min-width:0;padding:9px 10px;border-radius:13px;border:1.5px solid #E3CF92;background:#FFF9E0}' +
          'html[data-theme="dark"] .v417PosSumCard{background:#2B313C;border-color:#7A6A2A}' +
          '.v417PosSumCard small{display:block;font-size:11px;font-weight:800;color:#7A6A45}' +
@@ -268,9 +416,20 @@
   };
 
   /* =====================================================================
-     ③ 간편 POS
+     ③ 간편 POS — v419 토스 스타일 세로형 상용 UI (원준성 님 확정)
+        · 상단 탭 [결제 | 예약 | 매출]
+        · 카테고리 탭 [즐겨찾기 | 가게 섹션 자동 | 직접입력]
+        · 상품 타일 2열 격자 — 이름 + 가격 + 품절 표시 · 톡톡 누르면 장바구니에 담김
+        · 하단 장바구니 — [- 1 +] 수량 · 삭제 · 메모 · 할인 · 분할 결제
+        · 맨 아래 [N] ○○ THB 결제 → 결제 수단 [현금 | 카드 | QR] → 완료 → 영수증(+손님 대화방에 보내기)
+        · 거래 데이터 필드 유지: payMethod(cash|card|qr|onsite) · receiptNo · terminalRef · status
+        · 확장 훅 window.jb417PosAdapter = { provider:'manual', connectTerminal, charge, printReceipt }
+          — 지금은 수동(manual) stub. 실제 결제 API 키(가맹사 시크릿)는 절대 클라이언트에 넣지 않는다.
      ===================================================================== */
   var P = { open: false, ledger: {}, curKey: '', receiptKey: '', walkSeq: 0 };
+  var LS_POS_FAV419 = 'jb419_pos_fav_v1';
+  var C419 = { tab: 'pay', cat: '', menuAddOpen: false, cart: null, payOpen: false, memoOpen: false, discOpen: false, splitOpen: false, sig: '' };
+
   function loadPos() {
     try {
       var raw = localStorage.getItem(LS_POS); if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') P.ledger = o; } } catch (e) { P.ledger = {}; }
@@ -304,6 +463,12 @@
     return s + (cur ? (' ' + cur) : '');
   }
   function payLabelSt(status) { return status === 'paid' ? '결제 완료' : (status === 'void' ? '취소' : '결제 전'); }
+  function payMethodLab419(m) {
+    m = String(m || '');
+    if (m === 'cash') return '현금'; if (m === 'card') return '카드'; if (m === 'qr') return 'QR'; if (m === 'onsite') return '현장 결제';
+    return m || '현금';
+  }
+  function bkName419(b) { return String((b && b.userCard && (b.userCard.name || b.userCard.nickname)) || (b && (b.userName || b.guestName)) || '손님'); }
   function posTxns(ds) {
     ds = ds || todayStr();
     var L = dayLedger(ds); var out = [];
@@ -323,23 +488,31 @@
       var orig418 = (ds418 && ds418.show && Number(ds418.origTotal) > 0) ? Number(ds418.origTotal) : (Number(b.originalPrice || 0) > 0 ? Number(b.originalPrice) * party418 : am.amt);
       var disc418 = (ds418 && ds418.show && orig418 > am.amt) ? (orig418 - am.amt) : 0;
       var unit418 = (ds418 && ds418.show && Number(ds418.unitPrice) > 0) ? Number(ds418.unitPrice) : (Number(b.unitPrice) > 0 ? Number(b.unitPrice) : am.amt);
+      /* v419: 장바구니 결제로 추가 금액이 붙거나 할인을 바꾼 경우 paidTotal 우선 */
+      var amt419 = (status === 'paid' && rec.paidTotal != null) ? Number(rec.paidTotal) : am.amt;
       out.push({
-        key: 'b:' + bid, kind: 'booking', bookingId: bid, name: String((b.userCard && (b.userCard.name || b.userCard.nickname)) || b.userName || b.guestName || '손님'),
+        key: 'b:' + bid, kind: 'booking', bookingId: bid, name: bkName419(b),
         time: String(b.time || ''), item: String(b.itemName || b.sectionName || ''), party: party418,
-        amount: am.amt, currency: am.cur, quote: !!am.quote,
-        orig: orig418, discount: disc418, unit: unit418, pct: (ds418 && ds418.show) ? (Math.round(Number(ds418.discountPct) || 0)) : 0,
+        amount: amt419, currency: am.cur, quote: !!am.quote,
+        orig: orig418, discount: disc418 + ((rec.discount != null && rec.paidTotal != null) ? Math.max(0, Number(rec.discount) - disc418) : 0), unit: unit418, pct: (ds418 && ds418.show) ? (Math.round(Number(ds418.discountPct) || 0)) : 0,
         roomId: String(b.roomId || ''),
-        payMethod: rec.payMethod || 'cash', receiptNo: rec.receiptNo || '', terminalRef: rec.terminalRef || '', status: status
+        payMethod: rec.payMethod || 'cash', receiptNo: rec.receiptNo || '', terminalRef: rec.terminalRef || '', status: status,
+        items: rec.items || null, memo: rec.memo || String(b.memo || ''), split: Number(rec.split) || 0
       });
     }
     for (var j = 0; j < L.w.length; j++) {
       var w = L.w[j] || {}; if (!w.id) continue;
+      var wItem = '워크인 현장 접수';
+      if (w.items && w.items.length) { var wnm = []; for (var q = 0; q < w.items.length; q++) wnm.push(String(w.items[q].name || '') + '×' + (Number(w.items[q].qty) || 1)); if (wnm.length) wItem = wnm.join(' · '); }
+      if (w.item) wItem = String(w.item);
       out.push({
         key: 'w:' + String(w.id), kind: 'walkin', bookingId: '', name: String(w.name || '현장 손님'),
-        time: String(w.time || ''), item: '워크인 현장 접수', party: Number(w.party) || 1,
-        amount: Number(w.amount) || 0, currency: String(w.currency || (out[0] && out[0].currency) || ''), quote: false,
-        orig: Number(w.amount) || 0, discount: 0, unit: Number(w.amount) || 0, pct: 0, roomId: '',
-        payMethod: String(w.payMethod || 'onsite'), receiptNo: String(w.receiptNo || ''), terminalRef: String(w.terminalRef || ''), status: String(w.status || 'unpaid')
+        time: String(w.time || ''), item: wItem, party: Number(w.party) || 1,
+        amount: Number(w.amount) || 0, currency: String(w.currency || (out[0] && out[0].currency) || ''),
+        quote: false, orig: (Number(w.sub) || Number(w.amount) || 0), discount: Number(w.discount) || 0,
+        unit: Number(w.amount) || 0, pct: 0, roomId: '',
+        payMethod: String(w.payMethod || 'onsite'), receiptNo: String(w.receiptNo || ''), terminalRef: String(w.terminalRef || ''), status: String(w.status || 'unpaid'),
+        items: w.items || null, memo: String(w.memo || ''), split: Number(w.split) || 0
       });
     }
     out.sort(function (a, b2) { return String(a.time || '') < String(b2.time || '') ? -1 : (String(a.time || '') > String(b2.time || '') ? 1 : 0); });
@@ -354,7 +527,7 @@
   }
   function walkinUsed(date, time) {
     var L = dayLedger(date); var n = 0;
-    for (var i = 0; i < L.w.length; i++) if (L.w[i] && L.w[i].time === time) n += (Number(L.w[i].party) || 1);
+    for (var i = 0; i < L.w.length; i++) if (L.w[i] && L.w[i].time === time && !L.w[i].items) n += (Number(L.w[i].party) || 1);
     return n;
   }
   function posShopName() {
@@ -368,43 +541,341 @@
     } catch (e) { }
     return '내 가게';
   }
-  function ensurePosDom() {
-    if (el('v417Pos')) return el('v417Pos');
-    injectCss();
-    var w = document.createElement('div');
-    w.id = 'v417Pos'; w.className = 'v417Pos'; w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '간편 POS');
-    w.innerHTML = '<div class="v417PosHead"><b>간편 POS</b><span id="v417PosShop"></span><span id="v417PosDate"></span>' +
-      '<button type="button" class="v417PosClose" id="v417PosClose" aria-label="닫기" title="닫기">✕</button></div>' +
-      '<div class="v417PosBody" id="v417PosBody"></div>';
-    (document.body || document.documentElement).appendChild(w);
-    if (!el('v417PosRc')) {
-      var rc = document.createElement('div');
-      rc.id = 'v417PosRc'; rc.className = 'v417PosRcOverlay'; rc.hidden = true;
-      rc.innerHTML = '<div class="v417PosRcCard" role="dialog" aria-modal="true" aria-label="영수증"><b class="v417PosRcTtl" id="v417PosRcTtl">영수증</b><div id="v417PosRcBody"></div><button type="button" id="v417PosRcClose">닫기</button></div>';
-      (document.body || document.documentElement).appendChild(rc);
-    }
-    return w;
+  /* 현재 가게 객체 — 메뉴·코스·품목 자동 타일의 원천 */
+  function posShopObj419() {
+    try { var u = window.jb406Ux && typeof window.jb406Ux.currentShop === 'function' ? window.jb406Ux.currentShop() : null; if (u && (u.sections || u.name)) return u; } catch (e0) { }
+    try {
+      var w = W389(); var s = w && w.state ? w.state().shop : null;
+      if (s && (s.sections || s.name)) return s;
+      if (s && s.shopId) {
+        var j0 = J381(); var O0 = j0 && j0.owner && j0.owner.state ? j0.owner.state() : null; var arr0 = (O0 && O0.shops) || [];
+        for (var i0 = 0; i0 < arr0.length; i0++) if (arr0[i0] && String(arr0[i0].shopId || '') === String(s.shopId)) return arr0[i0];
+      }
+    } catch (e1) { }
+    try {
+      var j = J381(); var O = j && j.owner && j.owner.state ? j.owner.state() : null;
+      if (O) {
+        var sid = String((O.shop && O.shop.shopId) || (O.form && (O.form.shopId || O.form._draftId)) || '');
+        var arr = O.shops || [];
+        for (var i = 0; i < arr.length; i++) if (arr[i] && sid && String(arr[i].shopId || arr[i]._draftId || '') === sid) return arr[i];
+        if (O.shop && (O.shop.sections || O.shop.name)) return O.shop;
+        if (O.form && (O.form.sections || O.form.name)) return O.form;
+      }
+    } catch (e2) { }
+    return null;
   }
-  function renderPos(force) {
-    var w = ensurePosDom(); if (!w) return false;
-    var ds = todayStr();
-    var shopEl = el('v417PosShop'); if (shopEl) shopEl.textContent = posShopName();
-    var dateEl = el('v417PosDate'); if (dateEl) dateEl.textContent = ds;
-    var body = el('v417PosBody'); if (!body) return false;
-    var txns = posTxns(ds);
-    var paidCount = 0, unpaidCount = 0, sales = 0, cur = '';
-    for (var i = 0; i < txns.length; i++) {
-      if (!cur && txns[i].currency) cur = txns[i].currency;
-      if (txns[i].status === 'paid') { paidCount++; sales += Number(txns[i].amount) || 0; } else unpaidCount++;
+  function posSections419() {
+    var sh = posShopObj419(); var out = []; var secs = (sh && sh.sections) || [];
+    for (var i = 0; i < secs.length; i++) { var s = secs[i]; if (!s || s.enabled === false) continue; out.push(s); }
+    return out;
+  }
+  function posCur419() {
+    var sh = posShopObj419(); var cur = '';
+    try { if (sh && sh.currency) cur = String(sh.currency); } catch (e0) { }
+    var secs = (sh && sh.sections) || [];
+    for (var i = 0; i < secs.length && !cur; i++) { var its = secs[i].items || []; for (var k = 0; k < its.length && !cur; k++) cur = String(its[k].currency || ''); }
+    if (!cur) { try { var w = W389(); var bks = (w && w.bookings) || []; for (var b = 0; b < bks.length && !cur; b++) if (bks[b] && bks[b].currency) cur = String(bks[b].currency); } catch (e1) { } }
+    if (!cur) cur = 'THB';
+    return cur;
+  }
+  function itemEffPrice419(it) {
+    var pr = Number(it && it.price) || 0; var sp = Number(it && it.salePrice) || 0;
+    var dEn = !!(it && (it.discountEnabled === true || it.discountEnabled === 'true'));
+    if (dEn && sp > 0 && sp < pr) return sp;
+    if (dEn && Number(it.discountPct) > 0 && pr > 0) return Math.max(0, Math.round(pr * (100 - Number(it.discountPct)) / 100));
+    return pr;
+  }
+  function itemSoldOut419(it) {
+    if (!it) return false;
+    if (it.soldOut === true || it.soldOut === 'true' || it.soldOut === 1 || it.soldOut === '1') return true;
+    if (it.soldout === true || it.soldout === 'true') return true;
+    if (it.isSoldOut === true) return true;
+    if (it.stock != null && it.stock !== '' && Number(it.stock) <= 0) return true;
+    return false;
+  }
+  /* ---------- 메뉴판 관리 (v419 [메뉴 등록] 탭) — 품절 · 메뉴 내리기(숨김) · [메뉴 추가]
+     같은 가게 메뉴판 데이터(shops[].sections[].items[] · soldOut · hidden)를 그대로 쓴다 →
+     추후 테이블 태블릿·주문 키오스크도 이 메뉴판을 함께 읽는다. ---------- */
+  function posCatCur419() {
+    var c = String(C419.cat || ''); var secs = posSections419();
+    if (c === '__menu' || c === '__manual') return c;
+    for (var i = 0; i < secs.length; i++) if (String(secs[i].id || ('sec' + i)) === c) return c;
+    if (secs.length) return String(secs[0].id || 'sec0');
+    return '__menu';
+  }
+  function menuAllSections419() {
+    var sh = posShopObj419(); var out = []; var secs = (sh && sh.sections) || [];
+    for (var i = 0; i < secs.length; i++) if (secs[i]) out.push(secs[i]);
+    return out;
+  }
+  function itemHidden419(it) { return !!(it && (it.hidden === true || it.hidden === 'true' || it.visible === false)); }
+  function menuFind419(secId, itemId) {
+    var secs = menuAllSections419();
+    for (var i = 0; i < secs.length; i++) {
+      if (String(secs[i].id || ('sec' + i)) !== String(secId)) continue;
+      var its = secs[i].items || [];
+      for (var k = 0; k < its.length; k++) if (its[k] && String(its[k].id || its[k].name) === String(itemId)) return { sec: secs[i], item: its[k] };
     }
-    var slots = posTodaySlots(); var L = dayLedger(ds);
+    return null;
+  }
+  function menuSaveLocal419() {
+    try {
+      var sh = posShopObj419(); if (!sh) return;
+      var sid = String(sh.shopId || ''); var secs = sh.sections || [];
+      var j = J381(); var O = j && j.owner && j.owner.state ? j.owner.state() : null;
+      if (O) {
+        if (O.form && String(O.form.shopId || O.form._draftId || '') === sid) { try { O.form.sections = JSON.parse(JSON.stringify(secs)); } catch (e0) { } }
+        var arr = O.shops || []; for (var i = 0; i < arr.length; i++) if (arr[i] && String(arr[i].shopId || '') === sid && arr[i] !== sh) { try { arr[i].sections = JSON.parse(JSON.stringify(secs)); } catch (e1) { } }
+        if (O.shop && O.shop !== sh && String(O.shop.shopId || '') === sid && O.shop.sections) { try { O.shop.sections = JSON.parse(JSON.stringify(secs)); } catch (e2) { } }
+      }
+      var w = W389(); var ws = w && w.shop ? w.shop : null;
+      if (ws && ws !== sh && String(ws.shopId || '') === sid && ws.sections) { try { ws.sections = JSON.parse(JSON.stringify(secs)); } catch (e3) { } }
+    } catch (e) { }
+  }
+  function menuPersist419() {
+    try {
+      menuSaveLocal419();
+      var sh = posShopObj419(); var sid = String((sh && sh.shopId) || '');
+      var j = J381(); var a = j && j.api;
+      if (!a || typeof a.ownerShopPatch !== 'function' || !sid) return false;
+      a.ownerShopPatch({ shopId: sid, sections: (sh && sh.sections) || [] });
+      return true;
+    } catch (e) { return false; }
+  }
+  function menuToggleSoldOut419(secId, itemId) {
+    var f = menuFind419(secId, itemId); if (!f) return false;
+    f.item.soldOut = !(f.item.soldOut === true || f.item.soldOut === 'true');
+    menuPersist419(); renderPos(true);
+    try { toast(String(f.item.name || '메뉴') + (f.item.soldOut ? ' · 품절로 표시했어요' : ' · 품절을 풀었어요')); } catch (e0) { }
+    return true;
+  }
+  function menuToggleHidden419(secId, itemId) {
+    var f = menuFind419(secId, itemId); if (!f) return false;
+    f.item.hidden = !(f.item.hidden === true || f.item.hidden === 'true');
+    menuPersist419(); renderPos(true);
+    try { toast(String(f.item.name || '메뉴') + (f.item.hidden ? ' · 메뉴판에서 내렸어요' : ' · 메뉴판에 다시 올렸어요')); } catch (e1) { }
+    return true;
+  }
+  function menuAddOpen419() { C419.menuAddOpen = !C419.menuAddOpen; renderPos(true); return true; }
+  function menuAddSave419() {
+    var nmEl = el('v419MenuName'), prEl = el('v419MenuPrice'), secEl = el('v419MenuSec');
+    var nm = nmEl ? String(nmEl.value || '').replace(/\s+/g, ' ').trim() : '';
+    var pr = prEl ? Math.round(Number(prEl.value) || 0) : 0;
+    var sid = secEl ? String(secEl.value || '') : '';
+    if (!nm) { try { toast('메뉴 이름을 입력해 주세요'); } catch (e0) { } try { if (nmEl) nmEl.focus(); } catch (e0f) { } return false; }
+    if (!(pr > 0)) { try { toast('가격을 입력해 주세요'); } catch (e1) { } try { if (prEl) prEl.focus(); } catch (e1f) { } return false; }
+    var sh = posShopObj419(); if (!sh) return false;
+    if (!sh.sections || Object.prototype.toString.call(sh.sections) !== '[object Array]') sh.sections = [];
+    var sec = null;
+    for (var i = 0; i < sh.sections.length; i++) if (String(sh.sections[i].id || ('sec' + i)) === sid) sec = sh.sections[i];
+    if (!sec) { sec = { id: 'sec_' + Date.now().toString(36), name: '기본 메뉴', enabled: true, items: [] }; sh.sections.push(sec); }
+    if (!sec.items || Object.prototype.toString.call(sec.items) !== '[object Array]') sec.items = [];
+    P.walkSeq = (P.walkSeq || 0) + 1;
+    var nid = 'itm_' + Date.now().toString(36) + P.walkSeq;
+    sec.items.push({ id: nid, name: nm.slice(0, 40), durationMin: 0, price: pr, currency: posCur419(), quoteOnly: false, description: '', soldOut: false, hidden: false });
+    C419.menuAddOpen = false;
+    menuPersist419(); renderPos(true);
+    try { toast('메뉴를 추가했어요 · ' + nm); } catch (e2) { }
+    return true;
+  }
+
+  /* ---------- 장바구니 ---------- */
+  function cartBlank419() { return { lines: [], memo: '', discount: 0, split: 0, bookingId: '', bookingKey: '', roomId: '', name: '' }; }
+  function cart419() { if (!C419.cart) C419.cart = cartBlank419(); return C419.cart; }
+  function cartReset419() { C419.cart = cartBlank419(); C419.payOpen = false; C419.memoOpen = false; C419.discOpen = false; C419.splitOpen = false; }
+  function cartQty419() { var c = cart419(), n = 0; for (var i = 0; i < c.lines.length; i++) n += Number(c.lines[i].qty) || 0; return n; }
+  function cartSub419() { var c = cart419(), s = 0; for (var i = 0; i < c.lines.length; i++) s += (Number(c.lines[i].price) || 0) * (Number(c.lines[i].qty) || 0); return s; }
+  function cartDisc419() { var c = cart419(); var d = Number(c.discount) || 0; var sub = cartSub419(); if (!(d > 0)) d = 0; if (d > sub) d = sub; return d; }
+  function cartTotal419() { var t = cartSub419() - cartDisc419(); return t < 0 ? 0 : t; }
+  function cartAdd419(line) {
+    var c = cart419();
+    for (var i = 0; i < c.lines.length; i++) {
+      if (c.lines[i].kind === line.kind && String(c.lines[i].id) === String(line.id) && Number(c.lines[i].price) === Number(line.price)) { c.lines[i].qty = (Number(c.lines[i].qty) || 0) + (Number(line.qty) || 1); return c.lines[i]; }
+    }
+    line.qty = Number(line.qty) || 1; c.lines.push(line); return line;
+  }
+  /* 예약 1건 → 장바구니 자동 세팅 (메뉴·수량·할인 반영 최종 결제 금액) */
+  function cartFromBooking419(bid) {
+    var b = null;
+    try { var w = W389(); var arr = (w && w.bookings) || []; for (var i = 0; i < arr.length; i++) if (arr[i] && String(arr[i].bookingId) === String(bid)) { b = arr[i]; break; } } catch (e0) { }
+    if (!b) return false;
+    var am = bookingAmount(b); var party = Math.max(1, Number(b.partySize) || 1);
+    var total = Number(am.amt) || 0;
+    var ds = null; try { var j = J381(); if (j && j.util && typeof j.util.discSnap === 'function') ds = j.util.discSnap(b); } catch (e1) { }
+    var unit = 0, disc = 0;
+    /* 할인 스냅샷(원가 → 할인가)이 있으면 원가 단가로 담고 차액을 할인으로 표시 · 없으면 합계를 인원수로 나눠 단가로 */
+    if (ds && ds.show && Number(ds.origTotal) > total && Number(b.originalPrice) > 0) { unit = Number(b.originalPrice); disc = Number(ds.origTotal) - total; }
+    else if (total > 0) { unit = Math.round(total / party); disc = Math.max(0, unit * party - total); }
+    else { unit = Number(b.unitPrice) || 0; disc = 0; }
+    var c = cartBlank419();
+    c.bookingId = String(b.bookingId); c.bookingKey = 'b:' + String(b.bookingId); c.roomId = String(b.roomId || ''); c.name = bkName419(b);
+    c.lines.push({ kind: 'booking', id: String(b.bookingId), name: String(b.itemName || b.sectionName || '예약'), price: unit, qty: party, sectionId: String(b.sectionId || '') });
+    c.discount = disc;
+    if (b.memo) c.memo = String(b.memo).slice(0, 80);
+    C419.cart = c; C419.tab = 'pay'; C419.payOpen = false; C419.memoOpen = false; C419.discOpen = false; C419.splitOpen = false;
+    if (C419.cat && C419.cat !== '__menu' && C419.cat !== '__manual') {
+      var secs = posSections419(); var ok = false; for (var s = 0; s < secs.length; s++) if (String(secs[s].id || ('sec' + s)) === String(C419.cat)) ok = true;
+      if (!ok) C419.cat = '';
+    }
+    return true;
+  }
+  function cartFromTx419(t) {
+    if (!t) return false;
+    if (t.kind === 'booking') return cartFromBooking419(t.bookingId);
+    var c = cartBlank419();
+    c.name = String(t.name || '현장 손님');
+    c.lines.push({ kind: 'item', id: 'w_' + String(t.key || ''), name: String(t.item || '워크인 현장 접수'), price: Number(t.amount) || 0, qty: Math.max(1, Number(t.party) || 1) });
+    C419.cart = c; C419.tab = 'pay'; C419.payOpen = false; C419.memoOpen = false; C419.discOpen = false; C419.splitOpen = false;
+    return true;
+  }
+
+  /* ---------- 탭 · 카테고리 · 타일 ---------- */
+  function posTabs419Html() {
+    var t = C419.tab;
+    function b(id, lab, key) { return '<button type="button" class="v419PosTab' + (t === key ? ' on' : '') + '" id="' + id + '" data-v419-postab="' + key + '" role="tab" aria-selected="' + (t === key ? 'true' : 'false') + '">' + lab + '</button>'; }
+    return '<div class="v419PosTabs" id="v419PosTabs" role="tablist" aria-label="간편 POS 탭">' + b('v419PosTabPay', '결제', 'pay') + b('v419PosTabResv', '예약', 'resv') + b('v419PosTabSales', '매출', 'sales') + '</div>';
+  }
+  function posCats419Html() {
+    var secs = posSections419(); var cur = posCatCur419();
+    var h = '<div class="v419PosCats" id="v419PosCats" role="tablist" aria-label="메뉴 카테고리">';
+    function c(key, lab) { return '<button type="button" class="v419Cat' + (cur === key ? ' on' : '') + '" data-v419-cat="' + esc(key) + '" role="tab" aria-selected="' + (cur === key ? 'true' : 'false') + '">' + esc(lab) + '</button>'; }
+    /* v419 확정: 즐겨찾기 제거 → [메뉴 등록] 탭 · 가게 섹션 자동 · 직접입력 */
+    h += c('__menu', '메뉴 등록');
+    for (var i = 0; i < secs.length; i++) h += c(String(secs[i].id || ('sec' + i)), String(secs[i].name || ('메뉴 ' + (i + 1))));
+    h += c('__manual', '직접입력');
+    return h + '</div>';
+  }
+  function posMenuMng419Html() {
+    var secs = menuAllSections419(); var h = ''; var cur = posCur419();
+    h += '<div class="v419MngHead"><b>메뉴판 관리</b><button type="button" id="v419MenuAddBtn" class="v419MngAdd" data-v419-menu-add="1">메뉴 추가</button></div>';
+    if (C419.menuAddOpen) {
+      var opts = '';
+      for (var s0 = 0; s0 < secs.length; s0++) opts += '<option value="' + esc(String(secs[s0].id || ('sec' + s0))) + '">' + esc(String(secs[s0].name || ('메뉴 ' + (s0 + 1)))) + '</option>';
+      h += '<div class="v419MenuAdd" id="v419MenuAdd">' +
+        '<input type="text" id="v419MenuName" maxlength="40" placeholder="메뉴 이름 (예: 추가 마사지 30분)" aria-label="메뉴 이름">' +
+        '<input type="number" id="v419MenuPrice" inputmode="numeric" min="0" step="1" placeholder="가격 (예: 400)" aria-label="가격">' +
+        (opts ? ('<select id="v419MenuSec" aria-label="카테고리">' + opts + '</select>') : '') +
+        '<button type="button" class="v419MenuAddSave" data-v419-menu-save="1">메뉴 추가</button></div>';
+    }
+    h += '<div class="v419MngHint">품절 · 메뉴 내리기(숨김)는 누르면 바로 반영돼요 · 같은 메뉴판을 주문 키오스크·테이블 태블릿도 함께 써요</div>';
+    for (var i = 0; i < secs.length; i++) {
+      var sec = secs[i]; var its = sec.items || [];
+      h += '<div class="v419MngSec"><b>' + esc(String(sec.name || ('메뉴 ' + (i + 1)))) + '</b><span>' + its.length + '개</span></div>';
+      if (!its.length) h += '<div class="v419GridHint">이 카테고리에 메뉴가 없어요</div>';
+      for (var k = 0; k < its.length; k++) {
+        var it = its[k]; if (!it) continue; var sid = String(sec.id || ('sec' + i)); var iid = String(it.id || it.name);
+        var sold = (it.soldOut === true || it.soldOut === 'true'); var hid = itemHidden419(it);
+        h += '<div class="v419MngRow' + (hid ? ' hid' : '') + (sold ? ' sold' : '') + '" data-v419-mng="' + esc(sid + '|' + iid) + '">' +
+          '<div class="v419MngTop"><b>' + esc(String(it.name || '메뉴')) + '</b><span>' + (it.quoteOnly ? '상담 후 견적' : esc(moneyStr(itemEffPrice419(it), String(it.currency || cur)))) + '</span></div>' +
+          '<div class="v419MngActs">' +
+          '<button type="button" class="' + (sold ? 'on' : '') + '" data-v419-soldout="' + esc(sid + '|' + iid) + '">' + (sold ? '품절 해제' : '품절') + '</button>' +
+          '<button type="button" class="' + (hid ? 'on' : '') + '" data-v419-hide="' + esc(sid + '|' + iid) + '">' + (hid ? '다시 올리기' : '메뉴 내리기(숨김)') + '</button>' +
+          '</div></div>';
+      }
+    }
+    if (!secs.length) h += '<div class="v419GridHint" id="v419NoMenu">가게에 등록된 메뉴가 없어요 · [메뉴 추가]로 메뉴판을 만들어 보세요</div>';
+    return h;
+  }
+  function posTiles419Html() {
+    var secs = posSections419(); var cur = posCatCur419(); var curc = posCur419();
     var h = '';
-    h += '<div class="v417PosSum">' +
-      '<div class="v417PosSumCard"><small>오늘 매출</small><b id="v417PosSales" data-amt="' + sales + '">' + esc(moneyStr(sales, cur)) + '</b></div>' +
-      '<div class="v417PosSumCard"><small>오늘 건수</small><b id="v417PosCount" data-n="' + txns.length + '">' + txns.length + '건</b></div>' +
+    if (cur === '__menu') return posMenuMng419Html();
+    if (cur === '__manual') {
+      return '<div class="v419Manual" id="v419Manual">' +
+        '<input type="text" id="v419ManualName" maxlength="40" placeholder="품목 이름 (예: 추가 마사지 30분)" aria-label="품목 이름">' +
+        '<input type="number" id="v419ManualAmt" inputmode="numeric" min="0" step="1" placeholder="금액" aria-label="금액">' +
+        '<button type="button" class="v419ManualAdd" data-v419-manual-add="1">장바구니에 담기</button></div>';
+    }
+    var list = [];
+    for (var s = 0; s < secs.length; s++) {
+      if (String(secs[s].id || ('sec' + s)) !== cur) continue;
+      var its2 = secs[s].items || [];
+      for (var k2 = 0; k2 < its2.length; k2++) if (its2[k2] && !itemHidden419(its2[k2])) list.push({ it: its2[k2], sec: secs[s] });
+    }
+    var shown = 0;
+    h += '<div class="v419PosGrid" id="v419PosGrid">';
+    for (var j = 0; j < list.length; j++) {
+      var itm = list[j].it, sc = list[j].sec || {}; var sold = itemSoldOut419(itm);
+      var nm = String(itm.name || '메뉴'); var iid = String(itm.id || nm);
+      h += '<button type="button" class="v419Tile' + (sold ? ' out' : '') + '" data-v419-tile="' + esc(iid) + '" data-v419-sec="' + esc(String(sc.id || '')) + '"' + (sold ? ' disabled aria-disabled="true"' : '') + '>' +
+        '<b>' + esc(nm) + '</b>' +
+        '<span>' + (itm.quoteOnly ? '상담 후 견적' : esc(moneyStr(itemEffPrice419(itm), String(itm.currency || curc)))) + '</span>' +
+        (sold ? '<em class="v419SoldOut">품절</em>' : '') + '</button>';
+      shown++;
+    }
+    h += '</div>';
+    if (!shown) h += '<div class="v419GridHint" id="v419CatEmpty">이 카테고리에 판매할 메뉴가 없어요 · [메뉴 등록]에서 품절·숨김을 풀거나 [메뉴 추가]</div>';
+    if (!secs.length) h += '<div class="v419GridHint" id="v419NoMenu">가게에 등록된 메뉴가 없어요 · [메뉴 등록]의 [메뉴 추가]로 만들어 보세요</div>';
+    return h;
+  }
+  function posCart419Html() {
+    var c = cart419(); var cur = posCur419(); var n = cartQty419(); var disc = cartDisc419(); var tot = cartTotal419();
+    var h = '<div class="v419PosCart" id="v419PosCart">';
+    if (!c.lines.length) h += '<div class="v419CartEmpty" id="v419CartEmpty">손님을 고르거나 메뉴를 눌러 담으세요</div>';
+    else {
+      h += '<div class="v419Lines" id="v419Lines">';
+      for (var i = 0; i < c.lines.length; i++) {
+        var L = c.lines[i]; var amt = (Number(L.price) || 0) * (Number(L.qty) || 0);
+        h += '<div class="v419Line" data-v419-line="' + i + '">' +
+          '<div class="v419LineTop"><b>' + esc(L.name) + '</b><span>' + esc(moneyStr(amt, cur)) + '</span></div>' +
+          '<div class="v419LineBot"><span class="v419Qty">' +
+          '<button type="button" data-v419-q="-1" data-v419-qi="' + i + '" aria-label="수량 빼기">−</button><em id="v419Qty' + i + '">' + esc(String(L.qty)) + '</em><button type="button" data-v419-q="1" data-v419-qi="' + i + '" aria-label="수량 더하기">+</button></span>' +
+          '<button type="button" class="v419LineDel" data-v419-del="' + i + '">삭제</button></div></div>';
+      }
+      h += '</div>';
+    }
+    if (c.bookingId || c.name) h += '<div class="v419CartWho" id="v419CartWho">' + (c.bookingId ? '예약 손님 · ' : '손님 · ') + '<b>' + esc(c.name || '현장 손님') + '</b>' + (c.bookingId ? ' <span>예약 연동</span>' : '') + '</div>';
+    if (disc > 0 || c.memo) h += '<div class="v419CartNotes">' + (disc > 0 ? '<span class="v419CartDisc" id="v419CartDiscTag">할인 -' + esc(moneyStr(disc, cur)) + '</span>' : '') + (c.memo ? '<span class="v419CartMemo">메모 · ' + esc(c.memo) + '</span>' : '') + '</div>';
+    h += '<div class="v419PosActs">' +
+      '<button type="button" id="v419ActMemo" class="' + (C419.memoOpen || c.memo ? 'on' : '') + '" data-v419-cartact="memo">메모</button>' +
+      '<button type="button" id="v419ActDisc" class="' + (C419.discOpen || disc > 0 ? 'on' : '') + '" data-v419-cartact="disc">할인</button>' +
+      '<button type="button" id="v419ActSplit" class="' + (C419.splitOpen || c.split > 0 ? 'on' : '') + '" data-v419-cartact="split">분할 결제' + (c.split > 0 ? (' ' + c.split + '회') : '') + '</button>' +
       '</div>';
+    if (C419.memoOpen) h += '<div class="v419CartPanel" id="v419MemoPanel"><input type="text" id="v419CartMemoInput" maxlength="80" placeholder="손님 메모 (예: 강도 약하게 · 알레르기)" value="' + esc(c.memo || '') + '" aria-label="손님 메모"></div>';
+    if (C419.discOpen) h += '<div class="v419CartPanel" id="v419DiscPanel">' +
+      '<div class="v419DiscRow"><input type="number" id="v419CartDiscAmt" inputmode="numeric" min="0" step="1" placeholder="할인 금액" value="' + esc(String(disc || '')) + '" aria-label="할인 금액">' +
+      '<button type="button" id="v419DiscApply" data-v419-disc-amt="1">적용</button></div>' +
+      '<div class="v419DiscQuick"><button type="button" data-v419-disc-pct="5">5%</button><button type="button" data-v419-disc-pct="10">10%</button><button type="button" data-v419-disc-pct="20">20%</button><button type="button" data-v419-disc-clear="1">할인 없음</button></div></div>';
+    if (C419.splitOpen) h += '<div class="v419CartPanel" id="v419SplitPanel"><span class="v419SplitLab">분할 결제</span>' +
+      '<button type="button" class="' + (c.split === 2 ? 'on' : '') + '" data-v419-split="2">2회</button><button type="button" class="' + (c.split === 3 ? 'on' : '') + '" data-v419-split="3">3회</button><button type="button" class="' + (c.split === 4 ? 'on' : '') + '" data-v419-split="4">4회</button><button type="button" class="' + (!c.split ? 'on' : '') + '" data-v419-split="0">안 함</button></div>';
+    var can = (c.lines.length > 0 && tot > 0);
+    var lab = (c.lines.length && tot <= 0) ? '금액 입력' : moneyStr(tot, cur);
+    h += '<button type="button" id="v419PosPay" class="v419PayBtn" data-v419-paybtn="1"' + (can ? '' : ' disabled aria-disabled="true"') + '><b>[' + n + ']</b> <span>' + esc(lab) + ' 결제</span></button>';
+    h += '</div>';
+    return h;
+  }
+  function posPaySheet419Html() {
+    if (!C419.payOpen) return '';
+    var tot = cartTotal419(); var cur = posCur419(); var n = cartQty419();
+    return '<div class="v419PaySheet" id="v419PaySheet" role="dialog" aria-label="결제 방법 선택"><div class="v419PaySheetCard">' +
+      '<b class="v419PayTtl">결제 방법을 골라 주세요</b>' +
+      '<div class="v419PayAmt" id="v419PayAmt">[' + n + '] ' + esc(moneyStr(tot, cur)) + '</div>' +
+      '<div class="v419PayMethods">' +
+      '<button type="button" data-v419-method="cash">현금</button>' +
+      '<button type="button" data-v419-method="card">카드</button>' +
+      '<button type="button" data-v419-method="qr">QR</button></div>' +
+      '<button type="button" class="v419PayCancel" data-v419-paycancel="1">취소</button></div></div>';
+  }
+  function posResv419Html() {
+    var tx = posTxns(todayStr()); var list = []; for (var i = 0; i < tx.length; i++) if (tx[i].kind === 'booking') list.push(tx[i]);
+    var h = '<div class="v419ResvHead"><b>오늘 예약 불러오기</b><span>' + list.length + '건 · [담기] 를 누르면 장바구니로</span></div>';
+    h += '<div class="v419ResvList" id="v419ResvList">';
+    if (!list.length) h += '<div class="v419GridHint" id="v419ResvEmpty">오늘 예약이 없어요</div>';
+    for (var k = 0; k < list.length; k++) {
+      var t = list[k]; var paid = t.status === 'paid';
+      h += '<div class="v419ResvRow' + (String(cart419().bookingKey) === String(t.key) ? ' on' : '') + '" data-v419-resv="' + esc(t.key) + '">' +
+        '<div class="v419ResvTop"><b>' + esc(t.time) + '</b><b class="v419ResvName">' + esc(t.name) + '</b><em class="v417PosSt' + (paid ? ' paid' : '') + '">' + esc(payLabelSt(t.status)) + '</em></div>' +
+        '<div class="v419ResvMid">' + esc(t.item || '예약') + ' · ' + t.party + '명 · ' + (t.quote ? '상담 후 견적' : esc(moneyStr(t.amount, t.currency))) + '</div>' +
+        '<div class="v419ResvActs">' +
+        '<button type="button" class="v419Add" data-v419-add="' + esc(t.key) + '">담기</button>' +
+        '<button type="button" class="ghost" data-v417-pay="' + esc(t.key) + '">' + (paid ? '결제 취소' : '결제 완료') + '</button>' +
+        '<button type="button" class="ghost" data-v417-receipt="' + esc(t.key) + '">영수증</button>' +
+        '</div></div>';
+    }
+    h += '</div>';
     h += '<div class="v417PosSec"><b>워크인 현장 손님</b><span>빈 시간대 1탭 접수</span></div>';
     h += '<div class="v417PosSlots" id="v417PosSlots">';
+    var slots = posTodaySlots(); var ds = todayStr();
     if (!slots.length) h += '<p class="v417PosEmpty" id="v417PosSlotsEmpty">오늘 시간표가 아직 없어요</p>';
     else {
       for (var s = 0; s < slots.length; s++) {
@@ -418,22 +889,159 @@
       }
     }
     h += '</div>';
-    h += '<div class="v417PosSec"><b>오늘 예약 · 결제</b><span>결제 완료 ' + paidCount + ' · 결제 전 ' + unpaidCount + '</span></div>';
+    return h;
+  }
+  function posSales419Html() {
+    var ds = todayStr(); var txns = posTxns(ds);
+    var paidCount = 0, unpaidCount = 0, sales = 0, cur = '';
+    for (var i = 0; i < txns.length; i++) { if (!cur && txns[i].currency) cur = txns[i].currency; if (txns[i].status === 'paid') { paidCount++; sales += Number(txns[i].amount) || 0; } else unpaidCount++; }
+    if (!cur) cur = posCur419();
+    var h = '<div class="v417PosSum">' +
+      '<div class="v417PosSumCard"><small>오늘 매출</small><b id="v417PosSales" data-amt="' + sales + '">' + esc(moneyStr(sales, cur)) + '</b></div>' +
+      '<div class="v417PosSumCard"><small>오늘 건수</small><b id="v417PosCount" data-n="' + txns.length + '">' + txns.length + '건</b></div>' +
+      '</div>';
+    h += '<div class="v419SalesSub" id="v419SalesSub">결제 완료 ' + paidCount + ' · 결제 전 ' + unpaidCount + '</div>';
     h += '<div class="v417PosList" id="v417PosList">';
     if (!txns.length) h += '<p class="v417PosEmpty" id="v417PosListEmpty">오늘 접수된 예약이 없어요</p>';
     for (var k = 0; k < txns.length; k++) {
       var t = txns[k]; var paid = t.status === 'paid';
       h += '<div class="v417PosRow" data-v417-key="' + esc(t.key) + '">' +
         '<div class="v417PosRowTop"><b>' + esc(t.name) + '</b><em class="v417PosSt' + (paid ? ' paid' : '') + '">' + esc(payLabelSt(t.status)) + '</em></div>' +
-        '<small>' + esc(t.time) + ' · ' + esc(t.item || '예약') + ' · ' + t.party + '명 · ' + esc(t.payMethod) + '</small>' +
+        '<small>' + esc(t.time) + ' · ' + esc(t.item || '예약') + ' · ' + t.party + '명 · ' + esc(payMethodLab419(t.payMethod)) + '</small>' +
         '<div class="v417PosRowB"><b>' + (t.quote ? '상담 후 견적' : esc(moneyStr(t.amount, t.currency))) + '</b>' +
         '<button type="button" class="ghost" data-v417-pay="' + esc(t.key) + '">' + (paid ? '결제 취소' : '결제 완료') + '</button>' +
         '<button type="button" class="ghost" data-v417-receipt="' + esc(t.key) + '">영수증</button></div></div>';
     }
     h += '</div>';
-    body.innerHTML = h;
+    return h;
+  }
+
+  function ensurePosDom() {
+    if (el('v417Pos')) return el('v417Pos');
+    injectCss();
+    var w = document.createElement('div');
+    w.id = 'v417Pos'; w.className = 'v417Pos'; w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '간편 POS');
+    w.innerHTML = '<div class="v417PosHead"><b>간편 POS</b><span id="v417PosShop"></span><span id="v417PosDate"></span>' +
+      '<button type="button" class="v417PosWb" id="v417PosMin" aria-label="최소화" title="최소화">−</button>' +
+      '<button type="button" class="v417PosWb" id="v417PosMax" aria-label="전체 화면" title="전체 화면">□</button>' +
+      '<button type="button" class="v417PosClose" id="v417PosClose" aria-label="닫기" title="닫기">✕</button></div>' +
+      '<div class="v417PosBody" id="v417PosBody"></div>';
+    (document.body || document.documentElement).appendChild(w);
+    if (!el('v417PosRc')) {
+      var rc = document.createElement('div');
+      rc.id = 'v417PosRc'; rc.className = 'v417PosRcOverlay'; rc.hidden = true;
+      rc.innerHTML = '<div class="v417PosRcCard" role="dialog" aria-modal="true" aria-label="영수증"><b class="v417PosRcTtl" id="v417PosRcTtl">영수증</b><div id="v417PosRcBody"></div><button type="button" id="v417PosRcClose">닫기</button></div>';
+      (document.body || document.documentElement).appendChild(rc);
+    }
+    return w;
+  }
+  function posSectionsSig419() {
+    var secs = posSections419(); var a = [];
+    for (var i = 0; i < secs.length; i++) { var its = secs[i].items || []; var b = []; for (var k = 0; k < its.length; k++) b.push([its[k].id, its[k].name, its[k].price, its[k].salePrice, its[k].discountEnabled, its[k].soldOut, its[k].quoteOnly, its[k].currency, its[k].hidden]); a.push([secs[i].id, secs[i].name, b]); }
+    return a;
+  }
+  function posSig419() {
+    var c = cart419(); var ds = todayStr(); var tx = [];
+    try { tx = posTxns(ds) || []; } catch (e0) { tx = []; }
+    var txs = []; for (var i = 0; i < tx.length; i++) txs.push([tx[i].key, tx[i].status, tx[i].payMethod, tx[i].receiptNo, tx[i].amount, tx[i].item, tx[i].party, tx[i].time, tx[i].name, tx[i].discount, tx[i].split]);
+    var slots = posTodaySlots(); var ss = [];
+    for (var s = 0; s < slots.length; s++) ss.push([slots[s].time, slots[s].capacity, slots[s].reserved, slots[s].remaining]);
+    return JSON.stringify([C419.tab, posCatCur419(), C419.menuAddOpen ? 1 : 0, C419.payOpen ? 1 : 0, C419.memoOpen ? 1 : 0, C419.discOpen ? 1 : 0, C419.splitOpen ? 1 : 0,
+      c.lines, c.memo, c.discount, c.split, c.bookingId, c.bookingKey, c.name, posShopName(), ds, txs, ss, posSectionsSig419()]);
+  }
+  function renderPos(force) {
+    var w = ensurePosDom(); if (!w) return false;
+    var ds = todayStr();
+    var shopEl = el('v417PosShop'); if (shopEl) { var sn = posShopName(); if (shopEl.textContent !== sn) shopEl.textContent = sn; }
+    var dateEl = el('v417PosDate'); if (dateEl) { if (dateEl.textContent !== ds) dateEl.textContent = ds; }
+    var body = el('v417PosBody'); if (!body) return false;
+    var sig = ''; try { sig = posSig419(); } catch (eS) { sig = ''; }
+    if (!force) {
+      if (sig === C419.sig) return false;
+      try { var ae = document.activeElement; if (ae && body.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return false; } catch (eA) { }
+    }
+    C419.sig = sig;
+    var tab = C419.tab; if (tab !== 'pay' && tab !== 'resv' && tab !== 'sales') tab = 'pay';
+    var html = posTabs419Html() + '<div class="v419PosWrap" id="v419PosWrap">';
+    if (tab === 'pay') html += '<div class="v419PosMain" id="v419PosMain">' + posCats419Html() + posTiles419Html() + '</div>' + posCart419Html();
+    else if (tab === 'resv') html += '<div class="v419PosMain" id="v419PosMain">' + posResv419Html() + '</div>';
+    else html += '<div class="v419PosMain" id="v419PosMain">' + posSales419Html() + '</div>';
+    html += '</div>' + posPaySheet419Html();
+    body.innerHTML = html;
     return true;
   }
+  function setTab419(t) { if (t !== 'pay' && t !== 'resv' && t !== 'sales') return false; C419.tab = t; C419.payOpen = false; renderPos(true); return true; }
+  function setCat419(c) { C419.cat = String(c || 'fav'); renderPos(true); return true; }
+  function addTile419(id, secId) {
+    var secs = posSections419(); var it = null;
+    for (var i = 0; i < secs.length && !it; i++) { var its = secs[i].items || []; for (var k = 0; k < its.length; k++) { if (its[k] && String(its[k].id || its[k].name) === String(id)) { it = its[k]; break; } } }
+    if (!it) return false;
+    if (itemSoldOut419(it)) { try { toast('품절된 메뉴예요'); } catch (e0) { } return false; }
+    cartAdd419({ kind: 'item', id: String(it.id || it.name), name: String(it.name || '메뉴'), price: it.quoteOnly ? 0 : itemEffPrice419(it), qty: 1, sectionId: String(secId || '') });
+    renderPos(true); return true;
+  }
+  function addManual419() {
+    var nmEl = el('v419ManualName'), amEl = el('v419ManualAmt');
+    var nm = nmEl ? String(nmEl.value || '').replace(/\s+/g, ' ').trim() : ''; var amt = amEl ? Number(amEl.value) || 0 : 0;
+    if (!nm) { try { toast('품목 이름을 입력해 주세요'); } catch (e0) { } try { if (nmEl) nmEl.focus(); } catch (e1) { } return false; }
+    if (!(amt > 0)) { try { toast('금액을 입력해 주세요'); } catch (e2) { } try { if (amEl) amEl.focus(); } catch (e3) { } return false; }
+    P.walkSeq = (P.walkSeq || 0) + 1;
+    cartAdd419({ kind: 'manual', id: 'm_' + Date.now() + '_' + P.walkSeq, name: nm.slice(0, 40), price: Math.round(amt), qty: 1, sectionId: '' });
+    renderPos(true); return true;
+  }
+  function cartQtyStep419(i, d) {
+    var c = cart419(); var L = c.lines[i]; if (!L) return false;
+    L.qty = (Number(L.qty) || 0) + (Number(d) || 0);
+    if (L.qty <= 0) c.lines.splice(i, 1);
+    renderPos(true); return true;
+  }
+  function cartDel419(i) { var c = cart419(); if (!c.lines[i]) return false; c.lines.splice(i, 1); renderPos(true); return true; }
+  function cartDiscSet419(amt) { var c = cart419(); var sub = cartSub419(); var d = Math.round(Number(amt) || 0); if (d < 0) d = 0; if (d > sub) d = sub; c.discount = d; renderPos(true); return true; }
+  function cartDiscPct419(pct) { var sub = cartSub419(); var p = Math.max(0, Math.min(100, Number(pct) || 0)); return cartDiscSet419(Math.round(sub * p / 100)); }
+  function cartSplitSet419(n) { var c = cart419(); n = Number(n) || 0; if (n !== 2 && n !== 3 && n !== 4) n = 0; c.split = n; renderPos(true); return true; }
+  function openPay419() {
+    var c = cart419(); if (!c.lines.length) { try { toast('먼저 손님이나 메뉴를 담아 주세요'); } catch (e0) { } return false; }
+    if (cartTotal419() <= 0) { try { toast('금액을 입력해 주세요'); } catch (e1) { } return false; }
+    C419.payOpen = true; C419.memoOpen = false; C419.discOpen = false; C419.splitOpen = false; renderPos(true); return true;
+  }
+  function nextReceiptNo419(ds) {
+    var L = dayLedger(ds); var n = 1;
+    for (var bid in L.b) if (Object.prototype.hasOwnProperty.call(L.b, bid) && L.b[bid] && L.b[bid].receiptNo) n++;
+    for (var i = 0; i < L.w.length; i++) if (L.w[i] && L.w[i].receiptNo) n++;
+    return mkReceiptNo(ds, n);
+  }
+  function completePay419(method) {
+    method = String(method || 'cash'); if (method !== 'cash' && method !== 'card' && method !== 'qr') method = 'cash';
+    var c = cart419(); if (!c.lines.length) { C419.payOpen = false; renderPos(true); return false; }
+    var ds = todayStr(); var L = dayLedger(ds); var tot = cartTotal419(); var n = cartQty419(); var cur = posCur419(); var disc = cartDisc419();
+    var lines = []; for (var i = 0; i < c.lines.length; i++) lines.push({ name: String(c.lines[i].name || ''), qty: Number(c.lines[i].qty) || 1, price: Number(c.lines[i].price) || 0, amount: (Number(c.lines[i].price) || 0) * (Number(c.lines[i].qty) || 1) });
+    var key = ''; var rno = '';
+    if (c.bookingId) {
+      var bid = String(c.bookingId); var rec = L.b[bid] || {};
+      rno = rec.receiptNo || nextReceiptNo419(ds);
+      rec.status = 'paid'; rec.payMethod = method; rec.receiptNo = rno; rec.terminalRef = rec.terminalRef || '';
+      rec.paidTotal = tot; rec.items = lines; rec.memo = String(c.memo || ''); rec.discount = disc; rec.split = Number(c.split) || 0; rec.paidAt = Date.now();
+      L.b[bid] = rec; key = 'b:' + bid;
+    } else {
+      P.walkSeq = (P.walkSeq || 0) + 1;
+      var id = 'w' + Date.now() + '_' + P.walkSeq;
+      rno = nextReceiptNo419(ds);
+      var now = new Date(); var tm = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+      L.w.push({ id: id, time: tm, name: String(c.name || '현장 손님'), party: n || 1, amount: tot, currency: cur, payMethod: method, receiptNo: rno, terminalRef: '', status: 'paid', items: lines, memo: String(c.memo || ''), discount: disc, split: Number(c.split) || 0, sub: cartSub419(), createdAt: Date.now() });
+      key = 'w:' + id;
+    }
+    savePos();
+    C419.payOpen = false;
+    /* 확장 훅: 실제 단말기·프린터 가맹 후 jb417PosAdapter.charge 로 처리를 넘긴다 (지금은 manual stub → ok:false not_configured) */
+    try { if (window.jb417PosAdapter && typeof window.jb417PosAdapter.charge === 'function') { window.jb417PosAdapter.charge({ key: key, amount: tot, currency: cur, payMethod: method, receiptNo: rno, items: lines }); } } catch (e0) { }
+    cartReset419();
+    renderPos(true);
+    try { openReceipt417(key); } catch (e1) { }
+    try { toast('결제 완료 · ' + moneyStr(tot, cur) + ' · ' + payMethodLab419(method)); } catch (e2) { }
+    return true;
+  }
+  function syncMemo419() { var i = el('v419CartMemoInput'); if (i) cart419().memo = String(i.value || '').slice(0, 80); }
+
   function txByKey(key, ds) {
     ds = ds || todayStr();
     var list = posTxns(ds);
@@ -442,10 +1050,7 @@
   }
   function payNo(t, ds) {
     if (t.receiptNo) return t.receiptNo;
-    var L = dayLedger(ds); var n = 1;
-    for (var bid in L.b) if (Object.prototype.hasOwnProperty.call(L.b, bid) && L.b[bid] && L.b[bid].receiptNo) n++;
-    for (var i = 0; i < L.w.length; i++) if (L.w[i] && L.w[i].receiptNo) n++;
-    return mkReceiptNo(ds, n);
+    return nextReceiptNo419(ds || todayStr());
   }
   function togglePay417(key) {
     var ds = todayStr(); var t = txByKey(key, ds); if (!t) return false;
@@ -468,7 +1073,7 @@
         }
       }
     }
-    savePos(); renderPos();
+    savePos(); renderPos(true);
     return true;
   }
   function addWalkin417(time) {
@@ -478,10 +1083,10 @@
     var amt = amtEl ? Number(amtEl.value) || 0 : 0;
     P.walkSeq = (P.walkSeq || 0) + 1;
     var id = 'w' + Date.now() + '_' + P.walkSeq;
-    var t0 = txByKey('b:__none__', ds);
     var cur = ''; var tx = posTxns(ds); for (var i = 0; i < tx.length; i++) if (tx[i].currency) { cur = tx[i].currency; break; }
+    if (!cur) cur = posCur419();
     L.w.push({ id: id, time: time, name: '현장 손님', party: 1, amount: amt, currency: cur, payMethod: 'onsite', receiptNo: '', terminalRef: '', status: 'unpaid', createdAt: Date.now() });
-    savePos(); renderPos();
+    savePos(); renderPos(true);
     try { toast('워크인 현장 손님을 ' + time + ' 에 접수했어요'); } catch (e) { }
     return true;
   }
@@ -491,12 +1096,21 @@
     var rc = el('v417PosRc'); if (!rc) { ensurePosDom(); rc = el('v417PosRc'); }
     if (!rc) return false;
     var rno = t.receiptNo || (t.status === 'paid' ? payNo(t, ds) : '(결제 전 — 영수증 번호는 결제 완료 시 발급)');
+    var itemsHtml = '';
+    if (t.items && t.items.length > 1) {
+      itemsHtml = '<div class="v417PosRcRow v419RcItems"><span>내역</span><b>';
+      for (var q = 0; q < t.items.length; q++) itemsHtml += esc(String(t.items[q].name || '')) + ' × ' + (Number(t.items[q].qty) || 1) + '<br>';
+      itemsHtml += '</b></div>';
+    }
     var html = '<div class="v417PosRcRow"><span>가게</span><b>' + esc(posShopName()) + '</b></div>' +
       '<div class="v417PosRcRow"><span>날짜</span><b>' + esc(ds) + ' ' + esc(t.time) + '</b></div>' +
       '<div class="v417PosRcRow"><span>고객</span><b>' + esc(t.name) + ' · ' + t.party + '명</b></div>' +
-      '<div class="v417PosRcRow"><span>항목</span><b>' + esc(t.item || '예약') + '</b></div>' +
+      '<div class="v417PosRcRow"><span>항목</span><b>' + esc(t.item || '예약') + '</b></div>' + itemsHtml +
       '<div class="v417PosRcBig" id="v417PosRcAmt">' + (t.quote ? '상담 후 견적' : esc(moneyStr(t.amount, t.currency))) + '</div>' +
-      '<div class="v417PosRcRow"><span>결제 방법</span><b>' + esc(t.payMethod) + '</b></div>' +
+      (t.discount > 0 ? '<div class="v417PosRcRow"><span>할인</span><b>-' + esc(moneyStr(t.discount, t.currency)) + '</b></div>' : '') +
+      (t.split > 1 ? '<div class="v417PosRcRow"><span>분할 결제</span><b>' + t.split + '회 · 1회 ' + esc(moneyStr(Math.round((Number(t.amount) || 0) / t.split), t.currency)) + '</b></div>' : '') +
+      (t.memo ? '<div class="v417PosRcRow"><span>메모</span><b>' + esc(String(t.memo).slice(0, 80)) + '</b></div>' : '') +
+      '<div class="v417PosRcRow"><span>결제 방법</span><b id="v417PosRcPay">' + esc(payMethodLab419(t.payMethod)) + ' (' + esc(t.payMethod) + ')</b></div>' +
       '<div class="v417PosRcRow"><span>상태</span><b>' + esc(t.status) + ' · ' + esc(payLabelSt(t.status)) + '</b></div>' +
       '<div class="v417PosRcRow"><span>영수증 번호</span><b id="v417PosRcNo">' + esc(rno) + '</b></div>' +
       '<div class="v417PosRcRow"><span>단말기 참조</span><b>' + esc(t.terminalRef || '-') + '</b></div>' +
@@ -508,12 +1122,53 @@
     return true;
   }
   function closeReceipt417() { var rc = el('v417PosRc'); if (rc) rc.hidden = true; return true; }
+  /* v419: [- ] 최소화 · [□] 전체 화면(3분할 밖 전체 폭 · 가로 2열 = 왼쪽 메뉴 타일 | 오른쪽 장바구니) · [✕] 닫기 */
+  function posIsMax419() { return !!C419.maxP; }
+  function posApplyMax419(on) {
+    var w = el('v417Pos'); var root = document.documentElement;
+    C419.maxP = !!on;
+    try { if (on) { if (root.classList) root.classList.add('v419PosMax'); } else { if (root.classList) root.classList.remove('v419PosMax'); } } catch (e0) { }
+    if (!w) return false;
+    try {
+      if (on) {
+        w.style.setProperty('left', '0px', 'important'); w.style.setProperty('top', '0px', 'important');
+        w.style.setProperty('right', 'auto', 'important'); w.style.setProperty('bottom', 'var(--v402DockH,0px)', 'important');
+        w.style.setProperty('width', '100vw', 'important'); w.style.setProperty('height', 'calc(100dvh - var(--v402DockH,0px))', 'important');
+        w.style.setProperty('max-width', 'none', 'important'); w.style.setProperty('max-height', 'none', 'important');
+        w.style.setProperty('border', '0', 'important'); w.style.setProperty('border-radius', '0', 'important');
+        w.style.setProperty('box-shadow', 'none', 'important'); w.style.setProperty('z-index', '100067', 'important');
+      } else {
+        var props = ['left', 'top', 'right', 'bottom', 'width', 'height', 'max-width', 'max-height', 'border', 'border-radius', 'box-shadow', 'z-index'];
+        for (var i = 0; i < props.length; i++) { try { w.style.removeProperty(props[i]); } catch (e1) { } }
+      }
+    } catch (e2) { }
+    try { var mb = el('v417PosMax'); if (mb) { mb.textContent = on ? '❐' : '□'; mb.setAttribute('aria-label', on ? '이전 크기로' : '전체 화면'); mb.title = on ? '이전 크기로' : '전체 화면'; mb.setAttribute('aria-pressed', on ? 'true' : 'false'); } } catch (e3) { }
+    try { var t = T402(); if (t && t.sync) t.sync(); } catch (e4) { }
+    return true;
+  }
+  /* [-] 최소화 — 3분할 슬롯 안이면 그 슬롯을 [꺼짐]으로 표시(빈 자리 안내 + 도크 불 꺼짐) · 떠 있는 창이면 숨김 */
+  function posMinimize419() {
+    try {
+      var t = T402(); var w = el('v417Pos');
+      if (t && typeof t.isSplit === 'function' && t.isSplit() && t.slots && typeof t.slots.list === 'function' && w && w.classList.contains('v417InSlot') && !C419.maxP) {
+        var a = t.slots.list(); var idx = a.indexOf('pos');
+        if (idx >= 0 && typeof t.slots.toggle === 'function') { t.slots.toggle(idx); return true; }
+      }
+    } catch (e0) { }
+    return posShow(false);
+  }
+  function posMaxToggle419(force) {
+    var on = (typeof force === 'boolean') ? force : !C419.maxP;
+    if (on && !posVisible()) posShow(true);
+    return posApplyMax419(on);
+  }
   function posShow(on) {
     var w = ensurePosDom(); if (!w) return false;
     on = !!on;
     P.open = on;
     w.hidden = !on;
-    if (on) renderPos();
+    if (!on) { try { posApplyMax419(false); } catch (eM0) { } }
+    if (on) renderPos(true);
     try { var t = T402(); if (t && t.sync) t.sync(); } catch (e) { }
     return true;
   }
@@ -545,9 +1200,56 @@
         try { var m = CH3(); if (m && m.render) m.render(); } catch (e2) { }
         return;
       }
+      if (tg.closest('#v417PosMin')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e3m) { } posMinimize419(); return; }
+      if (tg.closest('#v417PosMax')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e3x) { } posMaxToggle419(); return; }
       if (tg.closest('#v417PosClose')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e3) { } posShow(false); return; }
       if (tg.closest('#v417PosRcClose')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e4) { } closeReceipt417(); return; }
       var rcOv = tg.closest('#v417PosRc'); if (rcOv && tg === rcOv) { closeReceipt417(); return; }
+      /* ---- v419 간편 POS 토스 스타일 세로형 — 탭 · 카테고리 · 타일 · 장바구니 · 결제 시트 ---- */
+      var pt = tg.closest('[data-v419-postab]');
+      if (pt) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419a) { } setTab419(String(pt.getAttribute('data-v419-postab') || '')); return; }
+      var pc = tg.closest('[data-v419-cat]');
+      if (pc) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419b) { } setCat419(String(pc.getAttribute('data-v419-cat') || 'fav')); return; }
+      if (tg.closest('[data-v419-menu-add]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419c) { } menuAddOpen419(); return; }
+      if (tg.closest('[data-v419-menu-save]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419c2) { } menuAddSave419(); return; }
+      var so419 = tg.closest('[data-v419-soldout]');
+      if (so419) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419c3) { } var pv1 = String(so419.getAttribute('data-v419-soldout') || '').split('|'); menuToggleSoldOut419(pv1[0], pv1[1]); return; }
+      var hd419 = tg.closest('[data-v419-hide]');
+      if (hd419) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419c4) { } var pv2 = String(hd419.getAttribute('data-v419-hide') || '').split('|'); menuToggleHidden419(pv2[0], pv2[1]); return; }
+      var tl = tg.closest('[data-v419-tile]');
+      if (tl) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419d) { } if (!tl.disabled) addTile419(String(tl.getAttribute('data-v419-tile') || ''), String(tl.getAttribute('data-v419-sec') || '')); return; }
+      if (tg.closest('[data-v419-manual-add]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419e) { } addManual419(); return; }
+      var qb = tg.closest('[data-v419-q]');
+      if (qb) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419f) { } cartQtyStep419(Number(qb.getAttribute('data-v419-qi')) || 0, Number(qb.getAttribute('data-v419-q')) || 0); return; }
+      var db = tg.closest('[data-v419-del]');
+      if (db) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419g) { } cartDel419(Number(db.getAttribute('data-v419-del')) || 0); return; }
+      var ca = tg.closest('[data-v419-cartact]');
+      if (ca) {
+        try { ev.preventDefault(); ev.stopPropagation(); } catch (e419h) { }
+        var act419 = String(ca.getAttribute('data-v419-cartact') || '');
+        if (act419 === 'memo') { C419.memoOpen = !C419.memoOpen; if (!C419.memoOpen) syncMemo419(); else { C419.discOpen = false; C419.splitOpen = false; } }
+        else if (act419 === 'disc') { C419.discOpen = !C419.discOpen; if (C419.discOpen) { C419.memoOpen = false; C419.splitOpen = false; syncMemo419(); } }
+        else if (act419 === 'split') { C419.splitOpen = !C419.splitOpen; if (C419.splitOpen) { C419.memoOpen = false; C419.discOpen = false; syncMemo419(); } }
+        renderPos(true); return;
+      }
+      if (tg.closest('[data-v419-disc-amt]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419i) { } var da419 = el('v419CartDiscAmt'); cartDiscSet419(da419 ? Number(da419.value) || 0 : 0); return; }
+      var dp419 = tg.closest('[data-v419-disc-pct]');
+      if (dp419) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419j) { } cartDiscPct419(Number(dp419.getAttribute('data-v419-disc-pct')) || 0); return; }
+      if (tg.closest('[data-v419-disc-clear]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419k) { } cartDiscSet419(0); return; }
+      var sp419 = tg.closest('[data-v419-split]');
+      if (sp419) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419l) { } cartSplitSet419(Number(sp419.getAttribute('data-v419-split')) || 0); return; }
+      var ad419 = tg.closest('[data-v419-add]');
+      if (ad419) {
+        try { ev.preventDefault(); ev.stopPropagation(); } catch (e419m) { }
+        var k419 = String(ad419.getAttribute('data-v419-add') || ''); var t419 = txByKey(k419, todayStr());
+        if (t419) { cartFromTx419(t419); renderPos(true); try { toast(bkName419({ userName: t419.name }) + ' 예약을 장바구니에 담았어요'); } catch (e419n) { } }
+        return;
+      }
+      if (tg.closest('[data-v419-paybtn]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419o) { } openPay419(); return; }
+      var pm419 = tg.closest('[data-v419-method]');
+      if (pm419) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419p) { } completePay419(String(pm419.getAttribute('data-v419-method') || 'cash')); return; }
+      if (tg.closest('[data-v419-paycancel]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419q) { } C419.payOpen = false; renderPos(true); return; }
+      var psOv = tg.closest('#v419PaySheet'); if (psOv && (tg === psOv || tg === tg.parentNode)) { C419.payOpen = false; renderPos(true); return; }
       var wb = tg.closest('[data-v417-walkin]');
       if (wb) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e5) { } addWalkin417(String(wb.getAttribute('data-v417-walkin') || '')); return; }
       var pb = tg.closest('[data-v417-pay]');
@@ -607,15 +1309,24 @@
   }
   function tick() {
     try { if (document.hidden) return; } catch (eH) { }
+    try { syncMemo419(); } catch (eSm) { }
     try { wrapClose417(); } catch (e0) { }
     try { wrapPush417(); } catch (e1) { }
     try { watchRoom417(); } catch (e2) { }
     try { if (posVisible()) renderPos(); } catch (e3) { }
   }
+  function onDocInput419(ev) {
+    try {
+      var tg = ev && ev.target; if (!tg || !tg.id) return;
+      if (tg.id === 'v419CartMemoInput') { cart419().memo = String(tg.value || '').slice(0, 80); }
+    } catch (e) { }
+  }
   function init() {
     try { injectCss(); } catch (e0) { }
     try { loadPos(); } catch (e1) { }
     try { document.addEventListener('click', onDocClick, true); } catch (e3) { }
+    try { document.addEventListener('input', onDocInput419, true); } catch (e3i) { }
+    try { document.addEventListener('change', onDocInput419, true); } catch (e3c) { }
     try { window.addEventListener('resize', function () { try { positionRoom417(); } catch (eRS) { } }, false); } catch (e3b) { }
     try { setInterval(tick, 700); } catch (e4) { }
     try { setTimeout(tick, 500); } catch (e5) { }
@@ -627,6 +1338,17 @@
     posTxns: posTxns, posState: function () { return P; },
     pay: togglePay417, addWalkin: addWalkin417, receipt: openReceipt417, receiptClose: closeReceipt417,
     adapter: window.jb417PosAdapter,
+    /* v419 간편 POS 세로형 API */
+    pos: { C: C419, tab: function () { return C419.tab; }, setTab: setTab419, setCat: setCat419, cart: cart419,
+      cartFromBooking: function (bid) { var ok = cartFromBooking419(bid); if (ok) renderPos(true); return ok; },
+      cartFromTx: function (k) { var t = txByKey(k, todayStr()); if (!t) return false; var ok = cartFromTx419(t); if (ok) renderPos(true); return ok; },
+      addTile: addTile419, addManual: addManual419, qtyStep: cartQtyStep419, delLine: cartDel419,
+      clearCart: function () { cartReset419(); renderPos(true); return true; },
+      discSet: cartDiscSet419, discPct: cartDiscPct419, splitSet: cartSplitSet419,
+      menuToggleSoldOut: menuToggleSoldOut419, menuToggleHidden: menuToggleHidden419, menuAddOpen: menuAddOpen419, menuAddSave: menuAddSave419, menuPersist: menuPersist419,
+      menuSections: menuAllSections419, catCur: posCatCur419,
+      openPay: openPay419, completePay: completePay419, maximize: posMaxToggle419, isMax: posIsMax419, minimize: posMinimize419,
+      qty: cartQty419, sub: cartSub419, discount: cartDisc419, total: cartTotal419, sections: posSections419 },
     openBookingRoom: openBookingRoom417, unhostRoom: unhostRoom417, roomHosted: roomHosted417,
     chatFolder: function () { return chatFolder; }, setChatFolder: function (f) { chatFolder = (f === 'booking') ? 'booking' : 'general'; try { localStorage.setItem(LS_CHAT_FOLDER, chatFolder); } catch (e) { } },
     tick: tick

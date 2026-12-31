@@ -402,26 +402,9 @@
       addCls(card, 'v406ShopBk'); addCls(card, clsOf(bidx));
       setAttr(card, 'data-shop-idx', bidx);
     }
-    /* ⑥ 날짜 선택 시 오너 설정 정보 */
+    /* ⑥ v419: 상단 '오너 설정 · 날짜 · 휴무 · 운영 시간표 · 정원·잔여 · 브레이크 타임' 점선 박스 제거 — 화면 공간을 카드 목록에 양보 */
     var dinfo = el('v406DayInfo');
-    var sum = el('v389Summary', body);
-    if (W.view === 'calendar' || !sum) {
-      if (dinfo && dinfo.parentNode) dinfo.parentNode.removeChild(dinfo);
-      return;
-    }
-    var ds = String(W.dateSel || '');
-    var html = dayInfoHtml(W, ds, sh);
-    if (!dinfo) {
-      dinfo = document.createElement('div'); dinfo.id = 'v406DayInfo'; dinfo.className = 'v406DayInfo';
-      var anchor = el('v389Slots', body) || sum;
-      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(dinfo, anchor.nextSibling); else body.appendChild(dinfo);
-    }
-    setAttr(dinfo, 'data-date', ds);
-    setAttr(dinfo, 'data-shop-idx', sidx);
-    var closedNow = false;
-    try { closedNow = Array.isArray(sh && sh.closedDates) && sh.closedDates.indexOf(ds) >= 0; } catch (e2) { }
-    setAttr(dinfo, 'data-closed', closedNow ? '1' : '0');
-    setHtml(dinfo, html, ds + '|' + sidx + '|' + html);
+    if (dinfo && dinfo.parentNode) dinfo.parentNode.removeChild(dinfo);
   }
 
   /* =====================================================================

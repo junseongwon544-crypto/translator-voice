@@ -1040,3 +1040,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v419-loader — index.html 스크립트 줄을 늘리지 않고 v419 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v419-ux.js : ① 예약 현황 초컴팩트 미니 카드 2열 · 요약 칩 상태 필터 · 새 요청 빨간 1 배지 · 선택 강조
+                   ② BeeChat [가게] 컴팩트 카드형(파란 일괄 테두리 제거) · 새 요청 빨간 1 배지
+                   ③ 1·2·3번 동시 연동(jb419Ux) · ⑤ 137번 하단 작업 표시줄 버튼 순서 (v419) */
+(function v419Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v419-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v419-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

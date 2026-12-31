@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v418 (1.0.218 / versionCode 418) QA — 편의 기능 · 2차 다이어트 · 긴급 수정
-  ⓪ 정적 — 버전 1.0.218/418 · 미러 SHA-256(webp 포함) · esprima ES5 · links/privacy 무변경 · index.html 용량 유지(≤4,289,843 B)
+June bee v418 (1.0.219 / versionCode 419) QA — 편의 기능 · 2차 다이어트 · 긴급 수정
+  ⓪ 정적 — 버전 1.0.219/418 · 미러 SHA-256(webp 포함) · esprima ES5 · links/privacy 무변경 · index.html 용량 유지(≤4,289,843 B)
   ① 간편 POS 영수증 [손님 대화방에 보내기] 1탭 버튼 + 확인창("○○님께 ○○ THB 영수증을 보낼까요?") → BeeChat 예약 대화방 영수증 카드 전송
   ② 시간표 [모든 섹션에 동일 적용](dates[] 일괄 PUT 31일 청크) · [기존 날짜 시간표 복사] 1탭 복사
   ③ + 시간대 추가 → 맨 아래 빈 시간 칸 추가 + 자동 스크롤/포커스 · 저장 시 자동 정렬 · 빈 칸/중복 검사
@@ -42,7 +42,7 @@ def J(pg, js): return json.loads(pg.evaluate("() => JSON.stringify(" + js + ")")
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.218/418 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html ≤ 4,289,843 B]')
+print('\n[⓪ 정적 — 버전 1.0.219/418 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html ≤ 4,289,843 B]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -89,14 +89,14 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 418 · versionName "1.0.218"',
-      re.search(r'versionCode\s*=\s*418\b', gradle) is not None and 'versionName = "1.0.218"' in gradle)
-check('⓪-5 index.html 1.0.218 — 푸터 2곳 · V265_VERSION 218/418 · ver 폴백 218 · 1.0.217 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.218') == 2 and "var V265_VERSION = '1.0.' + '218', V265_VERSION_CODE = 418;" in html
-      and "if(!ver) ver = '1.0.' + '218';" in html and '1.0.217' not in html and idx_bytes <= 4289843 and idx_bytes <= 4300000)
-check('⓪-6 v160 1.0.218 (7) · v349 1.0.218 (7) · v342 1.0.218/418 · v397 fallback 1.0.218',
-      v160.count('June bee Version 1.0.218') == 7 and v349.count('June bee Version 1.0.218') == 7
-      and "var VERSION = '1.0.218', VERSION_CODE = 418;" in v342 and "return '1.0.218'; }" in v397)
+check('⓪-4 build.gradle.kts versionCode 419 · versionName "1.0.219"',
+      re.search(r'versionCode\s*=\s*419\b', gradle) is not None and 'versionName = "1.0.219"' in gradle)
+check('⓪-5 index.html 1.0.219 — 푸터 2곳 · V265_VERSION 218/418 · ver 폴백 218 · 1.0.217 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.219') == 2 and "var V265_VERSION = '1.0.' + '219', V265_VERSION_CODE = 419;" in html
+      and "if(!ver) ver = '1.0.' + '219';" in html and '1.0.217' not in html and idx_bytes <= 4289843 and idx_bytes <= 4300000)
+check('⓪-6 v160 1.0.219 (7) · v349 1.0.219 (7) · v342 1.0.219/418 · v397 fallback 1.0.219',
+      v160.count('June bee Version 1.0.219') == 7 and v349.count('June bee Version 1.0.219') == 7
+      and "var VERSION = '1.0.219', VERSION_CODE = 419;" in v342 and "return '1.0.219'; }" in v397)
 check('⓪-7 v347 v418-loader — v418-ux.js 추가 (index.html 스크립트 줄 무증가)',
       "var files = ['v418-ux.js'];" in v347 and "setAttribute('data-v418-mod', files[i])" in v347)
 check('⓪-8 정적 표식 — v418-ux (#v418RcSend · v418Confirm · 손님 대화방에 보내기 · [[JBRECEIPT]] · #ch3Toast z 100140 · v418HeadX · v408DockToggle · v418AiHelp) · v381 (ownerAllSecApply · ownerPrevCopy · 모든 섹션에 동일 적용 · 기존 날짜 시간표 복사 · 빈 시간 칸 · roomReceiptCardHtml) · v386 (slotPast418 · v418TodayNone · 오늘 예약 불가 · 내일 보기 · 날짜를 선택하세요) · v394 (slotPast394 · 지난 시간) · v402 (presetManual · defaultPreset) · v410 (v418AiHelp)',
@@ -191,6 +191,7 @@ with sync_playwright() as p:
     check('①-0 간편 POS 오늘 예약 거래 — 예약 대화방 roomId(br_auto) · 원가 1000 · 할인 200 · 합계 800',
           len(txb) == 1 and txb[0][2] == 800 and txb[0][3] == 1000 and txb[0][4] == 200, tx0)
     # 결제 완료 처리 → 영수증 번호(JB…) 발급 후 영수증 열기
+    pg.evaluate("() => { jb417Ux.pos.setTab('sales'); }"); pg.wait_for_timeout(400)
     pg.evaluate("() => { var p=document.querySelector('[data-v417-pay=\"b:bk_auto\"]'); if(p) p.click(); }"); pg.wait_for_timeout(600)
     pg.evaluate("() => { var b=document.querySelector('[data-v417-receipt=\"b:bk_auto\"]'); if(!b) { b=document.querySelector('[data-v417-receipt]'); } if(b) b.click(); }")
     pg.wait_for_timeout(500)
@@ -225,7 +226,9 @@ with sync_playwright() as p:
     shot(pg, 'v418_01_receipt_card_in_chat_1280.png')
     pg.evaluate("() => { try { jb381.room.close(); } catch(e) {} }"); pg.wait_for_timeout(400)
     # 워크인(대화방 없음) — 버튼 비활성
+    pg.evaluate("() => { jb417Ux.pos.setTab('resv'); }"); pg.wait_for_timeout(400)
     pg.evaluate("() => { var a=document.querySelector('[data-v417-amt]'); if(a) a.value='300'; var wb=document.querySelector('[data-v417-walkin]'); if(wb) wb.click(); }"); pg.wait_for_timeout(500)
+    pg.evaluate("() => { jb417Ux.pos.setTab('sales'); }"); pg.wait_for_timeout(400)
     pg.evaluate("() => { var b=document.querySelector('[data-v417-receipt^=\"w:\"]'); if(b) b.click(); }"); pg.wait_for_timeout(400)
     wk0 = J(pg, "(function(){ var b=document.getElementById('v418RcSend'); var n=document.getElementById('v418RcSendNote'); return { txt:(document.querySelector('#v417PosRcBody .v417PosRcRow b')||{}).textContent, dis: b? b.disabled:null, note: n? n.textContent:'' }; })()")
     check('①-7 워크인 현장 손님(예약 대화방 없음) — [손님 대화방에 보내기] 비활성 + 안내 문구', wk0['dis'] is True and '예약 손님만' in wk0['note'], wk0)

@@ -1341,6 +1341,7 @@
     if (b.status === 'approved') return 1;
     return 2;
   }
+  function bkPend419(st) { return st === 'requested' || st === 'counter_proposed' || st === 'cancel_requested'; }
   function filteredBookings(dateStr) {
     var out = [];
     var sf = W.statusFilter || 'all';
@@ -1350,12 +1351,16 @@
     for (var i = 0; i < list.length; i++) {
       var b = list[i]; if (!b || String(b.date) !== dateStr) continue;
       if (W.slotFilter && String(b.time) !== W.slotFilter) continue;
-      if (sf === 'approved' && b.status !== 'approved') continue;
-      if (sf === 'closed' && !(b.status === 'rejected' || b.status === 'cancelled' || b.status === 'completed')) continue;
+      var st419 = String(b.status || '');
+      if (sf === 'approved' && st419 !== 'approved') continue;
+      /* v419: [대기] = 오늘 날짜의 미처리(요청 · 대안 제안 · 취소 요청) */
+      if (sf === 'pending' && !bkPend419(st419)) continue;
+      if (sf === 'closed' && !(st419 === 'rejected' || st419 === 'cancelled' || st419 === 'completed')) continue;
       out.push(b);
     }
+    /* v419: 새 요청(미처리 요청) 최상단 우선 → 그 아래는 예약 시간 오름차순 */
     out.sort(function (a, b) {
-      var ra = orderRank(a), rb = orderRank(b);
+      var ra = bkPend419(a.status) ? 0 : 1, rb = bkPend419(b.status) ? 0 : 1;
       if (ra !== rb) return ra - rb;
       var ta = String(a.time || ''), tb = String(b.time || '');
       if (ta !== tb) return ta < tb ? -1 : 1;
@@ -1370,9 +1375,22 @@
     var sfNow415 = W.statusFilter || 'all';
     var brLab415 = '';
     try { if ((sfNow415 === 'new' || String(shopIdOfBooking415(b) || '') !== String(W.shopFilter || '')) && ownerShopsArr().length > 1) brLab415 = branchLab415(b); } catch (eBr415) { }
-    var h = '<div class="v389Bk st-' + esc(st) + '" data-v389-bk="' + esc(b.bookingId) + '" data-status="' + esc(st) + '" data-time="' + esc(b.time) + '" data-date="' + esc(b.date || '') + '" data-shop-id="' + esc(shopIdOfBooking415(b) || '') + '">';
+    var isPend419 = bkPend419(st);
+    var sel419 = false; try { if (window.jb419Ux && typeof window.jb419Ux.isSel === 'function') sel419 = !!window.jb419Ux.isSel(b.bookingId); } catch (eSel419) { }
+    var h = '<div class="v389Bk v419Bk st-' + esc(st) + (isPend419 ? ' v419Pend' : '') + (sel419 ? ' v419Sel v419Open' : '') + '" data-v389-bk="' + esc(b.bookingId) + '" data-status="' + esc(st) + '" data-time="' + esc(b.time) + '" data-date="' + esc(b.date || '') + '" data-shop-id="' + esc(shopIdOfBooking415(b) || '') + '" data-v419-pend="' + (isPend419 ? '1' : '0') + '">';
+    /* v419 초컴팩트 미니 카드 — 접힌 기본: 품목 + 시간 + 상태 점 (+ 새 요청 빨간 1 배지) · 이름은 펼치면 표시 */
+    h += '<button type="button" class="v419BkSum" data-v419-bk-toggle="' + esc(b.bookingId) + '" aria-expanded="' + (sel419 ? 'true' : 'false') + '">' +
+      '<i class="v419BkDot st-' + esc(st) + '" aria-hidden="true"></i>' +
+      '<b class="v419BkItem">' + esc(b.itemName || b.sectionName || '예약') + '</b>' +
+      '<span class="v419BkTime">' + esc(t398(b.time)) + '</span>' +
+      '</button>';
+    if (isPend419) h += '<em class="v419NewBadge" aria-label="새 요청">1</em>';
+    /* 펼친 상세 — 이름 · 날짜 · 시간 · 인원 · 금액 · 액션 버튼 전체 */
+    h += '<div class="v419BkDet">';
     h += '<div class="v389BkTop"><b>' + esc(name) + '</b>' + (brLab415 ? '<span class="v415BkBr">' + esc(brLab415) + '</span>' : '') + (showDateTag ? '<span class="v415BkDate' + dayTagCls415(b.date) + '">' + esc(dayTag415(b.date)) + '</span>' : '') + '<span class="v389St st-' + esc(st) + '">' + esc(STATUS_LAB[st] || st) + '</span></div>';
-    h += '<div class="v389BkLine"><b>' + esc(b.sectionName || '예약') + (b.itemName ? ' · ' + esc(b.itemName) : '') + '</b>' + (Number(b.durationMin) > 0 ? ' · ' + esc(String(b.durationMin)) + '분' : '') + '</div>';
+    var dur419 = (Number(b.durationMin) > 0 && String(b.itemName || '').indexOf('분') < 0) ? (' · ' + esc(String(b.durationMin)) + '분') : '';
+    var secPart419 = (b.sectionName && b.itemName && b.sectionName !== b.itemName) ? (' · ' + esc(b.sectionName)) : '';
+    h += '<div class="v389BkLine"><b>' + esc(b.itemName || b.sectionName || '예약') + '</b>' + secPart419 + dur419 + '</div>';
     h += '<div class="v389BkLine">' + esc(b.date) + ' ' + esc(t398(b.time)) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(t398(b.endTime)) : '') + ' · ' + esc(String(b.partySize || 1)) + '명</div>';
     /* v397 85번: 오너 예약 현황 카드 — 서버 스냅샷 discountApplied === true 일 때만 취소선 + 할인가 강조 */
     var dApp389 = false, dHtml389 = esc(money(b.totalPrice, b.currency));
@@ -1406,6 +1424,7 @@
         '<div class="v389BkActs"><button type="button" class="v389Act appr" data-v389="suggestGo" data-id="' + esc(b.bookingId) + '">제안 보내기</button>' +
         '<button type="button" class="v389Act" data-v389="suggestClose">닫기</button></div></div>';
     }
+    h += '</div>';
     h += '</div>';
     return h;
   }
@@ -1489,13 +1508,12 @@
       h += '<div class="v389Empty">날짜를 누르면 그 날의 예약을 한눈에 보여 줘요</div>';
       return h;
     }
-    h += '<div class="v389Sum" id="v389Summary">' + esc(summaryLine(ds)) + '</div>';
-    h += slotsHtml(ds);
-    var allForDate = 0, pN = 0, aN = 0, cN = 0;
     var dayList415 = shopScoped415(W.bookings || []);
+    var tN = 0, pN = 0, aN = 0, cN = 0;
     for (var i = 0; i < dayList415.length; i++) {
       var b = dayList415[i]; if (!b || String(b.date) !== ds) continue;
-      if (b.status === 'requested' || b.status === 'counter_proposed') pN++;
+      tN++;
+      if (b.status === 'requested' || b.status === 'counter_proposed' || b.status === 'cancel_requested') pN++;
       else if (b.status === 'approved') aN++;
       else cN++;
     }
@@ -1503,22 +1521,31 @@
     /* v415 ① 139번: [새 요청]은 전체 날짜 기준 — 날짜 필터(오늘 등)에 숨어도 상단 미처리 알림으로 보여 준다 */
     var paAll = pendingAllList(); var paN = paAll.length;
     var paOther = pendingOtherDates(ds);
+    /* v419: 상단 요약 칩 = 상태 필터 (전체 · 새 요청 · 승인 · 대기 · 종료) — 중복 필터 바 통합 · 누르면 그 상태만 즉시 나열 */
+    h += '<div class="v419SumBar" id="v389Summary"><div class="v389Fchips v419Chips" id="v389Fchips" role="tablist" aria-label="예약 상태 필터">' +
+      '<button type="button" class="v389Fchip v419Chip' + (sf === 'all' ? ' on' : '') + '" data-v389="sfilter" data-f="all" role="tab" aria-selected="' + (sf === 'all') + '" title="오늘 총 ' + tN + '건">전체 ' + tN + '</button>' +
+      '<button type="button" class="v389Fchip v419Chip' + (sf === 'new' ? ' on' : '') + '" data-v389="sfilter" data-f="new" role="tab" aria-selected="' + (sf === 'new') + '">새 요청 ' + paN + '</button>' +
+      '<button type="button" class="v389Fchip v419Chip' + (sf === 'approved' ? ' on' : '') + '" data-v389="sfilter" data-f="approved" role="tab" aria-selected="' + (sf === 'approved') + '">승인 ' + aN + '</button>' +
+      '<button type="button" class="v389Fchip v419Chip' + (sf === 'pending' ? ' on' : '') + '" data-v389="sfilter" data-f="pending" role="tab" aria-selected="' + (sf === 'pending') + '">대기 ' + pN + '</button>' +
+      '<button type="button" class="v389Fchip v419Chip' + (sf === 'closed' ? ' on' : '') + '" data-v389="sfilter" data-f="closed" role="tab" aria-selected="' + (sf === 'closed') + '">종료 ' + cN + '</button>' +
+      '</div></div>';
+    h += slotsHtml(ds);
     if (paN > 0 && sf !== 'new' && paOther.length) {
       var topP = paOther[0];
       var topPBr = branchLab415(topP);
       h += '<div class="v415NewBar" id="v415NewBar"><b>새 예약 요청 ' + paN + '건 · ' + (topPBr ? esc(topPBr) + ' · ' : '') + esc(dayTag415(topP.date)) + ' ' + esc(t398(topP.time)) + ' · ' + esc(bookingName(topP)) + '</b>' +
         '<button type="button" data-v389="sfilter" data-f="new">새 요청 보기</button></div>';
     }
-    h += '<div class="v389Fchips" id="v389Fchips">' +
-      '<button type="button" class="v389Fchip' + (sf === 'all' ? ' on' : '') + '" data-v389="sfilter" data-f="all">전체 ' + (pN + aN + cN) + '</button>' +
-      '<button type="button" class="v389Fchip' + (sf === 'new' ? ' on' : '') + '" data-v389="sfilter" data-f="new">새 요청 ' + paN + '</button>' +
-      '<button type="button" class="v389Fchip' + (sf === 'approved' ? ' on' : '') + '" data-v389="sfilter" data-f="approved">승인 ' + aN + '</button>' +
-      '<button type="button" class="v389Fchip' + (sf === 'closed' ? ' on' : '') + '" data-v389="sfilter" data-f="closed">종료 ' + cN + '</button>' +
-      '</div>';
     if (sf === 'new') h += '<div class="v415PendHead" id="v415PendHead">새 요청 ' + paN + '건 · 전체 날짜(오늘·내일·미래) 미처리 요청</div>';
     var list = filteredBookings(ds);
     if (!list.length) {
-      h += '<div class="v389Empty" id="v389BkEmpty">' + (sf === 'new' ? '새 요청이 없어요' : (W.slotFilter ? (W.slotFilter + ' 시간대에는 예약이 없어요') : (dayList415.length ? '이 날은 예약이 없어요' : '아직 들어온 예약이 없어요'))) + '</div>';
+      var em419 = '';
+      if (sf === 'new') em419 = '새 요청이 없어요';
+      else if (sf === 'pending') em419 = '대기 중인 예약이 없어요';
+      else if (sf === 'approved') em419 = '승인된 예약이 없어요';
+      else if (sf === 'closed') em419 = '종료된 예약이 없어요';
+      else em419 = (W.slotFilter ? (W.slotFilter + ' 시간대에는 예약이 없어요') : (tN ? '이 날은 예약이 없어요' : '아직 들어온 예약이 없어요'));
+      h += '<div class="v389Empty" id="v389BkEmpty">' + em419 + '</div>';
     } else {
       h += '<div id="v389BkList">';
       for (var j = 0; j < list.length; j++) h += bookingCardHtml(list[j]);
@@ -1848,6 +1875,13 @@
     var nm = String(shopName || '').trim(); if (!nm) return '';
     return nm.length > 6 ? nm.slice(0, 6) : nm;
   }
+  /* v419: 영수증 카드 메시지([[JBRECEIPT]]{json})는 목록 미리보기에서 마커 뒤 JSON 을 감춘다 */
+  function prevClean419(txt) {
+    var s = String(txt || ''); var ix = s.indexOf('[[JBRECEIPT]]');
+    if (ix < 0) return s.slice(0, 120);
+    var head = s.slice(0, ix).replace(/\s+$/, '');
+    return (head ? head + ' ' : '') + '· 영수증 카드';
+  }
   function chatBookingItems() {
     var hid = hiddenMap();
     var out = [];
@@ -1861,9 +1895,9 @@
         var gnm = (gprof && gprof.nickname) || bookingName(b);
         var gav = avatarSrc389((gprof && gprof.avatar) || b.userAvatar || (b.userCard && b.userCard.avatar));
         var rid = String(b.roomId); var last = W.msgLast[rid] || null;
-        var prev = (last && last.text) ? String(last.text) : ((b.date || '') + ' ' + (b.time || '') + ' · ' + (b.partySize || 1) + '명' + (b.itemName ? ' · ' + b.itemName : ''));
+        var prev = (last && last.text) ? prevClean419(String(last.text)) : ((b.date || '') + ' ' + (b.time || '') + ' · ' + (b.partySize || 1) + '명' + (b.itemName ? ' · ' + b.itemName : ''));
         var at = Math.max(Number(last && last.at) || 0, Number(b.updatedAt) || Number(b.createdAt) || 0);
-        out.push({ roomId: rid, name: gnm, displayName: gnm, avatarSrc: gav, status: String(b.status || ''), date: b.date, time: b.time, party: b.partySize, preview: prev, unread: W.msgUnseen[rid] ? 1 : (Number(b.unread || b.unreadCount || 0) || 0), at: at, mine: false, shopId: String(shopIdOfBooking415(b) || ''), shopName: String(b.shopName || ''), branch: branchLabelOf(shopIdOfBooking415(b) || '', b.shopName || '') });
+        out.push({ roomId: rid, bookingId: String(b.bookingId || ''), name: gnm, displayName: gnm, avatarSrc: gav, status: String(b.status || ''), date: b.date, time: b.time, party: b.partySize, preview: prev, unread: W.msgUnseen[rid] ? 1 : (Number(b.unread || b.unreadCount || 0) || 0), at: at, mine: false, shopId: String(shopIdOfBooking415(b) || ''), shopName: String(b.shopName || ''), branch: branchLabelOf(shopIdOfBooking415(b) || '', b.shopName || '') });
       }
     }
     if (W.mineRooms && W.mineRooms.length) {
@@ -1873,7 +1907,7 @@
         if (['rejected', 'cancelled'].indexOf(m.status) >= 0 && (Date.now() - (Number(m.updatedAt) || 0)) > 7 * 86400000) continue;
         var rid2 = String(m.roomId); var last2 = W.msgLast[rid2] || null;
         var lastMsg = m.lastMessage ? (typeof m.lastMessage === 'string' ? m.lastMessage : (m.lastMessage.preview || m.lastMessage.text || '')) : '';
-        var prev2 = (last2 && last2.text) ? String(last2.text) : (lastMsg || ((m.date || '') + ' ' + (m.time || '') + ' · ' + (m.partySize || 1) + '명' + (m.itemName ? ' · ' + m.itemName : '')));
+        var prev2 = (last2 && last2.text) ? prevClean419(String(last2.text)) : (lastMsg ? prevClean419(lastMsg) : ((m.date || '') + ' ' + (m.time || '') + ' · ' + (m.partySize || 1) + '명' + (m.itemName ? ' · ' + m.itemName : '')));
         var cov = m.shopCover || m.shopPhoto || m.shopThumb || shopCover389(m.shopId);
         if (!cov && m.shopId) fetchShopCover389(m.shopId);
         var at2 = Math.max(Number(last2 && last2.at) || 0, Number(m.lastMessageAt) || Number(m.updatedAt) || Number(m.createdAt) || 0);
@@ -1911,7 +1945,7 @@
     return out;
   }
   function chatRoomsSig(items) {
-    var p = []; for (var i = 0; i < items.length; i++) p.push([items[i].roomId, items[i].status, items[i].displayName, items[i].preview, items[i].unread, items[i].at, String(items[i].avatarSrc || '').slice(-24)]);
+    var p = []; for (var i = 0; i < items.length; i++) p.push([items[i].roomId, items[i].bookingId || '', items[i].status, items[i].displayName, items[i].preview, items[i].unread, items[i].at, String(items[i].avatarSrc || '').slice(-24)]);
     return JSON.stringify(p);
   }
   var lastCbrSig = '';

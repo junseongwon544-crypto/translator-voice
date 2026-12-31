@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-June bee v417 (1.0.217 / versionCode 418) QA — 구조 대통합 · 3분할 간편 POS
+June bee v417 (1.0.217 / versionCode 419) QA — 구조 대통합 · 3분할 간편 POS
   ⓪ 정적 — 버전 1.0.217/417 · 미러 SHA-256 · esprima ES5 · 공지 v417 7개 국어(14장) · 표식 · links/privacy diff 0 · index.html 크기 유지
   ① 예약 대화방 통합 — BeeChat [가게] 방 클릭 → 별도 플로팅 창 없이 BeeChat 칸 안에서 바로 대화 · [←] 로 목록 복귀
      · 유저 [채팅] 탭 상단 2폴더 [일반 채팅] | [예약 채팅] 분리
@@ -109,14 +109,14 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 418 · versionName "1.0.218"',
-      re.search(r'versionCode\s*=\s*418\b', gradle) is not None and 'versionName = "1.0.218"' in gradle)
+check('⓪-4 build.gradle.kts versionCode 419 · versionName "1.0.219"',
+      re.search(r'versionCode\s*=\s*419\b', gradle) is not None and 'versionName = "1.0.219"' in gradle)
 check('⓪-5 index.html 1.0.217 — 푸터 2곳 · V265_VERSION 217/417 · ver 폴백 217 · 1.0.216 0회 · 크기 v416 그대로 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.218') == 2 and "var V265_VERSION = '1.0.' + '218', V265_VERSION_CODE = 418;" in html
-      and "if(!ver) ver = '1.0.' + '218';" in html and '1.0.216' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.219') == 2 and "var V265_VERSION = '1.0.' + '219', V265_VERSION_CODE = 419;" in html
+      and "if(!ver) ver = '1.0.' + '219';" in html and '1.0.216' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.217 (7) · v349 1.0.217 (7) · v342 1.0.217/417 · v397 fallback 1.0.217',
-      v160.count('June bee Version 1.0.218') == 7 and v349.count('June bee Version 1.0.218') == 7
-      and "var VERSION = '1.0.218', VERSION_CODE = 418;" in v342 and "return '1.0.218'; }" in v397)
+      v160.count('June bee Version 1.0.219') == 7 and v349.count('June bee Version 1.0.219') == 7
+      and "var VERSION = '1.0.219', VERSION_CODE = 419;" in v342 and "return '1.0.219'; }" in v397)
 
 core = parse_notice_langs(notices)
 core_n = {lg: count_cards(core[lg]) for lg in L7}
@@ -235,8 +235,12 @@ with sync_playwright() as p:
           a0['ch3Tab'] == 'shop' and all(b and not b['hidden'] and b['h'] == 30 for b in a0['bars'])
           and a0['bars'][0]['v'] == 'v389' and a0['bars'][1]['v'] == 'ch3' and a0['bars'][2]['v'] == 'pos'
           and a0['bars'][0]['opts'] == ['v389', 'ch3', 'pos', 'trans', 'owner'], a0['bars'])
-    check('③-3 간편 POS 기본 화면 — 오늘 매출/건수 합계 카드 · 워크인 현장 손님 시간대(잔여 n/정원 · 금액 · 접수) · 오늘 예약·결제 목록(결제 완료 · 영수증)',
-          J(pg, "(function(){ return { sales: !!document.getElementById('v417PosSales'), count: !!document.getElementById('v417PosCount'), slots: document.querySelectorAll('#v417PosSlots .v417PosSlot').length, walkinBtn: document.querySelectorAll('[data-v417-walkin]').length, rows: document.querySelectorAll('#v417PosList .v417PosRow').length, payBtn: document.querySelectorAll('[data-v417-pay]').length, rcBtn: document.querySelectorAll('[data-v417-receipt]').length }; })()")['sales'])
+    p33 = J(pg, "(function(){ function q(id){return document.getElementById(id);} var d={ tabs: Array.prototype.map.call(document.querySelectorAll('#v419PosTabs .v419PosTab'), function(b){return b.textContent;}), cats: Array.prototype.map.call(document.querySelectorAll('#v419PosCats .v419Cat'), function(b){return b.textContent;}), tiles: document.querySelectorAll('#v419PosGrid .v419Tile').length, acts: Array.prototype.map.call(document.querySelectorAll('.v419PosActs button'), function(b){return b.textContent;}), pay: (q('v419PosPay')||{}).textContent||'' }; jb417Ux.pos.setTab('sales'); d.sales = !!q('v417PosSales'); d.count = !!q('v417PosCount'); d.rows = document.querySelectorAll('#v417PosList .v417PosRow').length; d.payBtn = document.querySelectorAll('[data-v417-pay]').length; d.rcBtn = document.querySelectorAll('[data-v417-receipt]').length; jb417Ux.pos.setTab('resv'); d.slots = document.querySelectorAll('#v417PosSlots .v417PosSlot').length; d.walkinBtn = document.querySelectorAll('[data-v417-walkin]').length; d.addBtn = document.querySelectorAll('[data-v419-add]').length; jb417Ux.pos.setTab('pay'); return d; })()")
+    check('③-3 (v419 세로형 POS) 기본 결제 탭 — 상단 탭 [결제·예약·매출] · 카테고리 [메뉴 등록·가게 섹션·직접입력] · 상품 타일 2열 · 하단 장바구니 [메모·할인·분할 결제] · [0] 0 THB 결제 버튼 / 매출 탭(오늘 매출·건수·예약 목록 결제 완료·영수증) · 예약 탭(오늘 예약 [담기] · 워크인 시간대 잔여·금액·접수)',
+          p33['tabs'] == ['결제', '예약', '매출'] and p33['cats'][0] == '메뉴 등록' and '직접입력' in p33['cats'] and p33['tiles'] >= 2
+          and p33['acts'] == ['메모', '할인', '분할 결제'] and p33['pay'] == '[0] 0 THB 결제'
+          and p33['sales'] and p33['count'] and p33['rows'] >= 1 and p33['payBtn'] >= 1 and p33['rcBtn'] >= 1
+          and p33['slots'] >= 1 and p33['walkinBtn'] >= 1 and p33['addBtn'] >= 1, p33)
     shot(pg, 'v417_01_owner_3split_pos_1280.png')
 
     # ========================================================================
@@ -312,6 +316,7 @@ with sync_playwright() as p:
 
     # ========================================================================
     print('\n[⑨ 간편 POS — 결제 완료 체크 · 영수증 · 워크인 1탭 접수(슬롯 차감) · 오늘 매출/건수 · 확장 훅]')
+    pg.evaluate("() => { jb417Ux.pos.setTab('sales'); }"); pg.wait_for_timeout(400)
     e0 = J(pg, "(function(){ var tx=jb417Ux.posTxns(); return { n: tx.length, tx: tx.map(function(t){ return [t.key, t.status, t.payMethod, t.receiptNo, t.terminalRef, t.amount, t.currency]; }), sales: (document.getElementById('v417PosSales')||{}).textContent||'', cnt: (document.getElementById('v417PosCount')||{}).textContent||'', rem0: (document.querySelector('.v417PosSlot span')||{}).textContent||'' }; })()")
     e1 = J(pg, "(function(){ var tx=jb417Ux.posTxns(); var t=tx[0]; var b=document.querySelector('[data-v417-pay=\"'+t.key+'\"]'); if (b) b.click(); return { key:t.key }; })()")
     pg.wait_for_timeout(600)
@@ -319,10 +324,13 @@ with sync_playwright() as p:
     check('⑨-1 간편 POS 오늘 예약(승인) 목록 — 거래 데이터에 payMethod(cash) · receiptNo · terminalRef · status 필드 포함 · [결제 완료] 1탭 → status paid · 매출 %s · 건수 %s' % (e1b['sales'], e1b['cnt']),
           e0['n'] >= 1 and e0['tx'][0][1] == 'unpaid' and e1b['tx'][1] == 'paid' and e1b['tx'][2] in ('cash', 'card', 'qr', 'onsite') and e1b['tx'][3].startswith('JB') and e1b['paidBadge'] >= 1
           and any(ch.isdigit() for ch in e1b['sales']) and e1b['sales'] != '0 THB' and e1b['sales'] != '0', (e0, e1b))
+    pg.evaluate("() => { jb417Ux.pos.setTab('resv'); }"); pg.wait_for_timeout(400)
     pg.evaluate("() => { var a=document.querySelector('[data-v417-amt]'); if (a) a.value = '500'; var wb=document.querySelector('[data-v417-walkin]'); if (wb) wb.click(); }"); pg.wait_for_timeout(600)
-    e2 = J(pg, "(function(){ var tx=jb417Ux.posTxns(); var w=null; for (var i=0;i<tx.length;i++) if (tx[i].kind==='walkin') w=tx[i]; return { w: w ? [w.status, w.payMethod, w.receiptNo, w.terminalRef, w.amount] : null, cnt:(document.getElementById('v417PosCount')||{}).textContent||'', rem:(document.querySelector('.v417PosSlot span')||{}).textContent||'', rows: document.querySelectorAll('#v417PosList .v417PosRow').length }; })()")
+    pg.evaluate("() => { jb417Ux.pos.setTab('sales'); }"); pg.wait_for_timeout(400)
+    e2 = J(pg, "(function(){ var tx=jb417Ux.posTxns(); var w=null; for (var i=0;i<tx.length;i++) if (tx[i].kind==='walkin') w=tx[i]; var cnt=(document.getElementById('v417PosCount')||{}).textContent||''; var rows=document.querySelectorAll('#v417PosList .v417PosRow').length; jb417Ux.pos.setTab('resv'); var rem=(document.querySelector('.v417PosSlot span')||{}).textContent||''; jb417Ux.pos.setTab('sales'); return { w: w ? [w.status, w.payMethod, w.receiptNo, w.terminalRef, w.amount] : null, cnt:cnt, rem:rem, rows: rows }; })()")
     check('⑨-2 워크인 현장 손님 1탭 [접수] → 오늘 건수 %s · 잔여 차감(%s) · 워크인 거래 payMethod onsite · status unpaid · receiptNo/terminalRef 필드' % (e2['cnt'], e2['rem']),
           e2['w'] and e2['w'][0] == 'unpaid' and e2['w'][1] == 'onsite' and e2['w'][2] == '' and e2['w'][3] == '' and e2['w'][4] == 500 and e2['rows'] >= 2 and '3/' in e2['rem'], (e0['rem0'], e2))
+    pg.evaluate("() => { jb417Ux.pos.setTab('sales'); }"); pg.wait_for_timeout(400)
     pg.evaluate("() => { var b=document.querySelector('[data-v417-receipt]'); if (b) b.click(); }"); pg.wait_for_timeout(500)
     e3 = J(pg, "(function(){ var rc=document.getElementById('v417PosRc'); var t=(document.getElementById('v417PosRcBody')||{}).textContent||''; return { open: !!(rc && !rc.hidden), txt: t, z: rc? getComputedStyle(rc).zIndex : '' }; })()")
     check('⑨-3 [영수증] → 영수증 창(최상위 z %s) — 가게 · 날짜 · 고객 · 항목 · 금액 · 결제 방법 · 상태 · 영수증 번호 · 단말기 참조' % e3['z'],
@@ -384,6 +392,7 @@ with sync_playwright() as p:
       var R = {};
       function h(sel){ var e=document.querySelector(sel); if(!e) return -1; var r=e.getBoundingClientRect(); return Math.round(r.height*10)/10; }
       var root=document.documentElement;
+      jb417Ux.pos.setTab('sales'); void root.offsetHeight;
       /* 기준(속성 없음) */
       root.removeAttribute('data-font-scale'); void root.offsetHeight;
       var base = { wrap: h('.wrap header'), ch3: h('#ch3Main .ch3-room'), v389: h('#v389BkList .v389Bk'), pos: h('#v417PosList .v417PosRow'), dock: h('#v402Dock .v402DockBtn'), dockF: parseFloat(getComputedStyle(document.querySelector('#v402Dock .v402DockBtn')).fontSize) };
@@ -399,6 +408,7 @@ with sync_playwright() as p:
       tn.parentNode.removeChild(tn); if(q) q.hidden=true;
       /* v396 적용 영역(v389 카드?) 글씨 크기 직접 비교 + 상향 확인 */
       root.setAttribute('data-font-scale','md'); void root.offsetHeight;
+      jb417Ux.pos.setTab('pay');
       return { base:base, md:md, xl:xl, qmd:qmd, qxl:qxl };
     })()""")
     ok_zoom = all(f0['md'][k] > f0['base'][k] + 0.5 and f0['xl'][k] > f0['md'][k] + 0.5 for k in ['wrap', 'ch3', 'pos']) and f0['md']['dockF'] > f0['base']['dockF'] + 0.5 and f0['xl']['dockF'] > f0['md']['dockF'] + 0.5
