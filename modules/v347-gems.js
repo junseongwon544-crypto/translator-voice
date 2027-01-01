@@ -1271,3 +1271,25 @@
     }
   }catch(e){}
 })();
+
+/* ==== v432-loader — index.html 스크립트 줄을 늘리지 않고 v432 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v432-polish.js : 실기기 마감 · POS 매출/통계 · GPU 60fps 폴리시 (단독 모듈)
+        · A. 가게 상세 — 내 가게 하단 바 숨김 · 제목 강조 · [위치/명함]+지도 3버튼 상단 통합 · 시간대 기본 접힘
+             · 상품 카드 줄바꿈/시간·가격 하단 · 안심 가격 체크 삭제 · 강조 타이포 · 이용후기 아코디언 전환
+        · B. 오너 모드 1. 기본 정보 — 1~13번 순서 · 카테고리 즉시 전환 · 휴무 통합 · 영업시간 칩+시간선택
+             · 위치 붙여넣기 · 취소 N일 전까지 · 제휴 할인권 통합 (?)·협찬 신청
+        · C. 프로필 카드 ☆ 위치 · 간편 POS [매출] 오늘/주간/월간 + [통계] 무료
+        · D. 드래그/리사이즈 GPU 가속 (body.jb432-dragging · rAF 1프레임 1회) · E. HoneyWay 우측 버튼 아이콘만 (v432) */
+(function v432Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v432-polish.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v432-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
