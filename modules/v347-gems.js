@@ -1149,3 +1149,23 @@
     }
   }catch(e){}
 })();
+
+/* ==== v430-loader — index.html 스크립트 줄을 늘리지 않고 v430 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v430-tour.js : 4대 카테고리 오너 플랫폼 — 투어·액티비티(tour) 전용
+        · ① 투어 상품·회차별 정원 보드(날짜 선택·회차 타일·게이지·잔여 석 배지·명단/상태 시트·탑승/출발/종료)
+        · ② 집합 장소·픽업 호텔·차량 배차(상품별 집합 정보·픽업 동선 리스트)
+        · ③ 성인·아동 요금 분리·추가 옵션·실시간 합계
+        · ④ 손님용 투어 예약/QR 바우처 미리보기(7개 국어 → 명단·잔여 석·픽업 리스트 즉시 반영) */
+(function v430Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v430-tour.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v430-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
