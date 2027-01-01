@@ -227,3 +227,25 @@ fun setAirportGeofenceEnabled(on: Boolean) {
   토글 OFF 억제, 쿨다운 중복 차단, 나라별 앱, 콘솔 오류 0, `index.html` < 4,290,000 B.
 - 기기: 공항에서 나오는 길에 EXIT 가 한 번 울리고 시트가 뜨는지, 30분 안에 다시 들어갔다 나와도
   두 번 뜨지 않는지, 설정 토글을 끄면 멈추는지, 배터리 소모 통계에 위치 폴링이 없는지 확인한다.
+
+---
+
+## v437 (1.0.237 / 437) — 여객터미널 450m · ENTER+EXIT · 티켓 기준 공항 필터 · 두 갈래 이동 수단
+
+- **반경 1500m → 450m**: 공항 17곳의 대표(주요) 여객터미널 좌표(OpenStreetMap 터미널 건물 중심) 기준 `RADIUS_M = 450f`.
+  여객터미널이 여러 개인 공항(ICN T1·T2, GMP 국제·국내, PUS 국제·국내, DMK T1·T2, HKT, CNX, NRT T1·T2·T3, HND T1·T2·T3,
+  KIX T1·T2, SGN T1·T2·T3, HAN T1·T2, DAD T1·T2, PVG T1·T2, HKG T1·T2)은 `requestId = 코드#2, 코드#3 …` 로 추가 등록하고
+  Receiver 는 `substringBefore('#')` 로 공항 코드 3자만 취한다.
+- **ENTER(도착) + EXIT(터미널 나옴)** 이중 트리거: `GEOFENCE_TRANSITION_ENTER or GEOFENCE_TRANSITION_EXIT`.
+  앱이 없으면 `AirportExitNotifier` 알림: "공항 나오셨네요! 숙소까지 택시나 공항버스 찾아 드릴까요?" (7개 국어) +
+  `[짐 찾았어 · 이동 수단 찾기]` 액션 버튼(탭 → MainActivity extra `jb_airport_action=transport` → `force` 로 시트 바로 열기).
+- **티켓 기준 공항 필터** (`AirportTriggerJudge.decide` Kotlin ≡ `jbAirportTaxi.explainAirportTrigger` JS,
+  `shouldTriggerAirport(code, nowMs, tickets, homeCountry)`):
+  - 등록 항공권(`jb437_flights_v1` · PII 없이 dep·arr·arrTime 만)이 있으면(도착 +24h 뒤 만료):
+    ① 출발 공항(도착 24h 전 ~ 도착 +6h) → 절대 차단(`departure_block`) ② 도착 공항 -30분 ~ +6시간 → 발동(`arrival_window`)
+    ③ 그 밖 → 미발동(`outside_window` / `not_ticket_airport`)
+  - 티켓이 없으면(폴백) 홈 국가(기본 `KR`: ICN·GMP·PUS·CJU) 공항은 차단(`home_airport_block`), 해외 공항만 보조 허용(`fallback_overseas`).
+  - 웹 `window.jbAirportTaxi.syncTicketsNative()` → `AndroidBridge.syncFlightTicketsJson(json)` → SharedPreferences
+    `jb_airport_geofence`(`flight_tickets_json`, `home_country`). v435 공유 항공권 확인서는 도착 일시가 있으면 자동 연결.
+- **두 갈래 이동 수단 시트**: [택시·픽업] GetTransfer(`gettransfer.tpo.lv/2TL8D8Ka`) · Klook 픽업 · 현지 호출 앱 + 목적지 복사 /
+  [공항버스·공항철도] 대중교통 길찾기(Google Maps transit) · Klook 교통권 · 12Go(`12go.asia`) + 여행자 보험 기본 체크 경고.

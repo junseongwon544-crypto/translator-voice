@@ -1511,6 +1511,52 @@
     try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin.setShop === 'function') window.jb389OwnerWin.setShop(draft); } catch (e1) { }
     toast('새 지점을 추가했어요 · 가게 정보를 저장하면 반영돼요');
   }
+  /* v437 — 오너(매장) 창 상단 [새로 쓰기] : 확인 1회 후 현재 폼의 입력칸·사진·섹션/품목·시간표·세부 카테고리를 빈 값으로 초기화한다.
+     서버 데이터(기존 가게)는 지우지 않는다 — 저장 버튼을 누르기 전에는 기존 가게가 그대로 남는다. */
+  function ownerFreshStart() {
+    if (isStaffLocked()) { try { toast('🔒 직원 모드에서는 새로 쓰기를 할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL5) { } return false; }
+    try {
+      var ok = true;
+      try { ok = (typeof window.confirm === 'function') ? window.confirm('입력된 가게 정보·사진·메뉴·시간표를 모두 비울까요? 저장 버튼을 누르기 전에는 기존 가게가 지워지지 않습니다.') : true; } catch (eC) { ok = true; }
+      if (!ok) return false;
+      if (O.step === 'home') { try { syncOwnerDom(); } catch (e0) { } }
+      var oldF = O.form || {};
+      var keepId = String(oldF.shopId || (O.shop && O.shop.shopId) || '');
+      var keepDraft = String(oldF._draftId || (O.shop && O.shop._draftId) || '');
+      var keepStatus = oldF.status || (O.shop && O.shop.status) || '';
+      var keepBiz = oldF.bizStatus || (O.shop && O.shop.bizStatus) || 'open';
+      var keepClosed = Array.isArray(oldF.closedDates) ? oldF.closedDates.slice() : [];
+      var blank = freshForm({});
+      blank.shopId = keepId; blank._draftId = keepDraft; blank.status = keepStatus; blank.bizStatus = keepBiz; blank.closedDates = keepClosed;
+      blank.category = 'massage'; blank.categoryLabel = ''; blank.subCategory = ''; blank.subCategoryKey = '';
+      blank.sections = [];
+      O.form = blank;
+      O.tab = 'basic'; O.secIdx = 0; O.schedSectionId = ''; O.calDays = null; O.calMonth = todayStr().slice(0, 7) + '-01'; O.date = ''; O.slots = [];
+      O.counterId = ''; O.rejectId = ''; O.err = ''; O.noteKind = 'ok';
+      O.note = '새로 쓰기 — 입력 내용을 모두 비웠어요. 저장을 누르기 전에는 기존 가게가 그대로 남아 있어요.';
+      /* v437: 로컬 초안 캐시(사진·효과 로컬 저장 v385, v436 세부 카테고리, v420 카테고리)만 비운다 — 서버 데이터는 손대지 않는다 */
+      try {
+        var sid = keepId || keepDraft;
+        if (sid) {
+          try { localStorage.removeItem('jb385_shop_local_v1:' + sid); } catch (eL0) { }
+          try {
+            var r436 = JSON.parse(localStorage.getItem('jb436_subcat_v1') || '{}');
+            if (r436 && typeof r436 === 'object' && r436[sid]) { delete r436[sid]; localStorage.setItem('jb436_subcat_v1', JSON.stringify(r436)); }
+          } catch (eL1) { }
+          try {
+            var r420 = JSON.parse(localStorage.getItem('jb420_shopcat_v1') || '{}');
+            if (r420 && typeof r420 === 'object' && r420[sid]) { delete r420[sid]; localStorage.setItem('jb420_shopcat_v1', JSON.stringify(r420)); }
+          } catch (eL2) { }
+          try { if (typeof window.v420ShopCatClear === 'function') window.v420ShopCatClear(sid); } catch (eL3) { }
+        }
+      } catch (eL4) { }
+      renderOwner();
+      try { var sc = el('v381OwnerModal'); if (sc && sc.scrollTo) sc.scrollTo(0, 0); } catch (eS) { }
+      try { toast('입력 내용을 모두 비웠어요 · 저장하기 전에는 기존 가게가 그대로예요'); } catch (eT) { }
+      try { window.__v437Fresh = { at: Date.now(), shopId: keepId, draft: keepDraft }; } catch (eW) { }
+      return true;
+    } catch (e) { return false; }
+  }
   /* v397 92번: 상단 가로 칩 → [현재 가게명 ▾] 드롭다운 + [+](가게 추가) + [직원|사장] + [🔒] 잠금
      · 기존 회귀 호환: #v393BranchTabs(overflow-x:auto) 안에 .v393BranchTab(data-id · on) 버튼을 그대로 두고, 접힘 상태만 hidden */
   function ownerHeadHtml(f) {
@@ -1717,7 +1763,8 @@
     var h = (OWNER_SECTOR.authed ? sectorBarHtml('owner') : '') + ownerHeadHtml(f);
     h += '<div class="v381OwnerBar"><button type="button" class="v381BtnSm" id="v381OwnerPreviewBtn" data-v381-act="ownerPreview">유저 화면으로 미리 보기</button>';
     /* v401 56번: 직원 계정 — 예약 응대(bookings) 권한이 꺼져 있으면 예약 현황 창 입구를 숨긴다 */
-    if (!(srvStaff && !staffPerm('bookings'))) h += '<button type="button" class="v381BtnSm" id="v389OpenWinBtn" data-v389="openwin">예약 현황 창 열기<span class="v389OwnerTabBadge v393Dual" id="v389OpenWinBadge"></span></button>';
+    /* v437: [예약 현황 창 열기] → [새로 쓰기](초안 전체 비우기) 로 교체 · 버튼 크기·위치·클래스 그대로, 텍스트만 새로 쓰기 */
+    if (!(srvStaff && !staffPerm('bookings'))) h += '<button type="button" class="v381BtnSm v437FreshBtn" id="v437OwnerFreshBtn" data-v381-act="ownerFreshStart" aria-label="새로 쓰기">새로 쓰기</button>';
     h += '</div>';
     /* v393 74번-8: 상단 상태 배지 = 오늘 영업 중(초록)/휴무(회색) — 내려두기(비공개)는 아래 공개 상태 박스에서 따로 관리 */
     h += '<div class="v381OwnerCard"><div class="v381ShopTop"><b>' + esc(f.name || '내 가게') + '</b>' + ownerSummaryBadgeHtml(f) + '</div>'
@@ -1914,11 +1961,12 @@
     h += '<div class="v381Row2"><label class="v381Fld"><span>평균 답장 시간 (분)</span><input id="v381OBAvgReply" type="number" min="0" max="1440" value="' + esc(String(f.avgReplyMinutes || 0)) + '"></label><label class="v381Fld"><span>카테고리</span><select id="v381OBCategory">' + catOptions(f.category) + '</select></label></div>';
     /* v393: 기타(etc) 선택 시 업종 직접 입력 칸 노출 → categoryLabel (최대 30자) */
     h += '<label class="v381Fld v393CatLabelFld" id="v393CatLabelWrap"' + (String(f.category || '') === 'etc' ? '' : ' hidden') + '><span>업종 이름 (기타 선택 시 · 30자)</span><input type="text" id="v381OBCategoryLabel" maxlength="30" value="' + esc(cleanCategoryLabel(f.categoryLabel)) + '" placeholder="예: 렌터카, 다이빙, 사진관"></label>';
-    h += '<label class="v381Fld"><span>취소 안내</span><input id="v381OBCancelPolicy" maxlength="200" value="' + esc(f.cancelPolicy || '') + '" placeholder="예: 방문 2시간 전 무료 취소"></label>';
+    /* v437: 자유 텍스트 [취소 안내] 입력칸 삭제 — 버튼식 [취소 규정](#v394CancelRule) 하나로 통일.
+       기존 저장된 cancelPolicy 값은 f.cancelPolicy 에 그대로 보존되고(서버 호환 · syncOwnerDom 이 건드리지 않음), 유저 안내는 취소 규정 칩이 자동 연동한다. */
     /* v394 워커 v79: 예약 취소 규정 3단 선택 — 제한 없음(0) · N시간 전까지(1..720) · 취소 불가(-1) */
     var cr0 = cancelRuleOf(f);
-    h += '<div class="v381Fld v394RuleFld" id="v394CancelRule"><span>예약 취소 규정 (유저 예약 전 재확인 모달 · 취소 마감)</span>';
-    h += '<div class="v394Seg3" id="v394CancelRuleSeg" role="group" aria-label="예약 취소 규정">' +
+    h += '<div class="v381Fld v394RuleFld" id="v394CancelRule"><span>취소 규정</span>';
+    h += '<div class="v394Seg3" id="v394CancelRuleSeg" role="group" aria-label="취소 규정">' +
       '<button type="button" class="v394SegBtn' + (cr0.mode === 'none' ? ' on' : '') + '" data-v381-act="ownerCancelRule" data-mode="none" aria-pressed="' + (cr0.mode === 'none' ? 'true' : 'false') + '">제한 없음</button>' +
       '<button type="button" class="v394SegBtn' + (cr0.mode === 'before' ? ' on' : '') + '" data-v381-act="ownerCancelRule" data-mode="before" aria-pressed="' + (cr0.mode === 'before' ? 'true' : 'false') + '">N시간 전까지</button>' +
       '<button type="button" class="v394SegBtn' + (cr0.mode === 'never' ? ' on' : '') + '" data-v381-act="ownerCancelRule" data-mode="never" aria-pressed="' + (cr0.mode === 'never' ? 'true' : 'false') + '">취소 불가</button>' +
@@ -5697,6 +5745,7 @@
     /* v393 74번: 지점 전환 · 새 가게 추가 · 영업 상태(2종) · 영업 현황/명함/택시 시트 */
     if (act === 'ownerShopSwitch') { ownerSwitchShop(node.getAttribute('data-id') || ''); return; }
     if (act === 'ownerShopAdd') { openOwnerAddShop(); return; }
+    if (act === 'ownerFreshStart') { ownerFreshStart(); return; }
     if (act === 'closeShopAdd') { closeOverlay('v393AddShopModal'); return; }
     if (act === 'ownerShopAddGo') { ownerShopAddGo(); return; }
     if (act === 'ownerBizStatus') { ownerBizStatusSet(node.getAttribute('data-v') || 'open'); return; }

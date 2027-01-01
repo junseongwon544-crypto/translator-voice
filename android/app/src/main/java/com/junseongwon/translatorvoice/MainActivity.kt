@@ -2342,8 +2342,18 @@ class MainActivity : Activity() {
     //    · 위치 권한은 앱 시작 시 묻지 않는다 — 사용자가 설정에서 기능을 켤 때만 7개 국어 안내 뒤 요청
     // =====================================================================
 
-    /** Geofence EXIT → WebView 의 window.jbAirportTaxi.onAirportExit(...) 호출 (페이지 전이면 pendingAirportExit 에 대기) */
+    /** Geofence EXIT(터미널 나옴) → WebView 의 window.jbAirportTaxi.onAirportExit(...) 호출 (페이지 전이면 pendingAirportExit 에 대기) */
     fun dispatchAirportExit(code: String, lat: Double?, lng: Double?): Boolean {
+        return dispatchAirportEvent(code, lat, lng, "EXIT", "", false)
+    }
+
+    /** v437 170번: Geofence ENTER(공항 도착) → 같은 브리지 (payload.transition = "ENTER") */
+    fun dispatchAirportEnter(code: String, lat: Double?, lng: Double?): Boolean {
+        return dispatchAirportEvent(code, lat, lng, "ENTER", "", false)
+    }
+
+    /** v437 170번: 공항 지오펜스 ENTER/EXIT · 알림 액션([짐 찾았어 · 이동 수단 찾기]) 공통 전달 */
+    private fun dispatchAirportEvent(code: String, lat: Double?, lng: Double?, transition: String, action: String, force: Boolean): Boolean {
         val rawCode = (code ?: "").trim().toUpperCase(Locale.ROOT)
         val safeCode = if (Regex("^[A-Z]{3}$").matches(rawCode)) rawCode else ""
         val la = if (lat != null && !lat.isNaN() && !lat.isInfinite() && lat >= -90.0 && lat <= 90.0) lat else null
@@ -2352,9 +2362,13 @@ class MainActivity : Activity() {
         val o = JSONObject()
         if (safeCode.isNotEmpty()) o.put("airportCode", safeCode)
         if (la != null && ln != null) { o.put("lat", la); o.put("lng", ln) }
+        val tr = if (transition == "ENTER") "ENTER" else "EXIT"
+        o.put("transition", tr)
+        if (action.isNotEmpty()) o.put("action", action)
+        if (force) o.put("force", true)
         pendingAirportExit = o.toString()
         airportExitTries = 0
-        Log.i(TAG, "v435 공항 이탈 감지: code=$safeCode lat=$la lng=$ln (pageLoaded=$pageLoaded)")
+        Log.i(TAG, "v437 공항 이벤트: code=$safeCode transition=$tr action=$action force=$force lat=$la lng=$ln (pageLoaded=$pageLoaded)")
         if (pageLoaded) deliverAirportExit()
         return true
     }
@@ -2390,13 +2404,16 @@ class MainActivity : Activity() {
         }
     }
 
-    /** v435 170번: 공항 지오펜스 알림을 눌러 열렸으면 extra 의 공항 코드로 같은 브리지를 부른다 */
+    /** v437 170번: 공항 지오펜스 알림(또는 [짐 찾았어 · 이동 수단 찾기] 액션)을 눌러 열렸으면 extra 로 같은 브리지를 부른다 */
     private fun airportExitFromIntent(intent: Intent?) {
         if (intent == null) return
         val code = try { intent.getStringExtra(AirportExitNotifier.EXTRA_CODE) ?: "" } catch (e: Exception) { "" }
-        if (code.isBlank()) return
-        try { intent.removeExtra(AirportExitNotifier.EXTRA_CODE) } catch (e: Exception) { }
-        dispatchAirportExit(code, null, null)
+        val tr = try { intent.getStringExtra(AirportExitNotifier.EXTRA_TRANSITION) ?: "EXIT" } catch (e: Exception) { "EXIT" }
+        val act = try { intent.getStringExtra(AirportExitNotifier.EXTRA_ACTION) ?: "" } catch (e: Exception) { "" }
+        if (code.isBlank() && act.isBlank()) return
+        try { intent.removeExtra(AirportExitNotifier.EXTRA_CODE); intent.removeExtra(AirportExitNotifier.EXTRA_TRANSITION); intent.removeExtra(AirportExitNotifier.EXTRA_ACTION) } catch (e: Exception) { }
+        val force = act == AirportExitNotifier.ACTION_TRANSPORT
+        dispatchAirportEvent(code, null, null, tr, act, force)
     }
 
     /** v435 170번: 앱 시작 — 토글이 켜져 있고 위치 권한이 이미 있을 때만 조용히 등록한다 (권한 창은 띄우지 않는다) */
@@ -4309,6 +4326,12 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun enableAirportGeofenceWithPrompt(): Boolean {
             return try { this@MainActivity.enableAirportGeofenceFromWeb() } catch (t: Throwable) { false }
+        }
+
+        /** v437 ✈️ 170번: 등록 항공권(출발·도착 공항·도착 시각) 필터를 네이티브 지오펜스에 동기화 (PII 없음) */
+        @JavascriptInterface
+        fun syncFlightTicketsJson(json: String?): Boolean {
+            return try { AirportGeofenceManager.saveTickets(this@MainActivity, json ?: "") } catch (t: Throwable) { false }
         }
 
         /** v435 📧 172번: 웹이 아직 못 가져간 공유 예약 메일이 있으면 꺼낸다 (한 번 꺼내면 비운다 · 메모리에만 둔다) */

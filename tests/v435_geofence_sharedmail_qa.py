@@ -54,9 +54,9 @@ v431 = rd(os.path.join(ROOT, 'modules/v431-polish.js'))
 v318 = rd(os.path.join(ROOT, 'modules/v318-stereo-tier.js'))
 themes = rd(os.path.join(ROOT, 'android/app/src/main/res/values/themes.xml'))
 
-check('⓪-1 AirportGeofenceManager.kt — GeofencingClient · GEOFENCE_TRANSITION_EXIT · setInitialTrigger(0) · NEVER_EXPIRE · 1500m · FLAG_MUTABLE · 17개 공항 · register/unregister/onEnabledChanged',
+check('⓪-1 AirportGeofenceManager.kt — GeofencingClient · GEOFENCE_TRANSITION_EXIT(v437 ENTER+EXIT) · setInitialTrigger(0) · NEVER_EXPIRE · 450m(v437) · FLAG_MUTABLE · 17개 공항 · register/unregister/onEnabledChanged',
       all(x in fam for x in ['LocationServices.getGeofencingClient', 'Geofence.GEOFENCE_TRANSITION_EXIT', '.setInitialTrigger(0)',
-                             'Geofence.NEVER_EXPIRE', 'RADIUS_M = 1500f', 'PendingIntent.FLAG_MUTABLE', 'fun register(', 'fun unregister(',
+                             'Geofence.NEVER_EXPIRE', 'RADIUS_M = 450f', 'PendingIntent.FLAG_MUTABLE', 'fun register(', 'fun unregister(',
                              'fun onEnabledChanged(', 'fun hasForegroundLocation(', 'fun hasBackgroundLocation('])
       and all(('"' + c + '"') in fam for c in ['ICN', 'GMP', 'PUS', 'CJU', 'BKK', 'DMK', 'HKT', 'CNX', 'NRT', 'HND', 'KIX', 'SGN', 'HAN', 'DAD', 'PVG', 'SZX', 'HKG'])
       and 'ACCESS_FINE_LOCATION' in fam and 'ACCESS_BACKGROUND_LOCATION' in fam)
@@ -99,11 +99,11 @@ check('⓪-8 MainActivity 172 — isBookingConfirmationMail 이 v279 extractAnyU
                                  'fun pollSharedMail(): String', '@Volatile private var queuedSharedMail', 'intent.getStringExtra(Intent.EXTRA_SUBJECT)'])
       and all(x in ma for x in ['agoda', 'trip.com', 'booking.com', 'klook', '항공편', '호텔', '예약번호', '체크인', '무료취소', 'confirmation number', 'itinerary'])
       and 'if (pendingSharedMail.isNotEmpty()) ui.postDelayed({ deliverSharedMail() }, 650)' in ma)
-check('⓪-9 build.gradle.kts — play-services-location:21.3.0 · versionCode 436 · versionName "1.0.236"',
-      'com.google.android.gms:play-services-location:21.3.0' in gradle and re.search(r'versionCode\s*=\s*436\b', gradle) is not None
-      and 'versionName = "1.0.236"' in gradle)
-check('⓪-10 버전 1.0.236 / 436 — index 푸터 2곳 · V265_VERSION · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
-      html.count('June bee Version 1.0.236') == 2 and "var V265_VERSION = '1.0.' + '236', V265_VERSION_CODE = 436;" in html
+check('⓪-9 build.gradle.kts — play-services-location:21.3.0 · versionCode 437 · versionName "1.0.236"',
+      'com.google.android.gms:play-services-location:21.3.0' in gradle and re.search(r'versionCode\s*=\s*437\b', gradle) is not None
+      and 'versionName = "1.0.237"' in gradle)
+check('⓪-10 버전 1.0.237 / 436 — index 푸터 2곳 · V265_VERSION · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
+      html.count('June bee Version 1.0.237') == 2 and "var V265_VERSION = '1.0.' + '237', V265_VERSION_CODE = 437;" in html
       and os.path.getsize(INDEX) < 4290000)
 
 bad_es5 = []

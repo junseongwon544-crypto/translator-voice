@@ -208,8 +208,8 @@ with sync_playwright() as p:
         hotelAttr:(q('#v433AtHotel')||{}).getAttribute ? q('#v433AtHotel').getAttribute('data-v433-hotel') : '', hotelTx:(q('#v433AtHotel')||{}).textContent||'',
         copyBtn:(q('#v433AtHotel [data-v433-act=\"copy\"]')||{}).textContent||'', mapBtn:(q('#v433AtHotel [data-v433-act=\"map\"]')||{}).textContent||'',
         moreHidden:(q('#v433AtMore')||{}).hidden, moreTx:(q('#v433AtMore')||{}).textContent||'', role:(q('#v433AtSheet')||{}).getAttribute ? q('#v433AtSheet').getAttribute('role') : '' }; })()""")
-    check('①-3 simulateExit(\'BKK\') → 안내 시트 표시 · 한국어 "공항 나오셨네요!" / "숙소까지 택시 불러 드릴까요?" · 부제 수완나품·태국 · role=dialog',
-          res1.get('shown') is True and res1.get('cc') == 'TH' and s1['open'] and s1['wrapShown'] and s1['title'] == '공항 나오셨네요!' and s1['msg'] == '숙소까지 택시 불러 드릴까요?'
+    check('①-3 simulateExit(\'BKK\') → 안내 시트 표시 · 한국어 "공항 나오셨네요!" / "숙소까지 택시나 공항버스 찾아 드릴까요?"(v437) · 부제 수완나품·태국 · role=dialog',
+          res1.get('shown') is True and res1.get('cc') == 'TH' and s1['open'] and s1['wrapShown'] and s1['title'] == '공항 나오셨네요!' and s1['msg'] == '숙소까지 택시나 공항버스 찾아 드릴까요?'
           and '수완나품 국제공항' in s1['sub'] and '태국' in s1['sub'] and s1['role'] == 'dialog', {'res': res1, 's': s1})
     check('①-4 태국 현지 택시 버튼 — Grab · Bolt (Grab 이 1순위 강조) · aria-label 한국어 · 닫기 버튼',
           s1['apps'] == ['Grab', 'Bolt'] and s1['appsAttr'] == 'Grab,Bolt' and 'top' in s1['appFirstCls'] and s1['appAria'][0] == 'Grab 앱으로 택시 부르기'
@@ -239,13 +239,13 @@ with sync_playwright() as p:
 
     # 7개 국어
     EXP = {
-        'ko': ('공항 나오셨네요!', '숙소까지 택시 불러 드릴까요?', '주소 복사', '닫기', 'Grab 앱으로 택시 부르기', '수완나품 국제공항', '태국', '공항 도착 택시 도우미'),
-        'en': ('You’re out of the airport!', 'Shall I call a taxi to your hotel?', 'Copy address', 'Close', 'Call a taxi with Grab', 'Suvarnabhumi Airport', 'Thailand', 'Airport arrival taxi helper'),
-        'ja': ('空港を出ましたね！', 'ホテルまでタクシーを呼びましょうか？', '住所をコピー', '閉じる', 'Grab アプリでタクシーを呼ぶ', 'スワンナプーム国際空港', 'タイ', '空港到着タクシーアシスト'),
-        'zh': ('您已走出机场！', '要帮您叫车去酒店吗？', '复制地址', '关闭', '用 Grab 叫车', '素万那普国际机场', '泰国', '机场到达打车助手'),
-        'th': ('ออกจากสนามบินแล้วนะ!', 'ให้เรียกแท็กซี่ไปโรงแรมไหม?', 'คัดลอกที่อยู่', 'ปิด', 'เรียกแท็กซี่ด้วย Grab', 'ท่าอากาศยานสุวรรณภูมิ', 'ไทย', 'ตัวช่วยเรียกแท็กซี่เมื่อถึงสนามบิน'),
-        'vi': ('Bạn đã ra khỏi sân bay!', 'Gọi taxi đến khách sạn nhé?', 'Sao chép địa chỉ', 'Đóng', 'Gọi taxi bằng Grab', 'Sân bay Suvarnabhumi', 'Thái Lan', 'Trợ lý taxi khi đến sân bay'),
-        'es': ('¡Ya saliste del aeropuerto!', '¿Te pido un taxi hasta el hotel?', 'Copiar dirección', 'Cerrar', 'Pedir un taxi con Grab', 'Aeropuerto Suvarnabhumi', 'Tailandia', 'Asistente de taxi al llegar al aeropuerto'),
+        'ko': ('공항 나오셨네요!', '숙소까지 택시나 공항버스 찾아 드릴까요?', '주소 복사', '닫기', 'Grab 앱으로 택시 부르기', '수완나품 국제공항', '태국', '공항 도착 택시 도우미'),
+        'en': ('You’re out of the airport!', 'Shall I find a taxi or airport bus to your hotel?', 'Copy address', 'Close', 'Call a taxi with Grab', 'Suvarnabhumi Airport', 'Thailand', 'Airport arrival taxi helper'),
+        'ja': ('空港を出ましたね！', 'ホテルまでのタクシーか空港バスを探しましょうか？', '住所をコピー', '閉じる', 'Grab アプリでタクシーを呼ぶ', 'スワンナプーム国際空港', 'タイ', '空港到着タクシーアシスト'),
+        'zh': ('您已走出机场！', '要帮您找去酒店的出租车或机场巴士吗？', '复制地址', '关闭', '用 Grab 叫车', '素万那普国际机场', '泰国', '机场到达打车助手'),
+        'th': ('ออกจากสนามบินแล้วนะ!', 'ให้หาแท็กซี่หรือรถบัสสนามบินไปโรงแรมไหม?', 'คัดลอกที่อยู่', 'ปิด', 'เรียกแท็กซี่ด้วย Grab', 'ท่าอากาศยานสุวรรณภูมิ', 'ไทย', 'ตัวช่วยเรียกแท็กซี่เมื่อถึงสนามบิน'),
+        'vi': ('Bạn đã ra khỏi sân bay!', 'Tìm taxi hay xe buýt sân bay đến khách sạn nhé?', 'Sao chép địa chỉ', 'Đóng', 'Gọi taxi bằng Grab', 'Sân bay Suvarnabhumi', 'Thái Lan', 'Trợ lý taxi khi đến sân bay'),
+        'es': ('¡Ya saliste del aeropuerto!', '¿Te busco un taxi o un autobús del aeropuerto hasta el hotel?', 'Copiar dirección', 'Cerrar', 'Pedir un taxi con Grab', 'Aeropuerto Suvarnabhumi', 'Tailandia', 'Asistente de taxi al llegar al aeropuerto'),
     }
     lang_bad = []
     for lg in langs:
@@ -264,7 +264,7 @@ with sync_playwright() as p:
         if not ok: lang_bad.append({'lang': lg, 'expected': e, 'got': v})
         if lg == 'en':
             shot(pg, 'v433_170_bkk_prompt_en_390.png')
-    check('①-9 7개 국어(ko/en/ja/zh/th/vi/es) — 인사·질문·부제(공항명·나라)·주소 복사·닫기·앱 aria·읽어주기 aria·설정 제목/설명 모두 각 언어로 표시', not lang_bad, lang_bad[:2])
+    check('①-9 7개 국어(ko/en/ja/zh/th/vi/es) — 인사·질문(v437 문구)·부제(공항명·나라)·주소 복사·닫기·앱 aria·읽어주기 aria·설정 제목/설명 모두 각 언어로 표시', not lang_bad, lang_bad[:2])
 
     # 한국어로 되돌리기
     pg.evaluate("() => { try{ localStorage.setItem('ui_lang_v1','ko'); }catch(e){} jbAirportTaxi.close(); jbAirportTaxi.resetCooldown(); jbAirportTaxi.refresh(); }")
@@ -302,11 +302,13 @@ with sync_playwright() as p:
     # 나라별 앱
     apps_bad = []
     for code, want in [('ICN', '카카오 T,Uber'), ('DMK', 'Grab,Bolt'), ('SGN', 'Grab,Xanh SM'), ('HND', 'GO,Uber'), ('PVG', '고덕지도,디디'), ('HKG', 'Uber')]:
-        pg.evaluate("() => { jbAirportTaxi.close(); jbAirportTaxi.resetCooldown(); }")
+        # v437: 티켓이 없으면 홈 국가(KR) 공항은 기본 차단 — ICN 은 도착 항공권(도착 창 안)을 넣어 확인한다
+        pg.evaluate("() => { jbAirportTaxi.clearTickets(); jbAirportTaxi.close(); jbAirportTaxi.resetCooldown(); " + ("jbAirportTaxi.addTicket({dep:'GMP',arr:'ICN',arrTime: Date.now() + 600000, src:'manual'});" if code == 'ICN' else "") + " }")
         rr = JS(pg, "() => jbAirportTaxi.simulateExit('" + code + "')")
         pg.wait_for_timeout(80)
         got = J(pg, "() => document.getElementById('v433AtApps').getAttribute('data-v433-apps')")
-        if not (rr.get('shown') and got == want): apps_bad.append([code, want, got])
+        pg.evaluate("() => { jbAirportTaxi.clearTickets(); }")
+        if not (rr.get('shown') and got == want): apps_bad.append([code, want, got, rr])
     # 좌표만으로 최근접 공항
     pg.evaluate("() => { jbAirportTaxi.close(); jbAirportTaxi.resetCooldown(); }")
     ll = J(pg, "() => jbAirportTaxi.onAirportExit({ lat: 13.69, lng: 100.75 })")
@@ -328,7 +330,7 @@ with sync_playwright() as p:
     pg.evaluate("() => { document.getElementById('v433AtSpeak').click(); }"); pg.wait_for_timeout(200)
     sp = J(pg, "() => window.__spoken")
     check('①-15 읽어 주기는 [♪] 탭할 때만 — jb318.speakText 로 인사+질문+숙소 이름을 앱 언어(ko)로 읽음 (자동 재생 안 함)',
-          before_sp is None and sp and '공항 나오셨네요!' in sp['t'] and '숙소까지 택시 불러 드릴까요?' in sp['t'] and '방콕 리버사이드 호텔' in sp['t'] and sp['c'] == 'ko', sp)
+          before_sp is None and sp and '공항 나오셨네요!' in sp['t'] and '숙소까지 택시나 공항버스 찾아 드릴까요?' in sp['t'] and '방콕 리버사이드 호텔' in sp['t'] and sp['c'] == 'ko', sp)
 
     # 저장 숙소 없음
     pg.evaluate("""() => { jbAirportTaxi.close(); jbAirportTaxi.resetCooldown();

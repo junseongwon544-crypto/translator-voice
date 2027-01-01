@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """v431 QA — 통합 머지 마감 8건 + 168·169 + 깔맞춤 + 자막 터치 숨김
   ⓪ 정적 — v431-polish.js ES5 · 로더 순서(v426→v427→v428→v429→v430→v431) · 루트↔android 미러 SHA · 7개 국어 · CSS 마커
-     · 버전 1.0.236 / 435 (v436) · v431 공지 7개 국어 · MainActivity 169(상태바+내비바 systemBars 숨김) · v389 grouped421(v431 ⑧)
+     · 버전 1.0.237 / 435 (v436) · v431 공지 7개 국어 · MainActivity 169(상태바+내비바 systemBars 숨김) · v389 grouped421(v431 ⑧)
   ① 1280×800 오너 3분할
      - 간편 POS 깔맞춤: 지점 색 변경(초록) → 활성 탭 글씨·언더라인 · 활성 카테고리 칩 · 타일 가격 · 장바구니 금액 · 예약 연동 배지 · 결제 버튼 배경/글씨 대비
      - 예약 현황 5탭 날짜 필터 + 전체 카드 상태 배지(새 요청 · 승인/방문 대기 · 종료)
@@ -92,9 +92,9 @@ markers = ['--v427Theme', '.v419PosTab.on', '.v419Cat.on', '.v419Tile:not(.v420C
            '#v431Oled', '#v431PowerToggle', '.v431DlFolder', '#v417Pos .v419MngHint{display:block !important']
 check('⓪-5 CSS 마커 16종 — POS 깔맞춤 · 상태 배지 · 친구 ↻ · 프로필 그리드 · OLED 절전 · 도크 접기 5칸 · 다이얼 폴더', all(x in v431 for x in markers), [x for x in markers if x not in v431])
 
-check('⓪-6 버전 1.0.236 / versionCode 436 — index 푸터 2곳 · V265_VERSION · build.gradle.kts',
-      html.count('June bee Version 1.0.236') == 2 and "var V265_VERSION = '1.0.' + '236', V265_VERSION_CODE = 436;" in html
-      and re.search(r'versionCode\s*=\s*436\b', gradle) is not None and 'versionName = "1.0.236"' in gradle)
+check('⓪-6 버전 1.0.237 / versionCode 437 — index 푸터 2곳 · V265_VERSION · build.gradle.kts',
+      html.count('June bee Version 1.0.237') == 2 and "var V265_VERSION = '1.0.' + '237', V265_VERSION_CODE = 437;" in html
+      and re.search(r'versionCode\s*=\s*437\b', gradle) is not None and 'versionName = "1.0.237"' in gradle)
 
 check('⓪-7 v431 공지 — 7개 국어 각각 June bee v431 카드 1장', notices.count('June bee v431') == 7 and 'v431 업데이트' in notices and 'v431 update' in notices and 'v431 更新' in notices and 'v431 アップデート' in notices)
 

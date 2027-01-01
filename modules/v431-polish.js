@@ -200,13 +200,21 @@
          'html[data-theme="dark"] .v431StBdg.st-visit{background:#14532D;color:#86EFAC}' +
          'html[data-theme="dark"] .v431StBdg.st-closed{background:#2B313C;color:#CBD5E1}';
 
-    /* BeeChat [가게] 필터 칩 */
+    /* BeeChat [가게] 필터 칩 — v437: v431 중복 4탭 칩은 페지 (v420 의 5탭 #v420ShopChips 하나만 남긴다) */
     s += '.v431ShopChips{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 8px}' +
          '.v431ShopChip{min-height:28px;padding:0 10px;border-radius:999px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#475569;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer}' +
          '.v431ShopChip.on{background:#2B2110;color:#FFD43B;border-color:#2B2110}' +
          'html[data-theme="dark"] .v431ShopChip{background:#1C2028;border-color:#3B4354;color:#BAC2CF}' +
          'html[data-theme="dark"] .v431ShopChip.on{background:#FFD43B;color:#171200;border-color:#FFD43B}' +
          '#ch3App #v406ShopList .ch3-room.v431Hide{display:none !important}';
+
+    /* v437 — 헤더 [매장 ON/OFF] · [절전 ON/OFF] 표시 규칙
+       · 오너 계정 + 매장 ON → 둘 다 · 오너 계정 + 매장 OFF → [매장 OFF] 만(절전 숨김) · 일반 계정 → 둘 다 숨김 */
+    s += 'html.v437OwnerAcct #v427OwnerToggle{display:inline-flex !important;align-items:center;justify-content:center;gap:3px;flex:0 1 auto;min-width:0;max-width:48%;min-height:28px;padding:0 9px;border-radius:999px;border:1.5px solid #E3CF92;background:#FFFDF5;color:#2B2110;font-family:inherit;font-size:11px;font-weight:900;white-space:nowrap;cursor:pointer}' +
+         'html.v437OwnerAcct #v427OwnerToggle.on{background:#FFD43B !important;color:#1F1300 !important;border-color:#FFD43B !important}' +
+         'html[data-theme="dark"].v437OwnerAcct #v427OwnerToggle{background:#2A2310;border-color:#B28A12;color:#FDE68A}' +
+         'html:not(.v437ShopOn) #v431PowerToggle{display:none !important}' +
+         '#v431PowerToggle.v437Hide,#v427OwnerToggle.v437Hide{display:none !important}';
 
     /* ⑨ 168 — 홈 하단 접기(v274barhidden)에서도 5칸 도크는 그대로 보인다 */
     s += '#bottomToolsBar.v274barhidden{transform:none !important;opacity:1 !important;pointer-events:auto !important}' +
@@ -731,10 +739,11 @@
         try { OW()._setFilter('new'); } catch (e0) { }
       }
       if (ST.shopFilter && ST.shopFilter !== 'new') { ST.shopFilter = 'new'; paintShopFilter(); }
-      /* [가게] 탭이 열려 있고 필터가 새 요청이 아니면 새 요청으로 */
+      /* [가게] 탭이 열려 있고 필터가 새 요청이 아니면 새 요청으로 (v437: v420 필터로 통일) */
       try {
         var st = M() && M().getState ? M().getState() : null;
-        if (st && st.open && st.tab === 'shop' && ST.shopFilter !== 'new') { ST.shopFilter = 'new'; paintShopFilter(); }
+        var fNow = 'all'; try { if (window.jb420Ux && jb420Ux.shop && typeof jb420Ux.shop.filter === 'function') fNow = String(jb420Ux.shop.filter() || 'all'); } catch (eF) { }
+        if (st && st.open && st.tab === 'shop' && fNow !== 'new' && ST.shopFilter !== 'new') { ST.shopFilter = 'new'; paintShopFilter(); }
       } catch (e1) { }
       try { window.__v431AutoSwitch = { at: Date.now(), prev: prev, curr: curr }; } catch (e2) { }
       return true;
@@ -747,44 +756,21 @@
   function paintShopFilter() {
     try {
       var tab = el('v406ShopTab'); if (!tab) return false;
-      var box = el('v431ShopChips');
-      if (!box) {
-        box = document.createElement('div'); box.id = 'v431ShopChips'; box.className = 'v431ShopChips';
-        var head = qs('.v406ShopTabHead', tab);
-        if (head && head.parentNode === tab) tab.insertBefore(box, head.nextSibling); else tab.insertBefore(box, tab.firstChild);
-        box.addEventListener('click', function (ev) {
-          try {
-            var tg = ev && ev.target; var c = (tg && tg.closest) ? tg.closest('[data-v431-sf]') : null;
-            if (!c) return; ev.preventDefault(); ev.stopPropagation();
-            ST.shopFilter = c.getAttribute('data-v431-sf') || 'all';
-            paintShopFilter();
-          } catch (e0) { }
-        });
-      }
+      /* v437 — [가게] 탭 상태 칩은 v420 의 5탭(#v420ShopChips: 전체·새 요청·승인·방문 대기·종료 · 날짜 필터 반영) 하나만 남긴다.
+         v431 이 따로 그리던 4탭(#v431ShopChips)은 중복이라 제거하고, 필터 선택은 v420 쪽으로 통일한다. */
+      var dup = el('v431ShopChips');
+      if (dup && dup.parentNode) dup.parentNode.removeChild(dup);
       var rows = qsa('#v406ShopList .ch3-room');
-      var counts = { all: 0, 'new': 0, approved: 0, closed: 0 };
-      var sts = [];
-      for (var i = 0; i < rows.length; i++) {
-        var rid = String(rows[i].getAttribute('data-v393-bkroom') || '');
-        var st = shopStatusOf(rid); sts.push(st);
-        counts.all++;
-        if (isNewStatus(st)) counts['new']++;
-        else if (st === 'approved') counts.approved++;
-        else if (st) counts.closed++;
-      }
-      var cur = ST.shopFilter || 'all';
-      var h = '';
-      var defs = [['all', tr('tabAll')], ['new', tr('stNew')], ['approved', tr('stApproved')], ['closed', tr('stClosed')]];
-      for (var d = 0; d < defs.length; d++) h += '<button type="button" class="v431ShopChip' + (cur === defs[d][0] ? ' on' : '') + '" data-v431-sf="' + defs[d][0] + '" role="tab" aria-selected="' + (cur === defs[d][0] ? 'true' : 'false') + '">' + esc(defs[d][1]) + ' ' + (counts[defs[d][0]] != null ? counts[defs[d][0]] : 0) + '</button>';
-      if (box.getAttribute('data-v431-sig') !== h) { box.innerHTML = h; box.setAttribute('data-v431-sig', h); }
-      for (var r = 0; r < rows.length; r++) {
-        var st2 = sts[r]; var show = true;
-        if (cur === 'new') show = isNewStatus(st2);
-        else if (cur === 'approved') show = (st2 === 'approved');
-        else if (cur === 'closed') show = (!!st2 && !isNewStatus(st2) && st2 !== 'approved');
-        var hide = !show;
-        if (rows[r].classList.contains('v431Hide') !== hide) rows[r].classList.toggle('v431Hide', hide);
-      }
+      for (var r = 0; r < rows.length; r++) { if (rows[r].classList.contains('v431Hide')) rows[r].classList.remove('v431Hide'); }
+      if (ST.shopFilter !== 'all' && ST.shopFilter !== 'new' && ST.shopFilter !== 'approved' && ST.shopFilter !== 'closed') ST.shopFilter = 'all';
+      try {
+        if (window.jb420Ux && jb420Ux.shop && typeof jb420Ux.shop.filter === 'function') {
+          var f420 = String(jb420Ux.shop.filter() || 'all');
+          if (ST.last420 !== undefined && f420 !== ST.last420) ST.shopFilter = f420;   /* v420 칩 클릭으로 바뀜 */
+          ST.last420 = f420;
+          if (f420 !== ST.shopFilter && typeof jb420Ux.shop.setFilter === 'function') { jb420Ux.shop.setFilter(ST.shopFilter); ST.last420 = ST.shopFilter; }
+        }
+      } catch (e1) { }
       return true;
     } catch (e) { return false; }
   }
@@ -1011,12 +997,47 @@
   }
   function fixOwnerToggle431() {
     try {
-      var ot = el('v427OwnerToggle'); if (!ot) return;
-      var on = (String(ot.getAttribute('aria-pressed') || '') === 'true') || (ot.classList.contains('on') && !ot.classList.contains('off'));
-      var txt = tr('lbStore') + ' ' + (on ? 'ON' : 'OFF');
-      if (ot.textContent !== txt) ot.textContent = txt;
-      var al = tr('lbStore') + ' ' + (on ? 'ON' : 'OFF');
-      if (ot.getAttribute('aria-label') !== al) ot.setAttribute('aria-label', al);
+      var ot = el('v427OwnerToggle');
+      var acct = isOwnerAcct431();
+      var on = ownerModeOn();
+      var root = document.documentElement;
+      try { if (root.classList.contains('v437OwnerAcct') !== acct) root.classList.toggle('v437OwnerAcct', acct); } catch (eC) { }
+      try { if (root.classList.contains('v437ShopOn') !== (acct && on)) root.classList.toggle('v437ShopOn', acct && on); } catch (eC2) { }
+      if (ot) {
+        setToggleDisp431(ot, acct);
+        var txt = tr('lbStore') + ' ' + (on ? 'ON' : 'OFF');
+        if (ot.textContent !== txt) ot.textContent = txt;
+        if (ot.getAttribute('aria-label') !== txt) ot.setAttribute('aria-label', txt);
+        if (ot.classList.contains('on') !== on) ot.classList.toggle('on', on);
+        if (ot.getAttribute('aria-pressed') !== (on ? 'true' : 'false')) ot.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      var pw = el('v431PowerToggle');
+      if (pw) {
+        var showPw = acct && on;
+        setToggleDisp431(pw, showPw);
+        if (!showPw) {
+          if (PS.on) setPower431(false);
+          var ptxt = tr('powerSave') + ' OFF';
+          if (pw.textContent !== ptxt) pw.textContent = ptxt;
+        }
+      }
+    } catch (e) { }
+  }
+  function isOwnerAcct431() {
+    try { return !!(window.jb410OwnerMode && typeof jb410OwnerMode.isOwnerAccount === 'function' && jb410OwnerMode.isOwnerAccount()); } catch (e) { return false; }
+  }
+  function setToggleDisp431(b, show) {
+    try {
+      if (!b) return;
+      if (show) {
+        try { b.style.removeProperty('display'); } catch (e0) { }
+        if (b.classList.contains('v437Hide')) b.classList.remove('v437Hide');
+        b.removeAttribute('aria-hidden');
+      } else {
+        try { b.style.setProperty('display', 'none', 'important'); } catch (e1) { }
+        if (!b.classList.contains('v437Hide')) b.classList.add('v437Hide');
+        b.setAttribute('aria-hidden', 'true');
+      }
     } catch (e) { }
   }
   var PS = { on: false, idleAt: 0, lastAct: Date.now(), prevReq: -1, idleMin: 3 };
@@ -1038,6 +1059,8 @@
       b.setAttribute('aria-pressed', PS.on ? 'true' : 'false');
       b.setAttribute('aria-label', tr('powerSave'));
       if (b.classList.contains('on') !== PS.on) b.classList.toggle('on', PS.on);
+      /* v437 — 매장 OFF(유저 모드)·일반 계정에서는 [절전] 숨김 */
+      fixOwnerToggle431();
     } catch (e) { }
   }
   function todayBkCount431() {
