@@ -1293,3 +1293,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v433-loader — index.html 스크립트 줄을 늘리지 않고 v433 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v433-airport-taxi.js : 170번 공항 구역 이탈 감지 → 택시 앱 1탭 안내(7개 국어 · 30분 쿨다운 · 저장 숙소 연결)
+                          · 168번 홈 하단 도크 접기(#v408DockToggle) 때도 #bottomToolsBar 5칸 바로 가기 바 유지
+   · v433-anim.js : 155번 여행 비서 아이콘 8개 순차 파도타기 · 커뮤니티 아이콘 랜덤 1회 마이크로 애니메이션 */
+(function v433Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v433-airport-taxi.js', 'v433-anim.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v433-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
