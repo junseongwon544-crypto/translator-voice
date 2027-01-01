@@ -359,6 +359,8 @@ class MainActivity : Activity() {
     @Volatile private var pauseMusic: MediaPlayer? = null
     /* v423 ①: 하단 3버튼 내비게이션 바 몰입형 숨김 + 시스템 바 색(가게 테마 색) */
     @Volatile private var immersiveNavOn = false
+    /* v434 169: 절전/대기 화면(#v431Oled)이 켜져 있으면 상태바·내비게이션 바까지 검정(#000000)으로 칠한다 */
+    @Volatile private var powerSaveOverlayOn = false
     @Volatile private var themeColorHex = "#2563EB"   /* v423 ①: 첫 프레임부터 가게 테마 파랑 — 검은 상태바/내비바 방지 */
     private val pauseMusicLock = Any()
     @Volatile private var pauseSeq = 0
@@ -1088,14 +1090,44 @@ class MainActivity : Activity() {
         }
     }
 
-    /** v423 ① → v431 169: 상단 상태바(시계·배터리)와 하단 3버튼 내비게이션 바를 둘 다 몰입형으로 숨긴다
+    /** v423 ① → v431 169 → v433: 상단 상태바(시계·배터리)와 하단 3버튼 내비게이션 바를 둘 다 몰입형으로 숨긴다
      *  · BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE 로 위/아래 스와이프 시에만 잠깐 표시
-     *  + 첫 프레임부터 상태바·내비게이션 바 색을 가게 테마 색으로 맞춘다(검은 바 방지 · 아이콘 명암 자동) */
+     *  + 첫 프레임부터 상태바·내비게이션 바 색을 가게 테마 색으로 맞춘다(검은 바 방지 · 아이콘 명암 자동)
+     *  ★ v433 169 근본 수정 — v431/v432 는 onCreate 에서 이 함수를 딱 한 번만 불렀다.
+     *    그 시점에는 창(decorView)이 아직 WindowManager 에 붙기 전이라 API 30+ 의 window.insetsController 가
+     *    null 이거나 포커스를 받기 전이라 hide 요청이 그대로 버려졌고, 그 뒤 다시 부르는 곳이 없어
+     *    실기기(태블릿 가로)에서 상태바·내비바가 계속 떠 있었다.
+     *    → 이제 onCreate · onStart · onResume · onWindowFocusChanged(true) · postDelayed(200ms) ·
+     *      인셋 재도착(systemBars visible)마다 같은 요청을 반복하고, API 30+ 는 네이티브
+     *      window.insetsController 로 직접 숨긴다. */
     private fun applyImmersiveNavBar423() {
+        immersiveNavOn = true
+        try { immersiveLastRequestAt = SystemClock.elapsedRealtime() } catch (t0: Throwable) { }
         try {
             val w = window ?: return
+            // ① 컷아웃(노치·펀치홀) 영역까지 꽉 채우는 모드 — API 28+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                try {
+                    val lp = w.attributes
+                    lp.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    w.attributes = lp
+                } catch (tLp: Throwable) { }
+            }
+            // ② 시스템 반투명 scrim(대비 강제) 끄기 — API 29+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                try { w.isStatusBarContrastEnforced = false } catch (tS0: Throwable) { }
+                try { w.isNavigationBarContrastEnforced = false } catch (tS1: Throwable) { }
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 try { w.setDecorFitsSystemWindows(false) } catch (t0: Throwable) { }
+                /* v433 169: API 30+ 네이티브 InsetsController — 상태바 + 내비게이션 바 둘 다 숨김 */
+                try {
+                    val ic = w.insetsController
+                    if (ic != null) {
+                        ic.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        ic.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                    }
+                } catch (tIc: Throwable) { }
             }
             val ctl = WindowCompat.getInsetsController(w, w.decorView)
             ctl.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -1108,15 +1140,50 @@ class MainActivity : Activity() {
                     w.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
                 } catch (tL: Throwable) { }
             }
-            immersiveNavOn = true
             try {
-                val c0 = Color.parseColor(themeColorHex)
+                /* v434 169: 절전/대기 화면(#v431Oled)이 켜져 있으면 상태바·내비바까지 검정(#000000)으로 */
+                val c0 = if (powerSaveOverlayOn) Color.BLACK else Color.parseColor(themeColorHex)
                 paintSystemBars423(c0)
             } catch (t1: Throwable) { Log.w(TAG, "v423 초기 시스템 바 색 적용 실패: ${t1.message}") }
-            Log.i(TAG, "v423 내비게이션 바 몰입형 숨김 + 시스템 바 색($themeColorHex) 적용")
+            Log.i(TAG, "v433 169 몰입형 숨김 요청 — 상태바+내비바 + 시스템 바 색(" + (if (powerSaveOverlayOn) "#000000" else themeColorHex) + ")")
         } catch (t: Throwable) {
             Log.w(TAG, "v423 내비게이션 바 숨김 실패: ${t.message}")
         }
+    }
+
+    /* v433 169: 재숨김 예약 — 같은 요청이 겹치지 않게 하고, 바가 계속 다시 보이는 기기에서는 간격을 늘려 잦은 재시도를 막는다 */
+    private var immersiveLastRequestAt = 0L
+    private var immersiveRehidePending = false
+    private var immersiveRehideAttempts = 0
+    private fun scheduleImmersiveRehide(delayMs: Long = 200L) {
+        if (!immersiveNavOn) return
+        if (immersiveRehidePending) return
+        immersiveRehidePending = true
+        val now = try { SystemClock.elapsedRealtime() } catch (t0: Throwable) { 0L }
+        val since = now - immersiveLastRequestAt
+        val base = if (since >= 0L && since < 600L) (600L - since) + delayMs else delayMs
+        try {
+            ui.postDelayed({
+                try {
+                    immersiveRehidePending = false
+                    if (immersiveNavOn) applyImmersiveNavBar423()
+                } catch (t1: Throwable) { }
+            }, if (base < 0L) 0L else base)
+        } catch (t: Throwable) { immersiveRehidePending = false }
+    }
+
+    /** v433 169: (구형 기기) systemUiVisibility 가 풀려 바가 다시 보이면 재숨김 — API 30+ 는 인셋 리스너가 담당 */
+    private fun installImmersiveWatchers() {
+        try {
+            val dv = window?.decorView ?: return
+            @Suppress("DEPRECATION")
+            dv.setOnSystemUiVisibilityChangeListener { vis ->
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R && immersiveNavOn) {
+                    val hiddenFlags = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    if ((vis and hiddenFlags) != hiddenFlags) scheduleImmersiveRehide(200L)
+                }
+            }
+        } catch (t: Throwable) { Log.w(TAG, "v433 시스템 UI 감시 실패: ${t.message}") }
     }
 
     private fun applyEdgeToEdgeInsets() {
@@ -1129,14 +1196,32 @@ class MainActivity : Activity() {
                 var right: Int
                 var bottom: Int
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    val bars = insets.getInsets(
-                        WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
-                    )
                     val ime = insets.getInsets(WindowInsets.Type.ime())
-                    left = bars.left
-                    top = bars.top
-                    right = bars.right
-                    bottom = if (ime.bottom > bars.bottom) ime.bottom else bars.bottom
+                    if (immersiveNavOn) {
+                        /* v433 169: 몰입형으로 바를 숨긴 상태 — systemBars 인셋을 여백으로 밀어 넣지 않는다
+                           (스와이프로 잠깐 보일 때 여백이 생겨 화면이 밀리던 문제 방지 · 컷아웃·키보드만 피한다) */
+                        val cut = insets.getInsets(WindowInsets.Type.displayCutout())
+                        left = cut.left
+                        top = cut.top
+                        right = cut.right
+                        bottom = if (ime.bottom > cut.bottom) ime.bottom else cut.bottom
+                        /* v433 169: 상태바·내비바가 다시 보이면(visible) 잠깐 뒤 다시 숨김 (키보드가 떠 있는 동안은 건너뜀) */
+                        val barVisible = insets.isVisible(WindowInsets.Type.statusBars()) || insets.isVisible(WindowInsets.Type.navigationBars())
+                        if (ime.bottom <= 0 && barVisible) {
+                            if (immersiveRehideAttempts < 10) immersiveRehideAttempts += 1
+                            scheduleImmersiveRehide(200L + immersiveRehideAttempts * 150L)
+                        } else if (ime.bottom <= 0) {
+                            immersiveRehideAttempts = 0
+                        }
+                    } else {
+                        val bars = insets.getInsets(
+                            WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                        )
+                        left = bars.left
+                        top = bars.top
+                        right = bars.right
+                        bottom = if (ime.bottom > bars.bottom) ime.bottom else bars.bottom
+                    }
                 } else {
                     // v194: Android 10 이하도 같은 방식으로 — systemWindowInset(예전 창 여백)으로 잰다
                     @Suppress("DEPRECATION")
@@ -1146,6 +1231,8 @@ class MainActivity : Activity() {
                         right = insets.systemWindowInsetRight
                         bottom = insets.systemWindowInsetBottom
                     }
+                    // v433 169: 구형 기기에서 바가 다시 보이면(inset > 0) 재숨김
+                    if (immersiveNavOn && (top > 0 || bottom > 0)) scheduleImmersiveRehide(200L)
                 }
                 if (left < 0) left = 0
                 if (top < 0) top = 0
@@ -1292,8 +1379,11 @@ class MainActivity : Activity() {
         // v185(Play targetSdk 36): Android 15+ 엣지투엣지 강제 — 상태바·내비게이션 바·노치·키보드 자리를 피한다
         // v194: 여백은 webView 가 아니라 바탕 틀(rootFrame)에 준다
         applyEdgeToEdgeInsets()
-        // v423 ①: 하단 3버튼 내비게이션 바 몰입형 숨김 (위로 스와이프하면 잠깐 나타남)
+        // v423 ① → v433 169: 상태바(시계·배터리) + 하단 내비게이션 바(3버튼) 몰입형 숨김 (스와이프하면 잠깐 나타남)
         applyImmersiveNavBar423()
+        // v433 169: 바가 다시 보이면 재숨김 감시(구형) + 창이 붙은 뒤 200ms 에 한 번 더 요청
+        installImmersiveWatchers()
+        scheduleImmersiveRehide(200L)
         // v185(Play targetSdk 36): Android 16 부터 예측형 뒤로 가기가 기본 — 콜백으로 받는다
         registerPredictiveBack()
 
@@ -2399,6 +2489,31 @@ class MainActivity : Activity() {
         }
     }
 
+    /** v433 169: 창이 화면에 실제로 붙은 뒤 첫 생명주기 콜백 — onCreate 때 버려진 숨김 요청을 여기서 다시 넣는다 */
+    override fun onStart() {
+        super.onStart()
+        if (immersiveNavOn) applyImmersiveNavBar423()
+        scheduleImmersiveRehide(200L)
+    }
+
+    /** v433 169: 포커스를 얻는 순간이 API 30+ InsetsController 가 실제로 동작하는 시점 — 상태바·내비바를 다시 숨긴다 */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && immersiveNavOn) {
+            applyImmersiveNavBar423()
+            scheduleImmersiveRehide(200L)
+        }
+    }
+
+    /** v433 169: 회전(가로↔세로)으로 시스템 바가 되살아나면 다시 숨긴다 */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (immersiveNavOn) {
+            applyImmersiveNavBar423()
+            scheduleImmersiveRehide(200L)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         pageResumed = true
@@ -2419,6 +2534,9 @@ class MainActivity : Activity() {
         }
         // v128: 돌아왔을 때 상단 로고 여백을 다시 맞춘다 (백그라운드에서 여백이 0 이 될 수 있다)
         reapplyStatusBarInset()
+        // v433 169: 다른 화면·대화상자에서 돌아오면 상태바·내비게이션 바가 다시 떠 있을 수 있어 다시 숨긴다
+        if (immersiveNavOn) applyImmersiveNavBar423()
+        scheduleImmersiveRehide(200L)
         // 앱으로 다시 돌아오면 구글 인식기를 한 번 더 믿어 본다 (whisper 만 쓰던 상태를 풀어 준다)
         recognizerUnavailable = false
         recognizerFails = 0
@@ -6493,28 +6611,54 @@ class MainActivity : Activity() {
             }
         }
 
-        /** v423 ① → v431 169: 상단 상태바 + 하단 내비게이션 바 둘 다 몰입형 숨김/표시 (JS: AndroidBridge.setNavBarHidden(true|false)) */
+        /** v423 ① → v431 169 → v433: 상단 상태바 + 하단 내비게이션 바 둘 다 몰입형 숨김/표시 (JS: AndroidBridge.setNavBarHidden(true|false))
+         *  · true  → applyImmersiveNavBar423() — onCreate·onStart·onResume·포커스 때마다 반복 요청되는 것과 같은 경로
+         *  · false → 잠깐 보여 주되 자동 재숨김은 멈춘다(immersiveNavOn=false) */
         @JavascriptInterface
         fun setNavBarHidden(hidden: Boolean): Boolean {
             ui.post {
                 try {
                     val w = window ?: return@post
+                    if (hidden) {
+                        applyImmersiveNavBar423()
+                        try { rootFrame.requestApplyInsets() } catch (t0: Throwable) { }
+                        return@post
+                    }
+                    immersiveNavOn = false
                     val c = WindowCompat.getInsetsController(w, w.decorView)
                     c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                     /* v431 169: 상태바(시계·배터리)까지 함께 숨기고, 스와이프할 때만 잠깐 보여 준다 */
                     val bars = WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.statusBars()
-                    if (hidden) c.hide(bars) else c.show(bars)
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                    try { c.show(bars) } catch (tS: Throwable) { }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        try { w.insetsController?.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars()) } catch (tN: Throwable) { }
+                    } else {
                         try {
                             @Suppress("DEPRECATION")
-                            if (hidden) w.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
-                            else w.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            w.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                         } catch (tL: Throwable) { }
                     }
-                    immersiveNavOn = hidden
-                    try { paintSystemBars423(Color.parseColor(themeColorHex)) } catch (tC: Throwable) { }
+                    try { if (powerSaveOverlayOn) paintSystemBars423(Color.BLACK) else paintSystemBars423(Color.parseColor(themeColorHex)) } catch (tC: Throwable) { }
                     try { rootFrame.requestApplyInsets() } catch (t0: Throwable) { }
                 } catch (t: Throwable) { Log.w(TAG, "v423 navBar 토글 실패: ${t.message}") }
+            }
+            return true
+        }
+
+        /** v434 169: 절전/대기 화면(#v431Oled) 진입/해제 (JS: AndroidBridge.setPowerSaveOverlay(true|false))
+         *  · 켜면 상태바·내비게이션 바를 검정(Color.BLACK)으로 칠하고 systemBars 를 즉시 숨긴다(statusBarColor/navigationBarColor=BLACK + hide)
+         *  · 끄면 가게 테마 색으로 되돌리고 다시 숨긴다 */
+        @JavascriptInterface
+        fun setPowerSaveOverlay(on: Boolean): Boolean {
+            ui.post {
+                try {
+                    powerSaveOverlayOn = !!on
+                    val w = window ?: return@post
+                    try { paintSystemBars423(if (powerSaveOverlayOn) Color.BLACK else Color.parseColor(themeColorHex)) } catch (t0: Throwable) { }
+                    if (powerSaveOverlayOn || immersiveNavOn) applyImmersiveNavBar423()
+                    try { rootFrame.requestApplyInsets() } catch (t2: Throwable) { }
+                    Log.i(TAG, "v434 절전 화면 시스템 바 " + (if (powerSaveOverlayOn) "검정+숨김" else "테마색 복귀"))
+                } catch (t: Throwable) { Log.w(TAG, "v434 절전 화면 시스템 바 적용 실패: ${t.message}") }
             }
             return true
         }
@@ -6528,7 +6672,8 @@ class MainActivity : Activity() {
                 ui.post {
                     try {
                         themeColorHex = hex.trim()
-                        paintSystemBars423(c)
+                        /* v434 169: 절전 화면 중에는 테마색이 바뀌어도 검정 유지 */
+                        if (powerSaveOverlayOn) paintSystemBars423(Color.BLACK) else paintSystemBars423(c)
                     } catch (t: Throwable) { Log.w(TAG, "v423 themeColor 적용 실패: ${t.message}") }
                 }
                 true

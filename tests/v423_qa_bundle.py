@@ -96,9 +96,9 @@ try:
 except ImportError:
     bad_es5.append('esprima missing')
 check('⓪-6 esprima ES5 — modules/*.js 전체 + index.html 인라인 스크립트 파싱 통과', not bad_es5, bad_es5[:5])
-check('⓪-7 핵심 불변식 — 소음 문턱 -46dB · 증폭 3.2x · 일반 핸즈프리 무음 6초(6000ms) 유지 · 오너 5분(300000ms) 추가',
+check('⓪-7 핵심 불변식 — 소음 문턱 -46dB · 증폭 3.2x · 일반 핸즈프리 무음 6초(6000ms) 유지 · 오너 1분(60000ms, v434) 추가',
       'gain: 3.2' in v326 and 'floorDb: -46' in v326 and 'var PAUSE_SILENCE_MS = 6000;' in v318
-      and 'var OWNER_PAUSE_SILENCE_MS = 300000;' in v318 and 'function pauseSilenceMs423' in v318
+      and 'var OWNER_PAUSE_SILENCE_MS = 60000;' in v318 and 'function pauseSilenceMs423' in v318
       and 'if(ownerHandsfreeOn423()){ setRealActivity(nowMs()); return; }' in v318)
 check('⓪-8 v423-ux 정적 — 7개 국어 사전(expired/standby/추천/숨김/가게 관리/4종 메뉴/섹션) · 롱프레스 · 오버레이 · 구독',
       all(x in v423 for x in ["expired: { ko: '자동 취소'", "standby: { ko: '대기 모드 · 다시 시작'", "recommended: { ko: '추천'", "hide: { ko: '숨김'",
@@ -181,11 +181,11 @@ with sync_playwright() as p:
     pg.evaluate("() => { if(!window.__origOwnerIsOn423) window.__origOwnerIsOn423 = jb410OwnerMode.isOn; jb410OwnerMode.isOn = function(){ return false; }; window.jb318.st = function(){ var s=window.__origSt423(); s.earOn=true; return s; }; }")
     pg.wait_for_timeout(200)
     p_normal = J(pg, "(function(){ return { ms: v318.pauseSilenceMs(), base: v318.PAUSE_SILENCE_MS, ownerMs: v318.OWNER_PAUSE_SILENCE_MS }; })()")
-    check('129-1 일반 사용자 핸즈프리 무음 대기 = 6000ms 그대로 (불변)', p_normal['ms'] == 6000 and p_normal['base'] == 6000 and p_normal['ownerMs'] == 300000, p_normal)
+    check('129-1 일반 사용자 핸즈프리 무음 대기 = 6000ms 그대로 (불변)', p_normal['ms'] == 6000 and p_normal['base'] == 6000 and p_normal['ownerMs'] == 60000, p_normal)
     # 오너 모드 + 핸즈프리 ON → 300,000ms
     pg.evaluate("() => { jb410OwnerMode.isOn = window.__origOwnerIsOn423; }"); pg.wait_for_timeout(200)
     p_owner = J(pg, "(function(){ return { ms: v318.pauseSilenceMs(), hf: v318.ownerHandsfreeOn() }; })()")
-    check('129-2 (스티어링) 오너 모드 핸즈프리 무음 대기 = 300,000ms (5분) · ownerHandsfreeOn true', p_owner['ms'] == 300000 and p_owner['hf'] is True, p_owner)
+    check('129-2 (스티어링) 오너 모드 핸즈프리 무음 대기 = 60,000ms (1분 · v434) · ownerHandsfreeOn true', p_owner['ms'] == 60000 and p_owner['hf'] is True, p_owner)
     # 남은 티켓 시간 훅이 있으면 그 값으로 상한
     pg.evaluate("() => { localStorage.setItem('jb423_owner_hf_remain_ms', '120000'); }")
     p_cap = J(pg, "(function(){ return { ms: v318.pauseSilenceMs() }; })()")

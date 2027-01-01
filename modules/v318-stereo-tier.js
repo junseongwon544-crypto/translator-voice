@@ -107,7 +107,8 @@
   var FREE_AUTO_MAX = 10;
   var FREE_EAR_MAX = 20;
   var PAUSE_SILENCE_MS = 6000;              /* v379: 10초 → 6초 (번역 TTS 종료 뒤 무음 대기) */
-  var OWNER_PAUSE_SILENCE_MS = 300000;      /* v423 129번: 오너 모드 핸즈프리 — 무음 5분 유지 (일반 사용자는 6초 그대로) */
+  var OWNER_PAUSE_SILENCE_MS = 60000;       /* v433: 오너 모드 핸즈프리(번역기) — 무음 1분이면 대기 모드 진입 (v423 5분 300000 → 1분 60000 · 일반 사용자는 6초 그대로) */
+  var STANDBY_MELODY_MS = 150000;           /* v433: 대기 멜로디 길이 2분 30초 — 멜로디가 끝나면 번역기(핸즈프리) 자동 완전 OFF */
   var AUTO_OFF_AFTER_PAUSE_MS = 30000;      /* v379: 대기(paused) 진입 뒤 30초 무사용 → 핸즈프리/이어폰 완전 OFF */
   var pausedSince = 0;
   var speakingAt = 0;
@@ -469,7 +470,7 @@
     try{ var A = window.AndroidNative; if(A && typeof A.cancelListening === 'function') A.cancelListening(); }catch(e0){}
   }
 
-  /* v423 129·130번 — 오너 모드 핸즈프리 5분 대기 · 대기 멜로디(음성 제외 · 스피커 포함) */
+  /* v423 129·130번 → v433: 오너 모드 핸즈프리 1분 무음 대기 · 대기 멜로디(음성 제외 · 스피커 포함) · 멜로디 2분 30초 뒤 자동 완전 OFF */
   function ownerModeOn423(){
     try{ if(window.jb410OwnerMode && typeof window.jb410OwnerMode.isOn === 'function') return !!window.jb410OwnerMode.isOn(); }catch(e0){}
     try{ return localStorage.getItem('jb410_owner_mode_on') === '1'; }catch(e1){}
@@ -1346,8 +1347,9 @@
         if(readGuideOpen()) lastActivityAt = nowMs();   /* v344 사용설명서 읽는 중에는 대기(paused)하지 않는다 */
         var __lim423 = pauseSilenceMs423();
         if(!paused && (nowMs() - lastActivityAt) >= __lim423) enterPause(false, 'silence');
-        /* v379 ④ 2단계: 대기(paused) 진입 뒤 30초 무사용 → 핸즈프리/이어폰 버튼 완전 OFF · v423 129: 오너 모드 대기는 버튼으로 재개할 때까지 유지 */
-        else if(paused && pausedSince > 0 && (nowMs() - pausedSince) >= AUTO_OFF_AFTER_PAUSE_MS){ if(!ownerHandsfreeOn423()) autoOffIdle(); }
+        /* v379 ④ 2단계: 대기(paused) 진입 뒤 30초 무사용 → 핸즈프리/이어폰 버튼 완전 OFF
+           v433: 오너 모드 대기(1분 무음 → 대기 모드 + 대기 멜로디)는 멜로디를 2분 30초(STANDBY_MELODY_MS) 재생한 뒤 번역기(핸즈프리)를 자동으로 완전히 끈다 */
+        else if(paused && pausedSince > 0 && (nowMs() - pausedSince) >= (ownerHandsfreeOn423() ? STANDBY_MELODY_MS : AUTO_OFF_AFTER_PAUSE_MS)) autoOffIdle();
         /* 무료 등급 — 자동 모드 10회 왕복 맛보기 완료 */
         if(!paused && jbGetTier() === 'free' && s.dialogOn && freeTurns() >= FREE_AUTO_MAX && !freeEndShown){
           freeEndShown = true;
@@ -1444,6 +1446,7 @@
     FREE_EAR_MAX: FREE_EAR_MAX,
     PAUSE_SILENCE_MS: PAUSE_SILENCE_MS,
     OWNER_PAUSE_SILENCE_MS: OWNER_PAUSE_SILENCE_MS,
+    STANDBY_MELODY_MS: STANDBY_MELODY_MS,
     pauseSilenceMs: pauseSilenceMs423,
     ownerHandsfreeOn: ownerHandsfreeOn423,
     AUTO_OFF_AFTER_PAUSE_MS: AUTO_OFF_AFTER_PAUSE_MS,

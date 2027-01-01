@@ -129,8 +129,8 @@ try:
 except Exception as e:
     n_ok = False; n_det.append(str(e))
 check('⓪-9 notices.js — 맨 위에 v426 공지 카드 1장(7개 국어) 추가 · 바로 아래 v425·v424 카드 유지', n_ok and notices.count('June bee v426 업데이트') == 1 and notices.count('June bee v425 업데이트') == 1, n_det)
-check('⓪-10 핵심 불변식 — 소음 문턱 -46dB · 증폭 3.2x · 일반 핸즈프리 무음 6초(6000ms) · 오너 5분(300000ms) · v425 글씨 크기 md 1.00/lg 1.12/xl 1.24/xxl 1.36 그대로',
-      'gain: 3.2' in v326 and 'floorDb: -46' in v326 and 'var PAUSE_SILENCE_MS = 6000;' in v318 and 'var OWNER_PAUSE_SILENCE_MS = 300000;' in v318
+check('⓪-10 핵심 불변식 — 소음 문턱 -46dB · 증폭 3.2x · 일반 핸즈프리 무음 6초(6000ms) · 오너 1분(60000ms, v434) · v425 글씨 크기 md 1.00/lg 1.12/xl 1.24/xxl 1.36 그대로',
+      'gain: 3.2' in v326 and 'floorDb: -46' in v326 and 'var PAUSE_SILENCE_MS = 6000;' in v318 and 'var OWNER_PAUSE_SILENCE_MS = 60000;' in v318
       and 'html[data-font-scale="md"]{--v417fz:1.00}' in v417 and 'html[data-font-scale="xxl"]{--v417fz:1.36}' in v417
       and 'html[data-font-scale="md"] body > .wrap{width:100% !important' in v422)
 # 변경 범위 — 비밀/구글 서비스/안드로이드 소스 무변경

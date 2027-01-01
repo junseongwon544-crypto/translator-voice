@@ -11,10 +11,16 @@
         <item name="android:colorAccent">#FF6A18</item>
     </style>
     <!-- v424: 첫 프레임부터 상태바·내비바·창 배경을 가게 테마 파랑으로 — 검은/흰 시스템 막이 먼저 보이던 문제 방지 -->
+    <!-- v433 169: 상태바·내비바를 완전히 숨긴다 — windowFullscreen 으로 첫 프레임부터 상태바를 끄고,
+         상태바·내비바 색은 투명(시스템이 그리는 색 막 없음)으로 두며 컷아웃(노치)까지 꽉 채운다(shortEdges).
+         · 실제 숨김 요청·재숨김은 MainActivity.applyImmersiveNavBar423 이 창이 붙은 뒤(onStart·onResume·포커스)마다 반복한다 -->
     <style name="Theme.JuneBee" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/june_bee_theme_blue</item>
-        <item name="android:statusBarColor">@color/june_bee_theme_blue</item>
-        <item name="android:navigationBarColor">@color/june_bee_theme_blue</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

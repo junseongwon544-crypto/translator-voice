@@ -60,10 +60,10 @@ themes = rd(os.path.join(ROOT, 'android/app/src/main/res/values/themes.xml'))
 colors = rd(os.path.join(ROOT, 'android/app/src/main/res/values/colors.xml'))
 manifest = rd(os.path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'))
 
-check('⓪-1 build.gradle.kts versionCode 433 · versionName "1.0.233" (v433)',
-      re.search(r'versionCode\s*=\s*433\b', gradle) is not None and 'versionName = "1.0.233"' in gradle)
-check('⓪-2 index.html 1.0.233 (v433) — 푸터 2곳 · V265_VERSION 233/433 · 1.0.225 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
-      html.count('June bee Version 1.0.233') == 2 and "var V265_VERSION = '1.0.' + '233', V265_VERSION_CODE = 433;" in html
+check('⓪-1 build.gradle.kts versionCode 434 · versionName "1.0.234" (v434)',
+      re.search(r'versionCode\s*=\s*434\b', gradle) is not None and 'versionName = "1.0.234"' in gradle)
+check('⓪-2 index.html 1.0.234 (v434) — 푸터 2곳 · V265_VERSION 234/434 · 1.0.225 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
+      html.count('June bee Version 1.0.234') == 2 and "var V265_VERSION = '1.0.' + '234', V265_VERSION_CODE = 434;" in html
       and '1.0.225' not in html and idx_bytes <= 4290000, idx_bytes)
 check('⓪-3 v160 1.0.226 (7) · v349 1.0.226 (7) · v342 1.0.226/426 · v397 fallback 1.0.226',
       v160.count('June bee Version 1.0.226') == 7 and v349.count('June bee Version 1.0.226') == 7
@@ -99,9 +99,9 @@ try:
 except ImportError:
     bad_es5.append('esprima missing')
 check('⓪-6 esprima ES5 — modules/*.js 전체 + index.html 인라인 스크립트 파싱 통과', not bad_es5, bad_es5[:5])
-check('⓪-7 핵심 불변식 — 소음 문턱 -46dB · 증폭 3.2x · 일반 핸즈프리 무음 6초(6000ms) · 오너 5분(300000ms) 그대로',
+check('⓪-7 핵심 불변식 — 소음 문턱 -46dB · 증폭 3.2x · 일반 핸즈프리 무음 6초(6000ms) · 오너 1분(60000ms, v434) 그대로',
       'gain: 3.2' in v326 and 'floorDb: -46' in v326 and 'var PAUSE_SILENCE_MS = 6000;' in v318
-      and 'var OWNER_PAUSE_SILENCE_MS = 300000;' in v318 and 'function pauseSilenceMs423' in v318)
+      and 'var OWNER_PAUSE_SILENCE_MS = 60000;' in v318 and 'function pauseSilenceMs423' in v318)
 # notices — v426 카드가 맨 위 1장(7개 국어) · 바로 아래 v425 카드 유지
 n_ok = True
 try:
@@ -126,9 +126,11 @@ check('⓪-10 (스티어링) MainActivity.kt — paintSystemBars423 공용 함�
                             'paintSystemBars423(c0)', 'paintSystemBars423(c)', 'paintSystemBars423(Color.parseColor(themeColorHex))',
                             'SYSTEM_UI_FLAG_IMMERSIVE_STICKY'])
       and MA.count('private fun paintSystemBars423(c: Int)') == 1)
-check('⓪-11 (스티어링) 테마 — themes.xml Theme.JuneBee(windowBackground/statusBarColor/navigationBarColor = #2563EB) · colors.xml june_bee_theme_blue · AndroidManifest application theme="@style/Theme.JuneBee"',
+check('⓪-11 (v434 169 갱신) 테마 — themes.xml Theme.JuneBee(windowBackground = june_bee_theme_blue · windowFullscreen true · statusBarColor/navigationBarColor = transparent · shortEdges) · colors.xml june_bee_theme_blue #2563EB · AndroidManifest application theme="@style/Theme.JuneBee"',
       'name="Theme.JuneBee"' in themes and 'android:windowBackground">@color/june_bee_theme_blue' in themes
-      and 'android:statusBarColor">@color/june_bee_theme_blue' in themes and 'android:navigationBarColor">@color/june_bee_theme_blue' in themes
+      and 'android:windowFullscreen">true' in themes
+      and 'android:statusBarColor">@android:color/transparent' in themes and 'android:navigationBarColor">@android:color/transparent' in themes
+      and 'android:windowLayoutInDisplayCutoutMode">shortEdges' in themes
       and 'name="june_bee_theme_blue">#2563EB' in colors and 'android:theme="@style/Theme.JuneBee"' in manifest)
 check('⓪-12 (스티어링) v421 가게 추가 안내 — 6개월 1호점·2호점 무료 → 이후 1호점만 무료, 2호점부터 지점 티켓(1주 300 THB / 200,000 VND · 1개월 4장 1,200 THB)로 교체 · 옛 3호점 150 THB 문구 0',
       '오픈 6개월(제휴 기간)은 1호점 · 2호점 무료' in v421 and '6개월 후 1호점만 무료 · 2호점부터 지점 티켓(1주 300 THB / 200,000 VND · 1개월 4장 1,200 THB)' in v421

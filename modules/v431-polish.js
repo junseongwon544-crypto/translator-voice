@@ -222,7 +222,9 @@
     s += '#v431PowerToggle{flex:none;min-height:26px;padding:0 8px;border-radius:999px;border:1.5px solid #E3CF92;background:#FFFDF5;color:#2B2110;font-family:inherit;font-size:10.5px;font-weight:900;white-space:nowrap;cursor:pointer;margin-left:4px}' +
          'html[data-theme="dark"] #v431PowerToggle{background:#1C2028;border-color:#7A6A2A;color:#FDE68A}' +
          '#v431PowerToggle.on{background:#111318;border-color:#111318;color:#FFD43B}' +
-         '#v431Oled{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#000000;color:rgba(255,255,255,.34);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,system-ui,"Roboto","Noto Sans KR",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+         '#v431Oled{position:fixed;left:0;top:0;right:0;bottom:0;inset:0;width:100vw;height:100vh;height:100dvh;min-width:100vw;min-height:100vh;min-height:100dvh;z-index:2147483000;background:#000000;color:rgba(255,255,255,.34);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,system-ui,"Roboto","Noto Sans KR",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;margin:0;padding:0;border:0;box-sizing:border-box;overscroll-behavior:none}' +
+         'html.v431PowerSave,html.v431PowerSave body{background:#000000 !important;overflow:hidden !important}' +
+         '#v431Oled.on{width:100vw;height:100vh;height:100dvh}' +
          '#v431Oled.on{display:flex}' +
          '#v431Oled .v431OledClock{font-size:56px;font-weight:300;letter-spacing:2px;color:rgba(255,255,255,.42);line-height:1}' +
          '#v431Oled .v431OledSub{font-size:13px;font-weight:700;color:rgba(255,255,255,.26);letter-spacing:.2px}' +
@@ -1073,6 +1075,14 @@
       if (sub && sub.textContent !== s2) sub.textContent = s2;
     } catch (e) { }
   }
+  /* v434 169: 절전/대기 화면 진입/해제를 안드로이드에 알린다 — 상태바·내비게이션 바를 검정(#000)으로 칠하고 systemBars 숨김 강제 */
+  function notifyPowerNative434(on) {
+    try {
+      var A = window.AndroidBridge || window.AndroidNative;
+      if (A && typeof A.setPowerSaveOverlay === 'function') { A.setPowerSaveOverlay(!!on); return true; }
+    } catch (eN) { }
+    return false;
+  }
   function setPower431(on) {
     PS.on = !!on; PS.lastAct = Date.now();
     try {
@@ -1081,6 +1091,7 @@
       var root = document.documentElement;
       if (root.classList.contains('v431PowerSave') !== !!on) root.classList.toggle('v431PowerSave', !!on);
     } catch (e0) { }
+    try { notifyPowerNative434(PS.on); } catch (eN0) { }
     ensurePowerToggle();
     if (on) paintOled();
     try { window.__v431Power = { on: PS.on, at: Date.now() }; } catch (e1) { }

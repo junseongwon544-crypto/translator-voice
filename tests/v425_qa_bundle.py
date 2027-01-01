@@ -53,10 +53,10 @@ notices = rd(os.path.join(ROOT, 'modules/notices.js'))
 v326 = rd(os.path.join(ROOT, 'modules/v326-tune-panel.js'))
 v318 = rd(os.path.join(ROOT, 'modules/v318-stereo-tier.js'))
 
-check('⓪-1 build.gradle.kts versionCode 433 · versionName "1.0.233" (v433)',
-      re.search(r'versionCode\s*=\s*433\b', gradle) is not None and 'versionName = "1.0.233"' in gradle)
-check('⓪-2 index.html 1.0.233 (v433) — 푸터 2곳 · V265_VERSION 233/433 · 1.0.225 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
-      html.count('June bee Version 1.0.233') == 2 and "var V265_VERSION = '1.0.' + '233', V265_VERSION_CODE = 433;" in html
+check('⓪-1 build.gradle.kts versionCode 434 · versionName "1.0.234" (v434)',
+      re.search(r'versionCode\s*=\s*434\b', gradle) is not None and 'versionName = "1.0.234"' in gradle)
+check('⓪-2 index.html 1.0.234 (v434) — 푸터 2곳 · V265_VERSION 234/434 · 1.0.225 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
+      html.count('June bee Version 1.0.234') == 2 and "var V265_VERSION = '1.0.' + '234', V265_VERSION_CODE = 434;" in html
       and '1.0.225' not in html and idx_bytes <= 4290000, idx_bytes)
 check('⓪-3 v160 1.0.226 (7) · v349 1.0.226 (7) · v342 1.0.226/426 · v397 fallback 1.0.226',
       v160.count('June bee Version 1.0.226') == 7 and v349.count('June bee Version 1.0.226') == 7
@@ -122,9 +122,9 @@ try:
 except Exception:
     n_ok = False
 check('⓪-11 notices.js — 맨 위에 v425 공지 카드 1장(7개 국어) 추가 · 바로 아래 v424 카드 유지', n_ok and notices.count('June bee v425 업데이트') == 1 and notices.count('June bee v424 업데이트') == 1)
-check('⓪-12 핵심 불변식 — 소음 문턱 -46dB · 증폭 3.2x · 일반 핸즈프리 무음 6초(6000ms) · 오너 5분(300000ms) 그대로',
+check('⓪-12 핵심 불변식 — 소음 문턱 -46dB · 증폭 3.2x · 일반 핸즈프리 무음 6초(6000ms) · 오너 1분(60000ms, v434) 그대로',
       'gain: 3.2' in v326 and 'floorDb: -46' in v326 and 'var PAUSE_SILENCE_MS = 6000;' in v318
-      and 'var OWNER_PAUSE_SILENCE_MS = 300000;' in v318)
+      and 'var OWNER_PAUSE_SILENCE_MS = 60000;' in v318)
 
 # ============================================================================
 #  공통 하네스
