@@ -1249,3 +1249,25 @@
     }
   }catch(e){}
 })();
+
+/* ==== v431-loader — index.html 스크립트 줄을 늘리지 않고 v431 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v431-polish.js : 통합 마감 8건 + 168·169 + 깔맞춤 (단독 모듈)
+        · ① 다이얼 연락처 [친구]·[가게] 폴더 + 핸드폰 연락처 동기화 기본 OFF(설정 안)
+        · ② BeeChat [친구] 알약 줄 → 헤더 동그란 ↻ · ③ 프로필 카드 ☆ + 3열×2줄 아이콘
+        · ④ 예약 대화방 일반 BeeChat 알림 스킵 + 오너 [가게명] 예약 요청 음성 1번
+        · ⑤ 새 요청 자동 전환(예약 현황·BeeChat [가게]) · ⑥ POS 결제 완료 → 예약 completed
+        · ⑦ 영수증 주소·결제 방법·상태 정리 · ⑧ 전체 카드 상태 배지 · ⑨ 168 홈 하단 접기 5칸 유지
+        · ⑩ 간편 POS 지점 테마색 깔맞춤 · ⑪ 실시간 번역 자막 터치로 숨김 (번역기 유지) (v431) */
+(function v431Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v431-polish.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v431-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

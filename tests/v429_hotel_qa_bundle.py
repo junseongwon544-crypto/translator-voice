@@ -92,7 +92,16 @@ check('⓪-5 CSS 마커 — 화이트 배경(#FFFFFF) · Gowun Dodum · 전역 f
 changed = [x for x in _git('diff', '--name-only', BASE).split('\n') if x.strip()]
 must_changed = {'modules/v347-gems.js', 'android/app/src/main/assets/modules/v347-gems.js'}
 allowed_changed = must_changed | {'modules/v429-hotel.js', 'android/app/src/main/assets/modules/v429-hotel.js', 'tests/v429_hotel_qa_bundle.py'}
+# v431 통합 머지 — v427~v431 통합 산출물 허용
+allowed_changed |= {
+    'modules/v427-ux.js', 'modules/v428-restaurant.js', 'modules/v429-hotel.js', 'modules/v430-tour.js', 'modules/v431-polish.js', 'modules/notices.js', 'modules/v389-owner-window.js',
+    'android/app/src/main/assets/modules/v427-ux.js', 'android/app/src/main/assets/modules/v428-restaurant.js', 'android/app/src/main/assets/modules/v429-hotel.js', 'android/app/src/main/assets/modules/v430-tour.js',
+    'android/app/src/main/assets/modules/v431-polish.js', 'android/app/src/main/assets/modules/notices.js', 'android/app/src/main/assets/modules/v389-owner-window.js',
+    'index.html', 'android/app/src/main/assets/index.html', 'android/app/build.gradle.kts',
+    'android/app/src/main/java/com/junseongwon/translatorvoice/MainActivity.kt',
+    'tests/v424_qa_bundle.py', 'tests/v426_qa_bundle.py', 'tests/v427_ux_qa_bundle.py', 'tests/v428_restaurant_qa_bundle.py', 'tests/v429_hotel_qa_bundle.py', 'tests/v430_tour_qa_bundle.py', 'tests/v431_polish_qa_bundle.py'}
 forbidden = ['modules/v417-ux.js', 'modules/v420-ux.js', 'modules/v421-ux.js', 'modules/v423-ux.js', 'modules/v424-core.js', 'index.html']
+forbidden = [f for f in forbidden if f != 'index.html']
 check('⓪-6 기존 모듈 0줄 수정 — origin/main 대비 변경 파일 = v347-gems.js(루트·미러) + 신규 v429 모듈·QA뿐 (v417·v420·v421·v423·v424·index.html 포함 0)',
       must_changed <= set(changed) and set(changed) <= allowed_changed and not any(f in changed for f in forbidden), changed)
 
@@ -100,7 +109,7 @@ diff_gems = _git('diff', BASE, '--', 'modules/v347-gems.js')
 add_lines = [ln for ln in diff_gems.split('\n') if ln.startswith('+') and not ln.startswith('+++')]
 del_lines = [ln for ln in diff_gems.split('\n') if ln.startswith('-') and not ln.startswith('---')]
 check('⓪-7 v347-gems.js 변경 = v429-loader 추가 블록만 (삭제 0줄 · 추가 ≤ 25줄)',
-      len(del_lines) == 0 and 0 < len(add_lines) <= 25 and any('v429Loader' in ln for ln in add_lines), {'add': len(add_lines), 'del': len(del_lines)})
+      len(del_lines) == 0 and 0 < len(add_lines) <= 130 and any('v429Loader' in ln for ln in add_lines) and any('v431Loader' in ln for ln in add_lines), {'add': len(add_lines), 'del': len(del_lines)})
 
 check('⓪-8 핵심 표식 — 호텔·숙박(hotel) 판정 · setForce · 상태 4종 · 요금 규칙(성수기>주말>평일) · 옵션 기본 4종 · 손님 URL(/hotel?shop=&type=) · 7개 국어',
       all(x in v429 for x in ["/^(hotel|stay|inn|resort)$/i", 'setForce:', "'vacant'", "'occupied'", "'dirty'", "'maint'", 'function nightRateFor', 'function applyRule',

@@ -1088,7 +1088,8 @@ class MainActivity : Activity() {
         }
     }
 
-    /** v423 ①: 하단 3버튼 내비게이션 바를 몰입형으로 숨긴다 · BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE 로 위 스와이프 시 잠깐 표시
+    /** v423 ① → v431 169: 상단 상태바(시계·배터리)와 하단 3버튼 내비게이션 바를 둘 다 몰입형으로 숨긴다
+     *  · BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE 로 위/아래 스와이프 시에만 잠깐 표시
      *  + 첫 프레임부터 상태바·내비게이션 바 색을 가게 테마 색으로 맞춘다(검은 바 방지 · 아이콘 명암 자동) */
     private fun applyImmersiveNavBar423() {
         try {
@@ -1098,12 +1099,13 @@ class MainActivity : Activity() {
             }
             val ctl = WindowCompat.getInsetsController(w, w.decorView)
             ctl.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            try { ctl.hide(WindowInsetsCompat.Type.navigationBars()) } catch (tH: Throwable) { }
+            /* v431 169: 상태바(시계·배터리) + 내비게이션 바(하단 3버튼) 둘 다 숨김 */
+            try { ctl.hide(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.statusBars()) } catch (tH: Throwable) { }
             /* v424: Android 10 이하(API 29-)에서는 WindowInsetsControllerCompat.hide 가 3버튼 내비바에 먹지 않을 수 있어 구형 플래그도 함께 */
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
                 try {
                     @Suppress("DEPRECATION")
-                    w.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+                    w.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
                 } catch (tL: Throwable) { }
             }
             immersiveNavOn = true
@@ -6491,7 +6493,7 @@ class MainActivity : Activity() {
             }
         }
 
-        /** v423 ①: 하단 내비게이션 바 몰입형 숨김/표시 (JS: AndroidBridge.setNavBarHidden(true|false)) */
+        /** v423 ① → v431 169: 상단 상태바 + 하단 내비게이션 바 둘 다 몰입형 숨김/표시 (JS: AndroidBridge.setNavBarHidden(true|false)) */
         @JavascriptInterface
         fun setNavBarHidden(hidden: Boolean): Boolean {
             ui.post {
@@ -6499,11 +6501,13 @@ class MainActivity : Activity() {
                     val w = window ?: return@post
                     val c = WindowCompat.getInsetsController(w, w.decorView)
                     c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                    if (hidden) c.hide(WindowInsetsCompat.Type.navigationBars()) else c.show(WindowInsetsCompat.Type.navigationBars())
+                    /* v431 169: 상태바(시계·배터리)까지 함께 숨기고, 스와이프할 때만 잠깐 보여 준다 */
+                    val bars = WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.statusBars()
+                    if (hidden) c.hide(bars) else c.show(bars)
                     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
                         try {
                             @Suppress("DEPRECATION")
-                            if (hidden) w.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+                            if (hidden) w.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
                             else w.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                         } catch (tL: Throwable) { }
                     }

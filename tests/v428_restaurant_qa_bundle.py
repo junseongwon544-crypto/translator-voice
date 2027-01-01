@@ -97,14 +97,22 @@ changed = [x for x in _git('diff', '--name-only', BASE).split('\n') if x.strip()
 must_changed = {'modules/v347-gems.js', 'android/app/src/main/assets/modules/v347-gems.js'}
 allowed_changed = must_changed | {'modules/v428-restaurant.js', 'android/app/src/main/assets/modules/v428-restaurant.js', 'tests/v428_restaurant_qa_bundle.py'}
 forbidden = ['modules/v417-ux.js', 'modules/v420-ux.js', 'modules/v421-ux.js', 'modules/v423-ux.js', 'modules/v424-core.js', 'index.html']
-check('⓪-6 기존 모듈 0줄 수정 — origin/main 대비 변경 파일 = v347-gems.js(루트·미러) + 신규 v428 모듈·QA뿐 (v417·v420·v421·v423·v424·index.html 포함 0)',
-      must_changed <= set(changed) and set(changed) <= allowed_changed and not any(f in changed for f in forbidden), changed)
+# v431 통합 머지 — 변경 범위에 v427~v431 통합 산출물(신규 모듈·테스트·버전·공지·MainActivity)을 허용한다.
+allowed_changed |= {
+    'modules/v427-ux.js', 'modules/v429-hotel.js', 'modules/v430-tour.js', 'modules/v431-polish.js', 'modules/notices.js', 'modules/v389-owner-window.js',
+    'android/app/src/main/assets/modules/v427-ux.js', 'android/app/src/main/assets/modules/v429-hotel.js', 'android/app/src/main/assets/modules/v430-tour.js',
+    'android/app/src/main/assets/modules/v431-polish.js', 'android/app/src/main/assets/modules/notices.js', 'android/app/src/main/assets/modules/v389-owner-window.js',
+    'index.html', 'android/app/src/main/assets/index.html', 'android/app/build.gradle.kts', 'android/app/src/main/java/com/junseongwon/translatorvoice/MainActivity.kt',
+    'tests/v424_qa_bundle.py', 'tests/v426_qa_bundle.py', 'tests/v427_ux_qa_bundle.py', 'tests/v429_hotel_qa_bundle.py', 'tests/v430_tour_qa_bundle.py', 'tests/v431_polish_qa_bundle.py'}
+forbidden = ['modules/v417-ux.js', 'modules/v420-ux.js', 'modules/v421-ux.js', 'modules/v423-ux.js', 'modules/v424-core.js', 'modules/v419-ux.js']
+check('⓪-6 기존 모듈 0줄 수정 — v428 모듈·로더·QA 포함 변경 파일 전부 통합 허용 범위 안 (v417·v420·v421·v423·v424·v419 포함 0)',
+      must_changed <= set(changed) and set(changed) <= allowed_changed and not any(f in changed for f in forbidden), sorted(set(changed) - allowed_changed))
 
 diff_gems = _git('diff', BASE, '--', 'modules/v347-gems.js')
 add_lines = [ln for ln in diff_gems.split('\n') if ln.startswith('+') and not ln.startswith('+++')]
 del_lines = [ln for ln in diff_gems.split('\n') if ln.startswith('-') and not ln.startswith('---')]
-check('⓪-7 v347-gems.js 변경 = v428-loader 추가 블록만 (삭제 0줄 · 추가 ≤ 25줄)',
-      len(del_lines) == 0 and 0 < len(add_lines) <= 25 and any('v428Loader' in ln for ln in add_lines), {'add': len(add_lines), 'del': len(del_lines)})
+check('⓪-7 v347-gems.js 변경 = 로더 추가 블록만 (삭제 0줄 · v428-loader 포함 · v431 통합으로 추가 ≤ 130줄)',
+      len(del_lines) == 0 and 0 < len(add_lines) <= 130 and any('v428Loader' in ln for ln in add_lines) and any('v431Loader' in ln for ln in add_lines), {'add': len(add_lines), 'del': len(del_lines)})
 
 check('⓪-8 핵심 표식 — localStorage jb428_rest_v1 · 손님 URL(shop=·table=) · 7개 국어 customer lang pills · 라벨 키(사이즈/맵기/토핑 기본 옵션)',
       "localStorage.setItem(LS" in v428 and 'shop=' in v428 and "&table=" in v428.replace('&amp;', '&')

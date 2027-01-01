@@ -296,7 +296,7 @@ with sync_playwright() as p:
       return { stDisp: st?getComputedStyle(st).display:'none', txt:t?t.textContent:'', disp:t?getComputedStyle(t).display:null, pressed:t?t.getAttribute('aria-pressed'):null,
         inHead: !!(t && t.closest('#ch3App .ch3-header')), w:r?Math.round(r.width):0, on: !!(t && t.classList.contains('on')), isOn: jb410OwnerMode.isOn() }; })()""")
     check('①-14 3분할 BeeChat 상단 상태 메시지 숨김 · 그 자리에 [오너 모드 ON] 토글 버튼 · 켜짐 상태',
-          tg0['stDisp'] == 'none' and tg0['txt'] == '오너 모드 ON' and tg0['disp'] != 'none' and tg0['inHead'] and tg0['on'] and tg0['pressed'] == 'true' and tg0['isOn'] is True, {'tg0': tg0})
+          tg0['stDisp'] == 'none' and tg0['txt'] == '매장 ON' and tg0['disp'] != 'none' and tg0['inHead'] and tg0['on'] and tg0['pressed'] == 'true' and tg0['isOn'] is True, {'tg0': tg0})
     shot(pg, 'v427_05_split_owner_toggle.png')
     pg.evaluate("() => { document.getElementById('v427OwnerToggle').click(); }"); pg.wait_for_timeout(900)
     tg1 = J(pg, "(function(){ return { isOn: jb410OwnerMode.isOn(), ls: localStorage.getItem('jb410_owner_mode_on'), split: jb402TabletDesktop.isSplit() }; })()")
@@ -304,7 +304,7 @@ with sync_playwright() as p:
     pg.evaluate("() => { jb410OwnerMode.setOn(true); }"); pg.wait_for_timeout(1600)
     pg.evaluate("() => { try { jb402TabletDesktop.setPreset('3'); jb402TabletDesktop.enterSplit(); } catch(e) {} }"); pg.wait_for_timeout(2200)
     tg2 = J(pg, "(function(){ var t=document.getElementById('v427OwnerToggle'); return { txt:t?t.textContent:'', split: jb402TabletDesktop.isSplit(), isOn: jb410OwnerMode.isOn() }; })()")
-    check('①-16 다시 켜면 3분할 복귀 · 토글 [오너 모드 ON] 유지', tg2['split'] and tg2['isOn'] is True and tg2['txt'] == '오너 모드 ON', tg2)
+    check('①-16 다시 켜면 3분할 복귀 · 토글 [매장 ON] 유지 (v431 단축 라벨)', tg2['split'] and tg2['isOn'] is True and tg2['txt'] == '매장 ON', tg2)
     pg.evaluate("() => { var c=document.querySelector('#v389ShopChips [data-v389=\"shopchip\"][data-id=\"shp_multi\"]'); if(c) c.click(); }"); pg.wait_for_timeout(900)
 
     # 오너 모드(내 가게) 창

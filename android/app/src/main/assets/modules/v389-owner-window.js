@@ -1376,6 +1376,8 @@
      · 대기 = 선택한 날짜(오늘) 방문을 기다리는 승인 예약      · 종료 = 방문 완료·거절·취소·만료·노쇼 */
   function bkNew421(st) { st = String(st || ''); return st === 'requested' || st === 'counter_proposed' || st === 'cancel_requested'; }
   function bkClosed421(st) { st = String(st || ''); return st === 'completed' || st === 'done' || st === 'rejected' || st === 'cancelled' || st === 'canceled' || st === 'expired' || st === 'no_show' || st === 'noshow' || st === 'noShow' || st === 'noshowed'; }
+  /* v431 ⑧: 현장 워크인(포스·현장 접수) 예약인가 — 방문 대기에 포함 */
+  function walkin431(b) { return !!(b && (b.walkin === true || b.source === 'walkin' || b.origin === 'walkin' || b.createdBy === 'pos' || b.from === 'pos')); }
   function grouped421(dateStr) {
     var ds = String(dateStr || W.dateSel || todayStr());
     var g = { all: [], 'new': [], approved: [], pending: [], closed: [] };
@@ -1388,19 +1390,27 @@
       var bdate = String(b.date || '');
       var sameDay = (bdate === ds);
       var slotOk = (!W.slotFilter || String(b.time) === String(W.slotFilter));
-      if (sameDay && slotOk) g.all.push(b);
-      /* v426 160: 승인 칩은 선택한 날짜 + 오늘 이후(다가오는) 승인만 — 지난 날짜의 승인 예약은 오늘 목록·카운트에서 제외(그 날짜를 선택하면 sameDay 로 다시 표시) */
-      if (st === 'approved') { var apprOk = sameDay || !validDate(bdate) || bdate > todayStr(); if (apprOk) { g.approved.push(b); if (sameDay && slotOk) g.pending.push(b); } }
+      /* v431 ⑧: 승인 · 종료 = 상단 선택 날짜(selectedDate)만 표시 (미래 날짜 승인은 그 날짜를 고르면 보인다) */
+      if (st === 'approved' && sameDay) { g.approved.push(b); }
       if (bkClosed421(st) && sameDay && slotOk) g.closed.push(b);
     }
     for (var i2 = 0; i2 < allB.length; i2++) { var b2 = allB[i2]; if (b2 && bkNew421(String(b2.status || ''))) g['new'].push(b2); }
     function ct(a, b) { var ta = String(a.time || ''), tb = String(b.time || ''); if (ta !== tb) return ta < tb ? -1 : 1; return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0); }
     g['new'].sort(function (a, b) { var ca = Number(a.createdAt) || Number(a.updatedAt) || 0, cb = Number(b.createdAt) || Number(b.updatedAt) || 0; if (ca !== cb) return cb - ca; return ct(a, b); });
     g.approved.sort(function (a, b) { var da = String(a.date || ''), db = String(b.date || ''); if (da !== db) return da < db ? -1 : 1; return ct(a, b); });
+    /* v431 ⑧: 방문 대기 = 선택 날짜 방문 예정(승인) 건 + 현장 워크인 (미래 날짜 건 제외) */
+    for (var p = 0; p < g.approved.length; p++) { var ba = g.approved[p]; if (slotOk || walkin431(ba)) g.pending.push(ba); }
+    for (var w = 0; w < list.length; w++) { var bw = list[w]; if (!bw || !walkin431(bw)) continue; if (String(bw.date || '') !== ds) continue; if (bkNew421(String(bw.status || '')) || bkClosed421(String(bw.status || ''))) continue; var dup = false; for (var q = 0; q < g.pending.length; q++) if (g.pending[q] === bw) { dup = true; break; } if (!dup && String(bw.status || '') !== 'approved') g.pending.push(bw); }
     g.pending.sort(ct);
     g.closed.sort(function (a, b) { var ua = Number(a.updatedAt) || 0, ub = Number(b.updatedAt) || 0; if (ua !== ub) return ub - ua; return ct(a, b); });
-    /* 전체: 새 요청(미처리) 최상단 → 예약 시간 오름차순 (v419 ①-3) */
-    g.all.sort(function (a, b) { var ra = bkNew421(a.status) ? 0 : 1, rb = bkNew421(b.status) ? 0 : 1; if (ra !== rb) return ra - rb; return ct(a, b); });
+    /* v431 ⑧: 전체 = 새 요청(모든 날짜) + 승인·방문 대기·종료(선택 날짜) 전부 — 중복 없이 */
+    var seenA = {};
+    function pushAll(x) { var id = String((x && x.bookingId) || '') || (String((x && x.date) || '') + '|' + String((x && x.time) || '') + '|' + String((x && x.shopId) || '')); if (seenA[id]) return; seenA[id] = 1; g.all.push(x); }
+    for (var an = 0; an < g['new'].length; an++) pushAll(g['new'][an]);
+    for (var aa = 0; aa < g.approved.length; aa++) pushAll(g.approved[aa]);
+    for (var ap = 0; ap < g.pending.length; ap++) pushAll(g.pending[ap]);
+    for (var ac = 0; ac < g.closed.length; ac++) pushAll(g.closed[ac]);
+    g.all.sort(function (a, b) { var ra = bkNew421(a.status) ? 0 : (String(a.status || '') === 'approved' ? 1 : 2), rb = bkNew421(b.status) ? 0 : (String(b.status || '') === 'approved' ? 1 : 2); if (ra !== rb) return ra - rb; if (ra === 0) { var ca = Number(a.createdAt) || 0, cb = Number(b.createdAt) || 0; if (ca !== cb) return cb - ca; } var da = String(a.date || ''), db = String(b.date || ''); if (da !== db) return da < db ? -1 : 1; return ct(a, b); });
     return g;
   }
   function filteredBookings(dateStr) {

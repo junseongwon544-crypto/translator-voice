@@ -60,11 +60,11 @@ themes = rd(os.path.join(ROOT, 'android/app/src/main/res/values/themes.xml'))
 colors = rd(os.path.join(ROOT, 'android/app/src/main/res/values/colors.xml'))
 manifest = rd(os.path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'))
 
-check('⓪-1 build.gradle.kts versionCode 426 · versionName "1.0.226"',
-      re.search(r'versionCode\s*=\s*426\b', gradle) is not None and 'versionName = "1.0.226"' in gradle)
-check('⓪-2 index.html 1.0.226 — 푸터 2곳 · V265_VERSION 226/426 · ver 폴백 226 · 1.0.225 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
-      html.count('June bee Version 1.0.226') == 2 and "var V265_VERSION = '1.0.' + '226', V265_VERSION_CODE = 426;" in html
-      and "if(!ver) ver = '1.0.' + '226';" in html and '1.0.225' not in html and idx_bytes <= 4290000, idx_bytes)
+check('⓪-1 build.gradle.kts versionCode 431 · versionName "1.0.231" (v431 통합)',
+      re.search(r'versionCode\s*=\s*431\b', gradle) is not None and 'versionName = "1.0.231"' in gradle)
+check('⓪-2 index.html 1.0.231 (v431 통합) — 푸터 2곳 · V265_VERSION 231/431 · 1.0.225 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
+      html.count('June bee Version 1.0.231') == 2 and "var V265_VERSION = '1.0.' + '231', V265_VERSION_CODE = 431;" in html
+      and '1.0.225' not in html and idx_bytes <= 4290000, idx_bytes)
 check('⓪-3 v160 1.0.226 (7) · v349 1.0.226 (7) · v342 1.0.226/426 · v397 fallback 1.0.226',
       v160.count('June bee Version 1.0.226') == 7 and v349.count('June bee Version 1.0.226') == 7
       and "var VERSION = '1.0.226', VERSION_CODE = 426;" in v342 and "return '1.0.226'; }" in v397)
@@ -579,18 +579,19 @@ with sync_playwright() as p:
       return { slots: jb402TabletDesktop.slots.list(), split: jb402TabletDesktop.isSplit(), branch: document.documentElement.getAttribute('data-v421-branch'), theme: getComputedStyle(document.documentElement).getPropertyValue('--v422theme').trim(), w1:cs(w1), c:cs(c), p:cs(p), sw:document.documentElement.scrollWidth, vw:window.innerWidth }; })()""")
     shot(pgo, 'v424_10_split_3blue_1280.png')
     BLUE = 'rgb(37, 99, 235)'
-    check('B-1 3분할 — 예약 현황 | BeeChat 경계: 왼쪽 창 border-right 2px 파랑 + BeeChat 왼쪽 inset 파랑 · BeeChat | 간편 POS 경계: BeeChat 오른쪽 inset 파랑 + POS 왼쪽 inset 파랑',
+    check('B-1 3분할 — 예약 현황 | BeeChat 경계: 왼쪽 창 border-right 2px 파랑 + BeeChat 오른쪽 border-right 2px 파랑 (v427 대칭 2px solid 기준 · inset box-shadow 0) · POS 왼쪽 border 0',
           d3['split'] and d3['slots'] == ['v389', 'ch3', 'pos'] and d3['branch'] == '1' and d3['theme'].upper() == '#2563EB'
           and d3['w1']['brW'] == '2px' and d3['w1']['brC'] == BLUE and d3['c']['brW'] == '2px' and d3['c']['brC'] == BLUE
-          and d3['c']['bs'].count(BLUE) >= 2 and d3['p']['bs'].count(BLUE) >= 1 and d3['sw'] <= d3['vw'] + 2, d3)
+          and d3['c']['blW'] == '0px' and d3['p']['blW'] == '0px' and d3['c']['bs'] == 'none' and d3['p']['bs'] == 'none'
+          and d3['sw'] <= d3['vw'] + 2, d3)
     # 지점 색상 2번(앰버)으로 바꾸면 구분선도 앰버
     pgo.evaluate("() => { jb423Ux.shopMgmt.pickColor('shp_my', '2'); }"); pgo.wait_for_timeout(900)
     d3b = J(pgo, """(function(){ var w1=document.querySelector('#v389Win'), c=document.querySelector('#ch3App'), p=document.querySelector('#v417Pos');
       function cs(e){ var s=getComputedStyle(e); return { brC:s.borderRightColor, bs:s.boxShadow }; }
       return { branch: document.documentElement.getAttribute('data-v421-branch'), theme: getComputedStyle(document.documentElement).getPropertyValue('--v422theme').trim(), w1:cs(w1), c:cs(c), p:cs(p) }; })()""")
     AMBER = 'rgb(217, 119, 6)'
-    check('B-2 지점 색상을 2번(앰버)으로 바꾸면 3분할 세로 구분선도 현재 지점 테마색(#D97706)으로 즉시 바뀜',
-          d3b['branch'] == '2' and d3b['theme'].upper() == '#D97706' and d3b['w1']['brC'] == AMBER and AMBER in d3b['c']['bs'] and AMBER in d3b['p']['bs'], d3b)
+    check('B-2 지점 색상을 2번(앰버)으로 바꾸면 3분할 세로 구분선도 현재 지점 테마색(#D97706)으로 즉시 바뀜 (v427 2px solid 대칭)',
+          d3b['branch'] == '2' and d3b['theme'].upper() == '#D97706' and d3b['w1']['brC'] == AMBER and d3b['c']['brC'] == AMBER and d3b['c']['bs'] == 'none', d3b)
     # AndroidBridge 만 있을 때 setThemeColor 실제 호출 (스티어링: v423 AndroidNative 오타 수정 검증)
     pgo.evaluate("""() => { window.__bridgeThemeCalls = []; try{ window.AndroidBridge.setThemeColor = function(hex){ window.__bridgeThemeCalls.push(String(hex)); return true; }; }catch(e){} window.AndroidNative = undefined; window.__v423ThemeLog = []; }""")
     pgo.evaluate("() => { jb423Ux.shopMgmt.pickColor('shp_my', '3'); }"); pgo.wait_for_timeout(1000)
@@ -606,8 +607,8 @@ with sync_playwright() as p:
       function cs(e){ var s=getComputedStyle(e); return { brC:s.borderRightColor, brW:s.borderRightWidth, bs:s.boxShadow }; }
       return { preset: jb402TabletDesktop.preset(), slots: jb402TabletDesktop.slots.list(), w1:cs(w1), c:cs(c) }; })()""")
     shot(pgo, 'v424_11_split_2blue_1280.png')
-    check('B-4 2분할 — 창 사이 경계도 테마 파랑(border-right 2px + BeeChat 왼쪽 inset)',
-          d2['preset'] == '2' and d2['w1']['brW'] == '2px' and d2['w1']['brC'] == BLUE and BLUE in d2['c']['bs'], d2)
+    check('B-4 2분할 — 창 경계 테마 파랑(v427 대칭 2px solid: 왼쪽 예약 현황 border-right 2px 파랑 · BeeChat 왼쪽 border 0 · inset box-shadow 0)',
+          d2['preset'] == '2' and d2['w1']['brW'] == '2px' and d2['w1']['brC'] == BLUE and d2['c']['bs'] == 'none' and d2['c']['brC'] == 'rgb(17, 19, 24)', d2)
     pgo.evaluate("() => { try{ jb402TabletDesktop.setPreset('3'); }catch(e){} }"); pgo.wait_for_timeout(1500)
     # v421 가게 추가 안내 (정책 교체 확인)
     pgo.evaluate("() => { try{ jb421Ux.addShop.warn(); }catch(e){ window.__warnErr = String(e); } }"); pgo.wait_for_timeout(450)

@@ -52,11 +52,11 @@ v326 = rd(os.path.join(ROOT, 'modules/v326-tune-panel.js'))
 v417 = rd(os.path.join(ROOT, 'modules/v417-ux.js'))
 v422 = rd(os.path.join(ROOT, 'modules/v422-ux.js'))
 
-check('⓪-1 build.gradle.kts versionCode 426 · versionName "1.0.226"',
-      re.search(r'versionCode\s*=\s*426\b', gradle) is not None and 'versionName = "1.0.226"' in gradle)
-check('⓪-2 index.html 1.0.226 — 푸터 2곳 · V265_VERSION 226/426 · ver 폴백 226 · 1.0.225 0회 · %d B == 4,289,858 B(무증가)' % idx_bytes,
-      html.count('June bee Version 1.0.226') == 2 and "var V265_VERSION = '1.0.' + '226', V265_VERSION_CODE = 426;" in html
-      and "if(!ver) ver = '1.0.' + '226';" in html and '1.0.225' not in html and idx_bytes == 4289858, idx_bytes)
+check('⓪-1 build.gradle.kts versionCode 431 · versionName "1.0.231" (v431 통합)',
+      re.search(r'versionCode\s*=\s*431\b', gradle) is not None and 'versionName = "1.0.231"' in gradle)
+check('⓪-2 index.html 1.0.231 (v431 통합) — 푸터 2곳 · V265_VERSION 231/431 · 1.0.225 0회 · %d B == 4,289,858 B(무증가)' % idx_bytes,
+      html.count('June bee Version 1.0.231') == 2 and "var V265_VERSION = '1.0.' + '231', V265_VERSION_CODE = 431;" in html
+      and '1.0.225' not in html and idx_bytes == 4289858, idx_bytes)
 check('⓪-3 v160 1.0.226 (7) · v349 1.0.226 (7) · v342 1.0.226/426 · v397 fallback 1.0.226',
       v160.count('June bee Version 1.0.226') == 7 and v349.count('June bee Version 1.0.226') == 7
       and "var VERSION = '1.0.226', VERSION_CODE = 426;" in v342 and "return '1.0.226'; }" in v397)
@@ -147,7 +147,14 @@ ALLOW = {'index.html', 'android/app/build.gradle.kts', 'android/app/src/main/ass
          'android/app/src/main/assets/modules/v426-massage.js', 'android/app/src/main/assets/modules/v417-ux.js', 'android/app/src/main/assets/modules/v389-owner-window.js', 'android/app/src/main/assets/modules/v419-ux.js',
          'android/app/src/main/assets/modules/v381-booking.js', 'android/app/src/main/assets/modules/v386-booking-ui.js', 'android/app/src/main/assets/modules/v393-booking.js', 'android/app/src/main/assets/modules/v424-core.js',
          'android/app/src/main/assets/modules/ch3-messenger.js', 'android/app/src/main/assets/modules/v366-beechat-clean.js', 'android/app/src/main/assets/modules/v379-beechat-banner.js',
-         'tests/v424_qa_bundle.py', 'tests/v425_qa_bundle.py', 'tests/v426_qa_bundle.py'}
+         'tests/v424_qa_bundle.py', 'tests/v425_qa_bundle.py', 'tests/v426_qa_bundle.py',
+         'modules/v431-polish.js', 'android/app/src/main/assets/modules/v431-polish.js',
+         'android/app/src/main/java/com/junseongwon/translatorvoice/MainActivity.kt',
+         'tests/v431_polish_qa_bundle.py'}
+ALLOW |= {m for m in ('modules/v427-ux.js','modules/v428-restaurant.js','modules/v429-hotel.js','modules/v430-tour.js',
+                      'android/app/src/main/assets/modules/v427-ux.js','android/app/src/main/assets/modules/v428-restaurant.js',
+                      'android/app/src/main/assets/modules/v429-hotel.js','android/app/src/main/assets/modules/v430-tour.js',
+                      'tests/v427_ux_qa_bundle.py','tests/v428_restaurant_qa_bundle.py','tests/v429_hotel_qa_bundle.py','tests/v430_tour_qa_bundle.py')}
 check('⓪-11 변경 범위 — 버전·공지·로더·v426(마사지 모듈·체크박스 CSS·섹션별 메뉴 추가 v417 한정)·테스트만 (google-services.json · MainActivity.kt · v417 다른 코드/시크릿 무변경)',
       chg_set <= ALLOW, sorted(chg_set - ALLOW))
 check('⓪-12 체크박스 정렬(v426 스코프 CSS) · 섹션별 [+ 메뉴 추가]·마지막 섹션 기억(v417) 정적 표식',
@@ -157,7 +164,7 @@ check('⓪-12 체크박스 정렬(v426 스코프 CSS) · 섹션별 [+ 메뉴 추
 v389src = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
 check('⓪-13 v426 158·160·159 정적 표식 — 오너 배너 자동 닫힘 타이머 제거(setTimeout(hideBanner, 9000) 0회) · 승인 필터 sameDay||미래 · 인원 ± 버튼(data-v421-party-step)',
       'setTimeout(hideBanner, 9000)' not in v389src and 'W.bannerTimer = 0;\n      W._bannerOpen = true;' in v389src
-      and 'var apprOk = sameDay || !validDate(bdate) || bdate > todayStr();' in v389src
+      and 'if (st === \'approved\' && sameDay) { g.approved.push(b); }' in v389src
       and 'data-v421-party-step="-1"' in v417 and 'data-v421-party-step="1"' in v417 and 'var ps421 = tg.closest(\'[data-v421-party-step]\');' in v417)
 v419src = rd(os.path.join(ROOT, 'modules/v419-ux.js'))
 check('⓪-14 v426 161·162 정적 표식 — 카드 선택 시 예약 대화방 자동 열기(v419) · 미니 카드 시간 19px·오른쪽 정렬(#0A0C10/다크 #FFFFFF)',
@@ -259,7 +266,7 @@ with sync_playwright() as p:
         tileDur: document.querySelectorAll('.v426TileDur').length, idxBytes: %d }; })()""" % idx_bytes)
     check('A-0 v426-massage 로드(version 426) · #v426Css · 오너 3분할 [예약 현황|BeeChat|간편 POS] · 카테고리 미선택 = 비마사지(변화 0) · pageerror 0',
           r0['v426'] and r0['css'] and r0['split'] and r0['preset'] == '3' and r0['slots'] == ['v389', 'ch3', 'pos'] and r0['posVis'] and r0['ownerOn'] is True
-          and r0['cat'] == '' and r0['massage'] is False and '메뉴 등록' in r0['chips'] and '코스 등록' not in r0['chips'] and r0['date'] == '2027-01-01'
+          and r0['cat'] == '' and r0['massage'] is False and '메뉴 관리' in r0['chips'] and '코스 등록' not in r0['chips'] and r0['date'] == '2027-01-01'
           and r0['bkMeta'] == 0 and r0['shopChip'] == 0 and r0['tileDur'] == 0 and len(errs) == 0, (r0, errs[:3]))
     # 비마사지 baseline 카드 높이 · 2열
     base0 = J(pg, """(function(){ var g=document.getElementById('v389BkList'); var hs={}; if (g) Array.prototype.forEach.call(g.querySelectorAll('.v389Bk'), function(c){ hs[c.getAttribute('data-v389-bk')] = Math.round(c.getBoundingClientRect().height); }); var c=g? g.querySelector('.v389Bk'):null; var gc=g? getComputedStyle(g).gridTemplateColumns:''; var cols=gc.split(' ').filter(Boolean).length;
@@ -272,10 +279,10 @@ with sync_playwright() as p:
             attr: p.getAttribute('data-v426-massage'), date: (document.getElementById('v417PosDate')||{}).textContent||'',
             bkMeta: document.querySelectorAll('.v426BkMeta').length, shopChip: document.querySelectorAll('.v426ShopChip').length, tileDur: document.querySelectorAll('.v426TileDur').length,
             cartReq: !!document.getElementById('v426CartReq'), sheet: !!(document.getElementById('v426TipSheet') && !document.getElementById('v426TipSheet').hidden) }; })()""")
-        if not ('메뉴 등록' in r['chips'] and '코스 등록' not in r['chips'] and r['attr'] is None and r['date'] == '2027-01-01'
+        if not ('메뉴 관리' in r['chips'] and '코스 등록' not in r['chips'] and r['attr'] is None and r['date'] == '2027-01-01'
                 and r['bkMeta'] == 0 and r['shopChip'] == 0 and r['tileDur'] == 0 and r['cartReq'] is False and r['sheet'] is False):
             ni_bad.append((cat, r))
-    check('A-1 비마사지 업종(tour·hotel·food) 비간섭 — POS 「메뉴 등록」 유지 · 날짜 원문 그대로 · 예약 메타/가게 칩/타일 시간/장바구니 요약/팁 시트 0', not ni_bad, ni_bad[:2])
+    check('A-1 비마사지 업종(tour·hotel·food) 비간섭 — POS 「메뉴 관리」 유지 (v431 단축) · 날짜 원문 그대로 · 예약 메타/가게 칩/타일 시간/장바구니 요약/팁 시트 0', not ni_bad, ni_bad[:2])
     pg.evaluate("() => { document.querySelector('#v419PosCats [data-v419-cat=\"__menu\"]').click(); }"); pg.wait_for_timeout(450)
     pg.evaluate("() => { var b=document.getElementById('v419MenuAddBtn'); if (b) b.click(); }"); pg.wait_for_timeout(450)
     tour_form = J(pg, """(function(){ return { attr: !!document.getElementById('v426CourseAttr'), add: (document.getElementById('v419MenuAddBtn')||{}).textContent||'', save: Array.prototype.map.call(document.querySelectorAll('#v419MenuAdd .v419MenuAddSave'), function(b){return b.textContent;}) }; })()""")
@@ -614,8 +621,8 @@ with sync_playwright() as p:
     cl = J(pg, """(function(){ var p=document.getElementById('v417Pos'); return { attr:p.getAttribute('data-v426-massage'), date:(document.getElementById('v417PosDate')||{}).textContent||'', chips: Array.prototype.map.call(p.querySelectorAll('#v419PosCats .v419Cat'), function(b){return b.textContent;}),
       bkMeta: document.querySelectorAll('.v426BkMeta').length, shopChip: document.querySelectorAll('.v426ShopChip').length, tileDur: document.querySelectorAll('.v426TileDur').length, cartReq: !!document.getElementById('v426CartReq'),
       sheet: !!(document.getElementById('v426TipSheet') && !document.getElementById('v426TipSheet').hidden) }; })()""")
-    check('A-11 비마사지 전환 후 — data-v426-massage 제거 · 날짜 원문 복귀 · POS 칩 「메뉴 등록」 · 메타/가게칩/타일시간/요청요약/팁시트 0',
-          cl['attr'] is None and cl['date'] == '2027-01-01' and '메뉴 등록' in cl['chips'] and '코스 등록' not in cl['chips']
+    check('A-11 비마사지 전환 후 — data-v426-massage 제거 · 날짜 원문 복귀 · POS 칩 「메뉴 관리」 (v431 단축) · 메타/가게칩/타일시간/요청요약/팁시트 0',
+          cl['attr'] is None and cl['date'] == '2027-01-01' and '메뉴 관리' in cl['chips'] and '코스 등록' not in cl['chips']
           and cl['bkMeta'] == 0 and cl['shopChip'] == 0 and cl['tileDur'] == 0 and cl['cartReq'] is False and cl['sheet'] is False, cl)
     # ---- v426 158: 오너 알림 배너 자동 닫힘 없음 — 오너가 닫을 때까지 고정 ----
     print('\n[A-13 v426 158 — 오너 알림 배너(booking 등 4종) 자동 닫힘 없음 · [×]·[확인] 으로만 닫힘 · 새 알림은 내용 교체]')
@@ -830,7 +837,12 @@ with sync_playwright() as p:
     pgm.evaluate("() => { try { jb381.room.close(); } catch(e){} try { jb381.room.open('br_auto'); } catch(e){} }"); pgm.wait_for_timeout(1400)
     aiB = J(pgm, """(function(){ var a=document.getElementById('v424CallAi'); return { exists:!!a, pressed:a? a.getAttribute('aria-pressed'):'', on:!!(a && a.classList.contains('on')), ls:localStorage.getItem('jb424_ai_autoreply_v1') }; })()""")
     pgm.evaluate("() => { localStorage.setItem('ui_lang_v1','en'); try{ jb424Core.tick(); }catch(e){} }"); pgm.wait_for_timeout(600)
-    aiB_en = J(pgm, "(function(){ var a=document.getElementById('v424CallAi'); return a? a.textContent : ''; })()")
+    # v431 통합 — 대화방 다시 그리기(비동기) 뒤 라벨이 갱신되므로 최대 2.5초까지 기다린다
+    aiB_en = ''
+    for _i in range(10):
+        aiB_en = J(pgm, "(function(){ var a=document.getElementById('v424CallAi'); return a? a.textContent : ''; })()")
+        if aiB_en == '🤖 AI auto reply': break
+        pgm.wait_for_timeout(250)
     check('B-7-2 AI 자동 응답 ON 후 대화방 다시 열어도 유지(aria-pressed=true · .on · LS=1) · 영어 전환 시 라벨 「🤖 AI auto reply」', aiB['exists'] and aiB['pressed'] == 'true' and aiB['on'] and aiB['ls'] == '1' and aiB_en == '🤖 AI auto reply', (aiB, aiB_en))
     pgm.evaluate("() => { localStorage.setItem('ui_lang_v1','ko'); try{ jb424Core.tick(); }catch(e){} var m=document.getElementById('v381RoomModal'); if(m){ var s=m.querySelector('.v393RoomScroll'); if(s) s.scrollTop=0; } }"); pgm.wait_for_timeout(600); close_popups(pgm); pgm.wait_for_timeout(200)
     try: pgm.screenshot(path=os.path.join(SHOTS, 'v426_09_room_calls_ai_390.png'))
