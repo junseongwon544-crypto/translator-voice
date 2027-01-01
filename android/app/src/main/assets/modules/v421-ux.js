@@ -167,8 +167,8 @@
     '마사지': { en: 'Massage', ja: 'マッサージ', zh: '按摩', th: 'นวด', vi: 'Massage', es: 'Masaje' },
     '투어·액티비티': { en: 'Tours · activities', ja: 'ツアー・アクティビティ', zh: '行程·活动', th: 'ทัวร์ · กิจกรรม', vi: 'Tour · hoạt động', es: 'Tours · actividades' },
     '준비 중': { en: 'Coming soon', ja: '準備中', zh: '准备中', th: 'เร็ว ๆ นี้', vi: 'Sắp có', es: 'Próximamente' },
-    '무료 등록 2호점까지': { en: 'Free up to 2 shops', ja: '無料登録は2店舗まで', zh: '免费可注册2家店', th: 'ลงทะเบียนฟรีได้ถึง 2 สาขา', vi: 'Miễn phí đến 2 cửa hàng', es: 'Gratis hasta 2 tiendas' },
-    '3호점부터 150 THB 티켓 2장/주 오픈 프로모가 진행 중이에요': { en: 'From the 3rd shop: 150 THB · 2 tickets per week opening promo', ja: '3店舗目から 150 THB・週2枚チケットのオープンプロモ実施中', zh: '第3家起 150 THB · 每周2张票开业活动', th: 'ตั้งแต่สาขาที่ 3: 150 THB · โปรเปิดร้านตั๋ว 2 ใบ/สัปดาห์', vi: 'Từ cửa hàng thứ 3: 150 THB · vé 2 lượt/tuần', es: 'Desde la 3ª tienda: 150 THB · 2 tickets por semana' },
+    '오픈 6개월(제휴 기간)은 1호점 · 2호점 무료': { en: 'First 6 months (partner period): shop 1 and shop 2 free', ja: 'オープン6か月（提携期間）は1号店・2号店無料', zh: '开业 6 个月（合作期）1 号店·2 号店免费', th: 'เปิด 6 เดือนแรก (ช่วงพาร์ทเนอร์) สาขา 1 และ 2 ฟรี', vi: '6 tháng đầu (thời gian đối tác): cửa hàng 1 và 2 miễn phí', es: 'Primeros 6 meses (periodo de alianza): tienda 1 y tienda 2 gratis' },
+    '6개월 후 1호점만 무료 · 2호점부터 지점 티켓(1주 300 THB / 200,000 VND · 1개월 4장 1,200 THB)': { en: 'After 6 months: shop 1 free · extra shops need a branch ticket (1 week 300 THB / 200,000 VND · 1 month, 4 tickets 1,200 THB)', ja: '6か月後は1号店のみ無料 · 2号店から店舗チケット（1週間 300 THB / 200,000 VND・1か月4枚 1,200 THB）', zh: '6 个月后仅 1 号店免费 · 2 号店起需分店票（1 周 300 THB / 200,000 VND · 1 个月 4 张 1,200 THB）', th: 'หลัง 6 เดือน สาขา 1 ฟรีเท่านั้น · ตั้งแต่สาขา 2 ต้องใช้ตั๋วสาขา (1 สัปดาห์ 300 THB / 200,000 VND · 1 เดือน 4 ใบ 1,200 THB)', vi: 'Sau 6 tháng: chỉ cửa hàng 1 miễn phí · từ cửa hàng 2 mua vé chi nhánh (1 tuần 300 THB / 200,000 VND · 1 tháng 4 vé 1.200 THB)', es: 'Tras 6 meses: solo tienda 1 gratis · desde tienda 2 se necesita ticket de sucursal (1 semana 300 THB / 200,000 VND · 1 mes, 4 tickets 1.200 THB)' },
     '간편 POS': { en: 'Quick POS', ja: 'かんたんPOS', zh: '快捷收银', th: 'POS ด่วน', vi: 'POS nhanh', es: 'POS rápido' },
     '새 가게 추가': { en: 'Add a shop', ja: '新しい店を追加', zh: '添加新店铺', th: 'เพิ่มร้านใหม่', vi: 'Thêm cửa hàng', es: 'Añadir tienda' },
     '확인': { en: 'OK', ja: '確認', zh: '确认', th: 'ตกลง', vi: 'Xác nhận', es: 'Aceptar' },
@@ -611,8 +611,8 @@
     var ov = ensureOverlay421('v421AddShopOv');
     ov.innerHTML = '<div class="v421OvCard" role="dialog" aria-modal="true" aria-label="가게 추가 안내">' +
       '<h4 id="v421AddShopTtl">' + esc(t421('새 가게 추가')) + '</h4>' +
-      '<p id="v421AddShopWarnTxt">' + esc(t421('무료 등록 2호점까지')) + '</p>' +
-      '<div class="v421OvPromo" id="v421AddShopPromo">' + esc(t421('3호점부터 150 THB 티켓 2장/주 오픈 프로모가 진행 중이에요')) + '</div>' +
+      '<p id="v421AddShopWarnTxt">' + esc(t421('오픈 6개월(제휴 기간)은 1호점 · 2호점 무료')) + '</p>' +
+      '<div class="v421OvPromo" id="v421AddShopPromo">' + esc(t421('6개월 후 1호점만 무료 · 2호점부터 지점 티켓(1주 300 THB / 200,000 VND · 1개월 4장 1,200 THB)')) + '</div>' +
       '<div class="v421OvBtns"><button type="button" id="v421AddShopCancel">' + esc(t421('취소')) + '</button>' +
       '<button type="button" class="pri" id="v421AddShopOk">' + esc(t421('확인')) + '</button></div></div>';
     ov.hidden = false;

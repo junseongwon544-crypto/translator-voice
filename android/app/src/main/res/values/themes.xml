@@ -10,4 +10,11 @@
         <item name="android:windowCloseOnTouchOutside">true</item>
         <item name="android:colorAccent">#FF6A18</item>
     </style>
+    <!-- v424: 첫 프레임부터 상태바·내비바·창 배경을 가게 테마 파랑으로 — 검은/흰 시스템 막이 먼저 보이던 문제 방지 -->
+    <style name="Theme.JuneBee" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/june_bee_theme_blue</item>
+        <item name="android:statusBarColor">@color/june_bee_theme_blue</item>
+        <item name="android:navigationBarColor">@color/june_bee_theme_blue</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

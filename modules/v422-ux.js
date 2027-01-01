@@ -245,11 +245,8 @@
       var userHead = !ownerModeOn();   /* 오너 모드 OFF = 일반 유저 화면 */
       if (userHead) { if (!head.classList.contains('v422UserHead')) head.classList.add('v422UserHead'); }
       else if (head.classList.contains('v422UserHead')) head.classList.remove('v422UserHead');
-      if (userHead) {
-        /* 닫기 버튼을 맨 오른쪽 끝으로 정리 */
-        var closeB = qs('[data-act="close"]', head);
-        if (closeB && head.lastChild !== closeB) { try { head.appendChild(closeB); } catch (eC) { } }
-      }
+      /* v424: 닫기 버튼을 런타임에 맨 끝으로 옮기던 코드 제거 — 첫 렌더부터 [친구+] [설정] [X] 순서가 고정이라
+         화면이 뜬 뒤 버튼이 순간이동하던 깜빡임이 없다 (ch3-messenger headerHtml · v385 ensureHeader 가 순서 보장) */
       /* ② 오너 계정 + 오너 모드 OFF — 프로필 편집 시트 안에 [오너 모드 켜기] 진입 경로 유지 */
       try {
         if (st && st.open && st.sheet && st.sheet.type === 'profileEdit') ensureProfileOwnerEntry();

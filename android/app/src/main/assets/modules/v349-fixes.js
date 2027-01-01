@@ -48,7 +48,7 @@
     proDl:{ko:'📥 오프라인 앱 다운로드 (Android)', en:'📥 Download the offline app (Android)', ja:'📥 オフラインアプリをダウンロード (Android)', zh:'📥 下载离线应用 (Android)', th:'📥 ดาวน์โหลดแอปออฟไลน์ (Android)', vi:'📥 Tải ứng dụng ngoại tuyến (Android)', es:'📥 Descargar la app sin conexión (Android)'},
     proPreview:{ko:'👀 여행 비서 미리보기 (무료 AI 키로 동작)', en:'👀 Preview the travel assistant (works with a free AI key)', ja:'👀 旅行アシスタントをプレビュー（無料AIキーで動作）', zh:'👀 预览旅行助手（使用免费 AI 密钥运行）', th:'👀 ดูตัวอย่างผู้ช่วยท่องเที่ยว (ใช้ได้ด้วยคีย์ AI ฟรี)', vi:'👀 Xem trước trợ lý du lịch (dùng với khóa AI miễn phí)', es:'👀 Vista previa del asistente de viaje (funciona con una clave de IA gratis)'},
     proClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    verFallback:{ko:'June bee Version 1.0.223', en:'June bee Version 1.0.223', ja:'June bee Version 1.0.223', zh:'June bee Version 1.0.223', th:'June bee Version 1.0.223', vi:'June bee Version 1.0.223', es:'June bee Version 1.0.223'}
+    verFallback:{ko:'June bee Version 1.0.224', en:'June bee Version 1.0.224', ja:'June bee Version 1.0.224', zh:'June bee Version 1.0.224', th:'June bee Version 1.0.224', vi:'June bee Version 1.0.224', es:'June bee Version 1.0.224'}
   };
   function t(k){ return L(V349_T[k] || {}) || k; }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
@@ -80,7 +80,9 @@
       var bg = b.getAttribute ? b.getAttribute('aria-checked') : '';
       if(bg === 'true') setText(ck, t('sel'));
     }
-    setText(el('proChargeNote'), t('charge'));
+    var chargeTxt = t('charge');
+    try{ if(window.jb424Core && jb424Core.pricing && typeof jb424Core.pricing.chargeLine === 'function') chargeTxt = jb424Core.pricing.chargeLine(); }catch(eC424){}
+    setText(el('proChargeNote'), chargeTxt);
     setText(el('proFreeNote'), t('free'));
     setText(el('proSubPayBtn'), t('proUnlock'));
     setText(el('proDlLink'), t('proDl'));
@@ -92,7 +94,7 @@
   function legacyProP(m){
     try{
       var ps = (m && m.querySelectorAll) ? m.querySelectorAll('p') : null;
-      if(ps){ for(var i = 0; i < ps.length; i++){ var p = ps[i]; if(p && !p.id) return p; } }
+      if(ps){ for(var i = 0; i < ps.length; i++){ var p = ps[i]; if(p && !p.id && !(p.closest && p.closest('#v424ProBox'))) return p; } }
     }catch(e){}
     return null;
   }

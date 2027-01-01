@@ -1323,12 +1323,13 @@
 
   function headerHtml() {
     /* v345 🎨 이모지 → 단색 SVG 선 아이콘 (헤더: 닫기 · 벌 로고 · 홈 화면 추가 · 설정) */
+    /* v424: 우측 버튼 순서를 첫 렌더부터 [친구+] [설정] [X] 로 고정 — 닫기(X)는 항상 맨 끝 (v385·v422 가 런타임에 옮기지 않는다) */
     return '<header class="ch3-header">' +
-      '<button type="button" class="ch3-iconbtn" data-act="close" aria-label="' + esc(t('closeAria')) + '">' + svgIcon('x') + '</button>' +
       '<div class="ch3-brand"><span class="ch3-bee" aria-hidden="true">' + svgIcon('bee') + '</span>' +
       '<span class="ch3-brandtxt"><b class="ch3-brandname">' + APP_NAME + '</b><i class="ch3-brandsub">' + esc(t('appSub')) + '</i></span></div>' +
       '<button type="button" id="ch3PinShortcutBtn" class="ch3-pinbtn" data-act="pinShortcut" aria-label="' + esc(stripLead(t('pinShortcut'))) + '">' + labelIco('pinShortcut', 'pin') + '</button>' +
       '<button type="button" class="ch3-iconbtn" data-act="openSettings" aria-label="' + esc(t('settings')) + '">' + svgIcon('tune') + '</button>' +
+      '<button type="button" class="ch3-iconbtn" data-act="close" aria-label="' + esc(t('closeAria')) + '">' + svgIcon('x') + '</button>' +
       '</header>';
   }
 

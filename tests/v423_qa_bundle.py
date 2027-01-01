@@ -58,14 +58,14 @@ v382 = rd(os.path.join(ROOT, 'modules/v382-byok.js'))
 v326 = rd(os.path.join(ROOT, 'modules/v326-tune-panel.js'))
 MA = rd(os.path.join(ROOT, 'android/app/src/main/java/com/junseongwon/translatorvoice/MainActivity.kt'))
 
-check('⓪-1 build.gradle.kts versionCode 423 · versionName "1.0.223"',
-      re.search(r'versionCode\s*=\s*423\b', gradle) is not None and 'versionName = "1.0.223"' in gradle)
-check('⓪-2 index.html 1.0.223 — 푸터 2곳 · V265_VERSION 223/423 · ver 폴백 223 · 1.0.221 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
-      html.count('June bee Version 1.0.223') == 2 and "var V265_VERSION = '1.0.' + '223', V265_VERSION_CODE = 423;" in html
-      and "if(!ver) ver = '1.0.' + '223';" in html and '1.0.221' not in html and idx_bytes <= 4290000, idx_bytes)
-check('⓪-3 v160 1.0.223 (7) · v349 1.0.223 (7) · v342 1.0.223/423 · v397 fallback 1.0.223',
-      v160.count('June bee Version 1.0.223') == 7 and v349.count('June bee Version 1.0.223') == 7
-      and "var VERSION = '1.0.223', VERSION_CODE = 423;" in v342 and "return '1.0.223'; }" in v397)
+check('⓪-1 build.gradle.kts versionCode 424 · versionName "1.0.224"',
+      re.search(r'versionCode\s*=\s*424\b', gradle) is not None and 'versionName = "1.0.224"' in gradle)
+check('⓪-2 index.html 1.0.224 — 푸터 2곳 · V265_VERSION 224/424 · ver 폴백 224 · 1.0.221 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
+      html.count('June bee Version 1.0.224') == 2 and "var V265_VERSION = '1.0.' + '224', V265_VERSION_CODE = 424;" in html
+      and "if(!ver) ver = '1.0.' + '224';" in html and '1.0.221' not in html and idx_bytes <= 4290000, idx_bytes)
+check('⓪-3 v160 1.0.224 (7) · v349 1.0.224 (7) · v342 1.0.224/424 · v397 fallback 1.0.224',
+      v160.count('June bee Version 1.0.224') == 7 and v349.count('June bee Version 1.0.224') == 7
+      and "var VERSION = '1.0.224', VERSION_CODE = 424;" in v342 and "return '1.0.224'; }" in v397)
 check('⓪-4 v423-loader — v347-gems 에 v423Loader · v423-ux.js 로드 · index.html 에 v423-ux.js 인라인 0 (index 증가 0)',
       'v423Loader' in v347 and "files = ['v423-ux.js']" in v347 and 'v423-ux.js' not in html and 'jb423Ux' not in html)
 # 미러 SHA

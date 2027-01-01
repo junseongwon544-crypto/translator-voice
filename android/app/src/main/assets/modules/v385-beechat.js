@@ -272,6 +272,9 @@
       head.appendChild(set);
     }
     head.appendChild(qr); head.appendChild(add); head.appendChild(pin); head.appendChild(set);
+    /* v424: 닫기(X) 버튼은 항상 맨 오른쪽 끝 — [친구+] [설정] [X] 순서 고정 (초기 깜빡임/순간이동 제거) */
+    var closeEnd = head.querySelector('[data-act="close"]');
+    if (closeEnd && head.lastChild !== closeEnd) { try { head.appendChild(closeEnd); } catch (eCE) { } }
     if (!hadAdd) {
       /* 새로 만든 친구 추가 버튼에 v384 받은 친구 요청 배지를 바로 입힌다 */
       try { if (window.jb384Beechat && typeof window.jb384Beechat.afterRender === 'function') window.jb384Beechat.afterRender(); } catch (e3) { }

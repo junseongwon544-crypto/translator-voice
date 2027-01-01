@@ -700,7 +700,7 @@
       if (hex !== lastThemeSent423) {
         lastThemeSent423 = hex;
         try {
-          var A = window.AndroidNative;
+          var A = window.AndroidBridge || window.AndroidNative;
           if (A && typeof A.setThemeColor === 'function') { var ok = A.setThemeColor(hex); try { var l = window.__v423ThemeLog = window.__v423ThemeLog || []; l.push({ hex: hex, idx: idx, ok: !!ok, at: Date.now() }); } catch (e2) { } }
         } catch (e3) { }
       }

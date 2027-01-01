@@ -1058,6 +1058,36 @@ class MainActivity : Activity() {
         } catch (t: Throwable) { }
     }
 
+    /** v423 ① / v424: 상태바·내비게이션 바 색을 한 곳에서 칠한다.
+     *  · Android 15+ edge-to-edge(삼성 One UI 6/7 포함)에서는 statusBarColor 가 무시되므로
+     *    rootFrame·decorView 배경(인셋 영역)까지 같은 색으로 칠한다.
+     *  · Q(29)+ 시스템 반투명 scrim(contrast enforcement)을 끈다 — 상태바·내비바 위에 회색·검정 막이 덮이던 문제 방지.
+     *  · FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS 추가 + FLAG_TRANSLUCENT_* 제거 (구형·One UI 호환) */
+    private fun paintSystemBars423(c: Int) {
+        try {
+            val w = window ?: return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                try { w.isStatusBarContrastEnforced = false } catch (t0: Throwable) { }
+                try { w.isNavigationBarContrastEnforced = false } catch (t1: Throwable) { }
+            }
+            try {
+                w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+                w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+            } catch (t2: Throwable) { }
+            try { w.statusBarColor = c } catch (t3: Throwable) { }
+            try { w.navigationBarColor = c } catch (t4: Throwable) { }
+            try { if (::rootFrame.isInitialized) rootFrame.setBackgroundColor(c) } catch (t5: Throwable) { }
+            try { w.decorView.setBackgroundColor(c) } catch (t6: Throwable) { }
+            val lum = (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) / 255.0
+            val light = lum > 0.62
+            val ctl = WindowCompat.getInsetsController(w, w.decorView)
+            try { ctl.isAppearanceLightStatusBars = light } catch (t7: Throwable) { }
+            try { ctl.isAppearanceLightNavigationBars = light } catch (t8: Throwable) { }
+        } catch (t: Throwable) {
+            Log.w(TAG, "v424 시스템 바 색 적용 실패: ${t.message}")
+        }
+    }
+
     /** v423 ①: 하단 3버튼 내비게이션 바를 몰입형으로 숨긴다 · BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE 로 위 스와이프 시 잠깐 표시
      *  + 첫 프레임부터 상태바·내비게이션 바 색을 가게 테마 색으로 맞춘다(검은 바 방지 · 아이콘 명암 자동) */
     private fun applyImmersiveNavBar423() {
@@ -1068,18 +1098,18 @@ class MainActivity : Activity() {
             }
             val ctl = WindowCompat.getInsetsController(w, w.decorView)
             ctl.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            ctl.hide(WindowInsetsCompat.Type.navigationBars())
+            try { ctl.hide(WindowInsetsCompat.Type.navigationBars()) } catch (tH: Throwable) { }
+            /* v424: Android 10 이하(API 29-)에서는 WindowInsetsControllerCompat.hide 가 3버튼 내비바에 먹지 않을 수 있어 구형 플래그도 함께 */
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                try {
+                    @Suppress("DEPRECATION")
+                    w.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+                } catch (tL: Throwable) { }
+            }
             immersiveNavOn = true
             try {
                 val c0 = Color.parseColor(themeColorHex)
-                w.statusBarColor = c0
-                w.navigationBarColor = c0
-                /* Android 15+ edge-to-edge 에서는 systemBarColor 가 무시되므로 인셋 영역을 칠하는 rootFrame 배경도 같은 테마 색으로 */
-                try { rootFrame.setBackgroundColor(c0) } catch (t2: Throwable) { }
-                val lum0 = (0.299 * Color.red(c0) + 0.587 * Color.green(c0) + 0.114 * Color.blue(c0)) / 255.0
-                val light0 = lum0 > 0.62
-                ctl.isAppearanceLightStatusBars = light0
-                ctl.isAppearanceLightNavigationBars = light0
+                paintSystemBars423(c0)
             } catch (t1: Throwable) { Log.w(TAG, "v423 초기 시스템 바 색 적용 실패: ${t1.message}") }
             Log.i(TAG, "v423 내비게이션 바 몰입형 숨김 + 시스템 바 색($themeColorHex) 적용")
         } catch (t: Throwable) {
@@ -6461,7 +6491,7 @@ class MainActivity : Activity() {
             }
         }
 
-        /** v423 ①: 하단 내비게이션 바 몰입형 숨김/표시 (JS: AndroidNative.setNavBarHidden(true|false)) */
+        /** v423 ①: 하단 내비게이션 바 몰입형 숨김/표시 (JS: AndroidBridge.setNavBarHidden(true|false)) */
         @JavascriptInterface
         fun setNavBarHidden(hidden: Boolean): Boolean {
             ui.post {
@@ -6470,31 +6500,31 @@ class MainActivity : Activity() {
                     val c = WindowCompat.getInsetsController(w, w.decorView)
                     c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                     if (hidden) c.hide(WindowInsetsCompat.Type.navigationBars()) else c.show(WindowInsetsCompat.Type.navigationBars())
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                        try {
+                            @Suppress("DEPRECATION")
+                            if (hidden) w.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+                            else w.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        } catch (tL: Throwable) { }
+                    }
                     immersiveNavOn = hidden
+                    try { paintSystemBars423(Color.parseColor(themeColorHex)) } catch (tC: Throwable) { }
                     try { rootFrame.requestApplyInsets() } catch (t0: Throwable) { }
                 } catch (t: Throwable) { Log.w(TAG, "v423 navBar 토글 실패: ${t.message}") }
             }
             return true
         }
 
-        /** v423 ①: 상태바·내비게이션 바 색을 가게(지점) 테마 색과 동기화 (JS: AndroidNative.setThemeColor('#2563EB')) */
+        /** v423 ①: 상태바·내비게이션 바 색을 가게(지점) 테마 색과 동기화 (JS: AndroidBridge.setThemeColor('#2563EB'))
+         *  v424: 삼성 One UI·Android 15+ edge-to-edge 대응 — scrim 제거 · decorView/rootFrame 배경 · 구형 플래그까지 한 번에 */
         @JavascriptInterface
         fun setThemeColor(hex: String): Boolean {
             return try {
                 val c = Color.parseColor(hex.trim())
                 ui.post {
                     try {
-                        val w = window ?: return@post
-                        w.statusBarColor = c
-                        w.navigationBarColor = c
-                        /* Android 15+ edge-to-edge — 인셋 영역(rootFrame 배경)도 가게 테마 색으로 (검은 상태바·내비바 방지) */
-                        try { rootFrame.setBackgroundColor(c) } catch (t1: Throwable) { }
-                        val lum = (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) / 255.0
-                        val lightBars = lum > 0.62
-                        val ctrl = WindowCompat.getInsetsController(w, w.decorView)
-                        ctrl.isAppearanceLightStatusBars = lightBars
-                        ctrl.isAppearanceLightNavigationBars = lightBars
                         themeColorHex = hex.trim()
+                        paintSystemBars423(c)
                     } catch (t: Throwable) { Log.w(TAG, "v423 themeColor 적용 실패: ${t.message}") }
                 }
                 true

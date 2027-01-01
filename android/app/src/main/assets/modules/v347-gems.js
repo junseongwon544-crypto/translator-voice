@@ -1131,3 +1131,21 @@
     }
   }catch(e){}
 })();
+
+/* ==== v424-loader — index.html 스크립트 줄을 늘리지 않고 v424 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v424-core.js : 154 번역기 잔여 티켓 시간 배지/충전 안내 · 151 예약 대화방 무료/번역 통화 + 티켓 구매 시트
+                    · 50 추천인 코드 1회 등록 + BeeChat ID/QR + 스마트 QR(?shop=&ref=) · 가격표·정책 UI 동기화(7개 국어)
+                    · 3분할 창 사이 세로 구분선 테마색 · v423 시스템 바 테마색 브리지(AndroidBridge) 보강 */
+(function v424Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v424-core.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v424-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

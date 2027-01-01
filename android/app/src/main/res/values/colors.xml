@@ -2,4 +2,6 @@
 <resources>
     <!-- v348 🐝 BeeChat 알림 색 -->
     <color name="beechat_honey">#FFC107</color>
+    <!-- v424: 첫 프레임 상태바·내비바 배경(가게 테마 파랑) -->
+    <color name="june_bee_theme_blue">#2563EB</color>
 </resources>
