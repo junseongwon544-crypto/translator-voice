@@ -32,14 +32,13 @@
   function fontScaleCss() {
     var s = '';
     function pair(sel, md, lg, xl, xxl) {
-      /* v417 ⑩: 전체 기본 글씨(md)를 한 단계 시원하게 상향 — md ← 기존 lg(×1.12) · lg ← 기존 xl(×1.25) · xl ← 기존 xxl(×1.40) · xxl ×1.56 */
-      var m2, l2, x2, xx2;
-      if (lg == null) { m2 = r5(md * 1.12); l2 = r5(md * 1.25); x2 = r5(md * 1.4); xx2 = r5(md * 1.56); }
-      else { m2 = lg; l2 = xl; x2 = xxl; xx2 = r5(xxl * 1.1); }
-      s += 'html[data-font-scale="md"] ' + sel + '{font-size:' + m2 + 'px!important}' +
-           'html[data-font-scale="lg"] ' + sel + '{font-size:' + l2 + 'px!important}' +
-           'html[data-font-scale="xl"] ' + sel + '{font-size:' + x2 + 'px!important}' +
-           'html[data-font-scale="xxl"] ' + sel + '{font-size:' + xx2 + 'px!important}';
+      /* v425 원복: v417 이 기본 글씨(md)를 한 단계 올렸던 것(md ← 기존 lg×1.12 · lg ← 기존 xl×1.25 · xl ← 기존 xxl×1.40 · xxl ×1.56)을
+         v416 이전 단계로 되돌린다 — md = 기준값 그대로 · lg ×1.12 · xl ×1.25 · xxl ×1.40 (v417 의 --v417fz 1.00/1.12/1.24/1.36 과 같은 한 단계 내림) */
+      if (lg == null) { lg = r5(md * 1.12); xl = r5(md * 1.25); xxl = r5(md * 1.4); }
+      s += 'html[data-font-scale="md"] ' + sel + '{font-size:' + md + 'px!important}' +
+           'html[data-font-scale="lg"] ' + sel + '{font-size:' + lg + 'px!important}' +
+           'html[data-font-scale="xl"] ' + sel + '{font-size:' + xl + 'px!important}' +
+           'html[data-font-scale="xxl"] ' + sel + '{font-size:' + xxl + 'px!important}';
     }
     /* 일반 팝업·모달 본문 — 기존 CSS 기준값(base)을 작게(md)에서 1.25배로 올리고 위로 3단계 */
     function mp(sel, base) { pair(sel, r5(base * 1.25)); }

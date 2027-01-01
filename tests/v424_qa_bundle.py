@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v424 검사 — June bee v424 (1.0.224 / versionCode 424)
+"""v424 검사 — June bee v425 (1.0.225 / versionCode 425) · v424 회귀(버전 갱신)
   154 번역기 잔여 티켓 시간 배지(남은 42분 / 00:42:15) + 5분 이하·0분 충전 배너 → 티켓 충전 시트(국가 통화 1줄)
   151 예약 대화방 무료 통화 / 번역 통화 + 차감 안내 + 티켓 구매 시트 + 통화 받기 ON/OFF·예약 확정 조건(문의 CTA)
   50  추천인 코드 1회 등록(설정) + BeeChat ID/@ID + QR 원터치 + 스마트 QR(?shop=&ref=) + 배너/자동 채움
   4   가격표·정책 UI 동기화 — 지점·오너 티켓·오너 AI 비서·유저 30/60분 5개국 통화·프리미엄 해외 5개국 · PRO 해외 보류
   스티어링: v423 AndroidBridge.setThemeColor · MainActivity edge-to-edge(scrim·decorView·FLAG) · 3분할/2분할 세로 구분선 테마 파랑
             · BeeChat 헤더 [친구+] [설정] [X] 첫 렌더 순서 고정
-  ⓪ 정적 — 버전 1.0.224/424 · 미러 SHA · esprima ES5 · index.html ≤ 4,290,000 B · v424-loader · 핵심 불변식 · 7개 국어
+  ⓪ 정적 — 버전 1.0.225/425 · 미러 SHA · esprima ES5 · index.html ≤ 4,290,000 B · v424-loader · 핵심 불변식 · 7개 국어
   실행: LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v424_qa_bundle.py
 """
 import hashlib, json, os, re, subprocess, sys
@@ -38,7 +38,7 @@ def J(pg, js): return json.loads(pg.evaluate("() => JSON.stringify(" + js + ")")
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.224/424 · 미러 SHA · esprima ES5 · index.html ≤ 4,290,000 B · v424-loader · 핵심 불변식 · 7개 국어]')
+print('\n[⓪ 정적 — 버전 1.0.225/425 · 미러 SHA · esprima ES5 · index.html ≤ 4,290,000 B · v424-loader · 핵심 불변식 · 7개 국어]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -60,14 +60,14 @@ themes = rd(os.path.join(ROOT, 'android/app/src/main/res/values/themes.xml'))
 colors = rd(os.path.join(ROOT, 'android/app/src/main/res/values/colors.xml'))
 manifest = rd(os.path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'))
 
-check('⓪-1 build.gradle.kts versionCode 424 · versionName "1.0.224"',
-      re.search(r'versionCode\s*=\s*424\b', gradle) is not None and 'versionName = "1.0.224"' in gradle)
-check('⓪-2 index.html 1.0.224 — 푸터 2곳 · V265_VERSION 224/424 · ver 폴백 224 · 1.0.223 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
-      html.count('June bee Version 1.0.224') == 2 and "var V265_VERSION = '1.0.' + '224', V265_VERSION_CODE = 424;" in html
-      and "if(!ver) ver = '1.0.' + '224';" in html and '1.0.223' not in html and idx_bytes <= 4290000, idx_bytes)
-check('⓪-3 v160 1.0.224 (7) · v349 1.0.224 (7) · v342 1.0.224/424 · v397 fallback 1.0.224',
-      v160.count('June bee Version 1.0.224') == 7 and v349.count('June bee Version 1.0.224') == 7
-      and "var VERSION = '1.0.224', VERSION_CODE = 424;" in v342 and "return '1.0.224'; }" in v397)
+check('⓪-1 build.gradle.kts versionCode 425 · versionName "1.0.225"',
+      re.search(r'versionCode\s*=\s*425\b', gradle) is not None and 'versionName = "1.0.225"' in gradle)
+check('⓪-2 index.html 1.0.225 — 푸터 2곳 · V265_VERSION 225/425 · ver 폴백 225 · 1.0.224 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
+      html.count('June bee Version 1.0.225') == 2 and "var V265_VERSION = '1.0.' + '225', V265_VERSION_CODE = 425;" in html
+      and "if(!ver) ver = '1.0.' + '225';" in html and '1.0.224' not in html and idx_bytes <= 4290000, idx_bytes)
+check('⓪-3 v160 1.0.225 (7) · v349 1.0.225 (7) · v342 1.0.225/425 · v397 fallback 1.0.225',
+      v160.count('June bee Version 1.0.225') == 7 and v349.count('June bee Version 1.0.225') == 7
+      and "var VERSION = '1.0.225', VERSION_CODE = 425;" in v342 and "return '1.0.225'; }" in v397)
 check('⓪-4 v424-loader — v347-gems 에 v424Loader · v424-core.js 로드 · v423Loader 뒤 · index.html 에 v424-core.js 인라인 0',
       'v424Loader' in v347 and "files = ['v424-core.js']" in v347 and v347.find('v424Loader') > v347.find('v423Loader')
       and 'v424-core.js' not in html and 'jb424Core' not in html)
@@ -102,17 +102,20 @@ check('⓪-6 esprima ES5 — modules/*.js 전체 + index.html 인라인 스크�
 check('⓪-7 핵심 불변식 — 소음 문턱 -46dB · 증폭 3.2x · 일반 핸즈프리 무음 6초(6000ms) · 오너 5분(300000ms) 그대로',
       'gain: 3.2' in v326 and 'floorDb: -46' in v326 and 'var PAUSE_SILENCE_MS = 6000;' in v318
       and 'var OWNER_PAUSE_SILENCE_MS = 300000;' in v318 and 'function pauseSilenceMs423' in v318)
-# notices — v424 카드가 맨 위 1장(7개 국어)
+# notices — v425 카드가 맨 위 1장(7개 국어) · 바로 아래 v424 카드 유지
 n_ok = True
 try:
     nbody_i = notices.find('noticeBody:{')
-    ko_part = notices[nbody_i:nbody_i + 2600]
-    n_ok = ('<div class="ncard"><b class="nttl">June bee v424 업데이트</b>' in ko_part)
+    ko_part = notices[nbody_i:nbody_i + 5200]
+    n_ok = ('<div class="ncard"><b class="nttl">June bee v425 업데이트</b>' in ko_part)
+    n_ok = n_ok and ko_part.find('June bee v425 업데이트') < ko_part.find('June bee v424 업데이트')
+    for lang_mark in ['June bee v425 update', 'June bee v425 アップデート', 'June bee v425 更新', 'อัปเดต June bee v425', 'Cập nhật June bee v425', 'Actualización June bee v425']:
+        if notices.count(lang_mark) != 1: n_ok = False
     for lang_mark in ['June bee v424 update', 'June bee v424 アップデート', 'June bee v424 更新', 'อัปเดต June bee v424', 'Cập nhật June bee v424', 'Actualización June bee v424']:
         if notices.count(lang_mark) != 1: n_ok = False
 except Exception:
     n_ok = False
-check('⓪-8 notices.js — 맨 위에 v424 공지 카드 1장(7개 국어)만 추가 · 기존 경량 구조 유지(언어별 v424 카드 각 1회 · ko 맨 앞)', n_ok and notices.count('June bee v424 업데이트') == 1 and notices.count('v424') >= 7)
+check('⓪-8 notices.js — 맨 위에 v425 공지 카드 1장(7개 국어) 추가 · 바로 아래 v424 카드 유지(언어별 v425·v424 각 1회 · ko 맨 앞)', n_ok and notices.count('June bee v425 업데이트') == 1 and notices.count('June bee v424 업데이트') == 1)
 check('⓪-9 (스티어링) v423 테마색 브리지 — window.AndroidNative 단독 참조 0 · AndroidBridge || AndroidNative 로 호출(실기기 원인 수정)',
       'var A = window.AndroidBridge || window.AndroidNative;' in v423 and 'var A = window.AndroidNative;' not in v423
       and v423.count('window.AndroidNative') == 1)

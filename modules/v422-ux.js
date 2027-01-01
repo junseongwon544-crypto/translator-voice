@@ -66,7 +66,7 @@
   function cssText() {
     var s = '';
     /* ---------- ① 번역기 홈 폭 복구 · 1줄 버튼 ---------- */
-    s += 'html[data-font-scale] body > .wrap{width:100% !important;max-width:560px !important;box-sizing:border-box}' +
+    s += 'html[data-font-scale="md"] body > .wrap{width:100% !important;max-width:560px !important;box-sizing:border-box}' +
          '#micBtn .micmain,#micBtn2 .micmain{flex-wrap:nowrap !important;white-space:nowrap !important}' +
          '#micBtn #micLabel,#micBtn2 #mic2Label{white-space:nowrap !important;word-break:keep-all}' +
          '#micBtn .miclang,#micBtn2 .miclang{white-space:nowrap}';

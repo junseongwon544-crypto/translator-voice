@@ -53,12 +53,29 @@
     /* ⑩ 글씨체 34종 — 모든 요소가 body 의 선택 글씨체를 상속(하드코딩 해제) */
     s += 'html[data-font-family] body *{font-family:inherit !important}' +
          'html[data-font-family] body input,html[data-font-family] body textarea,html[data-font-family] body select,html[data-font-family] body button{font-family:inherit !important}';
-    /* ⑩ 글씨 크기 4단계 — 배율(--v417fz): md 한 단계 상향(1.12) · lg 1.25 · xl 1.40 · xxl 1.55 */
-    s += 'html[data-font-scale="md"]{--v417fz:1.12}' +
-         'html[data-font-scale="lg"]{--v417fz:1.25}' +
-         'html[data-font-scale="xl"]{--v417fz:1.40}' +
-         'html[data-font-scale="xxl"]{--v417fz:1.55}' +
+    /* ⑩ 글씨 크기 4단계 — 배율(--v417fz)
+       v425 원복: v417 이 기본 md 를 1.12 로 올리면서(그 위에 v422 의 body > .wrap{width:100% !important} 가 겹쳐)
+         번역기 헤더 [PRO]/⚙️ 잘림 · 원터치 말하기/BeeChat 겹침 · 여행 비서 부제 줄바꿈 · 커뮤니티 배너 찌그러짐이 생겼다.
+         → 기본 md 는 확대 없음(1.00) · lg 1.12 · xl 1.24 · xxl 1.36 으로 한 단계씩 내려 원래(v416 이전) 크기로 되돌린다. */
+    s += 'html[data-font-scale="md"]{--v417fz:1.00}' +
+         'html[data-font-scale="lg"]{--v417fz:1.12}' +
+         'html[data-font-scale="xl"]{--v417fz:1.24}' +
+         'html[data-font-scale="xxl"]{--v417fz:1.36}' +
          'html[data-font-scale] body{font-size:calc(16px * var(--v417fz,1))}';
+    /* v425: 기본 md 에서는 어떤 컨테이너도 확대하지 않는다(zoom:1) — v416 이전 레이아웃 그대로 */
+    s += 'html[data-font-scale="md"] body > .wrap{zoom:1 !important;width:100% !important;max-width:560px !important;box-sizing:border-box}' +
+         'html[data-font-scale="md"] #ch3App .ch3-main{zoom:1 !important;width:100% !important}' +
+         'html[data-font-scale="md"] #v417PosBody{zoom:1 !important}' +
+         'html[data-font-scale="md"] #v215ToolScroll{zoom:1 !important;width:100% !important}' +
+         'html[data-font-scale="md"] #v281HubModal .v281Body{zoom:1 !important;width:100% !important}';
+    /* v425: lg·xl·xxl 에서만 배율 zoom — 폭을 1/배율 로 되돌려(v422 의 md 전용 width:100% 와 충돌 없음) 헤더·버튼이 화면 밖으로 나가지 않는다 */
+    s += 'html[data-font-scale="lg"] body > .wrap,html[data-font-scale="xl"] body > .wrap,html[data-font-scale="xxl"] body > .wrap{zoom:var(--v417fz,1);width:calc(100% / var(--v417fz,1));max-width:calc(560px / var(--v417fz,1));box-sizing:border-box}' +
+         'html[data-font-scale="lg"] #v215ToolScroll,html[data-font-scale="xl"] #v215ToolScroll,html[data-font-scale="xxl"] #v215ToolScroll{zoom:var(--v417fz,1);width:calc(100% / var(--v417fz,1))}' +
+         'html[data-font-scale="lg"] #v281HubModal .v281Body,html[data-font-scale="xl"] #v281HubModal .v281Body,html[data-font-scale="xxl"] #v281HubModal .v281Body{zoom:var(--v417fz,1);width:calc(100% / var(--v417fz,1))}';
+    /* v425: 언어 알약(#srcBtn/#tgtBtn)의 「🇰🇷 한국어」가 좁은 폭에서 두 줄로 접히지 않게 1줄 고정 */
+    s += '#srcBtn,#tgtBtn,#srcLabel,#tgtLabel{white-space:nowrap !important}';
+    /* v425: 여행자 커뮤니티 홈 — 명소·맛집 사진 배너(#v358PlaceComm)과 푸터가 flex 압축으로 납작해지지 않게 고정(남는 내용은 카드 스크롤) */
+    s += '#v276CommCard > #v358PlaceComm,#v276CommCard > #v287CommFoot{flex:0 0 auto !important}';
     /* 주 화면 컨테이너 — 안쪽 내용을 배율만큼 키우고 폭을 되돌려 가로 넘침 0 */
     s += 'html[data-font-scale] body > .wrap{zoom:var(--v417fz,1);width:calc(100% / var(--v417fz,1));max-width:calc(560px / var(--v417fz,1));box-sizing:border-box}' +
          'html[data-font-scale] #ch3App .ch3-main{zoom:var(--v417fz,1);width:100%}' +
