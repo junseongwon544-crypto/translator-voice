@@ -33,6 +33,8 @@
   function catLabelOf(s) {
     if (s == null) return '';
     if (typeof s === 'string') return CATLAB[s] || s;
+    var subL = String(s.subCategory || '').trim();
+    if (subL) return subL;
     var lab = String(s.categoryLabel || '').trim();
     var c = String(s.category || '');
     if (c === 'etc' && lab) return lab;
@@ -1124,7 +1126,7 @@
       promoVideoLink: s.promoVideoLink || lc.promoVideoLink || '',
       promoVideoKind: s.promoVideoKind || lc.promoVideoKind || '',
       avgReplyMinutes: Number(s.avgReplyMinutes) || 0, cancelPolicy: s.cancelPolicy || '', noShowNotice: s.noShowNotice || '',
-      couponText: promo, category: s.category || 'massage', categoryLabel: cleanCategoryLabel(s.categoryLabel), status: s.status || 'active',
+      couponText: promo, category: s.category || 'massage', categoryLabel: cleanCategoryLabel(s.categoryLabel), subCategory: String(s.subCategory || lc.subCategory || ''), subCategoryKey: String(s.subCategoryKey || lc.subCategoryKey || ''), status: s.status || 'active',
       /* v393 74번-8: 영업 상태 2종(영업 중/휴무) + 날짜별 휴무일 */
       bizStatus: (String(s.bizStatus || lc.bizStatus || '') === 'closed') ? 'closed' : 'open',
       closedDates: Array.isArray(s.closedDates) ? s.closedDates.map(String) : (Array.isArray(lc.closedDates) ? lc.closedDates.map(String) : []),
@@ -2160,6 +2162,9 @@
           if (!Array.isArray(shopR.closedDates)) shopR.closedDates = closedDatesOf(O.form).slice();
           if (shopR.categoryLabel == null) shopR.categoryLabel = cleanCategoryLabel(O.form.categoryLabel);
           if (!shopR.category && O.form.category) shopR.category = O.form.category;
+          /* v436: 세부 카테고리 라벨 유지 (서버가 새 필드를 비워 돌려줘도 풀리지 않게) */
+          if (shopR.subCategory == null) shopR.subCategory = String(O.form.subCategory || '');
+          if (shopR.subCategoryKey == null) shopR.subCategoryKey = String(O.form.subCategoryKey || '');
           /* v394: 서버가 새 필드를 비워 돌려줘도 방금 고른 취소 규정·할인권 설정·시간대가 풀리지 않게 유지 */
           if (shopR.cancelCutoffHours == null && shopR.cancelNoRefund == null) shopR.cancelCutoffHours = (Number(O.form.cancelCutoffHours) === -1) ? -1 : Math.max(0, Math.floor(Number(O.form.cancelCutoffHours) || 0));
           if (shopR.cancelNoRefund == null) shopR.cancelNoRefund = (Number(shopR.cancelCutoffHours) === -1);

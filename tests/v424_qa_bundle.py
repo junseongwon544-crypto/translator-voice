@@ -60,10 +60,10 @@ themes = rd(os.path.join(ROOT, 'android/app/src/main/res/values/themes.xml'))
 colors = rd(os.path.join(ROOT, 'android/app/src/main/res/values/colors.xml'))
 manifest = rd(os.path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'))
 
-check('⓪-1 build.gradle.kts versionCode 435 · versionName "1.0.235" (v435)',
-      re.search(r'versionCode\s*=\s*435\b', gradle) is not None and 'versionName = "1.0.235"' in gradle)
-check('⓪-2 index.html 1.0.235 (v435) — 푸터 2곳 · V265_VERSION 235/435 · 1.0.225 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
-      html.count('June bee Version 1.0.235') == 2 and "var V265_VERSION = '1.0.' + '235', V265_VERSION_CODE = 435;" in html
+check('⓪-1 build.gradle.kts versionCode 436 · versionName "1.0.236" (v436)',
+      re.search(r'versionCode\s*=\s*436\b', gradle) is not None and 'versionName = "1.0.236"' in gradle)
+check('⓪-2 index.html 1.0.236 (v436) — 푸터 2곳 · V265_VERSION 235/435 · 1.0.225 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
+      html.count('June bee Version 1.0.236') == 2 and "var V265_VERSION = '1.0.' + '236', V265_VERSION_CODE = 436;" in html
       and '1.0.225' not in html and idx_bytes <= 4290000, idx_bytes)
 check('⓪-3 v160 1.0.226 (7) · v349 1.0.226 (7) · v342 1.0.226/426 · v397 fallback 1.0.226',
       v160.count('June bee Version 1.0.226') == 7 and v349.count('June bee Version 1.0.226') == 7

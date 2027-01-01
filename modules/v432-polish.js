@@ -203,8 +203,28 @@
          '.v432HideLbl{display:none !important}' +
          '#v432CatChips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:2px 0 4px}' +
          '.v432CatChip{min-height:46px;border-radius:12px;border:1.5px solid rgba(128,128,128,.35);background:#FFFFFF;color:#374151;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}' +
-         '.v432CatChip.on{border-color:var(--v427Theme,#2563EB) !important;background:var(--v427Theme,#2563EB) !important;color:var(--v427Ink,#FFFFFF) !important;font-weight:900}' +
+         '.v432CatChip.on{border-color:var(--v427Theme,#2563EB) !important;background:var(--v427Theme,#2563EB) !important;color:var(--v427Ink,#FFFFFF) !important;font-weight:900;box-shadow:inset 0 0 0 2px rgba(255,255,255,.65)}' +
+         '.v432CatChip.on:after{content:\' ✓\';font-weight:900}' +
          'html[data-theme="dark"] .v432CatChip{background:#1C2028;color:#E5E7EB;border-color:#3B4354}' +
+         'html[data-theme="dark"] .v432CatChip.on{background:var(--v427Theme,#2563EB) !important;color:var(--v427Ink,#FFFFFF) !important;border-color:var(--v427Theme,#2563EB) !important}' +
+         /* v436: 2단 세부 카테고리 펼침 */
+         '#v436CatWrap{display:flex;flex-direction:column;gap:6px;margin:2px 0 6px}' +
+         '#v432CatChips{margin:0}' +
+         '#v436SubWrap{display:flex;flex-direction:column;gap:6px}' +
+         '#v436SubToggle{display:flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:12px;border:1.5px solid rgba(128,128,128,.35);background:#FFFFFF;color:#374151;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;text-align:left}' +
+         '#v436SubToggle .v436SubLab{flex:none;color:#6B7280;font-weight:800}' +
+         '#v436SubToggle b{flex:1 1 auto;min-width:0;color:var(--v427Theme,#2563EB);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+         '#v436SubToggle i{flex:none;font-style:normal;color:#6B7280}' +
+         '#v436SubList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;border:1.5px solid rgba(128,128,128,.22);border-radius:12px;background:#FAFAFA}' +
+         '#v436SubList[hidden]{display:none !important}' +
+         '.v436SubChip{min-height:40px;padding:4px 6px;border-radius:10px;border:1.5px solid rgba(128,128,128,.3);background:#FFFFFF;color:#374151;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:normal;line-height:1.2;word-break:keep-all}' +
+         '.v436SubChip.on{border-color:var(--v427Theme,#2563EB) !important;background:var(--v427Theme,#2563EB) !important;color:var(--v427Ink,#FFFFFF) !important;font-weight:900}' +
+         '#v436SubCustomWrap{display:flex;gap:6px}' +
+         '#v436SubCustomWrap[hidden]{display:none !important}' +
+         '#v436SubCustom{flex:1 1 auto;min-width:0;min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid rgba(128,128,128,.35);background:#FFFFFF;color:#111827;font-family:inherit;font-size:13px;font-weight:700;box-sizing:border-box}' +
+         '#v436SubCustomSave{flex:none;min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--v427Theme,#2563EB);background:var(--v427Theme,#2563EB);color:var(--v427Ink,#FFFFFF);font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}' +
+         'html[data-theme="dark"] #v436SubToggle,html[data-theme="dark"] .v436SubChip,html[data-theme="dark"] #v436SubCustom{background:#1C2028;color:#E5E7EB;border-color:#3B4354}' +
+         'html[data-theme="dark"] #v436SubList{background:#151922;border-color:#3B4354}' +
          /* 가게 공개 상태 — 4버튼 통합 */
          '#v392PublishBox .v432PubGrid{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:5px !important;flex-wrap:nowrap !important}' +
          '#v392PublishBox .v432PubGrid .v381BtnSm{min-width:0 !important;flex:none !important;width:100% !important;min-height:42px !important;padding:3px 2px !important;font-size:11.5px !important;font-weight:800 !important;line-height:1.15 !important;white-space:normal !important;word-break:keep-all !important;background:#FFFFFF !important;color:#374151 !important;border:1.5px solid rgba(128,128,128,.4) !important}' +
@@ -487,6 +507,16 @@
      B. 오너 모드 — 1. 기본 정보 정리
      ===================================================================== */
   var CAT4 = [['massage', '마사지·스파'], ['food', '식당·카페'], ['hotel', '호텔·숙박'], ['tour', '투어·액티비티']];
+  /* v436: 1단 대분류(플랫폼) 4종 + 2단 세부 카테고리(펼침 선택 · 직접 입력) */
+  var SUB4 = {
+    massage: [['massage', '마사지·스파'], ['thai', '타이 마사지'], ['aroma', '아로마·스파'], ['foot', '발 마사지'], ['beauty', '뷰티·네일'], ['tattoo', '타투'], ['barber', '이발·바버'], ['__custom', '직접 입력']],
+    food: [['food', '식당·카페'], ['local', '현지 식당'], ['korean', '한식'], ['seafood', '해산물'], ['cafe', '카페·디저트'], ['bar', '바·루프탑'], ['__custom', '직접 입력']],
+    hotel: [['hotel', '호텔·숙박'], ['hotel_only', '호텔'], ['resort', '리조트'], ['poolvilla', '풀빌라'], ['guesthouse', '게스트하우스·호스텔'], ['__custom', '직접 입력']],
+    tour: [['tour', '투어·액티비티'], ['daytour', '데이 투어'], ['activity', '액티비티·체험'], ['car', '차량·픽업'], ['ticket', '티켓·입장권'], ['class', '클래스'], ['__custom', '직접 입력']]
+  };
+  var LS_SUB436 = 'jb436_subcat_v1';
+  var CUSTOM436 = { open: false };
+  var PLAT_SYNC436 = { sid: '', plat: '' };
   var HOURS_MODES = ['매일', '주중', '주말'];
 
   function prevSecTtl(node) {
@@ -523,34 +553,200 @@
     } catch (e) { }
   }
 
-  /* ---- 2. 카테고리 — 4대 플랫폼 칩 ---- */
-  function curCat432() {
+  /* ---- 2. 카테고리 — 4대 플랫폼 칩 + 2단 세부 카테고리 ---- */
+  function platformLabel436(k) { for (var i = 0; i < CAT4.length; i++) if (CAT4[i][0] === k) return CAT4[i][1]; return String(k || ''); }
+  function subDefs436(p) { return SUB4[p] || []; }
+  function subLabelOf436(p, key) { var a = subDefs436(p); for (var i = 0; i < a.length; i++) if (a[i][0] === key) return a[i][1]; return ''; }
+  function subKeyOfLabel436(p, lab) { var a = subDefs436(p); for (var i = 0; i < a.length; i++) if (a[i][1] === lab) return a[i][0]; return '__custom'; }
+  function defaultSub436(p) { var a = subDefs436(p); if (a.length) return { key: a[0][0], label: a[0][1] }; return { key: '__custom', label: '기타' }; }
+  /* 기존 v381OBCategory 값(beauty · cafe · restaurant · shopping · taxi · etc 등)을 4대 플랫폼으로 자동 매핑 */
+  function platformOf436(c) {
+    var s = String(c == null ? '' : c).replace(/^\s+|\s+$/g, '').toLowerCase();
+    if (!s) return 'massage';
+    if (/^(food|restaurant|cafe|coffee|local|korean|seafood|bar|shopping)$/.test(s) || /식당|맛집|카페|restaurant|cafe|food/.test(s)) return 'food';
+    if (/^(hotel|hotel_only|stay|inn|resort|poolvilla|guesthouse)$/.test(s) || /호텔|숙박|hotel|resort|guesthouse/.test(s)) return 'hotel';
+    if (/^(tour|tours|tour_only|daytour|activity|activities|experience|trip|ticket|tickets|class|car|taxi)$/.test(s) || /투어|액티비티|tour|activity|experience/.test(s)) return 'tour';
+    if (/^(massage|thai|aroma|foot|beauty|tattoo|barber|suit|etc)$/.test(s) || /마사지|스파|뷰티|네일|타투|massage|spa|beauty|nail/.test(s)) return 'massage';
+    return 'massage';
+  }
+  function legacySub436(platform, raw, f) {
+    var s = String(raw == null ? '' : raw).replace(/^\s+|\s+$/g, '').toLowerCase();
+    var lab = (f && f.categoryLabel) ? String(f.categoryLabel).trim() : '';
+    if (s === 'etc') return { key: '__custom', label: lab || '기타' };
+    if (s === 'suit') return { key: '__custom', label: lab || '맞춤정장' };
+    if (s === 'shopping') return { key: '__custom', label: lab || '쇼핑' };
+    if (s === 'taxi') return { key: 'car', label: subLabelOf436('tour', 'car') };
+    if (s === 'restaurant') return { key: 'food', label: subLabelOf436('food', 'food') };
+    if (s === 'cafe' || s === 'coffee') return { key: 'cafe', label: subLabelOf436('food', 'cafe') };
+    if (s === 'activity' || s === 'activities' || s === 'experience') return { key: 'activity', label: subLabelOf436('tour', 'activity') };
+    if (s === 'resort') return { key: 'resort', label: subLabelOf436('hotel', 'resort') };
+    if (lab) { var lk = subKeyOfLabel436(platform, lab); if (lk && lk !== '__custom') return { key: lk, label: lab }; }
+    var l1 = subLabelOf436(platform, s); if (l1) return { key: s, label: l1 };
+    if (!s || s === platform) return defaultSub436(platform);
+    return { key: '__custom', label: lab || String(raw || '기타').slice(0, 30) };
+  }
+  function subStore436() { try { var o = JSON.parse(localStorage.getItem(LS_SUB436) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+  function subSaved436(sid) { var a = subStore436(); var r = a[String(sid || '')]; return (r && typeof r === 'object') ? r : null; }
+  function subSave436(sid, platform, key, label) { try { if (!sid) return; var a = subStore436(); a[String(sid)] = { plat: String(platform), key: String(key), label: String(label || '').slice(0, 30) }; localStorage.setItem(LS_SUB436, JSON.stringify(a)); } catch (e) { } }
+  function shopId432() {
+    try { var O = OState(); if (O) { if (O.shop && O.shop.shopId) return String(O.shop.shopId); if (O.form && O.form.shopId) return String(O.form.shopId); } } catch (e0) { }
+    try { var w = W389(); var s = w && w.state ? w.state() : null; if (s && s.shop && s.shop.shopId) return String(s.shop.shopId); } catch (e1) { }
+    try { var x = U420(); if (x && x.cat && x.cat.shopId) return String(x.cat.shopId() || 'myshop'); } catch (e2) { }
+    return 'myshop';
+  }
+  function curRawCat432() {
     try { var sel = el('v381OBCategory'); if (sel && sel.value) return String(sel.value); } catch (e0) { }
     var f = OForm() || {}; return String(f.category || 'massage');
   }
+  function curCat432() { return platformOf436(curRawCat432()); }
+  function curSub432(platform) {
+    platform = platform || curCat432();
+    var f = OForm() || {}; var sid = shopId432();
+    var key = '', label = '';
+    if (f && f.subCategoryKey && f.subCategory) { key = String(f.subCategoryKey); label = String(f.subCategory).slice(0, 30); }
+    else if (f && f.subCategory) { label = String(f.subCategory).slice(0, 30); key = subKeyOfLabel436(platform, label); }
+    if (!label) {
+      var sv = subSaved436(sid);
+      if (sv && sv.label && platformOf436(sv.plat || platform) === platform) { label = String(sv.label).slice(0, 30); key = String(sv.key || ''); }
+    }
+    if (!label) { var lg = legacySub436(platform, curRawCat432(), f); key = lg.key; label = lg.label; }
+    if (key && key !== '__custom') { var l2 = subLabelOf436(platform, key); if (l2) label = l2; else key = '__custom'; }
+    if (!key) key = '__custom';
+    if (!label) { var d = defaultSub436(platform); key = d.key; label = d.label; }
+    return { key: key, label: label };
+  }
   function buildCatChips() {
+    var wrap = document.createElement('div'); wrap.id = 'v436CatWrap';
     var box = document.createElement('div'); box.id = 'v432CatChips'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '카테고리');
     var html = '';
     for (var i = 0; i < CAT4.length; i++) html += '<button type="button" class="v432CatChip" data-v432-cat="' + CAT4[i][0] + '">' + CAT4[i][1] + '</button>';
-    box.innerHTML = html;
-    return box;
+    box.innerHTML = html; wrap.appendChild(box);
+    var sw = document.createElement('div'); sw.id = 'v436SubWrap';
+    sw.innerHTML = '<button type="button" id="v436SubToggle" aria-expanded="false" aria-controls="v436SubList"><span class="v436SubLab">세부 업종</span><b id="v436SubCur">세부 업종 선택</b><i>▾</i></button>' +
+      '<div id="v436SubList" role="group" aria-label="세부 카테고리" data-platform="" hidden></div>' +
+      '<div id="v436SubCustomWrap" hidden><input type="text" id="v436SubCustom" maxlength="30" placeholder="업종 이름 직접 입력 (예: 속눈썹)" aria-label="업종 이름 직접 입력"><button type="button" id="v436SubCustomSave">저장</button></div>';
+    wrap.appendChild(sw);
+    return wrap;
+  }
+  function paintOwnerSubline436(label) {
+    try {
+      var om = el('v381OwnerModal'); if (!om || om.hidden) return;
+      var top = qs('.v381ShopTop', om); var card = top ? top.parentNode : null; if (!card) return;
+      var sm = null; var ch = card.children || [];
+      for (var c = 0; c < ch.length; c++) if (ch[c].tagName === 'SMALL') { sm = ch[c]; break; }
+      if (!sm) return;
+      var t = String(sm.textContent || '');
+      var di = t.indexOf(' · ');
+      var rest = di >= 0 ? t.slice(di) : '';
+      var want = String(label || '') + rest;
+      if (label && sm.textContent !== want) sm.textContent = want;
+    } catch (e) { }
+  }
+  function syncPlatform436(platform, key, label) {
+    try {
+      var sid = shopId432(); var x = U420(); var cur = '';
+      try { if (x && x.cat && x.cat.get) { var g = x.cat.get(sid); cur = String((g && g.cat) || ''); } } catch (e0) { }
+      if (PLAT_SYNC436.sid === sid && PLAT_SYNC436.plat === platform && cur === platform) return;
+      PLAT_SYNC436.sid = sid; PLAT_SYNC436.plat = platform;
+      if (cur !== platform) { try { if (x && x.cat && x.cat.set) { x.cat.set(sid, platform); if (x.cat.repaint) x.cat.repaint(); } } catch (e1) { } }
+      try { var xid = (x && x.cat && x.cat.shopId) ? String(x.cat.shopId() || '') : ''; if (xid && xid !== sid) { var g2 = x.cat.get(xid); if (String((g2 && g2.cat) || '') !== platform) x.cat.set(xid, platform); } } catch (e2) { }
+    } catch (e) { }
   }
   function paintCatChips() {
     try {
-      var cur = curCat432(); var chips = qsa('#v432CatChips .v432CatChip');
-      for (var i = 0; i < chips.length; i++) { if (chips[i].getAttribute('data-v432-cat') === cur) chips[i].classList.add('on'); else chips[i].classList.remove('on'); }
+      var platform = curCat432(); var sub = curSub432(platform);
+      var chips = qsa('#v432CatChips .v432CatChip');
+      for (var i = 0; i < chips.length; i++) { if (chips[i].getAttribute('data-v432-cat') === platform) chips[i].classList.add('on'); else chips[i].classList.remove('on'); }
+      var list = el('v436SubList'); var curEl = el('v436SubCur');
+      if (curEl) curEl.textContent = sub.label;
+      if (list && list.getAttribute('data-platform') !== platform) {
+        var defs = subDefs436(platform); var h = '';
+        for (var j = 0; j < defs.length; j++) h += '<button type="button" class="v436SubChip" data-v436-sub="' + defs[j][0] + '">' + defs[j][1] + '</button>';
+        list.innerHTML = h; list.setAttribute('data-platform', platform);
+      }
+      var sc = qsa('#v436SubList .v436SubChip'); var custom = (sub.key === '__custom');
+      var customOn = custom || CUSTOM436.open;
+      for (var k = 0; k < sc.length; k++) { var kk = sc[k].getAttribute('data-v436-sub'); if ((customOn && kk === '__custom') || (!customOn && kk === sub.key)) sc[k].classList.add('on'); else sc[k].classList.remove('on'); }
+      var cw = el('v436SubCustomWrap'); var ci = el('v436SubCustom');
+      var showCustom = custom || CUSTOM436.open;
+      if (cw) cw.hidden = !showCustom;
+      if (ci && custom) { try { if (document.activeElement !== ci && ci.value !== sub.label) ci.value = sub.label; } catch (e0) { } }
+      paintOwnerSubline436(sub.label);
+      syncPlatform436(platform, sub.key, sub.label);
     } catch (e) { }
+  }
+  function rerenderAfterCat436() {
+    try { var jb = J381(); if (jb && jb.owner && typeof jb.owner.render === 'function') jb.owner.render(); } catch (e0) { }
+    try { if (window.jb432Polish && jb432Polish.owner && typeof jb432Polish.owner.enhance === 'function') jb432Polish.owner.enhance(); } catch (e1) { }
+    try { paintCatChips(); } catch (e2) { }
+  }
+  function firePlatformTicks436() {
+    try { var m6 = window.jb426Massage; if (m6 && typeof m6.tick === 'function') m6.tick(); } catch (e0) { }
+    try { var m8 = window.jb428Rest; if (m8 && typeof m8.tick === 'function') m8.tick(); } catch (e1) { }
+    try { var m9 = window.jb429Hotel; if (m9 && typeof m9.tick === 'function') m9.tick(); } catch (e2) { }
+    try { var m0 = window.jb430Tour; if (m0 && typeof m0.tick === 'function') m0.tick(); } catch (e3) { }
+  }
+  /* 플랫폼 · 세부 카테고리 · 폼/가게/U420 동기화 · 즉시 화면 전환 */
+  function applyCatAll436(platform, subKey, subLabel, opts) {
+    platform = platformOf436(platform) || 'massage';
+    subKey = String(subKey || ''); subLabel = String(subLabel == null ? '' : subLabel).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 30);
+    if (!subKey) { var d = defaultSub436(platform); subKey = d.key; subLabel = d.label; }
+    if (subKey !== '__custom') { var l = subLabelOf436(platform, subKey); if (l) subLabel = l; }
+    if (!subLabel) { subKey = '__custom'; subLabel = '기타'; }
+    var sid = shopId432(); var beforeRaw = curRawCat432(); var beforePlat = curCat432();
+    var sel = el('v381OBCategory');
+    if (sel) { try { sel.value = platform; } catch (e0) { } try { var ev = document.createEvent('HTMLEvents'); ev.initEvent('change', true, false); sel.dispatchEvent(ev); } catch (e1) { } }
+    var f = OForm();
+    if (f) { f.category = platform; f.subCategoryKey = subKey; f.subCategory = subLabel; f.categoryLabel = subLabel; }
+    try { var cli = el('v381OBCategoryLabel'); if (cli) cli.value = subLabel; } catch (e2) { }
+    try { var cw = el('v393CatLabelWrap'); if (cw) cw.hidden = (platform !== 'etc'); } catch (e3) { }
+    try {
+      var O = OState();
+      if (O) {
+        if (O.shop) { O.shop.category = platform; O.shop.subCategory = subLabel; O.shop.subCategoryKey = subKey; O.shop.categoryLabel = subLabel; }
+        if (O.shops && O.shops.length) { for (var i = 0; i < O.shops.length; i++) { var s = O.shops[i]; if (s && String(s.shopId || s._draftId || '') === sid) { s.category = platform; s.subCategory = subLabel; s.subCategoryKey = subKey; s.categoryLabel = subLabel; } } }
+      }
+    } catch (e4) { }
+    try { var x = U420(); if (x && x.cat && x.cat.set) { x.cat.set(sid, platform); try { var xid = x.cat.shopId ? String(x.cat.shopId() || '') : ''; if (xid && xid !== sid) x.cat.set(xid, platform); } catch (e5) { } if (x.cat.repaint) x.cat.repaint(); } } catch (e6) { }
+    subSave436(sid, platform, subKey, subLabel);
+    PLAT_SYNC436 = { sid: sid, plat: platform };
+    CUSTOM436.open = false;
+    paintCatChips();
+    firePlatformTicks436();
+    var needRender = !!((opts && opts.rerender) || beforePlat !== platform || String(beforeRaw) !== platform);
+    if (needRender) rerenderAfterCat436();
+    if (opts && opts.toast) toast('카테고리를 ' + platformLabel436(platform) + ' · ' + subLabel + '(으)로 바꿨어요 · 화면도 함께 바뀌어요');
   }
   function pickCat432(k) {
     k = String(k || ''); if (!k) return;
-    var sel = el('v381OBCategory');
-    if (sel) { sel.value = k; try { var ev = document.createEvent('HTMLEvents'); ev.initEvent('change', true, false); sel.dispatchEvent(ev); } catch (e0) { } }
-    var f = OForm(); if (f) f.category = k;
-    try { var x = U420(); if (x && x.cat && x.cat.set) { x.cat.set(x.cat.shopId(), k); if (x.cat.repaint) x.cat.repaint(); } } catch (e1) { }
-    try { var cw = el('v393CatLabelWrap'); if (cw) cw.hidden = (k !== 'etc'); } catch (e2) { }
-    paintCatChips();
-    var lab = k; for (var i = 0; i < CAT4.length; i++) if (CAT4[i][0] === k) lab = CAT4[i][1];
-    toast('카테고리를 ' + lab + '로 바꿨어요 · 화면도 함께 바뀌어요');
+    var platform = platformOf436(k);
+    var curP = curCat432();
+    var sub = (platform === curP) ? curSub432(curP) : defaultSub436(platform);
+    applyCatAll436(platform, sub.key, sub.label, { toast: true, rerender: true });
+  }
+  function pickSub436(platform, key) {
+    platform = platformOf436(platform); key = String(key || ''); if (!key) return;
+    if (key === '__custom') {
+      CUSTOM436.open = true;
+      try {
+        var cw = el('v436SubCustomWrap'); if (cw) cw.hidden = false;
+        var list = el('v436SubList'); if (list) { list.hidden = false; var tg = el('v436SubToggle'); if (tg) tg.setAttribute('aria-expanded', 'true'); }
+        var ci = el('v436SubCustom'); if (ci) { if (curSub432(platform).key !== '__custom') ci.value = ''; try { ci.focus(); } catch (e0) { } }
+      } catch (e1) { }
+      var sc = qsa('#v436SubList .v436SubChip');
+      for (var i = 0; i < sc.length; i++) { if (sc[i].getAttribute('data-v436-sub') === '__custom') sc[i].classList.add('on'); else sc[i].classList.remove('on'); }
+      return;
+    }
+    CUSTOM436.open = false;
+    var lab = subLabelOf436(platform, key); if (!lab) return;
+    applyCatAll436(platform, key, lab, { toast: true, rerender: platform !== curCat432() });
+  }
+  function submitCustom436() {
+    var ci = el('v436SubCustom'); if (!ci) return;
+    var lab = String(ci.value || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 30);
+    if (!lab) { toast('업종 이름을 입력해 주세요'); try { ci.focus(); } catch (e0) { } return; }
+    var platform = curCat432();
+    applyCatAll436(platform, '__custom', lab, { toast: true, rerender: true });
   }
 
   /* ---- 7. 가게 상태 — 영업시간 칩 + 시간 선택기 ---- */
@@ -1218,6 +1414,13 @@
       if (per) { setPer432(String(per.getAttribute('data-v432-per') || 'day')); return; }
       if (tg.closest('#v432StatsBtn')) { toggleStats432(); return; }
       if (tg.closest('#v432StatsClose')) { toggleStats432(false); return; }
+      /* 오너 — 2단 세부 카테고리 (펼침/접기 · 선택 · 직접 입력) */
+      var stog = tg.closest('#v436SubToggle');
+      if (stog) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eT0) { } var sl = el('v436SubList'); if (sl) { var openNow = sl.hidden; sl.hidden = !openNow; stog.setAttribute('aria-expanded', openNow ? 'true' : 'false'); } return; }
+      var ssub = tg.closest('[data-v436-sub]');
+      if (ssub) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eT1) { } pickSub436(curCat432(), String(ssub.getAttribute('data-v436-sub') || '')); return; }
+      var csave = tg.closest('#v436SubCustomSave');
+      if (csave) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eT2) { } submitCustom436(); return; }
       /* 오너 — 카테고리 */
       var cc = tg.closest('[data-v432-cat]');
       if (cc) { pickCat432(String(cc.getAttribute('data-v432-cat') || '')); return; }
@@ -1249,6 +1452,7 @@
   function onChange432(ev) {
     try {
       var tg = ev && ev.target; if (!tg || !tg.id) return;
+      if (tg.id === 'v436SubCustom') { submitCustom436(); return; }
       if (tg.id === 'v432HoursStart' || tg.id === 'v432HoursEnd') { applyHours432(false); return; }
       if (tg.id === 'v432CancelDaysIn') {
         var d = Math.max(1, Math.min(30, Math.floor(num(tg.value) || 1)));
@@ -1315,6 +1519,7 @@
     try { window.addEventListener('blur', function () { try { if (DRAG.active) dragEnd432(); } catch (eB) { } }, false); } catch (e8) { }
     try { document.addEventListener('visibilitychange', function () { try { if (document.hidden && DRAG.active) dragEnd432(); } catch (eV) { } }, false); } catch (e9) { }
     try { window.addEventListener('jb432:probe', function () { tick(); }); } catch (e10) { }
+    try { document.addEventListener('keydown', function (ev) { try { if (ev && ev.target && ev.target.id === 'v436SubCustom' && ev.key === 'Enter') { ev.preventDefault(); submitCustom436(); } } catch (eK) { } }, true); } catch (e13) { }
     try { setInterval(tick, 500); } catch (e11) { }
     try { setTimeout(tick, 120); } catch (e12) { }
   }
@@ -1322,7 +1527,7 @@
   window.jb432Polish = {
     version: VERSION, T: T, tr: tr, tick: tick,
     detail: { enhance: enhanceDetail, reviews: { open: openReviewsAcc, state: function () { return REV.open; }, paint: paintRevAcc } },
-    owner: { enhance: enhanceOwner, cat: pickCat432, hours: { state: hoursState432, apply: applyHours432 }, pasteLoc: pasteLoc432, cancelDays: setCancelDays432, tierHelp: { open: openTierHelp, close: closeTierHelp }, sponsor: sponsorApply432 },
+    owner: { enhance: enhanceOwner, cat: pickCat432, sub: pickSub436, applyCat: applyCatAll436, platformOf: platformOf436, subOf: curSub432, subDefs: subDefs436, subListOpen: function () { var l = el('v436SubList'); return !!(l && !l.hidden); }, hours: { state: hoursState432, apply: applyHours432 }, pasteLoc: pasteLoc432, cancelDays: setCancelDays432, tierHelp: { open: openTierHelp, close: closeTierHelp }, sponsor: sponsorApply432 },
     sales: { period: function () { return SAL.per; }, setPeriod: setPer432, statsOpen: function () { return SAL.open; }, toggleStats: toggleStats432, summary: summaryFor432, stats: statsData432, enhance: ensureSalesPanel, day: daySales432 },
     star: fixProfileStar,
     perf: { dragging: function () { return DRAG.active; }, stats: function () { return { raw: MOV.raw, dispatched: MOV.dispatched }; }, sel: DRAG_SEL, end: dragEnd432 }

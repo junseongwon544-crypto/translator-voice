@@ -337,7 +337,7 @@
         var cur = String(n.nodeValue || '');
         if (cur) {
           var want = replaceStr(cur, pairs);
-          if (want !== cur) { try { n.nodeValue = want; } catch (e0) { } }
+          if (want !== cur) { if (n.__jb426o === undefined) { try { n.__jb426o = cur; } catch (eO) { } } try { n.nodeValue = want; } catch (e0) { } }
         }
         n = tw.nextNode();
       }
@@ -350,10 +350,32 @@
           var an = TERM_ATTR[k]; var av = e.getAttribute(an);
           if (!av) continue;
           var aw = replaceStr(av, pairs);
-          if (aw !== av) { try { e.setAttribute(an, aw); } catch (e2) { } }
+          if (aw !== av) { try { if (!e.__jb426ao) e.__jb426ao = {}; if (e.__jb426ao[an] === undefined) e.__jb426ao[an] = av; } catch (eO2) { } try { e.setAttribute(an, aw); } catch (e2) { } }
         }
       }
     } catch (e3) { }
+  }
+  /* v436: 마사지 → 다른 플랫폼으로 바꿀 때 바꿔 둔 문구(룸·코스 등)를 원래대로 되돌린다 */
+  function revertTermsToRoot(root) {
+    if (!root || !root.querySelectorAll) return;
+    try {
+      var tw = document.createTreeWalker(root, 4, null, false);
+      var n = tw.nextNode();
+      while (n) {
+        if (n.__jb426o !== undefined) { try { n.nodeValue = n.__jb426o; } catch (e0) { } try { n.__jb426o = undefined; } catch (e1) { } }
+        n = tw.nextNode();
+      }
+    } catch (e2) { }
+    try {
+      var all = root.querySelectorAll('[placeholder],[aria-label],[title]');
+      for (var i = 0; i < all.length; i++) {
+        var e = all[i]; var o = e.__jb426ao; if (!o) continue;
+        for (var k = 0; k < TERM_ATTR.length; k++) {
+          var an = TERM_ATTR[k];
+          if (o[an] !== undefined) { try { e.setAttribute(an, o[an]); } catch (e3) { } try { o[an] = undefined; } catch (e4) { } }
+        }
+      }
+    } catch (e5) { }
   }
 
   /* =====================================================================
@@ -907,6 +929,7 @@
         if (TIPOPEN || tipIsOpen()) { if (!TIPOPEN) TIPOPEN = true; renderTip(); }
       } else {
         enhancePos(); enhanceBk(); enhanceShop(); closeTip();
+        try { revertTermsToRoot(el('v417Pos')); revertTermsToRoot(el('v389Win')); revertTermsToRoot(el('v381OwnerModal')); } catch (eRv) { }
       }
     } catch (e) { }
   }

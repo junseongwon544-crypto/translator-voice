@@ -4,7 +4,7 @@
   ⓪ 정적 — AirportGeofenceManager/Receiver/Notifier · AndroidManifest(ACCESS_BACKGROUND_LOCATION · receiver)
             MainActivity(dispatchAirportExit · setAirportGeofenceEnabled · enableAirportGeofenceWithPrompt · pollSharedMail ·
                          172번이 v279 보다 먼저 · isBookingConfirmationMail 패턴 · REQ_AIRPORT_FG/BG)
-            build.gradle(play-services-location · 435 / 1.0.235) · v435-shared-mail.js ES5 · v435 로더 · 미러 SHA · v435 공지 7개 국어
+            build.gradle(play-services-location · 435 / 1.0.236) · v435-shared-mail.js ES5 · v435 로더 · 미러 SHA · v435 공지 7개 국어
   ① 런타임 — jbSharedMail.parse/onReceive (호텔·항공·투어·취소·무료취소 S01·PII 마스킹 · 시트 · 복사 · 7개 국어)
             jbAirportTaxi 토글 ↔ AndroidBridge 글루 · onAirportExit(JSON) · pollSharedMail · 권한 안내 한 줄 · 콘솔 오류 0
 Run: LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v435_geofence_sharedmail_qa.py
@@ -99,11 +99,11 @@ check('⓪-8 MainActivity 172 — isBookingConfirmationMail 이 v279 extractAnyU
                                  'fun pollSharedMail(): String', '@Volatile private var queuedSharedMail', 'intent.getStringExtra(Intent.EXTRA_SUBJECT)'])
       and all(x in ma for x in ['agoda', 'trip.com', 'booking.com', 'klook', '항공편', '호텔', '예약번호', '체크인', '무료취소', 'confirmation number', 'itinerary'])
       and 'if (pendingSharedMail.isNotEmpty()) ui.postDelayed({ deliverSharedMail() }, 650)' in ma)
-check('⓪-9 build.gradle.kts — play-services-location:21.3.0 · versionCode 435 · versionName "1.0.235"',
-      'com.google.android.gms:play-services-location:21.3.0' in gradle and re.search(r'versionCode\s*=\s*435\b', gradle) is not None
-      and 'versionName = "1.0.235"' in gradle)
-check('⓪-10 버전 1.0.235 / 435 — index 푸터 2곳 · V265_VERSION · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
-      html.count('June bee Version 1.0.235') == 2 and "var V265_VERSION = '1.0.' + '235', V265_VERSION_CODE = 435;" in html
+check('⓪-9 build.gradle.kts — play-services-location:21.3.0 · versionCode 436 · versionName "1.0.236"',
+      'com.google.android.gms:play-services-location:21.3.0' in gradle and re.search(r'versionCode\s*=\s*436\b', gradle) is not None
+      and 'versionName = "1.0.236"' in gradle)
+check('⓪-10 버전 1.0.236 / 436 — index 푸터 2곳 · V265_VERSION · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
+      html.count('June bee Version 1.0.236') == 2 and "var V265_VERSION = '1.0.' + '236', V265_VERSION_CODE = 436;" in html
       and os.path.getsize(INDEX) < 4290000)
 
 bad_es5 = []
