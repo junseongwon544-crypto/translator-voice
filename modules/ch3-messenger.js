@@ -2336,6 +2336,14 @@
     try {
       var id = String(rid || ''); if (!id) return false;
       if (typeof document !== 'undefined' && document && document.hidden) return false;
+      /* v426 166: BeeChat 일반 방 외에 예약 대화방(#v381RoomModal)을 같은 방으로 열어 보고 있으면 알림음·진동을 울리지 않는다 */
+      try {
+        var rmv = document.getElementById('v381RoomModal');
+        if (rmv && !rmv.hidden && window.jb381 && jb381.room && typeof jb381.room.state === 'function') {
+          var rsv = jb381.room.state();
+          if (rsv && String(rsv.roomId || '') === id) return true;
+        }
+      } catch (eRV) { }
       if (!state.open || state.view !== 'room' || String(state.roomId || '') !== id) return false;
       var root = $('ch3App'); if (root && root.hidden) return false;
       return true;

@@ -3507,7 +3507,8 @@
         + (b.memo ? '<div class="v381BkNote">요청 메모: ' + esc(b.memo) + '</div>' : '')
         + (b.proposedTime ? '<div class="v381CardLine">다른 시간 제안: ' + esc(b.proposedDate) + ' ' + esc(b.proposedTime) + (b.proposedNote ? ' · ' + esc(b.proposedNote) : '') + '</div>' : '');
       if (b.status === 'approved') {
-        h += '<div class="v381Row3"><button type="button" class="v381BtnXs" data-v381-bk="copyAddr" data-bk="' + esc(b.bookingId) + '">현지어 주소 복사</button><button type="button" class="v381BtnXs" data-v381-bk="mapOpen" data-bk="' + esc(b.bookingId) + '">길찾기</button><button type="button" class="v381BtnXs" data-v381-bk="taxiGrab" data-bk="' + esc(b.bookingId) + '">그랩</button><button type="button" class="v381BtnXs" data-v381-bk="taxiBolt" data-bk="' + esc(b.bookingId) + '">볼트</button></div>';
+        /* v426 163: 주소 복사 · 길찾기 · 택시(국가별 앱 바텀시트) 아이콘 버튼 한 줄 — 보이는 글자는 아이콘만, 라벨은 title/aria-label 유지 */
+        h += '<div class="v381Row3 v393IconRow"><button type="button" class="v381BtnXs v393IcoBtn" data-v381-bk="copyAddr" data-bk="' + esc(b.bookingId) + '" title="현지어 주소 복사" aria-label="현지어 주소 복사">현지어 주소 복사</button><button type="button" class="v381BtnXs v393IcoBtn" data-v381-bk="mapOpen" data-bk="' + esc(b.bookingId) + '" title="길찾기" aria-label="길찾기">길찾기</button><button type="button" class="v381BtnXs v393IcoBtn" data-v381-bk="taxiSheet" data-bk="' + esc(b.bookingId) + '" title="택시 부르기" aria-label="택시 부르기">택시 부르기</button></div>';
       }
       h += '<div class="v381RowBtns">'
         + (b.roomId ? '<button type="button" class="v381BtnSm msg" data-v381-bk="openRoom" data-room="' + esc(b.roomId) + '">' + (b.status === 'approved' ? '확정 카드 · 1:1 대화' : '1:1 예약 대화') + '</button>' : '')
@@ -4226,15 +4227,28 @@
     if (peer == null) peer = roomPeerLastSeq();
     return (seq > peer) ? 1 : 0;
   }
-  function scrollRoomBottom() { try { var box = el('v381RoomMsgs'); if (box) box.scrollTop = box.scrollHeight; } catch (e0) { } }
+  /* v426 167: 실제 스크롤 컨테이너는 #v393RoomScroll — 열린 방과 메시지 목록 둘 다 맨 아래로 (렌더 직후 한 프레임 뒤 보정 포함) */
+  function scrollRoomBottom() {
+    try {
+      function go167() {
+        try { var sc = el('v393RoomScroll'); if (sc) sc.scrollTop = sc.scrollHeight; } catch (e0) { }
+        try { var box = el('v381RoomMsgs'); if (box) box.scrollTop = box.scrollHeight; } catch (e1) { }
+      }
+      go167();
+      try { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go167); } catch (e2) { }
+      try { setTimeout(go167, 0); setTimeout(go167, 60); setTimeout(go167, 350); setTimeout(go167, 700); } catch (e3) { }
+    } catch (e) { }
+  }
   function roomSummaryHtml(b) {
     var h = '<div class="v381RoomSummary"><div class="v381BkTop"><b>' + esc(b.shopName || '') + '</b><span class="v381Status st-' + esc(b.status) + '">' + esc(STATUS_LAB[b.status] || b.status) + '</span></div>'
       + '<div class="v381BkNote">' + (b.bookingNo ? esc(b.bookingNo) + ' · ' : '') + esc(b.date) + ' ' + esc(t398(b.time)) + (b.endTime && b.endTime !== b.time ? ' ~ ' + esc(t398(b.endTime)) : '') + ' · ' + esc(String(b.partySize)) + '명'
       + (b.sectionName ? ' · ' + esc(b.sectionName) : '') + (b.itemName ? ' · ' + esc(b.itemName) : '') + '</div>'
       + '<div class="v381BkNote v397PriceLine" data-disc-applied="' + (discAppliedOf(b) ? '1' : '0') + '">' + (b.quoteOnly ? '상담 후 견적' : ('최종 금액 ' + discPriceHtml(b))) + ' · 현장 결제 · 지금 결제 없음</div>';
     if (b.status === 'approved') {
-      h += '<div class="v381Row3"><button type="button" class="v381BtnXs" data-v381-act="roomCopyAddr">현지어 주소 복사</button><button type="button" class="v381BtnXs" data-v381-act="roomMap">구글 지도 길찾기</button>'
-        + '<button type="button" class="v381BtnXs" data-v381-act="roomGrab">택시 · 그랩</button><button type="button" class="v381BtnXs" data-v381-act="roomBolt">택시 · 볼트</button></div>';
+      /* v426 163: 대화방 안내 버튼 4개 → 컴팩트 아이콘 3버튼 한 줄 (주소 복사 · 길찾기 · 택시 국가별 바텀시트) */
+      h += '<div class="v381Row3 v393IconRow"><button type="button" class="v381BtnXs v393IcoBtn" data-v381-act="roomCopyAddr" title="현지어 주소 복사" aria-label="현지어 주소 복사">현지어 주소 복사</button>'
+        + '<button type="button" class="v381BtnXs v393IcoBtn" data-v381-act="roomMap" title="구글 지도 길찾기" aria-label="구글 지도 길찾기">구글 지도 길찾기</button>'
+        + '<button type="button" class="v381BtnXs v393IcoBtn" data-v381-act="roomTaxiSheet" title="택시 부르기" aria-label="택시 부르기">택시 부르기</button></div>';
     }
     h += '</div>';
     return h;
@@ -5746,6 +5760,7 @@
     if (act === 'roomCancelReject') { roomAction('cancel_reject'); return; }
     if (act === 'roomCopyAddr') { var sb1 = RM.booking ? shopOfBooking(RM.booking) : null; if (sb1) copyText(sb1.localAddress || sb1.address || '', '현지어 주소를 복사했어요'); return; }
     if (act === 'roomMap') { var sb2 = RM.booking ? shopOfBooking(RM.booking) : null; if (sb2) openMap(sb2); return; }
+    if (act === 'roomTaxiSheet') { var sb5 = RM.booking ? shopOfBooking(RM.booking) : null; if (sb5) openTaxiSheet(sb5); return; }
     if (act === 'roomGrab') { var sb3 = RM.booking ? shopOfBooking(RM.booking) : null; if (sb3) openExt(taxiUrlGrab(sb3)); return; }
     if (act === 'roomBolt') { var sb4 = RM.booking ? shopOfBooking(RM.booking) : null; if (sb4) openExt(taxiUrlBolt(sb4)); return; }
     if (act === 'promoBack') { try { if (window.jb276 && jb276.panelBack) jb276.panelBack(); } catch (e7) { } syncPromoPanel(); return; }

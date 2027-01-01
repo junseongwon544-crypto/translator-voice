@@ -430,6 +430,11 @@
          'html[data-theme="dark"] .v426TipNow{background:#202633;color:#F2F4F8}' +
          '.v426TipNote{font-size:10.5px;font-weight:700;color:#64748B;text-align:center;line-height:1.4}' +
          'html[data-theme="dark"] .v426TipNote{color:#AAB3C2}';
+    /* ⑥ 코스 등록/수정 폼 체크박스 정렬 — .v419MenuAdd input(100%·min-height 38px) 덮어쓰기 (마사지 전용 스코프) */
+    s += '#v417Pos[data-v426-massage="1"] .v419MenuAdd .v419MenuChk{display:flex !important;align-items:center !important;gap:6px !important;min-height:0 !important;margin:0;line-height:1.35;white-space:normal}' +
+         '#v417Pos[data-v426-massage="1"] .v419MenuAdd .v419MenuChk input[type="checkbox"]{flex:0 0 18px !important;width:18px !important;height:18px !important;min-width:18px !important;min-height:0 !important;max-width:18px !important;padding:0 !important;margin:0 !important;border-radius:4px !important;box-sizing:border-box !important;accent-color:#3182F6}' +
+         '#v417Pos[data-v426-massage="1"] .v419MenuAdd .v419MenuChk span{flex:1 1 auto;min-width:0;font-size:12px;font-weight:800;line-height:1.35;color:#4E5968;text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}' +
+         'html[data-theme="dark"] #v417Pos[data-v426-massage="1"] .v419MenuAdd .v419MenuChk span{color:#B0B8C1}';
     return s;
   }
   function injectCss() {

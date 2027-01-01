@@ -292,9 +292,12 @@
          'html[data-theme="dark"] .v419MenuAdd input,html[data-theme="dark"] .v419MenuAdd select{background:#11151C;border-color:#2B313C}' +
          '.v419MenuAddSave{min-height:40px;border-radius:10px;border:1.5px solid #3182F6;background:#3182F6;color:#FFFFFF;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}' +
          '.v419MngHint{margin:0 2px 6px;font-size:10.5px;font-weight:700;line-height:1.4;color:#8B95A1;word-break:keep-all}' +
-         '.v419MngSec{display:flex;align-items:baseline;gap:6px;margin:6px 2px 4px}' +
-         '.v419MngSec b{font-size:12px;font-weight:900}' +
-         '.v419MngSec span{font-size:10.5px;font-weight:800;color:#8B95A1}' +
+         '.v419MngSec{display:flex;align-items:center;gap:6px;margin:6px 2px 4px}' +
+         '.v419MngSec b{min-width:0;font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+         '.v419MngSec span{flex:none;font-size:10.5px;font-weight:800;color:#8B95A1}' +
+         '.v419MngSecAdd{flex:none;margin-left:auto;min-height:24px;padding:0 8px;border-radius:8px;border:1.5px solid #3182F6;background:#E8F3FF;color:#1B64DA;font-family:inherit;font-size:10.5px;font-weight:900;cursor:pointer;white-space:nowrap}' +
+         '.v419MngSecAdd::before{content:"+";margin-right:3px;font-weight:900}' +
+         'html[data-theme="dark"] .v419MngSecAdd{background:#172554;border-color:#3182F6;color:#93C5FD}' +
          '.v419MngRow{padding:6px 8px;margin-bottom:5px;border-radius:11px;border:1.5px solid #E3E8EE;background:#F7F8FA}' +
          '.v419MngRow.sold{background:#FFF1F1;border-color:#FCA5A5}' +
          '.v419MngRow.hid{opacity:.55}' +
@@ -351,7 +354,12 @@
          'html[data-theme="dark"] .v417PosRcRow span{color:#AAB3C2}' +
          '.v417PosRcBig{text-align:center;font-size:20px;font-weight:900;padding:6px 0}' +
          '#v417PosRcClose{min-height:42px;border-radius:12px;border:1.5px solid #2B2110;background:#FFD43B;color:#2B1D00;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}' +
-         'html[data-theme="dark"] #v417PosRcClose{background:#F5B301}';
+         'html[data-theme="dark"] #v417PosRcClose{background:#F5B301}' +
+         /* v426 159: 전화·워크인 예약 등록 인원 −/+ 스텝 버튼 */
+         '#v421ResvForm .v421PartyRow{display:flex;align-items:center;gap:4px;min-width:0}' +
+         '#v421ResvForm .v421PartyRow input{flex:1 1 0;min-width:0;width:auto !important;text-align:center}' +
+         '#v421ResvForm .v421PartyBtn{flex:none;width:34px;min-width:34px;min-height:34px;padding:0;border-radius:9px;border:1.5px solid #C7CDD6;background:#FFFFFF;color:#111318;font-family:inherit;font-size:16px;font-weight:900;line-height:1;cursor:pointer;box-sizing:border-box}' +
+         'html[data-theme="dark"] #v421ResvForm .v421PartyBtn{background:#242933;border-color:#2B313C;color:#F2F4F8}';
     return s;
   }
   function injectCss() {
@@ -480,7 +488,7 @@
      ===================================================================== */
   var P = { open: false, ledger: {}, curKey: '', receiptKey: '', walkSeq: 0 };
   var LS_POS_FAV419 = 'jb419_pos_fav_v1';
-  var C419 = { tab: 'pay', cat: '', menuAddOpen: false, menuEdit: '', menuDraftColor: '', qrOpen: false, cashOpen: false, cardOpen: false, qrShow: false, cart: null, payOpen: false, memoOpen: false, discOpen: false, splitOpen: false, sig: '', tipOpen: false, holdOpen: false, holds: null, secAddOpen: false, delAsk: '', resv: null };
+  var C419 = { tab: 'pay', cat: '', menuAddOpen: false, menuEdit: '', menuDraftColor: '', qrOpen: false, cashOpen: false, cardOpen: false, qrShow: false, cart: null, payOpen: false, memoOpen: false, discOpen: false, splitOpen: false, sig: '', tipOpen: false, holdOpen: false, holds: null, secAddOpen: false, delAsk: '', resv: null, lastSec: '', menuAddSec: '' };
   var V419_PALETTE = ['#EF4444', '#F97316', '#F59E0B', '#EAB308', '#22C55E', '#14B8A6', '#3B82F6', '#8B5CF6', '#EC4899', '#64748B'];
   function v420LightColor(hex) { try { var h = String(hex || '').replace('#', ''); if (h.length !== 6) return false; var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (0.299 * r + 0.587 * g + 0.114 * b) > 170; } catch (e) { return false; } }
 
@@ -855,7 +863,7 @@
     P.walkSeq = (P.walkSeq || 0) + 1;
     var nid = 'sec_' + Date.now().toString(36) + P.walkSeq;
     sh.sections.push({ id: nid, name: nm, enabled: true, items: [] });
-    C419.secAddOpen = false; C419.cat = nid;
+    C419.secAddOpen = false; C419.cat = nid; C419.lastSec = nid;
     menuPersist419(); renderPos(true);
     try { toast('새 섹션을 추가했어요 · ' + nm); } catch (e2) { }
     return true;
@@ -900,7 +908,8 @@
     h += '<div class="v419MngHint">품절 · 메뉴 내리기(숨김)는 누르면 바로 반영돼요 · [삭제]는 확인창 한 번 더 거쳐 HoneyWay 고객 화면에서도 영구 삭제돼요</div>';
     for (var i = 0; i < secs.length; i++) {
       var sec = secs[i]; var its = sec.items || [];
-      h += '<div class="v419MngSec"><b>' + esc(String(sec.name || ('메뉴 ' + (i + 1)))) + '</b><span>' + its.length + '개</span></div>';
+      var hsid = String(sec.id || ('sec' + i));
+      h += '<div class="v419MngSec"><b>' + esc(String(sec.name || ('메뉴 ' + (i + 1)))) + '</b><span>' + its.length + '개</span><button type="button" class="v419MngSecAdd" data-v419-menu-add-sec="' + esc(hsid) + '" aria-label="메뉴 추가">메뉴 추가</button></div>';
       if (!its.length) h += '<div class="v419GridHint">이 카테고리에 메뉴가 없어요</div>';
       for (var k = 0; k < its.length; k++) {
         var it = its[k]; if (!it) continue; var sid = String(sec.id || ('sec' + i)); var iid = String(it.id || it.name);
@@ -939,7 +948,12 @@
   }
   function menuFormHtml419(isEdit, sec0, it0) {
     var secs = menuAllSections419();
-    var sid0 = isEdit && sec0 ? String(sec0.id || '') : (secs.length ? String(secs[0].id || ('sec0')) : '');
+    var sid0 = isEdit && sec0 ? String(sec0.id || '') : '';
+    if (!isEdit) {
+      var wantSec = String(C419.menuAddSec || C419.lastSec || '');
+      for (var w0 = 0; w0 < secs.length; w0++) { if (String(secs[w0].id || ('sec' + w0)) === wantSec) { sid0 = wantSec; break; } }
+      if (!sid0 && secs.length) sid0 = String(secs[0].id || 'sec0');
+    }
     var its = it0 || {};
     var color = isEdit ? String(its.tileColor || '').toUpperCase() : String(C419.menuDraftColor || '');
     var opts = '';
@@ -962,7 +976,13 @@
       '</div>';
     return h;
   }
-  function menuAddOpen419() { C419.menuAddOpen = !C419.menuAddOpen; if (C419.menuAddOpen) C419.menuEdit = ''; C419.menuDraftColor = ''; renderPos(true); return true; }
+  function menuAddOpen419(secId) {
+    var sid = String(secId || '');
+    if (sid) { C419.menuAddOpen = true; C419.menuAddSec = sid; }
+    else { C419.menuAddOpen = !C419.menuAddOpen; if (C419.menuAddOpen) C419.menuAddSec = String(C419.lastSec || ''); }
+    if (C419.menuAddOpen) { C419.menuEdit = ''; C419.menuDraftColor = ''; }
+    renderPos(true); return true;
+  }
   function menuOpenEdit419(sid, iid) { C419.menuEdit = String(sid || '') + '|' + String(iid || ''); C419.menuAddOpen = false; renderPos(true); return true; }
   function menuEditCancel419() { C419.menuEdit = ''; renderPos(true); return true; }
   function menuReadForm419() {
@@ -1004,6 +1024,7 @@
     var nid = 'itm_' + Date.now().toString(36) + P.walkSeq;
     var item = menuWriteFields419({ id: nid, name: f.nm, price: f.pr, currency: posCur419(), quoteOnly: false, description: '', soldOut: f.sold, hidden: f.hid, tileColor: f.color, showCustomer: f.show, imageUrl: imgUrlOk419(f.img) ? f.img : '', durationMin: f.dur }, f);
     sec.items.push(item);
+    C419.lastSec = String(f.sid || ''); C419.menuAddSec = String(f.sid || '');
     C419.menuAddOpen = false; C419.menuDraftColor = '';
     menuPersist419(); renderPos(true);
     try { toast('메뉴를 추가했어요 · ' + f.nm); } catch (e4) { }
@@ -1257,7 +1278,11 @@
       h += '<option value="' + esc(val) + '"' + (String(R.item) === val ? ' selected' : '') + '>' + esc(itm.secName + ' · ' + String(itm.it.name || '메뉴')) + ' — ' + (itm.it.quoteOnly ? '상담 후 견적' : esc(moneyStr(itemEffPrice419(itm.it), String(itm.it.currency || cur)))) + '</option>';
     }
     h += '</select></label>' +
-      '<label class="v421RFld"><span>인원</span><input type="number" id="v421ResvParty" inputmode="numeric" min="1" max="30" value="' + esc(String(Number(R.party) || 2)) + '" aria-label="예약 인원"></label>' +
+      '<label class="v421RFld"><span>인원</span><div class="v421PartyRow">' +
+      '<button type="button" class="v421PartyBtn" data-v421-party-step="-1" aria-label="인원 줄이기">−</button>' +
+      '<input type="number" id="v421ResvParty" inputmode="numeric" min="1" max="30" value="' + esc(String(Number(R.party) || 2)) + '" aria-label="예약 인원">' +
+      '<button type="button" class="v421PartyBtn" data-v421-party-step="1" aria-label="인원 늘리기">+</button>' +
+      '</div></label>' +
       '<label class="v421RFld"><span>고객명</span><input type="text" id="v421ResvName" maxlength="30" placeholder="전화 예약 손님" value="' + esc(String(R.name || '')) + '" aria-label="고객명"></label>' +
       '<label class="v421RFld v421RWide"><span>메모</span><input type="text" id="v421ResvMemo" maxlength="80" placeholder="예: 오후 3시 도착 · 주차 요청" value="' + esc(String(R.memo || '')) + '" aria-label="예약 메모"></label>' +
       '</div>' +
@@ -1429,7 +1454,14 @@
     return true;
   }
   function setTab419(t) { if (t !== 'pay' && t !== 'resv' && t !== 'sales') return false; C419.tab = t; C419.payOpen = false; renderPos(true); return true; }
-  function setCat419(c) { C419.cat = String(c || 'fav'); renderPos(true); return true; }
+  function setCat419(c) {
+    var cc = String(c || 'fav'); C419.cat = cc;
+    if (cc !== '__menu' && cc !== '__manual' && cc !== 'fav') {
+      var secs = posSections419();
+      for (var i = 0; i < secs.length; i++) if (String(secs[i].id || ('sec' + i)) === cc) { C419.lastSec = cc; break; }
+    }
+    renderPos(true); return true;
+  }
   function addTile419(id, secId) {
     var secs = posSections419(); var it = null;
     for (var i = 0; i < secs.length && !it; i++) { var its = secs[i].items || []; for (var k = 0; k < its.length; k++) { if (its[k] && String(its[k].id || its[k].name) === String(id)) { it = its[k]; break; } } }
@@ -1696,6 +1728,8 @@
       if (pt) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419a) { } setTab419(String(pt.getAttribute('data-v419-postab') || '')); return; }
       var pc = tg.closest('[data-v419-cat]');
       if (pc) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419b) { } setCat419(String(pc.getAttribute('data-v419-cat') || 'fav')); return; }
+      var msa419 = tg.closest('[data-v419-menu-add-sec]');
+      if (msa419) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419cs) { } menuAddOpen419(String(msa419.getAttribute('data-v419-menu-add-sec') || '')); return; }
       if (tg.closest('[data-v419-menu-add]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419c) { } menuAddOpen419(); return; }
       if (tg.closest('[data-v419-menu-save]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419c2) { } menuAddSave419(); return; }
       if (tg.closest('[data-v419-menu-edit-save]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419c2e) { } menuEditSave419(); return; }
@@ -1751,6 +1785,17 @@
       if (di421) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eD1) { } var dv421 = String(di421.getAttribute('data-v419-delitem') || '').split('|'); menuDelAsk421(dv421[0], dv421[1]); return; }
       if (tg.closest('[data-v421-del-ok]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eD2) { } menuDelOk421(); return; }
       if (tg.closest('[data-v421-del-cancel]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eD3) { } C419.delAsk = ''; renderPos(true); return; }
+      var ps421 = tg.closest('[data-v421-party-step]');
+      if (ps421) {
+        try { ev.preventDefault(); ev.stopPropagation(); } catch (ePS) { }
+        var Rp = resvSt421(); var stepN = Number(ps421.getAttribute('data-v421-party-step')) || 0;
+        var nextP = Math.max(1, Math.min(30, Math.round((Number(Rp.party) || 2) + stepN)));
+        Rp.party = nextP;
+        var pe421 = el('v421ResvParty'); if (pe421) pe421.value = String(nextP);
+        /* v426 159: 주기 tick 의 sig 비교로 폼 전체가 재렌더되지 않게 현재 sig 를 맞춰 둔다(포커스·입력값 유지) */
+        try { C419.sig = posSig419(); } catch (eSigP) { }
+        return;
+      }
       if (tg.closest('[data-v421-resv-save]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (eR1) { } resvSave421(); return; }
       if (tg.closest('[data-v419-disc-amt]')) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e419i) { } var da419 = el('v419CartDiscAmt'); cartDiscSet419(da419 ? Number(da419.value) || 0 : 0); return; }
       var dp419 = tg.closest('[data-v419-disc-pct]');

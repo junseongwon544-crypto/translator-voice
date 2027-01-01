@@ -32,6 +32,7 @@
   var LS_REF_PENDING = 'jb424_pending_ref_v1';
   var LS_PENDING_SHOP = 'jb424_pending_shop_v1';
   var LS_CALL_ACCEPT = 'jb424_call_accept';
+  var LS_AI_AUTOREPLY = 'jb424_ai_autoreply_v1';
 
   function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function qs(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
@@ -86,6 +87,10 @@
     /* ---- 151 예약 대화방 통화 ---- */
     callFree: { ko: '무료 통화', en: 'Free call', ja: '無料通話', zh: '免费通话', th: 'โทรฟรี', vi: 'Gọi miễn phí', es: 'Llamada gratis' },
     callTrans: { ko: '번역 통화', en: 'Translated call', ja: '翻訳通話', zh: '翻译通话', th: 'โทรแปลภาษา', vi: 'Gọi dịch', es: 'Llamada traducida' },
+    callAi: { ko: 'AI 자동 응답', en: 'AI auto reply', ja: 'AI自動応答', zh: 'AI 自动回复', th: 'AI ตอบกลับ', vi: 'AI tự trả lời', es: 'IA auto respuesta' },
+    callAiOn: { ko: 'AI 자동 응답을 켰어요', en: 'AI auto reply is on', ja: 'AI自動応答をオンにしました', zh: '已开启 AI 自动回复', th: 'เปิดการตอบกลับอัตโนมัติ AI แล้ว', vi: 'Đã bật AI tự động trả lời', es: 'Respuesta automática IA activada' },
+    callAiOff: { ko: 'AI 자동 응답을 껐어요', en: 'AI auto reply is off', ja: 'AI自動応答をオフにしました', zh: '已关闭 AI 自动回复', th: 'ปิดการตอบกลับอัตโนมัติ AI แล้ว', vi: 'Đã tắt AI tự động trả lời', es: 'Respuesta automática IA desactivada' }, 
+    callAiState: { ko: 'AI 자동 응답 상태', en: 'AI auto reply state', ja: 'AI自動応答の状態', zh: 'AI 自动回复状态', th: 'สถานะการตอบกลับอัตโนมัติ AI', vi: 'Trạng thái AI tự động trả lời', es: 'Estado de respuesta automática IA' },
     callNeedTicket: { ko: '통역 티켓이 필요해요 · 먼저 티켓을 충전해 주세요', en: 'An interpreting ticket is needed · top up a ticket first', ja: '通訳チケットが必要です · 先にチケットをチャージしてください', zh: '需要口译券 · 请先充值券', th: 'ต้องมีตั๋วล่าม · กรุณาเติมตั๋วก่อน', vi: 'Cần vé phiên dịch · hãy nạp vé trước', es: 'Se necesita un bono de interpretación · recarga un bono primero' },
     callNeedConfirm: { ko: '예약 확정 손님이거나 가게가 통화 받기를 켜면 통화할 수 있어요', en: 'Available for confirmed guests or when the shop turns on call reception', ja: '予約確定のお客様か、店が通話受付をオンにすると通話できます', zh: '预约已确认的顾客或店铺开启接听通话后即可通话', th: 'ลูกค้าที่ยืนยันการจองแล้วหรือร้านเปิดรับสายจึงจะโทรได้', vi: 'Khách đã xác nhận đặt chỗ hoặc khi quán bật nhận cuộc gọi mới gọi được', es: 'Disponible para clientes con reserva confirmada o cuando la tienda activa la recepción de llamadas' },
     callDeductTitle: { ko: '번역 통화 시작', en: 'Start translated call', ja: '翻訳通話を開始', zh: '开始翻译通话', th: 'เริ่มโทรแปลภาษา', vi: 'Bắt đầu gọi dịch', es: 'Iniciar llamada traducida' },
@@ -220,10 +225,18 @@
       'html[data-theme="dark"] .v424TrTicket.low{background:#4A2A0A;border-color:#FB923C;color:#FDBA74}' +
       'html[data-theme="dark"] .v424TrTicket.empty{background:#4C1D1D;border-color:#F87171;color:#FECACA}';
     /* 151 예약 대화방 통화 바 */
-    s += '.v424RoomCalls{display:flex;gap:6px;align-items:center;padding:7px 10px;border-bottom:1.5px solid rgba(128,128,128,.22);background:#FFF9E3;box-sizing:border-box}' +
+    s += '.v424RoomCalls{display:flex;gap:5px;align-items:center;padding:6px 8px;border-bottom:1.5px solid rgba(128,128,128,.22);background:#FFF9E3;box-sizing:border-box;flex-wrap:nowrap}' +
       'html[data-theme="dark"] .v424RoomCalls{background:#1C2028;border-bottom-color:#2B313C}' +
-      '.v424CallBtn{flex:1 1 0;min-width:0;min-height:38px;border-radius:11px;border:1.5px solid #B45309;background:linear-gradient(135deg,#FFD43B,#F59E0B);color:#2B1D00;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;line-height:1}' +
+      '.v424CallBtn{flex:1 1 0;min-width:0;min-height:38px;border-radius:11px;border:1.5px solid #B45309;background:linear-gradient(135deg,#FFD43B,#F59E0B);color:#2B1D00;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:0 4px;line-height:1;overflow:hidden}' +
       '.v424CallBtn.trans{border-color:#1D4ED8;background:linear-gradient(135deg,#93C5FD,#3B82F6);color:#0B1B3A}' +
+      '.v424CallBtn.ai{border-color:#94A3B8;background:#F1F5F9;color:#334155}' +
+      '.v424CallBtn.ai::after{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#94A3B8}' +
+      '.v424CallBtn.ai.on{border-color:#16A34A;background:#DCFCE7;color:#14532D}' +
+      '.v424CallBtn.ai.on::after{background:#16A34A}' +
+      'html[data-theme="dark"] .v424CallBtn.ai{background:#232A36;border-color:#475569;color:#CBD5E1}' +
+      'html[data-theme="dark"] .v424CallBtn.ai::after{background:#64748B}' +
+      'html[data-theme="dark"] .v424CallBtn.ai.on{background:#052E16;border-color:#16A34A;color:#BBF7D0}' +
+      'html[data-theme="dark"] .v424CallBtn.ai.on::after{background:#4ADE80}' +
       '.v424CallBtn.disabled,.v424CallBtn[disabled]{opacity:.45;filter:grayscale(.4);cursor:not-allowed}' +
       '.v424CallBtn:active{transform:scale(.98)}' +
       'html[data-theme="dark"] .v424CallBtn{color:#2B1D00}' +
@@ -465,6 +478,22 @@
      151 — 예약 대화방 무료 통화 · 번역 통화
      ===================================================================== */
   function callAcceptOn424() { var v = lsGet(LS_CALL_ACCEPT); return v === '' ? true : v !== '0'; }
+  /* v426 164: AI 자동 응답 ON/OFF (기본 OFF · 통화 허용 여부와 무관하게 토글 가능 · 실제 답장 생성은 AI 비서 단계) */
+  function aiAutoReplyOn424() { return lsGet(LS_AI_AUTOREPLY) === '1'; }
+  function setAiAutoReply424(on) {
+    var v = !!on; lsSet(LS_AI_AUTOREPLY, v ? '1' : '0');
+    try { window.__v424AiAutoReplyLog = window.__v424AiAutoReplyLog || []; window.__v424AiAutoReplyLog.push({ on: v, at: Date.now() }); } catch (e0) { }
+    try { tickRoomCalls151(); } catch (e1) { }
+    return v;
+  }
+  try {
+    window.jb424AiAutoReply = {
+      on: aiAutoReplyOn424,
+      set: function (v) { return setAiAutoReply424(v); },
+      toggle: function () { var n = setAiAutoReply424(!aiAutoReplyOn424()); try { toast(t424(n ? 'callAiOn' : 'callAiOff')); } catch (e0) { } return n; },
+      LS: LS_AI_AUTOREPLY
+    };
+  } catch (eH0) { }
   function setCallAccept424(on) {
     lsSet(LS_CALL_ACCEPT, on ? '1' : '0');
     try { window.__v424CallAcceptLog = window.__v424CallAcceptLog || []; window.__v424CallAcceptLog.push({ on: !!on, at: Date.now() }); } catch (e) { }
@@ -509,15 +538,30 @@
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'v424RoomCalls'; bar.className = 'v424RoomCalls';
       bar.innerHTML = '<button type="button" class="v424CallBtn free" id="v424CallFree"></button>' +
-        '<button type="button" class="v424CallBtn trans" id="v424CallTrans"></button>';
+        '<button type="button" class="v424CallBtn trans" id="v424CallTrans"></button>' +
+        '<button type="button" class="v424CallBtn ai" id="v424CallAi" aria-pressed="false"></button>';
     }
-    if (bar.parentNode !== head.parentNode || bar.previousSibling !== head) head.parentNode.insertBefore(bar, head.nextSibling);
+    if (bar.parentNode !== head.parentNode || bar.previousSibling !== head) {
+      /* v426 167: 통화 줄이 헤더 아래에 늦게 붙으면 스크롤 영역 높이가 줄어 맨 아래 위치가 51px 어긋난다 — 맨 아래를 보고 있었으면 다시 맨 아래로 */
+      var scb167 = document.getElementById('v393RoomScroll'); var nearB167 = false;
+      try { nearB167 = !!(scb167 && scb167.scrollTop > 0 && (scb167.scrollHeight - scb167.clientHeight - scb167.scrollTop) <= 90); } catch (eSb167) { }
+      head.parentNode.insertBefore(bar, head.nextSibling);
+      try { if (nearB167) scb167.scrollTop = scb167.scrollHeight; } catch (eSc167) { }
+    }
     var bs = bookingStatus424();
     var allowed = bs ? callAllowed424(bs.status, bs.role) : callAcceptOn424();
-    var bf = el('v424CallFree'), bt = el('v424CallTrans'); if (!bf || !bt) return;
-    var lf = '📞 ' + t424('callFree'), lt = '🌐 ' + t424('callTrans');
+    var bf = el('v424CallFree'), bt = el('v424CallTrans'), ba = el('v424CallAi'); if (!bf || !bt) return;
+    var lf = '📞 ' + t424('callFree'), lt = '🌐 ' + t424('callTrans'), la = '🤖 ' + t424('callAi');
     if (bf.textContent !== lf) bf.textContent = lf;
     if (bt.textContent !== lt) bt.textContent = lt;
+    if (ba) {
+      if (ba.textContent !== la) ba.textContent = la;
+      var aiOn = aiAutoReplyOn424();
+      ba.setAttribute('aria-pressed', aiOn ? 'true' : 'false');
+      ba.setAttribute('aria-label', t424('callAi') + ' ' + (aiOn ? 'ON' : 'OFF'));
+      ba.setAttribute('title', t424('callAi') + ' · ' + (aiOn ? 'ON' : 'OFF'));
+      if (aiOn) ba.classList.add('on'); else ba.classList.remove('on');
+    }
     bf.disabled = !allowed; bt.disabled = !allowed;
     if (allowed) {
       bf.classList.remove('disabled'); bt.classList.remove('disabled');
@@ -927,6 +971,12 @@
         if (bt.disabled) { toast(t424('callNeedConfirm')); return; }
         ev.preventDefault(); startTransCall424(peerName424()); return;
       }
+      if (tg.closest('#v424CallAi')) {
+        ev.preventDefault();
+        var aiN = setAiAutoReply424(!aiAutoReplyOn424());
+        toast(t424(aiN ? 'callAiOn' : 'callAiOff'));
+        return;
+      }
       if (tg.closest('#v424ShopCall')) {
         var sc = tg.closest('#v424ShopCall');
         if (sc.disabled) { toast(t424('callNeedConfirm')); return; }
@@ -1027,6 +1077,7 @@
       acceptOn: callAcceptOn424, setAccept: setCallAccept424, hasApproved: hasApprovedBooking424,
       state: bookingStatus424, LS_ACCEPT: LS_CALL_ACCEPT
     },
+    aiAutoReply: { on: aiAutoReplyOn424, set: setAiAutoReply424, toggle: function () { return setAiAutoReply424(!aiAutoReplyOn424()); }, LS: LS_AI_AUTOREPLY },
     referral: {
       norm: normRefCode, valid: validRefCode, get: referralGet, register: referralRegister,
       resolve: resolveShop424, applyUrl: applyUrlParams424, parseQr: parseQrText424, applyQr: applyQrText424,

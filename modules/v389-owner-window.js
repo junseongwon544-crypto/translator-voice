@@ -857,8 +857,8 @@
       try { void b.offsetHeight; } catch (e0) { }
       try { b.classList.add('on'); } catch (e1) { }
       if (W.bannerTimer) { try { clearTimeout(W.bannerTimer); } catch (e2) { } W.bannerTimer = 0; }
-      /* v417: 20분 마감 알림은 자동 닫힘 타이머 없음 — [확인]·[×] 를 눌러야 닫힌다 */
-      if (!sticky) W.bannerTimer = setTimeout(hideBanner, 9000);
+      /* v426 158: 오너 알림 배너 4종(booking·cancel_request·cancel_blocked·inquiry) 모두 자동으로 사라지지 않는다 — 오너가 [확인]·[×] 를 눌러야 닫힌다 (새 알림이 오면 내용만 최신으로 교체) */
+      W.bannerTimer = 0;
       W._bannerOpen = true;
       if (sticky) positionHoldBanner417();
       return true;
@@ -1385,10 +1385,12 @@
     for (var i = 0; i < list.length; i++) {
       var b = list[i]; if (!b) continue;
       var st = String(b.status || '');
-      var sameDay = (String(b.date || '') === ds);
+      var bdate = String(b.date || '');
+      var sameDay = (bdate === ds);
       var slotOk = (!W.slotFilter || String(b.time) === String(W.slotFilter));
       if (sameDay && slotOk) g.all.push(b);
-      if (st === 'approved') { g.approved.push(b); if (sameDay && slotOk) g.pending.push(b); }
+      /* v426 160: 승인 칩은 선택한 날짜 + 오늘 이후(다가오는) 승인만 — 지난 날짜의 승인 예약은 오늘 목록·카운트에서 제외(그 날짜를 선택하면 sameDay 로 다시 표시) */
+      if (st === 'approved') { var apprOk = sameDay || !validDate(bdate) || bdate > todayStr(); if (apprOk) { g.approved.push(b); if (sameDay && slotOk) g.pending.push(b); } }
       if (bkClosed421(st) && sameDay && slotOk) g.closed.push(b);
     }
     for (var i2 = 0; i2 < allB.length; i2++) { var b2 = allB[i2]; if (b2 && bkNew421(String(b2.status || ''))) g['new'].push(b2); }

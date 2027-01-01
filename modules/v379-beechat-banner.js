@@ -127,6 +127,8 @@
   function inSameRoom(d) {
     try {
       var c = classify(d); if (!c || !c.rid) return false;
+      /* v426 166: 예약 대화방(#v381RoomModal)을 같은 방으로 열어 보고 있으면 푸시 배너를 띄우지 않는다 */
+      try { var rmb = el('v381RoomModal'); if (rmb && !rmb.hidden && window.jb381 && jb381.room && typeof jb381.room.state === 'function') { var rsb = jb381.room.state(); if (rsb && String(rsb.roomId || '') === c.rid) return true; } } catch (eRb) { }
       var st = ch3state(); if (!st || !st.open || st.view !== 'room') return false;
       if (String(st.roomId || '') !== c.rid) return false;
       try { var root = el('ch3App'); if (root && root.hidden) return false; } catch (eR) { }

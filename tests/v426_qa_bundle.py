@@ -139,11 +139,42 @@ chg = _git('diff', '--name-only', '8f4551abaede61c8949d8c18ceb511967ed3e66c')
 chg_set = set(x for x in chg.splitlines() if x.strip())
 ALLOW = {'index.html', 'android/app/build.gradle.kts', 'android/app/src/main/assets/index.html',
          'modules/notices.js', 'modules/v160-i18n.js', 'modules/v342-beechat-error-report.js', 'modules/v347-gems.js', 'modules/v349-fixes.js', 'modules/v397-ux.js',
+         'modules/v426-massage.js', 'modules/v417-ux.js', 'modules/v389-owner-window.js', 'modules/v419-ux.js',
+         'modules/v381-booking.js', 'modules/v386-booking-ui.js', 'modules/v393-booking.js', 'modules/v424-core.js',
+         'modules/ch3-messenger.js', 'modules/v366-beechat-clean.js', 'modules/v379-beechat-banner.js',
          'android/app/src/main/assets/modules/notices.js', 'android/app/src/main/assets/modules/v160-i18n.js', 'android/app/src/main/assets/modules/v342-beechat-error-report.js',
          'android/app/src/main/assets/modules/v347-gems.js', 'android/app/src/main/assets/modules/v349-fixes.js', 'android/app/src/main/assets/modules/v397-ux.js',
-         'tests/v424_qa_bundle.py', 'tests/v425_qa_bundle.py'}
-check('⓪-11 변경 범위 — 버전·공지·로더·테스트만 (google-services.json · MainActivity.kt · v417/v420/v421 · 시크릿 무변경)',
+         'android/app/src/main/assets/modules/v426-massage.js', 'android/app/src/main/assets/modules/v417-ux.js', 'android/app/src/main/assets/modules/v389-owner-window.js', 'android/app/src/main/assets/modules/v419-ux.js',
+         'android/app/src/main/assets/modules/v381-booking.js', 'android/app/src/main/assets/modules/v386-booking-ui.js', 'android/app/src/main/assets/modules/v393-booking.js', 'android/app/src/main/assets/modules/v424-core.js',
+         'android/app/src/main/assets/modules/ch3-messenger.js', 'android/app/src/main/assets/modules/v366-beechat-clean.js', 'android/app/src/main/assets/modules/v379-beechat-banner.js',
+         'tests/v424_qa_bundle.py', 'tests/v425_qa_bundle.py', 'tests/v426_qa_bundle.py'}
+check('⓪-11 변경 범위 — 버전·공지·로더·v426(마사지 모듈·체크박스 CSS·섹션별 메뉴 추가 v417 한정)·테스트만 (google-services.json · MainActivity.kt · v417 다른 코드/시크릿 무변경)',
       chg_set <= ALLOW, sorted(chg_set - ALLOW))
+check('⓪-12 체크박스 정렬(v426 스코프 CSS) · 섹션별 [+ 메뉴 추가]·마지막 섹션 기억(v417) 정적 표식',
+      '.v419MenuAdd .v419MenuChk input[type="checkbox"]' in v426 and 'flex:0 0 18px !important;width:18px !important;height:18px !important' in v426
+      and 'data-v419-menu-add-sec' in v417 and 'menuAddOpen419(String(msa419.getAttribute(\'data-v419-menu-add-sec\') || \'\'))' in v417
+      and 'C419.lastSec = cc;' in v417 and 'var wantSec = String(C419.menuAddSec || C419.lastSec || \'\');' in v417)
+v389src = rd(os.path.join(ROOT, 'modules/v389-owner-window.js'))
+check('⓪-13 v426 158·160·159 정적 표식 — 오너 배너 자동 닫힘 타이머 제거(setTimeout(hideBanner, 9000) 0회) · 승인 필터 sameDay||미래 · 인원 ± 버튼(data-v421-party-step)',
+      'setTimeout(hideBanner, 9000)' not in v389src and 'W.bannerTimer = 0;\n      W._bannerOpen = true;' in v389src
+      and 'var apprOk = sameDay || !validDate(bdate) || bdate > todayStr();' in v389src
+      and 'data-v421-party-step="-1"' in v417 and 'data-v421-party-step="1"' in v417 and 'var ps421 = tg.closest(\'[data-v421-party-step]\');' in v417)
+v419src = rd(os.path.join(ROOT, 'modules/v419-ux.js'))
+check('⓪-14 v426 161·162 정적 표식 — 카드 선택 시 예약 대화방 자동 열기(v419) · 미니 카드 시간 19px·오른쪽 정렬(#0A0C10/다크 #FFFFFF)',
+      'window.jb417OpenBookingRoom(String(SEL.roomId))' in v419src and 'wasRoom' in v419src
+      and 'font-size:19px;font-weight:900;color:#0A0C10' in v419src and 'margin-left:auto' in v419src and 'html[data-theme="dark"] #v389BkList .v389Bk.v419Bk .v419BkTime{color:#FFFFFF}' in v419src)
+v381src = rd(os.path.join(ROOT, 'modules/v381-booking.js')); v386src = rd(os.path.join(ROOT, 'modules/v386-booking-ui.js')); v393src = rd(os.path.join(ROOT, 'modules/v393-booking.js')); v424src = rd(os.path.join(ROOT, 'modules/v424-core.js'))
+v424_ai_keys = all(k in v424src for k in ["callAi: {", "callAiOn: {", "callAiOff: {"])
+check('⓪-15 v426 163·164·165 정적 표식 — 대화방 아이콘 3버튼(roomCopyAddr·roomMap·roomTaxiSheet) · AI 자동 응답 3버튼·LS·훅 · 대화방 배경 #FFFFFF(#F2F3F5→0회)',
+      'v393IcoBtn' in v381src and 'roomTaxiSheet' in v381src and 'v393IconRow' in v386src and 'v393IcoBtn' in v386src
+      and "id=\"v424CallAi\"" in v424src and "jb424_ai_autoreply_v1" in v424src and 'window.jb424AiAutoReply' in v424src and 'window.__v424AiAutoReplyLog' in v424src and v424_ai_keys
+      and 'background:#FFFFFF;color:#111318;padding:0;display:flex;flex-direction:column;height:92dvh' in v393src and 'background:#F2F3F5}' not in v393src and 'background:#F2F3F5;' not in v393src)
+ch3src = rd(os.path.join(ROOT, 'modules/ch3-messenger.js')); v366csrc = rd(os.path.join(ROOT, 'modules/v366-beechat-clean.js')); v379bsrc = rd(os.path.join(ROOT, 'modules/v379-beechat-banner.js'))
+check('⓪-16 v426 166·167 정적 표식 — viewingRoomNow #v381RoomModal 체크 · 푸시 훅 자기 발신자/same381 가드 · scrollRoomBottom #v393RoomScroll',
+      "var rmv = document.getElementById('v381RoomModal');" in ch3src and "rsv && String(rsv.roomId || '') === id" in ch3src
+      and 'same381' in v366csrc and 'myId166' in v366csrc and 'from166' in v366csrc and 'curRole166' in v366csrc
+      and "var rmb = el('v381RoomModal');" in v379bsrc
+      and "var sc = el('v393RoomScroll'); if (sc) sc.scrollTop = sc.scrollHeight;" in v381src and 'go167' in v381src and 'requestAnimationFrame(go167)' in v381src)
 
 # ============================================================================
 #  공통 하네스
@@ -151,6 +182,19 @@ check('⓪-11 변경 범위 — 버전·공지·로더·테스트만 (google-ser
 import v413_diet_bench as B
 H = B.load_v410_harness()
 MOCK_JS = H['MOCK_JS']
+POST_OLD = "var mms = p.match(/^\\/booking-rooms\\/([^\\/]+)\\/messages$/);\n    return Promise.resolve(J({ ok:true }));"
+POST_NEW = ("var mms = p.match(/^\\/booking-rooms\\/([^\\/]+)\\/messages$/);\n"
+            "    if (mms && method === 'POST') {\n"
+            "      st.reqs.push({ m:'POST', p:p, body: body });\n"
+            "      var rid2 = decodeURIComponent(mms[1]); var rm2 = st.broom[rid2] || (st.broom[rid2] = { seq:0, messages:[] });\n"
+            "      rm2.seq = (rm2.seq || 0) + 1;\n"
+            "      var msg2 = { id:'bm_post_' + rm2.seq, seq: rm2.seq, at: Date.now(), role:'owner', type:'text', text: String((body && body.text) || '') };\n"
+            "      rm2.messages.push(msg2);\n"
+            "      return Promise.resolve(J({ ok:true, message: msg2, seq: rm2.seq }));\n"
+            "    }\n"
+            "    return Promise.resolve(J({ ok:true }));")
+if POST_OLD in MOCK_JS:
+    MOCK_JS = MOCK_JS.replace(POST_OLD, POST_NEW)
 DATE_FIX = "(function(){ try { var OD=Date; var FIX=new OD('2027-01-01T15:30:00+09:00').getTime(); function D(){ if(!(this instanceof D)) return new OD(FIX).toString(); if(arguments.length===0) return new OD(FIX); return new (Function.prototype.bind.apply(OD,[null].concat(Array.prototype.slice.call(arguments))))(); } D.now=function(){ return FIX; }; D.parse=OD.parse; D.UTC=OD.UTC; D.prototype=OD.prototype; window.Date=D; } catch(e){} })();"
 
 def close_popups(pg):
@@ -163,6 +207,16 @@ def shot(pg, name):
         close_popups(pg); pg.wait_for_timeout(220)
         pg.screenshot(path=os.path.join(SHOTS, name))
     except Exception as e: print('   [shot err]', name, str(e)[:120])
+
+def measure_chk(pg):
+    return J(pg, """(function(){ var f=document.getElementById('v419MenuAdd')||document.getElementById('v419MenuEdit'); if(!f) return {open:false};
+      function R(e){ var r=e.getBoundingClientRect(); return {l:+r.left.toFixed(1), r:+r.right.toFixed(1), t:+r.top.toFixed(1), b:+r.bottom.toFixed(1), w:+r.width.toFixed(1), h:+r.height.toFixed(1)}; }
+      var labs=Array.prototype.map.call(f.querySelectorAll('.v419MenuChk'), function(lb){ var i=lb.querySelector('input'), s=lb.querySelector('span'); var cs=getComputedStyle(i), ls=getComputedStyle(s); var lh=parseFloat(ls.lineHeight)||16;
+        var ir=i.getBoundingClientRect(), sr=s.getBoundingClientRect();
+        return { txt:s.textContent, il:+ir.left.toFixed(1), ir:+ir.right.toFixed(1), it:+ir.top.toFixed(1), ib:+ir.bottom.toFixed(1), iw:+ir.width.toFixed(1), ih:+ir.height.toFixed(1),
+          sl:+sr.left.toFixed(1), sr:+sr.right.toFixed(1), st:+sr.top.toFixed(1), sb:+sr.bottom.toFixed(1), sh:+sr.height.toFixed(1), lines:Math.round(sr.height/lh), inW:cs.width, inH:cs.height, align:getComputedStyle(lb).alignItems }; });
+      var sb=document.querySelector('.v419MngSecAdd');
+      return { open:true, labs:labs, sw:document.documentElement.scrollWidth, vw:window.innerWidth, fsw:f.scrollWidth, fcw:f.clientWidth, secBtn: sb? sb.textContent : '' }; })()""")
 
 def boot_ctx(br, w, h, owner=True):
     ctx = br.new_context(viewport={'width': w, 'height': h}, timezone_id='Asia/Seoul', color_scheme='light')
@@ -412,6 +466,26 @@ with sync_playwright() as p:
     sc2 = J(pg, "(function(){ var r=document.querySelector('#v406ShopList .ch3-room[data-v393-bkroom=\"br_req1\"] .v426ShopChip'); return r? r.textContent:''; })()")
     check('A-9-2 요청 메모(강하게) 반영 — br_req1 칩 「타이 마사지 60분 · 60분 · 강」', sc2 == '타이 마사지 60분 · 60분 · 강', sc2)
 
+    # ---- v426 160: 어제 approved 는 오늘 승인 목록·카운트에서 제외, 그 날짜를 열면 표시 ----
+    print('\n[A-9-3 v426 160 — 지난(어제) 승인 예약은 오늘 승인 칩·목록에서 제외 · 날짜를 어제로 바꾸면 그날 승인으로 표시]')
+    pg.evaluate("""() => { var now=Date.now(); var b={ bookingId:'bk_yest426', bookingNo:'JB-YEST426', shopId:'shp_my', shopName:'방콕 지겹소', ownerUid:'ac_me', userUid:'ac_guest9', sectionId:'sec_my', sectionName:'마사지', itemId:'itm_my1', itemName:'타이 마사지 60분', durationMin:60, unitPrice:400, currency:'THB', totalPrice:800, quoteOnly:false, date:'2026-12-31', time:'07:00', partySize:2, memo:'', userCard:{ name:'어제손님' }, status:'approved', createdAt:now-3600000, updatedAt:now-3600000, roomId:'' };
+      window.__MOCK.bookings['bk_yest426']=b; if(window.__MOCK.order.indexOf('bk_yest426')<0) window.__MOCK.order.unshift('bk_yest426'); jb389OwnerWin.pollNow(); }""")
+    pg.wait_for_timeout(1000)
+    g0 = J(pg, """(function(){ var g=jb389OwnerWin.grouped('2027-01-01'); var gy=jb389OwnerWin.grouped('2026-12-31');
+      return { todayAppr:g.approved.map(function(b){return String(b.bookingId);}), yestAppr:gy.approved.map(function(b){return String(b.bookingId);}), inBookings:(jb389OwnerWin.state().bookings||[]).some(function(b){return b.bookingId==='bk_yest426';}) }; })()""")
+    pg.evaluate("""() => { jb389OwnerWin._setDate('2027-01-01'); jb389OwnerWin._setFilter('approved'); }"""); pg.wait_for_timeout(700)
+    d0 = J(pg, """(function(){ var f=document.querySelector('#v389Fchips [data-f="approved"]'); var cards=Array.prototype.slice.call(document.querySelectorAll('#v389BkList .v389Bk'));
+      return { chip: f? f.textContent:'', ids: cards.map(function(c){return c.getAttribute('data-v389-bk');}) }; })()""")
+    check('A-9-3 어제 approved(bk_yest426)는 오늘 승인 목록·카운트에서 제외 — 오늘 승인 = 오늘/미래만 · 칩 숫자 == 카드 수 · 어제 카드 없음',
+          g0['inBookings'] and 'bk_yest426' not in g0['todayAppr'] and 'bk_auto' in g0['todayAppr'] and 'bk_yest426' in g0['yestAppr']
+          and 'bk_yest426' not in d0['ids'] and d0['chip'] == ('승인 %d' % len(d0['ids'])) and len(d0['ids']) == len(g0['todayAppr']) and len(d0['ids']) >= 1, (g0, d0))
+    pg.evaluate("""() => { jb389OwnerWin._setDate('2026-12-31'); }"""); pg.wait_for_timeout(800)
+    d1 = J(pg, """(function(){ var f=document.querySelector('#v389Fchips [data-f="approved"]'); var cards=Array.prototype.slice.call(document.querySelectorAll('#v389BkList .v389Bk'));
+      return { chip: f? f.textContent:'', ids: cards.map(function(c){return c.getAttribute('data-v389-bk');}), ds: jb389OwnerWin.state().dateSel }; })()""")
+    check('A-9-4 날짜를 어제(2026-12-31)로 바꾸면 그날 승인 예약(bk_yest426)이 승인 칩·카드에 정상 표시 — 칩 숫자 == 카드 수',
+          d1['ds'] == '2026-12-31' and 'bk_yest426' in d1['ids'] and d1['chip'] == ('승인 %d' % len(d1['ids'])), d1)
+    pg.evaluate("""() => { jb389OwnerWin._setDate('2027-01-01'); jb389OwnerWin._setFilter('all'); }"""); pg.wait_for_timeout(600)
+
     # ---- 대표 스크린샷 (태블릿 3분할) ----
     pg.evaluate("() => { try{ var arr=jb389OwnerWin.state().bookings; for (var i=0;i<arr.length;i++) if (arr[i].bookingId==='bk_req1') arr[i].memo=''; jb389OwnerWin._render(); jb417Ux.pos.clearCart(); jb417Ux.pos.setTab('pay'); jb417Ux.pos.setCat('sec_my'); }catch(e){} }")
     pg.wait_for_timeout(700); close_popups(pg)
@@ -420,6 +494,118 @@ with sync_playwright() as p:
       return { pos:R(p), win:R(w), ch3:R(c), date:(document.getElementById('v417PosDate')||{}).textContent||'', sw:document.documentElement.scrollWidth, vw:window.innerWidth }; })()""")
     check('A-10 태블릿 3분할 전체 화면 — POS·예약현황·BeeChat 세 칸 모두 화면 안 · 날짜 01-01 · 가로 넘침 0',
           ss1['pos'] and ss1['win'] and ss1['ch3'] and ss1['pos']['r'] <= 1280 and ss1['win']['l'] >= 0 and ss1['date'] == '01-01' and ss1['sw'] <= 1280, ss1)
+
+    # ---- v426 162: 예약 현황 미니 카드 시간 크게(오른쪽 정렬) ----
+    print('\n[A-14 v426 162 — 예약 현황 미니 카드 시간 19px·진한 색·오른쪽 정렬(1280 3분할) · 3열 유지 · 넘침 0]')
+    tm1280 = J(pg, """(function(){ var list=document.getElementById('v389BkList'); var cards=Array.prototype.slice.call(list? list.querySelectorAll('.v389Bk'):[]);
+      var times=cards.map(function(c){ var t=c.querySelector('.v419BkTime'); if(!t) return null; var cs=getComputedStyle(t); var tr=t.getBoundingClientRect(), cr=c.getBoundingClientRect(); return { txt:t.textContent, fs:parseFloat(cs.fontSize), fw:cs.fontWeight, col:cs.color, tr:Math.round(tr.right), cr:Math.round(cr.right), cardSw:c.scrollWidth, cardCw:c.clientWidth, cardH:Math.round(cr.height) }; }).filter(Boolean);
+      var gc=list? getComputedStyle(list).gridTemplateColumns:''; return { times:times, cols: gc.split(' ').filter(Boolean).length, sw: document.documentElement.scrollWidth }; })()""")
+    check('A-14 1280 예약 카드 시간 — 19px(≥15) · font-weight 900 · 오른쪽 정렬(카드 오른쪽 끝 - 시간 오른쪽 ≤ 10px) · 3열 · 카드 넘침 0',
+          len(tm1280['times']) >= 4 and tm1280['cols'] == 3 and all(t['fs'] >= 15 and t['fw'] == '900' and 0 <= t['cr'] - t['tr'] <= 10 and t['cardSw'] <= t['cardCw'] + 1 for t in tm1280['times']) and tm1280['sw'] <= 1280, tm1280)
+    try: pg.locator('#v389Win').screenshot(path=os.path.join(SHOTS, 'v426_07_booking_time_1280.png'))
+    except Exception as eS7: print('   [shot err] v426_07_booking_time_1280.png', str(eS7)[:120])
+
+    # ---- v426 161: 단체방 탭 → 예약 카드 선택/[대화] → BeeChat [가게] 탭 + 대화방 표시 ----
+    print('\n[A-15 v426 161 — BeeChat 단체방 탭에서 예약 카드 선택/[대화] → [가게] 탭 전환 + 예약 대화방이 BeeChat 칸 위에 열림]')
+    pg.evaluate("""() => { var b=document.querySelector('#ch3Tabs5 [data-tab="groups"]'); if (b) b.click(); }"""); pg.wait_for_timeout(900)
+    gtab0 = J(pg, """(function(){ var s=JB_CH3_MESSENGER.getState(); return { tab:s.tab, view:s.view, meet:!!document.getElementById('v348MeetBox'), shopList:!!document.getElementById('v406ShopList') }; })()""")
+    pg.evaluate("""() => { var c=document.querySelector('#v389BkList .v389Bk[data-v389-bk="bk_auto"] .v419BkSum'); if (c) c.click(); }"""); pg.wait_for_timeout(1100)
+    c161 = J(pg, """(function(){ var s=JB_CH3_MESSENGER.getState(); var rm=document.getElementById('v381RoomModal'); var app=document.getElementById('ch3App'); var c=document.querySelector('#v389BkList .v389Bk[data-v389-bk="bk_auto"]');
+      return { tab:s.tab, view:s.view, roomOpen: !!(rm && !rm.hidden), inCh3: !!(rm && rm.classList.contains('v417InCh3')), parent: rm&&rm.parentNode ? (rm.parentNode.id||rm.parentNode.tagName) : '', appHost: !!(app && app.classList.contains('v417RoomHost')), shopTab: !!document.getElementById('v406ShopTab'), cardOpen: !!(c && c.classList.contains('v419Open')), back: !!document.getElementById('v417RoomBack') }; })()""")
+    check('A-15-1 단체방 탭에서 예약 카드(bk_auto) 선택 → BeeChat [가게] 탭 전환 · 예약 대화방이 BeeChat 칸 위에 호스팅(#v381RoomModal · v417InCh3 · #ch3App.v417RoomHost) · [←] · #v406ShopTab',
+          gtab0['tab'] == 'groups' and gtab0['meet'] and c161['tab'] == 'shop' and c161['view'] == 'tabs' and c161['roomOpen'] and c161['inCh3'] and c161['parent'] == 'BODY' and c161['appHost'] and c161['shopTab'] and c161['cardOpen'] and c161['back'], (gtab0, c161))
+    pg.evaluate("() => { var b=document.getElementById('v417RoomBack'); if (b) b.click(); }"); pg.wait_for_timeout(800)
+    pg.evaluate("""() => { var b=document.querySelector('#ch3Tabs5 [data-tab="groups"]'); if (b) b.click(); }"""); pg.wait_for_timeout(850)
+    pg.evaluate("""() => { var b=document.querySelector('#v389BkList .v389Bk[data-v389-bk="bk_auto"] [data-v389="chat"]'); if (b) b.click(); }"""); pg.wait_for_timeout(1000)
+    c162 = J(pg, """(function(){ var s=JB_CH3_MESSENGER.getState(); var rm=document.getElementById('v381RoomModal'); var app=document.getElementById('ch3App');
+      return { tab:s.tab, view:s.view, roomOpen: !!(rm && !rm.hidden), inCh3: !!(rm && rm.classList.contains('v417InCh3')), appHost: !!(app && app.classList.contains('v417RoomHost')), shopTab: !!document.getElementById('v406ShopTab') }; })()""")
+    check('A-15-2 [←] 뒤 다시 단체방 탭에서 예약 카드 [대화] 클릭 → [가게] 탭 전환 + 대화방이 BeeChat 칸 위에 다시 열림',
+          c162['tab'] == 'shop' and c162['view'] == 'tabs' and c162['roomOpen'] and c162['inCh3'] and c162['appHost'] and c162['shopTab'], c162)
+    try: pg.screenshot(path=os.path.join(SHOTS, 'v426_08_chat_from_booking_1280.png'))
+    except Exception as eS8: print('   [shot err] v426_08_chat_from_booking_1280.png', str(eS8)[:120])
+    pg.evaluate("() => { var b=document.getElementById('v417RoomBack'); if (b) b.click(); }"); pg.wait_for_timeout(600)
+    pg.evaluate("() => { try { jb419Ux.clear(); } catch(e){} }"); pg.wait_for_timeout(500)
+
+    # ---- v426 163·164·165: 예약 대화방 — 아이콘 안내 버튼 3개 · AI 자동 응답 토글 · 흰 배경 ----
+    print('\n[A-16 v426 163·165 — 예약 대화방 아이콘 버튼 3개(주소·지도·택시 바텀시트) · 흰 배경 · 1280')
+    pg.evaluate("""() => { try { jb381.room.open('br_auto'); } catch(e){} }"""); pg.wait_for_timeout(1600)
+    rmA = J(pg, """(function(){ var m=document.getElementById('v381RoomModal'); if(!m||m.hidden) return {open:false}; var sum=m.querySelector('.v381RoomSummary'); var bs=sum?Array.prototype.slice.call(sum.querySelectorAll('button')):[];
+      var sheet=m.querySelector('.v381Sheet.v393RoomSheet'), scroll=m.querySelector('.v393RoomScroll');
+      function R(e){ var r=e.getBoundingClientRect(); return {l:Math.round(r.left), r:Math.round(r.right), t:Math.round(r.top), b:Math.round(r.bottom), w:Math.round(r.width), h:Math.round(r.height)}; }
+      return { open:true, n:bs.length, btns:bs.map(function(b){ var cs=getComputedStyle(b); var bef=window.getComputedStyle(b,'::before'); return { act:b.getAttribute('data-v381-act')||'', title:b.getAttribute('title')||'', aria:b.getAttribute('aria-label')||'', fs:cs.fontSize, ico:bef.content, r:R(b), sw:b.scrollWidth, cw:b.clientWidth }; }),
+        sameRow: bs.length==3 && Math.abs(bs[0].getBoundingClientRect().top-bs[1].getBoundingClientRect().top)<=1 && Math.abs(bs[1].getBoundingClientRect().top-bs[2].getBoundingClientRect().top)<=1,
+        bg: sheet? getComputedStyle(sheet).backgroundColor:'', scrollBg: scroll? getComputedStyle(scroll).backgroundColor:'', sumBorder: sum? getComputedStyle(sum).borderTopColor:'', sw: document.documentElement.scrollWidth, vw: window.innerWidth }; })()""")
+    check('A-16-1 대화방 요약 아이콘 버튼 3개 한 줄 — [📋 주소](roomCopyAddr) [🗺️ 지도](roomMap) [🚕 택시](roomTaxiSheet) · 보이는 글자 0px(아이콘만) · title/aria 라벨 유지 · 높이 ≥36px · 넘침 0',
+          rmA['open'] and rmA['n'] == 3 and [b['act'] for b in rmA['btns']] == ['roomCopyAddr', 'roomMap', 'roomTaxiSheet']
+          and all(b['title'] and b['aria'] and b['fs'] == '0px' and b['ico'] and b['ico'] != 'none' and b['r']['h'] >= 36 and b['sw'] <= b['cw'] + 1 for b in rmA['btns']) and rmA['sameRow'] and rmA['sw'] <= 1280, rmA)
+    check('A-16-2 (165) 대화방 라이트 배경 #FFFFFF 통일 — .v393RoomSheet · .v393RoomScroll 모두 흰색(옛 #F2F3F5 제거) · 요약 카드 테두리 유지',
+          rmA['bg'] == 'rgb(255, 255, 255)' and rmA['scrollBg'] == 'rgb(255, 255, 255)' and rmA['sumBorder'] == 'rgb(225, 228, 234)', rmA)
+    pg.evaluate("""() => { document.querySelector('.v381RoomSummary [data-v381-act="roomTaxiSheet"]').click(); }"""); pg.wait_for_timeout(500)
+    txA = J(pg, """(function(){ var sh=document.getElementById('v393TaxiSheet'); if(!sh) return {open:false}; var opts=Array.prototype.slice.call(sh.querySelectorAll('.v393TaxiOpt')); return { open: !sh.hidden, opts: opts.map(function(b){ return b.querySelector('b')? b.querySelector('b').textContent:''; }), txt:(sh.innerText||'').slice(0,120) }; })()""")
+    check('A-16-3 [🚕 택시] 아이콘 버튼 → 국가별 택시 앱 바텀시트(#v393TaxiSheet) 열림 · 목적지 앱 목록(국가별 1~3개) 표시 · 주소/좌표 없으면 안내',
+          txA['open'] and len(txA['opts']) >= 1 and '택시 부르기' in txA['txt'], txA)
+    pg.evaluate("() => { var c=document.querySelector('#v393TaxiSheet [data-v381-act=\"closeTaxiSheet\"]'); if (c) c.click(); else { var s=document.getElementById('v393TaxiSheet'); if(s) s.hidden=true; } }"); pg.wait_for_timeout(300)
+
+    # ---- v426 164: AI 자동 응답 ON/OFF 토글 (1280) ----
+    print('\n[A-17 v426 164 — 무료·번역 통화 줄 3번째 AI 자동 응답 ON/OFF 토글 · localStorage · 다시 그려도 유지]')
+    aiA0 = J(pg, """(function(){ var bar=document.getElementById('v424RoomCalls'); var f=document.getElementById('v424CallFree'), t=document.getElementById('v424CallTrans'), a=document.getElementById('v424CallAi'); if(!bar||!a) return {bar:!!bar, ai:!!a};
+      function R(e){ var r=e.getBoundingClientRect(); return {l:Math.round(r.left), r:Math.round(r.right), t:Math.round(r.top), h:Math.round(r.height), sw:e.scrollWidth, cw:e.clientWidth}; }
+      return { bar:true, n:bar.querySelectorAll('button').length, free:f.textContent, trans:t.textContent, ai:a.textContent, pressed:a.getAttribute('aria-pressed'), cls:a.className, dis:a.disabled, ls:localStorage.getItem('jb424_ai_autoreply_v1'),
+        sameRow: Math.abs(f.getBoundingClientRect().top-a.getBoundingClientRect().top)<=1, br:R(bar), ria:R(a), sw:document.documentElement.scrollWidth }; })()""")
+    check('A-17-1 대화방 통화 줄 3버튼 한 줄 — 📞 무료 · 🌐 번역 · 🤖 AI 자동 응답(기본 OFF aria-pressed=false) · AI 버튼 enabled · 통화 줄 넘침 0',
+          aiA0.get('bar') and aiA0['n'] == 3 and '무료 통화' in aiA0['free'] and '번역 통화' in aiA0['trans'] and aiA0['ai'] == '🤖 AI 자동 응답' and aiA0['pressed'] == 'false' and aiA0['dis'] is False and aiA0['ls'] in (None, '') and aiA0['sameRow'] and aiA0['br']['r'] <= 1280 and aiA0['sw'] <= 1280, aiA0)
+    pg.evaluate("() => { document.getElementById('v424CallAi').click(); }"); pg.wait_for_timeout(450)
+    aiA1 = J(pg, """(function(){ var a=document.getElementById('v424CallAi'); return { pressed:a.getAttribute('aria-pressed'), on:a.classList.contains('on'), ls:localStorage.getItem('jb424_ai_autoreply_v1'), log:(window.__v424AiAutoReplyLog||[]).slice(-1)[0]||null, toast:(document.getElementById('v397Toast')||{}).textContent||'', barSw:document.getElementById('v424RoomCalls').scrollWidth, barCw:document.getElementById('v424RoomCalls').clientWidth }; })()""")
+    check('A-17-2 AI 자동 응답 클릭 → ON(aria-pressed=true · .on) · localStorage jb424_ai_autoreply_v1=1 · 로그 · 토스트 「AI 자동 응답을 켰어요」 · 넘침 0',
+          aiA1['pressed'] == 'true' and aiA1['on'] and aiA1['ls'] == '1' and aiA1['log'] and aiA1['log'].get('on') is True and aiA1['toast'] == 'AI 자동 응답을 켰어요' and aiA1['barSw'] <= aiA1['barCw'] + 1, aiA1)
+    pg.evaluate("() => { var b=document.getElementById('v424RoomCalls'); if (b && b.parentNode) b.parentNode.removeChild(b); jb424Core.tick(); }"); pg.wait_for_timeout(600)
+    aiA2 = J(pg, """(function(){ var a=document.getElementById('v424CallAi'); return { exists:!!a, pressed:a? a.getAttribute('aria-pressed'):'', on:!!(a && a.classList.contains('on')) }; })()""")
+    check('A-17-3 다시 그려도(통화 줄 제거 → tick 재생성) AI 자동 응답 ON 유지 — localStorage 복원', aiA2['exists'] and aiA2['pressed'] == 'true' and aiA2['on'], aiA2)
+    pg.evaluate("() => { document.getElementById('v424CallAi').click(); }"); pg.wait_for_timeout(350)
+    aiA3 = J(pg, """(function(){ var a=document.getElementById('v424CallAi'); return { pressed:a.getAttribute('aria-pressed'), on:a.classList.contains('on'), ls:localStorage.getItem('jb424_ai_autoreply_v1'), toast:(document.getElementById('v397Toast')||{}).textContent||'', hookOn: !!(window.jb424AiAutoReply && typeof window.jb424AiAutoReply.on==='function' && window.jb424AiAutoReply.on()===false) }; })()""")
+    check('A-17-4 다시 클릭 → OFF(aria-pressed=false · .on 제거) · localStorage 0 · 토스트 「AI 자동 응답을 껐어요」 · 공개 훅 jb424AiAutoReply.on() false',
+          aiA3['pressed'] == 'false' and aiA3['on'] is False and aiA3['ls'] == '0' and aiA3['toast'] == 'AI 자동 응답을 껐어요' and aiA3['hookOn'], aiA3)
+
+    # ---- v426 166: 내가 보낸 메시지 푸시 에코 무시 · 같은 방 푸시 차단 · 다른 방 알림 유지 ----
+    print('\n[A-18 v426 166 — 예약 대화방 열린 상태 푸시: 자기 발신 에코·같은 방 → 토스트/알림음/배너 0 · 다른 방 → 정상 알림]')
+    pg.evaluate("""() => { try { var st=JB_CH3_MESSENGER.getState(); if (st) { if (!st.profile) st.profile={}; if (!st.profile.userId) st.profile.userId='ac_me'; } } catch(e){}
+      window.__notifyCalls166 = []; window.__notifyInApp166 = [];
+      try { var mm=JB_CH3_MESSENGER; if (mm && !mm.__origNotify166 && typeof mm.notifyIncoming === 'function') { mm.__origNotify166 = mm.notifyIncoming; mm.notifyIncoming = function(rid,title,body,mid){ var rr=false; try{ rr = mm.__origNotify166.call(mm, rid, title, body, mid); }catch(e){} try{ window.__notifyCalls166.push({ rid:String(rid||''), ret:!!rr }); }catch(e2){} return rr; }; } } catch(e){}
+      try { if (window.jb342 && typeof window.jb342.notifyInApp === 'function' && !window.jb342.__origNIA166) { window.jb342.__origNIA166 = window.jb342.notifyInApp; window.jb342.notifyInApp = function(){ try{ window.__notifyInApp166.push(1); }catch(e){} return window.jb342.__origNIA166.apply(window.jb342, arguments); }; } } catch(e){}
+      var t=document.getElementById('v397Toast'); if (t) t.textContent=''; try{ if(window.jb379Banner && jb379Banner.hide) jb379Banner.hide(); }catch(e){}
+    }""")
+    my166 = J(pg, """(function(){ var st=JB_CH3_MESSENGER.getState(); var rs=jb381.room.state(); return { myId: String((st.profile && st.profile.userId)||''), roomId:String(rs.roomId||''), role:String(rs.role||''), open: !document.getElementById('v381RoomModal').hidden }; })()""")
+    pg.evaluate("""(x) => { window.__pushRet166 = window.jb342OnPushHook({ roomId: x.roomId, fromUid: x.myId, senderId: x.myId, from: x.myId, role: x.role, fromName: '나', body: 'ㄹㄹㄹㄹ', type: 'ch3_msg', workerType: 'ch3_message' }); }""", my166); pg.wait_for_timeout(500)
+    p166a = J(pg, """(function(){ var b=document.getElementById('v379PushBanner'); return { ret:window.__pushRet166, toast:(document.getElementById('v397Toast')||{}).textContent||'', calls:(window.__notifyCalls166||[]).slice(), nia:(window.__notifyInApp166||[]).length, banner: !!(b && !b.hidden), roomStill: !document.getElementById('v381RoomModal').hidden }; })()""")
+    check('A-18-1 예약 대화방(br_auto) 열린 상태 — 내가 보낸 메시지 푸시 에코(senderId=myId · role 일치) → 토스트 0 · 알림음 0 · 배너 0 (return false)',
+          my166['open'] and my166['roomId'] == 'br_auto' and my166['myId'] != '' and p166a['ret'] is False and p166a['toast'] == '' and len(p166a['calls']) == 0 and p166a['nia'] == 0 and p166a['banner'] is False, (my166, p166a))
+    pg.evaluate("""(x) => { window.__notifyInApp166 = []; window.__pushRet166 = window.jb342OnPushHook({ roomId: x.roomId, fromUid: 'other166', senderId: 'other166', fromName: '손님166', body: 'ㅋㅋㅋ', type: 'ch3_msg', workerType: 'ch3_message' }); }""", my166); pg.wait_for_timeout(500)
+    p166b = J(pg, """(function(){ var b=document.getElementById('v379PushBanner'); var v=JB_CH3_MESSENGER.v379; return { ret:window.__pushRet166, toast:(document.getElementById('v397Toast')||{}).textContent||'', calls:(window.__notifyCalls166||[]).slice(), nia:(window.__notifyInApp166||[]).length, viewing: !!(v && typeof v.viewingRoomNow==='function' && v.viewingRoomNow('br_auto')), banner: !!(b && !b.hidden) }; })()""")
+    check('A-18-2 같은 방(열린 예약 대화방 br_auto)으로 상대방 푸시 → viewingRoomNow true · 알림음 0(notifyInApp 0 · notifyIncoming ret false) · 토스트/배너 0',
+          p166b['ret'] is True and p166b['viewing'] is True and p166b['nia'] == 0 and all(c['ret'] is False for c in p166b['calls']) and p166b['toast'] == '' and p166b['banner'] is False, p166b)
+    pg.evaluate("""() => { try{ if(window.jb379Banner && jb379Banner.hide) jb379Banner.hide(); }catch(e){} var t=document.getElementById('v397Toast'); if(t) t.textContent=''; window.__notifyCalls166=[]; window.__notifyInApp166=[]; window.__pushRet166 = window.jb342OnPushHook({ roomId: 'br_other166', fromUid: 'other166', senderId: 'other166', fromName: '손님166', body: '다른 방 메시지', type: 'ch3_msg', workerType: 'ch3_message' }); }"""); pg.wait_for_timeout(500)
+    p166c = J(pg, """(function(){ var b=document.getElementById('v379PushBanner'); return { ret:window.__pushRet166, toast:(document.getElementById('v397Toast')||{}).textContent||'', calls:(window.__notifyCalls166||[]).slice(), nia:(window.__notifyInApp166||[]).length, banner: !!(b && !b.hidden) }; })()""")
+    check('A-18-3 다른 방(br_other166) 푸시 → 정상 알림 유지(return true · notifyIncoming ret true 또는 배너/토스트 표시)',
+          p166c['ret'] is True and (any(c['ret'] is True for c in p166c['calls']) or p166c['banner'] or p166c['toast'] != ''), p166c)
+
+    # ---- v426 167: 예약 대화방에서 새 메시지 보내면 맨 아래로 스크롤 → 보낸 말풍선이 뷰포트 안 ----
+    print('\n[A-19 v426 167 — 예약 대화방 메시지 많을 때 새 메시지 전송 → #v393RoomScroll 맨 아래 · 마지막 말풍선 보임]')
+    pg.evaluate("""() => { var rid='br_auto'; var st=window.__MOCK; if(!st.broom) st.broom={}; if(!st.broom[rid]) st.broom[rid]={ seq:0, messages:[] }; var r=st.broom[rid];
+      if (!window.__broomBackup167) window.__broomBackup167 = JSON.parse(JSON.stringify(r));
+      var base=Number(r.seq)||0; if ((r.messages||[]).length < 24) { for (var i=1;i<=24;i++){ base++; r.messages.push({ id:'bm_167_'+i, seq:base, at:Date.now()-100000+i*1000, role:(i%2? 'user':'owner'), from:(i%2? 'ac_guest1':'ac_me'), type:'text', text:'오래된 메시지 '+i }); } r.seq=base; }
+      try { if(window.jb379Banner && jb379Banner.hide) jb379Banner.hide(); }catch(e){} var m=JB_CH3_MESSENGER; if(m && m.__origNotify166) m.notifyIncoming = function(){ return false; };
+      jb381.room.close(); jb381.room.open(rid); }"""); pg.wait_for_timeout(1600)
+    sc0 = J(pg, """(function(){ var sc=document.getElementById('v393RoomScroll'); var box=document.getElementById('v381RoomMsgs'); function R(e){ var r=e.getBoundingClientRect(); return {t:Math.round(r.top), b:Math.round(r.bottom), h:Math.round(r.height)}; }
+      return { open: !!sc, sh: sc? sc.scrollHeight:0, ch: sc? sc.clientHeight:0, top: sc? Math.round(sc.scrollTop):0, scR: sc? R(sc):null, boxR: box? R(box):null }; })()""")
+    pg.evaluate("""() => { var inp=document.getElementById('v381RoomText'); if(inp){ inp.value='새 메시지 테스트 167'; } var b=document.getElementById('v381RoomSend'); if(b) b.click(); }"""); pg.wait_for_timeout(1400)
+    sc1 = J(pg, """(function(){ var sc=document.getElementById('v393RoomScroll'); var msgs=Array.prototype.slice.call(document.querySelectorAll('#v381RoomMsgs .v393RoomMsg, #v381RoomMsgs .v381RoomMsg, #v381RoomMsgs > *'));
+      var last=null; var all=Array.prototype.slice.call(document.querySelectorAll('#v393RoomScroll *')); for (var i=all.length-1;i>=0;i--){ if((all[i].textContent||'').indexOf('새 메시지 테스트 167')>=0 && all[i].children.length===0){ last=all[i]; break; } }
+      var lr=last? last.getBoundingClientRect():null, sr=sc? sc.getBoundingClientRect():null;
+      return { sc: !!sc, sh: sc? sc.scrollHeight:0, ch: sc? sc.clientHeight:0, top: sc? Math.round(sc.scrollTop):0, gap: sc? Math.round(sc.scrollHeight - sc.clientHeight - sc.scrollTop):0,
+        found: !!last, lastTop: lr? Math.round(lr.top):0, lastBottom: lr? Math.round(lr.bottom):0, scTop: sr? Math.round(sr.top):0, scBottom: sr? Math.round(sr.bottom):0, visible: !!(lr && sr && lr.top >= sr.top - 2 && lr.bottom <= sr.bottom + 2) }; })()""")
+    check('A-19 새 메시지 전송 직후 #v393RoomScroll 가 맨 아래(gap ≤ 4px) · 마지막 말풍선 「새 메시지 테스트 167」이 스크롤 뷰포트 안에 보임',
+          sc0['open'] and sc0['sh'] > sc0['ch'] and sc1['found'] and sc1['gap'] <= 4 and sc1['visible'], (sc0, sc1))
+    pg.evaluate("""() => { try { jb381.room.close(); } catch(e){} try { var st=window.__MOCK; if (window.__broomBackup167) st.broom['br_auto'] = window.__broomBackup167; } catch(e){} try { var W=jb389OwnerWin.state(); if (W && W.msgUnseen) delete W.msgUnseen['br_auto']; } catch(e){} try { if(window.jb379Banner && jb379Banner.hide) jb379Banner.hide(); }catch(e){} try { var tb=document.getElementById('v389OwnerBanner'); if (tb && !tb.hidden) document.getElementById('v389BnX').click(); }catch(e){} }"""); pg.wait_for_timeout(500)
 
     # ---- 마지막: 비마사지로 되돌리면 모두 제거 ----
     print('\n[A-11 마사지 → 비마사지 전환 정리(누수 0)')
@@ -431,6 +617,34 @@ with sync_playwright() as p:
     check('A-11 비마사지 전환 후 — data-v426-massage 제거 · 날짜 원문 복귀 · POS 칩 「메뉴 등록」 · 메타/가게칩/타일시간/요청요약/팁시트 0',
           cl['attr'] is None and cl['date'] == '2027-01-01' and '메뉴 등록' in cl['chips'] and '코스 등록' not in cl['chips']
           and cl['bkMeta'] == 0 and cl['shopChip'] == 0 and cl['tileDur'] == 0 and cl['cartReq'] is False and cl['sheet'] is False, cl)
+    # ---- v426 158: 오너 알림 배너 자동 닫힘 없음 — 오너가 닫을 때까지 고정 ----
+    print('\n[A-13 v426 158 — 오너 알림 배너(booking 등 4종) 자동 닫힘 없음 · [×]·[확인] 으로만 닫힘 · 새 알림은 내용 교체]')
+    pg.evaluate("""() => { window.__mkbn426 = function(id, nm, tm){ var now=Date.now(); var b={ bookingId:id, bookingNo:'JB-'+String(id).toUpperCase(), shopId:'shp_my', shopName:'방콕 지겹소', ownerUid:'ac_me', userUid:'ac_guest9', sectionId:'sec_my', sectionName:'마사지', itemId:'itm_my1', itemName:'타이 마사지 60분', durationMin:60, unitPrice:400, currency:'THB', totalPrice:800, quoteOnly:false, date:'2027-01-01', time:tm, partySize:2, memo:'', userCard:{ name:nm }, status:'requested', createdAt:now, updatedAt:now, roomId:'' };
+      window.__MOCK.bookings[id]=b; if(window.__MOCK.order.indexOf(id)<0) window.__MOCK.order.unshift(id); };
+      try { var b=document.getElementById('v389OwnerBanner'); if (b && !b.hidden) document.getElementById('v389BnX').click(); } catch(e){}
+      window.__mkbn426('bk_v426bn1','배너손님1','11:00'); jb389OwnerWin.pollNow(); }""")
+    pg.wait_for_timeout(1200)
+    BNJ = """(function(){ var b=document.getElementById('v389OwnerBanner'); if(!b) return { none:true }; var W=jb389OwnerWin.state(); return { hidden:b.hidden, on:b.classList.contains('on'), hold:b.classList.contains('v417Hold'), timer:W.bannerTimer||0, open:!!W._bannerOpen, kind:(W.bannerCtx||{}).kind||'', title:(document.getElementById('v389BnTtl')||{}).textContent||'', body:(document.getElementById('v389BnBody')||{}).textContent||'' }; })()"""
+    bn0 = J(pg, BNJ)
+    check('A-13-1 새 예약 요청(booking) → #v389OwnerBanner 표시 · kind booking · 자동 닫힘 타이머 0 · [확인]/[×] 버튼',
+          bn0.get('hidden') is False and bn0.get('on') and bn0.get('timer') == 0 and bn0.get('open') and bn0.get('kind') == 'booking' and '배너손님1' in bn0.get('body', ''), bn0)
+    pg.wait_for_timeout(9600)
+    bn1 = J(pg, BNJ)
+    check('A-13-2 9.6초 지나도 배너 그대로 떠 있음 — 자동 닫힘 없음(타이머 0, 오너가 닫을 때까지 고정)',
+          bn1.get('hidden') is False and bn1.get('on') and bn1.get('timer') == 0 and bn1.get('open') and '배너손님1' in bn1.get('body', ''), bn1)
+    pg.evaluate("""() => { window.__mkbn426('bk_v426bn2','배너손님2','12:00'); jb389OwnerWin.pollNow(); }"""); pg.wait_for_timeout(1200)
+    bn2 = J(pg, BNJ)
+    check('A-13-3 새 알림이 또 들어오면 내용만 최신(bk_v426bn2)으로 교체 · 배너 유지 · 타이머 0',
+          bn2.get('hidden') is False and bn2.get('on') and bn2.get('timer') == 0 and '배너손님2' in bn2.get('body', '') and bn2.get('kind') == 'booking', bn2)
+    pg.evaluate("() => { document.getElementById('v389BnX').click(); }"); pg.wait_for_timeout(450)
+    bn3 = J(pg, BNJ)
+    check('A-13-4 [×] 클릭 시 닫힘 (_bannerOpen false · hidden)', bn3.get('hidden') is True and bn3.get('open') is False, bn3)
+    pg.evaluate("""() => { window.__mkbn426('bk_v426bn3','배너손님3','13:00'); jb389OwnerWin.pollNow(); }"""); pg.wait_for_timeout(1200)
+    bn4 = J(pg, BNJ)
+    pg.evaluate("() => { document.getElementById('v389BnOk').click(); }"); pg.wait_for_timeout(900)
+    bn5 = J(pg, BNJ)
+    check('A-13-5 닫힌 뒤 다음 알림(bk_v426bn3) 정상 표시 → [확인] 클릭 시 닫힘(confirmBanner 동작 유지)',
+          bn4.get('hidden') is False and bn4.get('on') and '배너손님3' in bn4.get('body', '') and bn5.get('hidden') is True and bn5.get('open') is False, (bn4, bn5))
     check('A-12 pageerror 0 (태블릿 1280 전체 흐름)', len(errs) == 0, errs[:3])
     ctx.close()
 
@@ -455,6 +669,29 @@ with sync_playwright() as p:
     chips_in = all(c['r'] and c['r']['l'] >= 0 and c['r']['r'] <= m0['vw'] for c in m0['dur'])
     check('B-1 390 모바일 코스 등록 — 속성 블록 표시 · 소요 시간 60분 칩 선택 · 칩 화면 안 · 가로 넘침 0(attr scrollWidth ≤ clientWidth) · [코스 추가]',
           m0['open'] and m0['attr'] and any(c['t'] == '60분' and c['on'] for c in m0['dur']) and chips_in and m0['attrSw'] <= m0['attrCw'] + 1 and m0['str'] == ['약하게', '보통', '강하게'] and m0['tip'] == ['자유 팁', '포함됨', '권장 팁'] and m0['oil'] and m0['save'] == '코스 추가' and m0['sw'] <= 390, m0)
+    # ---- 체크박스 3개 정렬 (v426 스코프 CSS) ----
+    ck0 = measure_chk(pgm)
+    ck_labs = ck0['labs'] if ck0.get('open') else []
+    ck_center = all(abs((x['it'] + x['ib']) / 2 - (x['st'] + x['sb']) / 2) <= 2.5 for x in ck_labs)
+    ck_one = all(x['lines'] == 1 for x in ck_labs[1:]) and [x['txt'] for x in ck_labs[:1]] == ['고객 채널 노출 (ON = HoneyWay 예약 노출 · OFF = POS 현장 전용)'] if len(ck_labs) == 3 else False
+    check('B-1-1 390 코스 등록 체크박스 3개 정렬 — 18×18px · 좌측/라벨 시작선 일치 · 박스·라벨 세로 중앙 · 품절 1줄 · 3행 정렬 · 우측 넘침 0',
+          ck0['open'] and len(ck_labs) == 3 and all(x['iw'] == 18 and x['ih'] == 18 for x in ck_labs)
+          and len(set(x['il'] for x in ck_labs)) == 1 and len(set(x['sl'] for x in ck_labs)) == 1
+          and ck_labs[1]['txt'] == '품절' and all(x['txt'] for x in ck_labs)
+          and ck_one and ck_center and ck_labs[0]['it'] < ck_labs[1]['it'] < ck_labs[2]['it']
+          and all(x['sr'] <= ck0['vw'] and x['ir'] <= ck0['vw'] for x in ck_labs) and ck0['sw'] <= 390, ck0)
+    ck_lang_bad = []
+    for lg in ['en', 'th', 'ja', 'zh', 'vi', 'es']:
+        pgm.evaluate("(l) => { localStorage.setItem('ui_lang_v1', l); try { jb421Ux.i18n.onChange(); } catch(e){} try { jb426Massage.tick(); } catch(e){} }", lg)
+        pgm.wait_for_timeout(550)
+        ck = measure_chk(pgm); exp_btn = pgm.evaluate("(l) => (jb426Massage.T.courseAdd && jb426Massage.T.courseAdd[l]) || ''", lg)
+        labs = ck['labs'] if ck.get('open') else []
+        if not (len(labs) == 3 and all(x['iw'] == 18 and x['ih'] == 18 for x in labs) and len(set(x['il'] for x in labs)) == 1 and len(set(x['sl'] for x in labs)) == 1
+                and all(x['sr'] <= ck['vw'] and x['ir'] <= ck['vw'] for x in labs) and ck['sw'] <= 390
+                and all(x['lines'] == 1 for x in labs[1:]) and ck['secBtn'] == exp_btn and exp_btn != ''):
+            ck_lang_bad.append((lg, ck))
+    pgm.evaluate("() => { localStorage.setItem('ui_lang_v1', 'ko'); try { jb421Ux.i18n.onChange(); } catch(e){} try { jb426Massage.tick(); } catch(e){} }"); pgm.wait_for_timeout(550)
+    check('B-1-2 체크박스 7개 국어(en/th/ja/zh/vi/es) — 18×18 · 좌측 정렬 · 품절/메뉴 내리기 1줄 · 넘침 0 · 섹션 버튼 용어(코스 추가 계열) 번역', not ck_lang_bad, ck_lang_bad[:2])
     # 폼 스크롤 위치를 속성 블록이 보이게
     pgm.evaluate("() => { var a=document.getElementById('v426CourseAttr'); if (a && a.scrollIntoView) a.scrollIntoView({block:'center'}); }"); pgm.wait_for_timeout(300)
     shot(pgm, 'v426_02_course_modal_390.png')
@@ -469,6 +706,135 @@ with sync_playwright() as p:
           m1['open'] and [b['t'] for b in m1['btns']] == ['+50', '+100', '+200', '없음'] and m1['tip'] == 100 and m1['total'] == 900 and '900 THB' in m1['now']
           and m1['card'] and m1['card']['l'] >= 0 and m1['card']['r'] <= 390 and all(b['r']['l'] >= 0 and b['r']['r'] <= 390 for b in m1['btns']) and m1['sw'] <= 390, m1)
     shot(pgm, 'v426_03_tip_preset_390.png')
+
+    # ---- 섹션별 [+ 메뉴 추가] · 상단 [메뉴 추가] 기본 카테고리 = 마지막으로 보던 섹션 ----
+    print('\n[B-4 섹션별 [+ 추가] 버튼 · 상단 [메뉴 추가] 기본 카테고리 = 마지막으로 보던 섹션(마사지) · 비마사지 공통]')
+    pgm.evaluate("""() => { try { jb426Massage.tip.close(); } catch(e){} try { jb417Ux.pos.clearCart(); jb417Ux.pos.tipSet(0); }catch(e){}
+      function addSpa(sh){ if (!sh || !sh.sections) return; for (var i=0;i<sh.sections.length;i++) if (String(sh.sections[i].id)==='sec_spa') return;
+        sh.sections.push({ id:'sec_spa', name:'스파', enabled:true, items:[{ id:'itm_spa1', name:'스파 테라피 60분', durationMin:60, price:500, currency:'THB', quoteOnly:false, description:'' }] }); }
+      try { addSpa(jb406Ux.currentShop()); } catch(e){}
+      try { addSpa(jb389OwnerWin.state().shop); } catch(e){}
+      try { var o=jb381.owner.state(); addSpa(o.shop); var arr=o.shops||[]; for (var k=0;k<arr.length;k++) if (String(arr[k].shopId||'')==='shp_my') addSpa(arr[k]); } catch(e){}
+      if (jb417Ux.pos.C.menuAddOpen) { try { jb417Ux.pos.menuAddOpen(); } catch(e){} }
+      try { jb420Ux.cat.set(jb420Ux.cat.shopId(), 'massage'); } catch(e){}
+      jb417Ux.pos.setTab('pay'); jb417Ux.pos.setCat('sec_my'); }""")
+    pgm.wait_for_timeout(900)
+    pgm.evaluate("""() => { var b=document.querySelector('#v419PosCats [data-v419-cat="__menu"]'); if (b) b.click(); }"""); pgm.wait_for_timeout(650)
+    hdr0 = J(pgm, """(function(){ var pos=document.getElementById('v417Pos'); var secs=Array.prototype.slice.call(pos.querySelectorAll('.v419MngSec'));
+      var items=secs.map(function(h){ var b=h.querySelector('.v419MngSecAdd'); var r=b? b.getBoundingClientRect():null; return { name:(h.querySelector('b')||{}).textContent||'', cnt:(h.querySelector('span')||{}).textContent||'', sid:b? (b.getAttribute('data-v419-menu-add-sec')||''):'', txt:b? b.textContent:'', aria:b? (b.getAttribute('aria-label')||''):'', has:!!b, r:r? {l:Math.round(r.left), r:Math.round(r.right)}:null }; });
+      var pr=pos.getBoundingClientRect();
+      return { secs:items, top:(document.getElementById('v419MenuAddBtn')||{}).textContent||'', lastSec:jb417Ux.pos.C.lastSec, posR:Math.round(pr.right), sw:document.documentElement.scrollWidth }; })()""")
+    check('B-4-1 390 [코스 등록] 섹션 헤더 오른쪽 [+ 메뉴 추가] 버튼(data-v419-menu-add-sec) — 마사지 섹션(sec_my·sec_spa) 모두 · massage 용어 「코스 추가」 · 화면 안 · 마지막으로 보던 섹션(sec_my) 기억',
+          len(hdr0['secs']) == 2 and all(x['has'] and x['sid'] and x['txt'] == '코스 추가' and x['r'] and x['r']['r'] <= hdr0['posR'] for x in hdr0['secs'])
+          and [x['sid'] for x in hdr0['secs']] == ['sec_my', 'sec_spa'] and hdr0['secs'][0]['name'] == '마사지' and hdr0['secs'][1]['name'] == '스파'
+          and hdr0['top'] == '코스 추가' and hdr0['lastSec'] == 'sec_my' and hdr0['sw'] <= 390, hdr0)
+    pgm.evaluate("() => { var b=document.getElementById('v419MenuAddBtn'); if (b) b.click(); }"); pgm.wait_for_timeout(650)
+    add0 = J(pgm, """(function(){ var f=document.getElementById('v419MenuAdd'); var sel=document.getElementById('v419MenuSec'); if(!sel) return {open:!!f};
+      return { open:!!f, val:sel.value, text:sel.options[sel.selectedIndex]? sel.options[sel.selectedIndex].textContent:'', opts:Array.prototype.map.call(sel.options, function(o){ return {v:o.value, t:o.textContent, s:o.selected}; }), aria:sel.getAttribute('aria-label')||'', hasAttr: !!document.getElementById('v426CourseAttr') }; })()""")
+    check('B-4-2 상단 [코스 추가] 폼 기본 카테고리 — 방금 보던 「마사지」(sec_my)가 선택된 채로 열림 · 카테고리 셀렉트(#v419MenuSec) 유지 · 옵션 마사지/스파',
+          add0['open'] and add0['val'] == 'sec_my' and add0['text'] == '마사지' and [o['v'] for o in add0['opts']] == ['sec_my', 'sec_spa'] and add0['aria'] == '룸', add0)
+    # 대표 스크린샷 — 390px 폭, 세로를 길게 잡아 섹션 헤더 [+ 추가] 버튼과 기본 카테고리(마사지) 폼을 한 장에
+    pgm.set_viewport_size({'width': 390, 'height': 1320}); pgm.wait_for_timeout(400)
+    pgm.evaluate("() => { var m=document.getElementById('v419PosMain'); if (m) m.scrollTop=0; window.scrollTo(0,0); }"); pgm.wait_for_timeout(300)
+    close_popups(pgm); pgm.wait_for_timeout(200)
+    try: pgm.screenshot(path=os.path.join(SHOTS, 'v426_04_section_add_390.png'))
+    except Exception as eS4: print('   [shot err] v426_04_section_add_390.png', str(eS4)[:120])
+    pgm.set_viewport_size({'width': 390, 'height': 844}); pgm.wait_for_timeout(500)
+    # 저장 → 마사지 섹션에 들어감
+    pgm.evaluate("""() => { document.getElementById('v419MenuName').value='마사지 추가 코스'; document.getElementById('v419MenuPrice').value='500'; document.querySelector('[data-v419-menu-save]').click(); }""")
+    pgm.wait_for_timeout(850)
+    sv1 = J(pgm, """(function(){ var secs=jb417Ux.pos.menuSections(); var out={}; for (var i=0;i<secs.length;i++){ var its=secs[i].items||[]; out[String(secs[i].id)] = its.map(function(it){ return it.name; }); }
+      return { out:out, lastSec:jb417Ux.pos.C.lastSec, formOpen: !!document.getElementById('v419MenuAdd') }; })()""")
+    check('B-4-3 저장 → 기본 선택된 「마사지」(sec_my) 섹션에 추가됨(스파 0) · 폼 닫힘 · 추가 후에도 그 섹션(sec_my) 유지',
+          sv1['out'].get('sec_my', [])[-1:] == ['마사지 추가 코스'] and '마사지 추가 코스' not in sv1['out'].get('sec_spa', []) and sv1['formOpen'] is False and sv1['lastSec'] == 'sec_my', sv1)
+    # 섹션 헤더 [+ 추가] → 스파 선택된 폼 → 저장하면 스파에 들어감
+    pgm.evaluate("""() => { var bs=document.querySelectorAll('.v419MngSecAdd'); for (var i=0;i<bs.length;i++) if (bs[i].getAttribute('data-v419-menu-add-sec')==='sec_spa') { bs[i].click(); break; } }""")
+    pgm.wait_for_timeout(650)
+    spa0 = J(pgm, """(function(){ var f=document.getElementById('v419MenuAdd'); var sel=document.getElementById('v419MenuSec'); if(!sel) return {open:!!f};
+      return { open:!!f, val:sel.value, text:sel.options[sel.selectedIndex]? sel.options[sel.selectedIndex].textContent:'', hasAttr: !!document.getElementById('v426CourseAttr') }; })()""")
+    pgm.evaluate("""() => { document.getElementById('v419MenuName').value='스파 추가 코스'; document.getElementById('v419MenuPrice').value='600'; document.querySelector('[data-v419-menu-save]').click(); }""")
+    pgm.wait_for_timeout(850)
+    sv2 = J(pgm, """(function(){ var secs=jb417Ux.pos.menuSections(); var out={}; for (var i=0;i<secs.length;i++){ var its=secs[i].items||[]; out[String(secs[i].id)] = its.map(function(it){ return it.name; }); }
+      return { out:out, lastSec:jb417Ux.pos.C.lastSec, formOpen: !!document.getElementById('v419MenuAdd') }; })()""")
+    check('B-4-4 섹션 헤더 [+ 추가](스파) → 그 섹션(sec_spa) 선택된 폼 · 저장하면 스파 섹션에 들어감 · 마사지 섹션 그대로 · 추가 후 sec_spa 유지',
+          spa0.get('open') and spa0.get('val') == 'sec_spa' and spa0.get('text') == '스파' and spa0.get('hasAttr')
+          and sv2['out'].get('sec_spa', [])[-1:] == ['스파 추가 코스'] and sv2['out'].get('sec_my', [])[-1:] == ['마사지 추가 코스'] and sv2['formOpen'] is False and sv2['lastSec'] == 'sec_spa', (spa0, sv2))
+    # 비마사지 카테고리(tour) — 공통 동작(용어는 메뉴 추가 유지)
+    pgm.evaluate("""() => { try { jb420Ux.cat.set(jb420Ux.cat.shopId(), 'tour'); } catch(e){} try { jb426Massage.tick(); } catch(e){} }"""); pgm.wait_for_timeout(900)
+    pgm.evaluate("""() => { jb417Ux.pos.setTab('pay'); jb417Ux.pos.setCat('sec_spa'); }"""); pgm.wait_for_timeout(500)
+    pgm.evaluate("""() => { var b=document.querySelector('#v419PosCats [data-v419-cat="__menu"]'); if (b) b.click(); }"""); pgm.wait_for_timeout(650)
+    tour0 = J(pgm, """(function(){ var pos=document.getElementById('v417Pos'); var bs=Array.prototype.slice.call(pos.querySelectorAll('.v419MngSecAdd'));
+      return { btns: bs.map(function(b){ return {sid:b.getAttribute('data-v419-menu-add-sec')||'', txt:b.textContent}; }), top:(document.getElementById('v419MenuAddBtn')||{}).textContent||'', lastSec:jb417Ux.pos.C.lastSec, attr: pos.getAttribute('data-v426-massage') }; })()""")
+    pgm.evaluate("() => { var b=document.getElementById('v419MenuAddBtn'); if (b) b.click(); }"); pgm.wait_for_timeout(650)
+    tour1 = J(pgm, """(function(){ var sel=document.getElementById('v419MenuSec'); if(!sel) return {}; return { val:sel.value, text:sel.options[sel.selectedIndex]? sel.options[sel.selectedIndex].textContent:'', hasAttr: !!document.getElementById('v426CourseAttr'), open: !!document.getElementById('v419MenuAdd') }; })()""")
+    check('B-4-5 비마사지(tour) 공통 동작 — 섹션 버튼 「메뉴 추가」 유지(v426 용어 치환 0) · 마지막 섹션(sec_spa/스파) 기본 선택 폼 · #v426CourseAttr 없음',
+          [b['txt'] for b in tour0['btns']] == ['메뉴 추가', '메뉴 추가'] and tour0['top'] == '메뉴 추가' and tour0['attr'] is None
+          and tour0['lastSec'] == 'sec_spa' and tour1.get('open') and tour1.get('val') == 'sec_spa' and tour1.get('text') == '스파' and tour1.get('hasAttr') is False, (tour0, tour1))
+    pgm.evaluate("""() => { var b=document.getElementById('v419MenuAddBtn'); if (b) b.click(); try { jb420Ux.cat.set(jb420Ux.cat.shopId(), 'massage'); } catch(e){} try { jb426Massage.tick(); } catch(e){} }"""); pgm.wait_for_timeout(800)
+
+    # ---- v426 159: 전화·워크인 예약 등록 인원 −/+ 스텝 버튼 ----
+    print('\n[B-5 v426 159 — 전화·워크인 예약 등록 인원 −/+ 버튼(1~30) · 인라인 갱신 · 직접 입력 유지 · 390 스크린샷]')
+    pgm.evaluate("""() => { jb417Ux.pos.setTab('resv'); }"""); pgm.wait_for_timeout(800)
+    pt0 = J(pgm, """(function(){ var f=document.getElementById('v421ResvForm'); var i=document.getElementById('v421ResvParty'); var bs=f? Array.prototype.slice.call(f.querySelectorAll('.v421PartyBtn')):[]; if(!f||!i) return {open:false};
+      function R(e){ var r=e.getBoundingClientRect(); return {l:Math.round(r.left), r:Math.round(r.right), t:Math.round(r.top), b:Math.round(r.bottom), cy:Math.round((r.top+r.bottom)/2)}; }
+      var fr=R(f), ir=R(i); var pos=document.getElementById('v417Pos').getBoundingClientRect();
+      window.__partyForm0=f; window.__partyName=document.getElementById('v421ResvName'); window.__partyMemo=document.getElementById('v421ResvMemo');
+      return { open:true, val:i.value, party:jb417Ux.pos.resv.state().party, n:bs.length, btns:bs.map(function(b){ return { step:b.getAttribute('data-v421-party-step')||'', txt:b.textContent, aria:b.getAttribute('aria-label')||'', r:R(b) }; }),
+        input:ir, form:fr, posR:Math.round(pos.right), sw:document.documentElement.scrollWidth, sameRow: bs.length==2 && Math.abs(bs[0].getBoundingClientRect().top - i.getBoundingClientRect().top) <= 2 && Math.abs(bs[1].getBoundingClientRect().top - i.getBoundingClientRect().top) <= 2 }; })()""")
+    check('B-5-1 390 [예약] 탭 전화·워크인 폼 — 인원 칸 양옆 −/+ 버튼(step -1/+1 · aria-label) · 한 줄(같은 높이) · 화면 안 · 넘침 0 · 기본값 2',
+          pt0.get('open') and pt0.get('val') == '2' and pt0.get('party') == 2 and pt0.get('n') == 2
+          and [b['step'] for b in pt0['btns']] == ['-1', '1'] and all(b['aria'] for b in pt0['btns']) and pt0.get('sameRow')
+          and all(b['r']['l'] >= 0 and b['r']['r'] <= pt0['posR'] for b in pt0['btns']) and pt0['input']['r'] <= pt0['posR'] and pt0['sw'] <= 390, pt0)
+    pgm.evaluate("""() => { var nm=document.getElementById('v421ResvName'); nm.value='테스트 손님'; nm.dispatchEvent(new Event('input',{bubbles:true})); var mm=document.getElementById('v421ResvMemo'); mm.value='오후 도착'; mm.dispatchEvent(new Event('input',{bubbles:true}));
+      var plus=document.querySelector('#v421ResvForm [data-v421-party-step="1"]'); plus.click(); plus.click(); }"""); pgm.wait_for_timeout(250)
+    pt1 = J(pgm, """(function(){ var i=document.getElementById('v421ResvParty'); var f=document.getElementById('v421ResvForm'); return { val:i.value, party:jb417Ux.pos.resv.state().party, sameForm: f===window.__partyForm0, name:(document.getElementById('v421ResvName')||{}).value||'', memo:(document.getElementById('v421ResvMemo')||{}).value||'', nameSame: document.getElementById('v421ResvName')===window.__partyName }; })()""")
+    pgm.evaluate("""() => { var minus=document.querySelector('#v421ResvForm [data-v421-party-step="-1"]'); minus.click(); minus.click(); minus.click(); minus.click(); }"""); pgm.wait_for_timeout(250)
+    pt2 = J(pgm, """(function(){ var i=document.getElementById('v421ResvParty'); return { val:i.value, party:jb417Ux.pos.resv.state().party, sameForm: document.getElementById('v421ResvForm')===window.__partyForm0 }; })()""")
+    pgm.evaluate("""() => { var i=document.getElementById('v421ResvParty'); i.value='7'; i.dispatchEvent(new Event('input',{bubbles:true})); }"""); pgm.wait_for_timeout(250)
+    pt3 = J(pgm, """(function(){ var i=document.getElementById('v421ResvParty'); return { val:i.value, party:jb417Ux.pos.resv.state().party }; })()""")
+    pgm.evaluate("() => { var m=document.getElementById('v419PosMain'); if (m) m.scrollTop=0; window.scrollTo(0,0); }"); pgm.wait_for_timeout(300)
+    close_popups(pgm); pgm.wait_for_timeout(200)
+    try: pgm.screenshot(path=os.path.join(SHOTS, 'v426_05_party_step_390.png'))
+    except Exception as eS5: print('   [shot err] v426_05_party_step_390.png', str(eS5)[:120])
+    check('B-5-2 + 두 번 → 4 · − 네 번 → 1(더 눌러도 1 유지) · 전체 재렌더 없이 인라인 갱신(폼·고객명 입력값 유지) · 직접 입력 7 유지(R.party 7)',
+          pt1.get('val') == '4' and pt1.get('party') == 4 and pt1.get('sameForm') and pt1.get('nameSame') and pt1.get('name') == '테스트 손님' and pt1.get('memo') == '오후 도착'
+          and pt2.get('val') == '1' and pt2.get('party') == 1 and pt2.get('sameForm') and pt3.get('val') == '7' and pt3.get('party') == 7, (pt1, pt2, pt3))
+
+    # ---- v426 162: 390 예약 현황 미니 카드 시간 크게(오른쪽 정렬) ----
+    print('\n[B-6 v426 162 — 390 예약 현황 미니 카드 3열 · 시간 19px·진한 색·오른쪽 정렬 · 넘침 0 · 스크린샷]')
+    pgm.evaluate("""() => { try { jb417Ux.posShow(false); } catch(e){} try { jb389OwnerWin.openFull(); } catch(e){} }"""); pgm.wait_for_timeout(1000); close_popups(pgm); pgm.wait_for_timeout(300)
+    tm390 = J(pgm, """(function(){ var list=document.getElementById('v389BkList'); var cards=Array.prototype.slice.call(list? list.querySelectorAll('.v389Bk'):[]);
+      var times=cards.map(function(c){ var t=c.querySelector('.v419BkTime'); if(!t) return null; var cs=getComputedStyle(t); var tr=t.getBoundingClientRect(), cr=c.getBoundingClientRect(); return { txt:t.textContent, fs:parseFloat(cs.fontSize), fw:cs.fontWeight, col:cs.color, tr:Math.round(tr.right), cr:Math.round(cr.right), cardSw:c.scrollWidth, cardCw:c.clientWidth, cardH:Math.round(cr.height) }; }).filter(Boolean);
+      var gc=list? getComputedStyle(list).gridTemplateColumns:''; var win=document.getElementById('v389Win'); var wr=win? win.getBoundingClientRect():null; return { times:times, cols: gc.split(' ').filter(Boolean).length, sw: document.documentElement.scrollWidth, vw: window.innerWidth, winR: wr? Math.round(wr.right):0 }; })()""")
+    check('B-6 390 예약 카드 시간 — 19px(≥15) · font-weight 900 · 오른쪽 정렬(카드 오른쪽 끝 - 시간 오른쪽 ≤ 10px) · 3열 · 카드/화면 넘침 0',
+          len(tm390['times']) >= 4 and tm390['cols'] == 3 and tm390['sw'] <= 390 and tm390['winR'] <= 390
+          and all(t['fs'] >= 15 and t['fw'] == '900' and 0 <= t['cr'] - t['tr'] <= 10 and t['cardSw'] <= t['cardCw'] + 1 for t in tm390['times']), tm390)
+    try: pgm.screenshot(path=os.path.join(SHOTS, 'v426_06_booking_time_390.png'))
+    except Exception as eS6: print('   [shot err] v426_06_booking_time_390.png', str(eS6)[:120])
+
+    # ---- v426 163·164·165: 390 예약 대화방 — 흰 배경 · 아이콘 안내 버튼 · 통화 줄 AI 자동 응답 버튼 ----
+    print('\n[B-7 v426 163·164·165 — 390 예약 대화방 흰 배경 · 아이콘 버튼 3개 · 통화 3버튼 한 줄 · AI 자동 응답 · 스크린샷')
+    pgm.evaluate("""() => { try { jb389OwnerWin.close(); } catch(e){} try { jb381.room.open('br_auto'); } catch(e){} }"""); pgm.wait_for_timeout(1600)
+    rmB = J(pgm, """(function(){ var m=document.getElementById('v381RoomModal'); if(!m||m.hidden) return {open:false}; var sheet=m.querySelector('.v381Sheet.v393RoomSheet'), scroll=m.querySelector('.v393RoomScroll'), sum=m.querySelector('.v381RoomSummary');
+      var bar=document.getElementById('v424RoomCalls'); var bs=bar? Array.prototype.slice.call(bar.querySelectorAll('button')):[]; var ib=sum? Array.prototype.slice.call(sum.querySelectorAll('.v393IcoBtn')):[];
+      return { open:true, vw:window.innerWidth, sw:document.documentElement.scrollWidth, bg:sheet?getComputedStyle(sheet).backgroundColor:'', scrollBg:scroll?getComputedStyle(scroll).backgroundColor:'', sumBorder:sum?getComputedStyle(sum).borderTopColor:'',
+        callN:bs.length, callSame: bs.length==3 && Math.abs(bs[0].getBoundingClientRect().top-bs[2].getBoundingClientRect().top)<=1, callOver: bs.filter(function(b){ return b.scrollWidth > b.clientWidth+1; }).length, callDis: bs.map(function(b){ return b.disabled; }),
+        aiTxt: (document.getElementById('v424CallAi')||{}).textContent||'', aiPressed:(document.getElementById('v424CallAi')||{}).getAttribute ? document.getElementById('v424CallAi').getAttribute('aria-pressed') : '', barSw: bar? bar.scrollWidth:0, barCw: bar? bar.clientWidth:0,
+        iconN: ib.length, iconSame: ib.length==3 && Math.abs(ib[0].getBoundingClientRect().top-ib[2].getBoundingClientRect().top)<=1, iconOver: ib.filter(function(b){ return b.scrollWidth > b.clientWidth+1 || b.getBoundingClientRect().height < 36; }).length,
+        mw: Math.round(m.getBoundingClientRect().width), mr: Math.round(m.getBoundingClientRect().right) }; })()""")
+    check('B-7-1 390 대화방 — 흰 배경(#FFFFFF · 스크롤 포함 · 요약 카드 테두리 유지) · 아이콘 안내 3버튼 한 줄 · 통화 3버튼 한 줄(넘침 0 · AI 자동 응답 포함) · 화면 안',
+          rmB.get('open') and rmB['bg'] == 'rgb(255, 255, 255)' and rmB['scrollBg'] == 'rgb(255, 255, 255)' and rmB['sumBorder'] == 'rgb(225, 228, 234)'
+          and rmB['callN'] == 3 and rmB['callSame'] and rmB['callOver'] == 0 and rmB['barSw'] <= rmB['barCw'] + 1 and rmB['aiTxt'] == '🤖 AI 자동 응답' and rmB['aiPressed'] == 'false'
+          and rmB['iconN'] == 3 and rmB['iconSame'] and rmB['iconOver'] == 0 and rmB['sw'] <= 390 and rmB['mr'] <= 390, rmB)
+    pgm.evaluate("() => { document.getElementById('v424CallAi').click(); }"); pgm.wait_for_timeout(450)
+    pgm.evaluate("() => { try { jb381.room.close(); } catch(e){} try { jb381.room.open('br_auto'); } catch(e){} }"); pgm.wait_for_timeout(1400)
+    aiB = J(pgm, """(function(){ var a=document.getElementById('v424CallAi'); return { exists:!!a, pressed:a? a.getAttribute('aria-pressed'):'', on:!!(a && a.classList.contains('on')), ls:localStorage.getItem('jb424_ai_autoreply_v1') }; })()""")
+    pgm.evaluate("() => { localStorage.setItem('ui_lang_v1','en'); try{ jb424Core.tick(); }catch(e){} }"); pgm.wait_for_timeout(600)
+    aiB_en = J(pgm, "(function(){ var a=document.getElementById('v424CallAi'); return a? a.textContent : ''; })()")
+    check('B-7-2 AI 자동 응답 ON 후 대화방 다시 열어도 유지(aria-pressed=true · .on · LS=1) · 영어 전환 시 라벨 「🤖 AI auto reply」', aiB['exists'] and aiB['pressed'] == 'true' and aiB['on'] and aiB['ls'] == '1' and aiB_en == '🤖 AI auto reply', (aiB, aiB_en))
+    pgm.evaluate("() => { localStorage.setItem('ui_lang_v1','ko'); try{ jb424Core.tick(); }catch(e){} var m=document.getElementById('v381RoomModal'); if(m){ var s=m.querySelector('.v393RoomScroll'); if(s) s.scrollTop=0; } }"); pgm.wait_for_timeout(600); close_popups(pgm); pgm.wait_for_timeout(200)
+    try: pgm.screenshot(path=os.path.join(SHOTS, 'v426_09_room_calls_ai_390.png'))
+    except Exception as eS9: print('   [shot err] v426_09_room_calls_ai_390.png', str(eS9)[:120])
     check('B-3 pageerror 0 (모바일 390 흐름)', len(errsm) == 0, errsm[:3])
     ctxm.close()
     br.close()

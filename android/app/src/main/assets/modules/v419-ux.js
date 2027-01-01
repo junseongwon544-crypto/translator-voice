@@ -99,7 +99,7 @@
          /* v410 상태 배지(임시 자리 확보·자동 확정 등) — 접힌 미니 카드에서는 한 줄 작은 알약으로 */
          '#v389BkList .v389Bk .v410BkBadges{display:block;padding:4px 6px 0 !important;gap:0 !important;flex-wrap:nowrap !important;overflow:hidden;white-space:nowrap;box-sizing:border-box;line-height:15px;height:19px}' +
          '#v389BkList .v389Bk .v410BkBadges .v410Bdg{display:inline-block;min-height:0 !important;height:15px;line-height:13px;padding:0 5px;font-size:9px !important;border-radius:999px;vertical-align:top;max-width:100%;overflow:hidden;text-overflow:ellipsis}' +
-         '#v389BkList .v389Bk.v419Bk .v419BkDot{order:3;flex:none;width:8px;height:8px;border-radius:50%;background:#94A3B8}' +
+         '#v389BkList .v389Bk.v419Bk .v419BkDot{order:2;flex:none;width:8px;height:8px;border-radius:50%;background:#94A3B8}' +
          '#v389BkList .v389Bk.v419Bk .v419BkDot.st-requested{background:#F59E0B}' +
          '#v389BkList .v389Bk.v419Bk .v419BkDot.st-counter_proposed{background:#2563EB}' +
          '#v389BkList .v389Bk.v419Bk .v419BkDot.st-cancel_requested{background:#DC2626}' +
@@ -107,8 +107,10 @@
          '#v389BkList .v389Bk.v419Bk .v419BkDot.st-completed{background:#64748B}' +
          '#v389BkList .v389Bk.v419Bk .v419BkDot.st-rejected,#v389BkList .v389Bk.v419Bk .v419BkDot.st-cancelled,#v389BkList .v389Bk.v419Bk .v419BkDot.st-expired{background:#94A3B8}' +
          '#v389BkList .v389Bk.v419Bk .v419BkItem{order:1;flex:0 0 100%;width:100%;min-width:0;font-size:11.5px;font-weight:900;line-height:1.25;white-space:normal;display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all;overflow-wrap:anywhere;color:#111318}' +
-         '#v389BkList .v389Bk.v419Bk .v419BkTime{order:2;flex:1 1 auto;min-width:0;margin-top:auto;font-size:12px;font-weight:900;color:#111318;letter-spacing:-.2px;white-space:nowrap}' +
-         'html[data-theme="dark"] #v389BkList .v389Bk.v419Bk .v419BkItem,html[data-theme="dark"] #v389BkList .v389Bk.v419Bk .v419BkTime{color:#F2F4F8}' +
+         /* v426 162: 접힌 카드 시간 — 오른쪽 빈 공간에 크고 진하게(오른쪽 정렬 · 세로 가운데) */
+         '#v389BkList .v389Bk.v419Bk .v419BkTime{order:3;flex:0 0 auto;min-width:0;margin-left:auto;margin-top:auto;font-size:19px;font-weight:900;color:#0A0C10;letter-spacing:0;line-height:1.15;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}' +
+         'html[data-theme="dark"] #v389BkList .v389Bk.v419Bk .v419BkItem{color:#F2F4F8}' +
+         'html[data-theme="dark"] #v389BkList .v389Bk.v419Bk .v419BkTime{color:#FFFFFF}' +
          /* 접힌 카드 — 상세 숨김 · 펼친 카드 — 두 칸 전체 폭 + 골드/주황 선택 강조 */
          '#v389BkList .v389Bk.v419Bk .v419BkDet{display:none}' +
          '#v389BkList .v389Bk.v419Bk.v419Open{grid-column:1/-1;outline:3px solid #F59E0B;outline-offset:-1px;box-shadow:0 0 0 4px rgba(245,158,11,.22),0 8px 20px rgba(180,83,9,.22) !important;background:#FFF9E6 !important;border-color:#F59E0B !important;z-index:2}' +
@@ -116,6 +118,7 @@
          '#v389BkList .v389Bk.v419Bk.v419Open .v419BkDet{display:block;padding:0 9px 8px}' +
          '#v389BkList .v389Bk.v419Bk.v419Open .v419BkSum{min-height:40px;padding-bottom:2px;border-bottom:1px dashed rgba(180,83,9,.35);border-radius:12px 12px 0 0}' +
          '#v389BkList .v389Bk.v419Bk.v419Open .v419BkItem{font-size:12.5px}' +
+         '#v389BkList .v389Bk.v419Bk.v419Open .v419BkTime{font-size:18px}' +
          '#v389BkList .v389Bk.v419Bk .v419BkDet .v389BkTop{margin:6px 0 3px}' +
          /* 새 요청 빨간 "1" 배지 — 지점 버튼 배지처럼 모서리에 반쯤 물린 원형 */
          '.v419NewBadge{position:absolute;top:-7px;right:-7px;z-index:3;display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#D92D20;color:#FFFFFF;border:1.5px solid #FFFFFF;font-style:normal;font-size:10px;font-weight:900;line-height:1;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.28);pointer-events:none}' +
@@ -218,7 +221,7 @@
     return false;
   }
   function selectBooking(bid, src) {
-    bid = String(bid || ''); if (!bid) return false;
+    bid = String(bid || ''); if (!bid) return false; /* v426 161: src 'v389' 카드 선택은 onDocClick 에서 대화방 자동 열기 */
     var b = findBooking(bid);
     SEL.bookingId = bid; SEL.src = String(src || ''); SEL.at = Date.now();
     SEL.roomId = b ? String(b.roomId || '') : '';
@@ -235,8 +238,18 @@
     return selectBooking(bid, src || 'v389');
   }
   function clearSel() {
-    var was = SEL.bookingId;
+    var was = SEL.bookingId; var wasRoom = SEL.roomId;
     SEL.bookingId = ''; SEL.roomId = ''; SEL.src = ''; SEL.at = Date.now();
+    /* v426 161: 카드 선택 해제 시 그 예약으로 자동으로 열렸던 대화방도 닫고 호스팅 해제 */
+    try {
+      if (wasRoom && window.jb417Ux && typeof jb417Ux.roomHosted === 'function' && jb417Ux.roomHosted()) {
+        var rs0 = (window.jb381 && jb381.room && jb381.room.state) ? jb381.room.state() : null;
+        if (rs0 && String(rs0.roomId || '') === String(wasRoom)) {
+          if (jb381.room && typeof jb381.room.close === 'function') jb381.room.close();
+          if (typeof jb417Ux.unhostRoom === 'function') jb417Ux.unhostRoom();
+        }
+      }
+    } catch (eC0) { }
     try {
       var u = U417();
       if (u && u.pos && typeof u.pos.clearCart === 'function') {
@@ -340,7 +353,12 @@
       var tb = tg.closest('[data-v419-bk-toggle]');
       if (tb) {
         try { ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (e0) { }
-        toggleBooking(String(tb.getAttribute('data-v419-bk-toggle') || ''), 'v389');
+        var tbid = String(tb.getAttribute('data-v419-bk-toggle') || '');
+        toggleBooking(tbid, 'v389');
+        /* v426 161: 예약 현황 카드를 선택하면 옆 BeeChat 이 어느 탭(단체방 등)에 있든 [가게] 로 넘어가 그 예약 대화방을 연다 */
+        try {
+          if (String(SEL.bookingId) === tbid && SEL.roomId && typeof window.jb417OpenBookingRoom === 'function') window.jb417OpenBookingRoom(String(SEL.roomId));
+        } catch (eOC) { }
         return;
       }
     } catch (e) { }

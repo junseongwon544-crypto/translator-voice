@@ -692,6 +692,14 @@
           var st = ch3state(); if(!st) return false;
           if(st.allNotify === false) return false;
           var d = data || {};
+          /* v426 166: 내가 보낸 메시지의 푸시 에코는 토스트·알림음·배너를 모두 무시 (같은 계정의 다른 역할 메시지는 role 로 구분해 통과) */
+          var myId166 = String((st.profile && st.profile.userId) || '');
+          var from166 = String(d.fromUid || d.senderId || d.fromId || d.userId || d.from || '');
+          if (myId166 && from166 && from166 === myId166) {
+            var curRole166 = '';
+            try { var rms166 = document.getElementById('v381RoomModal'); if (rms166 && !rms166.hidden && window.jb381 && jb381.room && typeof jb381.room.state === 'function') curRole166 = String(jb381.room.state().role || ''); } catch (eR166) { }
+            if (!d.role || !curRole166 || String(d.role) === curRole166) return false;
+          }
           var rid = String(d.roomId || d.rid || d.chatId || '');
           if(rid && st.rooms){
             for(var i = 0; i < st.rooms.length; i++){
@@ -706,9 +714,12 @@
           var label = isAccept ? t('pushFriendAccept') : (isReq ? t('pushFriendRequest') : (d.fromName || d.from || 'BeeChat'));
           var body = String(d.body || d.preview || d.title || '');
           /* v379 ②: 포그라운드 상단 드롭다운 배너(v379-beechat-banner.js)가 뜨면 토스트 중복을 막는다 — 알림음·진동은 아래에서 그대로 */
-          var bannerShown = false, sameRoom = false;
-          try{ if(window.jb379Banner && typeof window.jb379Banner.onPush === 'function') bannerShown = !!window.jb379Banner.onPush(d); }catch(eBn){}
-          try{ if(window.jb379Banner && typeof window.jb379Banner.inSameRoom === 'function') sameRoom = !!window.jb379Banner.inSameRoom(d); }catch(eBn2){}
+          var bannerShown = false, sameRoom = false, same381 = false;
+          try { var rm166 = document.getElementById('v381RoomModal'); if (rm166 && !rm166.hidden && rid && window.jb381 && jb381.room && typeof jb381.room.state === 'function') { var rs166 = jb381.room.state(); if (rs166 && String(rs166.roomId || '') === rid) same381 = true; } } catch (eRm166) { }
+          if (!same381) {
+            try{ if(window.jb379Banner && typeof window.jb379Banner.onPush === 'function') bannerShown = !!window.jb379Banner.onPush(d); }catch(eBn){}
+            try{ if(window.jb379Banner && typeof window.jb379Banner.inSameRoom === 'function') sameRoom = !!window.jb379Banner.inSameRoom(d); }catch(eBn2){}
+          } else { sameRoom = true; }
           if(!bannerShown && !sameRoom) toast('BeeChat · ' + label + (body ? ': ' + body : ''));
           try{ var mm = M(); if(mm && typeof mm.notifyIncoming === 'function') mm.notifyIncoming(rid, 'BeeChat', body || label, String(d.msgId || d.messageId || '')); }catch(eN){}
           /* v372 ⚡ FCM ch3_message 수신 → 폴링 주기(1.5초)를 기다리지 않고 즉시 messages?since= 1회 fetch */

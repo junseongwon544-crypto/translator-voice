@@ -757,11 +757,11 @@
     if (Number(s.avgReplyMinutes) > 0) h += '<div class="v386GuideRow"><span>평균 답장</span><b>보통 ' + esc(String(s.avgReplyMinutes)) + '분 내</b></div>';
     if (!s.hours && !s.address && !s.localAddress && !s.landmark && !s.mapUrl && s.lat == null) h += '<div class="v386GuideRow"><span>위치</span><b>위치 정보가 아직 없어요</b></div>';
     h += '</div>';
-    /* v393 74번-2: 안내 버튼 1줄 균등 3버튼 [구글 지도·길찾기] · [현지어 주소 복사] · [택시 부르기] (국가별 바텀시트) */
-    h += '<div class="v386GuideBtns v393Guide3" id="v393GuideBtns">' +
-      '<button type="button" class="v381BtnSm" data-v381-bk="mapOpen" data-shop="' + esc(s.shopId) + '">구글 지도·길찾기</button>' +
-      '<button type="button" class="v381BtnSm" data-v381-bk="copyAddr">현지어 주소 복사</button>' +
-      '<button type="button" class="v381BtnSm" data-v381-bk="taxiSheet">택시 부르기</button>' +
+    /* v426 163: 안내 버튼 3개 — 컴팩트 아이콘 버튼 한 줄(보이는 글자는 아이콘만, 라벨은 title/aria-label 유지) */
+    h += '<div class="v386GuideBtns v393Guide3 v393IconRow" id="v393GuideBtns">' +
+      '<button type="button" class="v381BtnSm v393IcoBtn" data-v381-bk="mapOpen" data-shop="' + esc(s.shopId) + '" title="구글 지도·길찾기" aria-label="구글 지도·길찾기">구글 지도·길찾기</button>' +
+      '<button type="button" class="v381BtnSm v393IcoBtn" data-v381-bk="copyAddr" title="현지어 주소 복사" aria-label="현지어 주소 복사">현지어 주소 복사</button>' +
+      '<button type="button" class="v381BtnSm v393IcoBtn" data-v381-bk="taxiSheet" title="택시 부르기" aria-label="택시 부르기">택시 부르기</button>' +
       '</div>';
     /* v393 74번-1: 맨 아래 취소/노쇼 카드 제거 — 예약 전 확인사항 아코디언과 중복 */
     h += '</section>';

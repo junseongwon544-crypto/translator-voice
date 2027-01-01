@@ -114,7 +114,7 @@
         'html[data-theme="dark"] .v393CardBizBadge.open{background:rgba(5,46,22,.9);color:#bbf7d0;border-color:#16A34A}' +
         'html[data-theme="dark"] .v393CardBizBadge.closed{background:rgba(55,65,81,.92);color:#E5E7EB;border-color:#9CA3AF}' +
         /* ================= 74-11 예약 1:1 대화방 — 일반 BeeChat 스타일 ================= */
-        '#v381RoomModal .v381Sheet.v393RoomSheet{background:#F2F3F5;color:#111318;padding:0;display:flex;flex-direction:column;height:92dvh;max-height:92dvh;overflow:hidden;border-radius:22px 22px 0 0;max-width:460px}' +
+        '#v381RoomModal .v381Sheet.v393RoomSheet{background:#FFFFFF;color:#111318;padding:0;display:flex;flex-direction:column;height:92dvh;max-height:92dvh;overflow:hidden;border-radius:22px 22px 0 0;max-width:460px}' +
         'html[data-theme="dark"] #v381RoomModal .v381Sheet.v393RoomSheet{background:#0C0E12;color:#F2F4F8}' +
         '.v393RoomHead{flex:none;margin:0;padding:10px 12px;background:#fff;border-bottom:1px solid #E1E4EA;display:flex;align-items:center;gap:8px}' +
         'html[data-theme="dark"] .v393RoomHead{background:#16191F;border-bottom-color:#292E39}' +
@@ -122,7 +122,7 @@
         '.v393RoomHeadMid{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}' +
         '.v393RoomHeadMid b{font-size:15.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}' +
         '.v393RoomHeadMid small{font-size:11.5px;font-weight:700;color:#6E7686;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-        '.v393RoomScroll{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 8px;display:flex;flex-direction:column;gap:8px;background:#F2F3F5}' +
+        '.v393RoomScroll{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 8px;display:flex;flex-direction:column;gap:8px;background:#FFFFFF}' +
         'html[data-theme="dark"] .v393RoomScroll{background:#0C0E12}' +
         '.v393RoomScroll .v381RoomSummary{margin:0;background:#fff;border:1px solid #E1E4EA;border-radius:16px;padding:10px 12px}' +
         'html[data-theme="dark"] .v393RoomScroll .v381RoomSummary{background:#16191F;border-color:#292E39}' +
@@ -158,7 +158,16 @@
         'html[data-theme="dark"] .v393CardCat{color:#AAB3C2}' +
         '.v393PromoCat{display:inline-flex;align-items:center;align-self:flex-start;padding:1px 7px;border-radius:999px;background:#EEF2FF;color:#3730A3;font-size:11px;font-weight:900;line-height:1.5;white-space:nowrap}' +
         '.v393PromoCatD{margin-left:6px}' +
-        'html[data-theme="dark"] .v393PromoCat{background:#1E1B4B;color:#C7D2FE}';
+        'html[data-theme="dark"] .v393PromoCat{background:#1E1B4B;color:#C7D2FE}' +
+        /* ================= v426 163: 예약 대화방·상세 안내 아이콘 버튼 한 줄 ================= */
+        '.v381Row3.v393IconRow{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;margin:5px 0 2px}' +
+        '.v381Row3.v393IconRow .v393IcoBtn,.v393Guide3.v393IconRow .v393IcoBtn{flex:1 1 0!important;min-width:0!important;width:auto!important;min-height:40px!important;padding:0!important;font-size:0!important;line-height:1!important;display:flex!important;align-items:center;justify-content:center;white-space:nowrap!important;box-sizing:border-box!important}' +
+        '.v393Guide3.v393IconRow{gap:6px!important}' +
+        '.v393IcoBtn::before{font-size:18px;line-height:1;font-weight:400}' +
+        '.v393IcoBtn[data-v381-act="roomCopyAddr"]::before,.v393IcoBtn[data-v381-bk="copyAddr"]::before{content:"📋"}' +
+        '.v393IcoBtn[data-v381-act="roomMap"]::before,.v393IcoBtn[data-v381-bk="mapOpen"]::before{content:"🗺️"}' +
+        '.v393IcoBtn[data-v381-act="roomTaxiSheet"]::before,.v393IcoBtn[data-v381-bk="taxiSheet"]::before{content:"🚕"}' +
+        'html[data-theme="dark"] .v381Row3.v393IconRow .v393IcoBtn,html[data-theme="dark"] .v393Guide3.v393IconRow .v393IcoBtn{background:rgba(255,255,255,.05)}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) { }
   }
