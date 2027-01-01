@@ -1170,3 +1170,23 @@
     }
   }catch(e){}
 })();
+
+/* ==== v427-loader — index.html 스크립트 줄을 늘리지 않고 v427 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v427-ux.js : ① .v381Sheet 스크롤·터치·도크 여백 ② 오른쪽 잘림 ③ AI 온보딩↔여행 비서 겹침
+                  ④ 3분할 BeeChat 오너 모드 토글 ⑤ [가게 관리] 전용 창(4종) ⑥ 하루 브리핑 지점 탭 + 테마색 [확인]
+                  ⑦ 설명 문구 숨김 + (?) 도움말 ⑧ 지점 칩 롱프레스·이름 변경·자유 컬러 피커
+                  ⑨ 지점 테마색 통일(헤더·세로선·칩·오너 모드) ⑩ 배터리 안내 최상단 ⑪ Gowun Dodum 글씨체
+                  · HoneyWay 카드 사진 3:글씨 1 · 태블릿 가로 3~4열 (v427) */
+(function v427Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v427-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v427-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
