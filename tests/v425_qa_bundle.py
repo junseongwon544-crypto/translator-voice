@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v425 검사 — June bee v425 (1.0.225 / versionCode 425) — 글씨 크기 원복 핫픽스
+"""v425 검사 — June bee v426 (1.0.226 / versionCode 426) · v425 회귀(버전 갱신) — 글씨 크기 원복 핫픽스
   v417 에서 기본 글씨(md)를 한 단계 올리며 생긴 레이아웃 붕괴를 v416 이전으로 되돌린다.
   ① v417-ux.js --v417fz: md 1.00 · lg 1.12 · xl 1.24 · xxl 1.36 (예전 1.12/1.25/1.40/1.55)
      · md 에서는 body > .wrap · #ch3App .ch3-main · #v417PosBody · #v215ToolScroll · #v281HubModal .v281Body zoom:1(확대 없음)
@@ -9,7 +9,7 @@
   ③ v396-ux.js pair(): v417 이 올렸던 기본 글씨(md ← 기존 lg×1.12)를 v416 이전 단계로 원복
   ④ 언어 알약(#srcBtn/#tgtBtn) 「🇰🇷 한국어」 1줄 고정(white-space:nowrap)
   ⑤ 여행자 커뮤니티 홈 사진 배너(#v358PlaceComm) flex 압축 방지(flex:0 0 auto) — 납작해짐 0
-  ⓪ 정적 — 버전 1.0.225/425 · 미러 SHA · esprima ES5 · index.html ≤ 4,290,000 B · 핵심 불변식 · 7개 국어 공지
+  ⓪ 정적 — 버전 1.0.226/426 · 미러 SHA · esprima ES5 · index.html ≤ 4,290,000 B · 핵심 불변식 · 7개 국어 공지
   실행: LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v425_qa_bundle.py
 """
 import hashlib, json, os, re, subprocess, sys
@@ -39,7 +39,7 @@ def J(pg, js): return json.loads(pg.evaluate("() => JSON.stringify(" + js + ")")
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.225/425 · 미러 SHA · esprima ES5 · index.html ≤ 4,290,000 B · v425 CSS 원복 · 7개 국어 공지]')
+print('\n[⓪ 정적 — 버전 1.0.226/426 · 미러 SHA · esprima ES5 · index.html ≤ 4,290,000 B · v425 CSS 원복 · 7개 국어 공지]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -53,14 +53,14 @@ notices = rd(os.path.join(ROOT, 'modules/notices.js'))
 v326 = rd(os.path.join(ROOT, 'modules/v326-tune-panel.js'))
 v318 = rd(os.path.join(ROOT, 'modules/v318-stereo-tier.js'))
 
-check('⓪-1 build.gradle.kts versionCode 425 · versionName "1.0.225"',
-      re.search(r'versionCode\s*=\s*425\b', gradle) is not None and 'versionName = "1.0.225"' in gradle)
-check('⓪-2 index.html 1.0.225 — 푸터 2곳 · V265_VERSION 225/425 · ver 폴백 225 · 1.0.224 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
-      html.count('June bee Version 1.0.225') == 2 and "var V265_VERSION = '1.0.' + '225', V265_VERSION_CODE = 425;" in html
-      and "if(!ver) ver = '1.0.' + '225';" in html and '1.0.224' not in html and idx_bytes <= 4290000, idx_bytes)
-check('⓪-3 v160 1.0.225 (7) · v349 1.0.225 (7) · v342 1.0.225/425 · v397 fallback 1.0.225',
-      v160.count('June bee Version 1.0.225') == 7 and v349.count('June bee Version 1.0.225') == 7
-      and "var VERSION = '1.0.225', VERSION_CODE = 425;" in v342 and "return '1.0.225'; }" in v397)
+check('⓪-1 build.gradle.kts versionCode 426 · versionName "1.0.226"',
+      re.search(r'versionCode\s*=\s*426\b', gradle) is not None and 'versionName = "1.0.226"' in gradle)
+check('⓪-2 index.html 1.0.226 — 푸터 2곳 · V265_VERSION 226/426 · ver 폴백 226 · 1.0.225 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
+      html.count('June bee Version 1.0.226') == 2 and "var V265_VERSION = '1.0.' + '226', V265_VERSION_CODE = 426;" in html
+      and "if(!ver) ver = '1.0.' + '226';" in html and '1.0.225' not in html and idx_bytes <= 4290000, idx_bytes)
+check('⓪-3 v160 1.0.226 (7) · v349 1.0.226 (7) · v342 1.0.226/426 · v397 fallback 1.0.226',
+      v160.count('June bee Version 1.0.226') == 7 and v349.count('June bee Version 1.0.226') == 7
+      and "var VERSION = '1.0.226', VERSION_CODE = 426;" in v342 and "return '1.0.226'; }" in v397)
 # 미러 SHA
 mirror_bad = []
 for rel in ['index.html', 'privacy.html', 'manifest.json', 'icon-192.png', 'icon-512.png']:

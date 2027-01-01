@@ -1149,3 +1149,24 @@
     }
   }catch(e){}
 })();
+
+/* ==== v426-loader — index.html 스크립트 줄을 늘리지 않고 v426 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v426-massage.js : 4대 카테고리별 오너 플랫폼 1차 — 마사지·스파(massage) 전용 UX
+                    · 용어 치환(섹션→룸 · 품목→코스 · 메뉴 등록→코스 등록) 7개 국어
+                    · 코스 속성(소요 시간 칩 · 강도 · 팁 안내 · 오일 메모) 등록/수정 + localStorage 보조 저장
+                    · 예약 카드 소요 시간·강도 배지·종료 예상 시각 1줄 컴팩트
+                    · 간편 POS 헤더 날짜 컴팩트(01-01) · 타일 소요 시간 · 통화별 빠른 팁 시트 · 장바구니 요청 1줄
+                    · BeeChat [가게] 예약 카드 코스명·소요 시간·강도 1줄 칩 (v426) */
+(function v426Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v426-massage.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v426-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
