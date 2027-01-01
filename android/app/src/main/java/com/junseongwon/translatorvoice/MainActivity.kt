@@ -6481,7 +6481,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setThemeColor(hex: String): Boolean {
             return try {
-                val c = Color.parseColor(String(hex).trim())
+                val c = Color.parseColor(hex.trim())
                 ui.post {
                     try {
                         val w = window ?: return@post
@@ -6494,7 +6494,7 @@ class MainActivity : Activity() {
                         val ctrl = WindowCompat.getInsetsController(w, w.decorView)
                         ctrl.isAppearanceLightStatusBars = lightBars
                         ctrl.isAppearanceLightNavigationBars = lightBars
-                        themeColorHex = String(hex).trim()
+                        themeColorHex = hex.trim()
                     } catch (t: Throwable) { Log.w(TAG, "v423 themeColor 적용 실패: ${t.message}") }
                 }
                 true
