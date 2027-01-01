@@ -1149,3 +1149,23 @@
     }
   }catch(e){}
 })();
+
+/* ==== v429-loader — index.html 스크립트 줄을 늘리지 않고 v429 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v429-hotel.js : 4대 카테고리 오너 플랫폼 — 호텔·숙박(hotel) 전용
+        · ① 객실 현황 보드(호실 타일·상태 4종·타입 필터·객실 타입/호실 추가·롱프레스 편집)
+        · ② 주간 체크인~아웃 달력(연박 바·일별 잔여 객실·빈 칸 워크인/전화 예약 등록)
+        · ③ 성수기·주말 요금 규칙(할증 %/고정가)과 숙박 추가 옵션·자동 합계
+        · ④ 손님용 예약·체크인 안내 미리보기(7개 국어·실시간 총액 → 달력·보드 즉시 반영) */
+(function v429Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v429-hotel.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v429-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
