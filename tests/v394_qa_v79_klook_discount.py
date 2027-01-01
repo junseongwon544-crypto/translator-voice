@@ -525,9 +525,9 @@ with sync_playwright() as p:
     }""")
     check('②-1 예약 상세 상단 바 — < 뒤로가기 · 예약번호: JB-UP1 [복사] · 우측 1:1 문의 아이콘(br_up1)',
           d1['has'] and d1['no'] == 'JB-UP1' and d1['copyNo'] and d1['chat'] and d1['chatRoom'] == 'br_up1' and d1['docW'] <= 390, d1)
-    check('②-2 상태 카드 — 초록(.confirmed · "예약 확정") · 금액 800 THB · [다시 예약하기] · [영수증/내역] · 영수증은 처음 숨김',
+    check('②-2 상태 카드 — 초록(.confirmed · "예약 확정") · 금액 800 THB · [예약 변경] · [영수증/내역] · 영수증은 처음 숨김',
           'confirmed' in d1['scCls'] and d1['big'] == '예약 확정' and d1['amt'] == '800 THB'
-          and d1['btns'] == ['다시 예약하기', '영수증/내역'] and d1['receiptHidden0'] is True, d1)
+          and d1['btns'] == ['예약 변경', '영수증/내역'] and d1['receiptHidden0'] is True, d1)
     check('②-3 상품 요약 카드 — 가게명 + 우측 정사각 썸네일 + 패키지/옵션 + 회색 박스(날짜·시간 현지시간/내 시간/인원)',
           '방콕 지겹소' in d1['prodTxt'] and '마사지 · 타이 마사지 60분 · 60분' in d1['prodTxt'] and d1['thumb'].startswith('data:image/png;base64,')
           and '방콕 현지시간' in d1['grayTxt'] and '14:00 ~ 15:00' in d1['grayTxt'] and '내 시간' in d1['grayTxt'] and '16:00 ~ 17:00' in d1['grayTxt'] and '2명' in d1['grayTxt'], d1)
@@ -553,7 +553,7 @@ with sync_playwright() as p:
     pg2.evaluate("() => { document.querySelector('#v394MineTabs .v394MineTab[data-tab=\"cancelled\"]').click(); }"); pg2.wait_for_timeout(350)
     pg2.evaluate("() => { document.querySelector('#v394BkList .v394BkCard[data-bk=\"bk_exp1\"] .v394BkMain').click(); }"); pg2.wait_for_timeout(500)
     d3 = pg2.evaluate("() => { const sc=document.getElementById('v394StatusCard'); return { cls:sc.className, big:(sc.querySelector('.v394StBig')||{}).textContent, cancelBtn: !!document.getElementById('v394CancelBtn') }; }")
-    check('②-8 만료된 예약 상세 — 흐린(회색) 상태 카드 · "만료된 예약" · 취소 버튼 없음', 'muted' in d3['cls'] and d3['big'] == '만료된 예약' and not d3['cancelBtn'], d3)
+    check('②-8 만료된 예약 상세 — 흐린(회색) 상태 카드 · "자동 취소된 예약" · 취소 버튼 없음', 'muted' in d3['cls'] and d3['big'] == '자동 취소된 예약' and not d3['cancelBtn'], d3)
     set_dark(pg2, True)
     pg2.evaluate("() => { document.getElementById('v394BackMine').click(); }"); pg2.wait_for_timeout(350)
     pg2.evaluate("() => { document.querySelector('#v394MineTabs .v394MineTab[data-tab=\"all\"]').click(); }"); pg2.wait_for_timeout(300)

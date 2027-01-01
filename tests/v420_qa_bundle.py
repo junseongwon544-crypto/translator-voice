@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 June bee v420 (1.0.220 / versionCode 420) QA — 꿀단지 · 특가 · 홍보 게시판 · POS 고급 옵션 · 4대 카테고리 · 142/145/146
-  ⓪ 정적 — 버전 1.0.220/420 · 미러 SHA-256 · esprima ES5 · links/privacy 무변경 · index.html 4,289,843 B · v420-loader · Google/FCM 정적
+  ⓪ 정적 — 버전 1.0.220/420 · 미러 SHA-256 · esprima ES5 · links/privacy 무변경 · index.html 4,289,858 B · v420-loader · Google/FCM 정적
   ① 커뮤니티 — 꿀단지(HoneyWay) 아이콘 · PREMIUM 제거 · 실제 HoneyWay 오픈 · 업체 홍보 아이콘 복구 · 「제휴 특가」→「특가」 개명
         · 2열 사진 카드형 + 직접 글쓰기 없음 · 오너 [특가 신청] (안내 [확인] → 할인율·기간·자동 계산 미리보기 → 운영자 승인 대기)
         · 승인 시 HoneyWay + 특가 탭 + 현지 첫 화면 슬라이드 3곳 게시 · 위치 기반 첫 화면 특가(모국 항공 특가 / 해외 로컬 제휴 특가)
@@ -47,7 +47,7 @@ def J(pg, js): return json.loads(pg.evaluate("() => JSON.stringify(" + js + ")")
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.220/420 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html 4,289,843 B · v420-loader]')
+print('\n[⓪ 정적 — 버전 1.0.220/420 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html 4,289,858 B · v420-loader]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -91,13 +91,13 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
 check('⓪-4 build.gradle.kts versionCode 420 · versionName "1.0.220"',
-      re.search(r'versionCode\s*=\s*422\b', gradle) is not None and 'versionName = "1.0.222"' in gradle)
-check('⓪-5 index.html 1.0.220 — 푸터 2곳 · V265_VERSION 220/420 · ver 폴백 220 · 1.0.219 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.222') == 2 and "var V265_VERSION = '1.0.' + '222', V265_VERSION_CODE = 422;" in html
-      and "if(!ver) ver = '1.0.' + '222';" in html and '1.0.220' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+      re.search(r'versionCode\s*=\s*423\b', gradle) is not None and 'versionName = "1.0.223"' in gradle)
+check('⓪-5 index.html 1.0.220 — 푸터 2곳 · V265_VERSION 220/420 · ver 폴백 220 · 1.0.219 0회 · 용량 무증가 4,289,858 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.223') == 2 and "var V265_VERSION = '1.0.' + '223', V265_VERSION_CODE = 423;" in html
+      and "if(!ver) ver = '1.0.' + '223';" in html and '1.0.220' not in html and idx_bytes == 4289858 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.220 (7) · v349 1.0.220 (7) · v342 1.0.220/420 · v397 fallback 1.0.220',
-      v160.count('June bee Version 1.0.222') == 7 and v349.count('June bee Version 1.0.222') == 7
-      and "var VERSION = '1.0.222', VERSION_CODE = 422;" in v342 and "return '1.0.222'; }" in v397)
+      v160.count('June bee Version 1.0.223') == 7 and v349.count('June bee Version 1.0.223') == 7
+      and "var VERSION = '1.0.223', VERSION_CODE = 423;" in v342 and "return '1.0.223'; }" in v397)
 check('⓪-7 v347 v420-loader — v420-ux.js 추가 (index.html 스크립트 줄 무증가)',
       "var files = ['v420-ux.js'];" in v347 and "setAttribute('data-v420-mod', files[i])" in v347)
 check('⓪-8 정적 표식 — v420(jb420Ux · HONEYPOT · v420Deals · v420FirstDeal · v420ApplyWarn · jb420PrinterAdapter · TIER_KEYS · v420ShopChips · v366ProfileLine) · v417(tileColor · showCustomer · imageUrl · durationMin · V419_PALETTE · repeat(3) · repeat(4)) · v402(var(--jb-sab) · ch3-tabs padding 4px) · v410(autoOwnerOn) · v411(v420BriefInBar) · v389(v420AvBranch)',

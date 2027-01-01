@@ -102,6 +102,9 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewFeature
 import androidx.core.content.FileProvider
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
 import com.google.mlkit.nl.translate.TranslateLanguage
@@ -354,6 +357,9 @@ class MainActivity : Activity() {
     //  · v326: 이 폰은 AudioTrack(MODE_STATIC) 재생이 무음이었고 멜로디(MediaPlayer)·TTS 는 잘 들렸다 →
     //          안내·Speak 큐도 MediaPlayer 로 재생한다 (리소스별 MediaPlayer 를 prepare 상태로 캐시 · 준비 안 되면 즉시 생성)
     @Volatile private var pauseMusic: MediaPlayer? = null
+    /* v423 ①: 하단 3버튼 내비게이션 바 몰입형 숨김 + 시스템 바 색(가게 테마 색) */
+    @Volatile private var immersiveNavOn = false
+    @Volatile private var themeColorHex = "#2563EB"   /* v423 ①: 첫 프레임부터 가게 테마 파랑 — 검은 상태바/내비바 방지 */
     private val pauseMusicLock = Any()
     @Volatile private var pauseSeq = 0
     private val voiceClipLock = Any()
@@ -1052,6 +1058,35 @@ class MainActivity : Activity() {
         } catch (t: Throwable) { }
     }
 
+    /** v423 ①: 하단 3버튼 내비게이션 바를 몰입형으로 숨긴다 · BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE 로 위 스와이프 시 잠깐 표시
+     *  + 첫 프레임부터 상태바·내비게이션 바 색을 가게 테마 색으로 맞춘다(검은 바 방지 · 아이콘 명암 자동) */
+    private fun applyImmersiveNavBar423() {
+        try {
+            val w = window ?: return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                try { w.setDecorFitsSystemWindows(false) } catch (t0: Throwable) { }
+            }
+            val ctl = WindowCompat.getInsetsController(w, w.decorView)
+            ctl.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            ctl.hide(WindowInsetsCompat.Type.navigationBars())
+            immersiveNavOn = true
+            try {
+                val c0 = Color.parseColor(themeColorHex)
+                w.statusBarColor = c0
+                w.navigationBarColor = c0
+                /* Android 15+ edge-to-edge 에서는 systemBarColor 가 무시되므로 인셋 영역을 칠하는 rootFrame 배경도 같은 테마 색으로 */
+                try { rootFrame.setBackgroundColor(c0) } catch (t2: Throwable) { }
+                val lum0 = (0.299 * Color.red(c0) + 0.587 * Color.green(c0) + 0.114 * Color.blue(c0)) / 255.0
+                val light0 = lum0 > 0.62
+                ctl.isAppearanceLightStatusBars = light0
+                ctl.isAppearanceLightNavigationBars = light0
+            } catch (t1: Throwable) { Log.w(TAG, "v423 초기 시스템 바 색 적용 실패: ${t1.message}") }
+            Log.i(TAG, "v423 내비게이션 바 몰입형 숨김 + 시스템 바 색($themeColorHex) 적용")
+        } catch (t: Throwable) {
+            Log.w(TAG, "v423 내비게이션 바 숨김 실패: ${t.message}")
+        }
+    }
+
     private fun applyEdgeToEdgeInsets() {
         val host: View = if (::rootFrame.isInitialized) rootFrame else webView
         try {
@@ -1225,6 +1260,8 @@ class MainActivity : Activity() {
         // v185(Play targetSdk 36): Android 15+ 엣지투엣지 강제 — 상태바·내비게이션 바·노치·키보드 자리를 피한다
         // v194: 여백은 webView 가 아니라 바탕 틀(rootFrame)에 준다
         applyEdgeToEdgeInsets()
+        // v423 ①: 하단 3버튼 내비게이션 바 몰입형 숨김 (위로 스와이프하면 잠깐 나타남)
+        applyImmersiveNavBar423()
         // v185(Play targetSdk 36): Android 16 부터 예측형 뒤로 가기가 기본 — 콜백으로 받는다
         registerPredictiveBack()
 
@@ -6400,6 +6437,73 @@ class MainActivity : Activity() {
                 false
             }
         }
+
+        /** v423 130: 오너 모드 대기 진입 — 음성 안내(목소리) 없이 기존 잔잔한 대기 멜로디만 재생한다 (이어폰 미연결 스피커에서도 들림 · USAGE_MEDIA)
+         *  · pauseBegin 과 달리 안내 클립을 재생하지 않는다 · 멜로디는 pauseEnd 로 멈춘다 */
+        @JavascriptInterface
+        fun pauseMelodyOnly(): Boolean {
+            return try {
+                try { deepgramSpeech?.setKeepAlive(false) } catch (t: Throwable) { }
+                if (ensurePauseMusic() == null) return false
+                val seq = ++pauseSeq
+                ui.post {
+                    try {
+                        if (seq != pauseSeq) return@post
+                        stopVoiceClipNow()
+                        try { autoScoGuardTick("pauseMelody") } catch (t: Throwable) { }
+                        startPauseMusicNow()
+                    } catch (t: Throwable) { Log.w(TAG, "v423 pauseMelodyOnly 실패: ${t.message}") }
+                }
+                true
+            } catch (t: Throwable) {
+                Log.w(TAG, "v423 pauseMelodyOnly 오류: ${t.message}")
+                false
+            }
+        }
+
+        /** v423 ①: 하단 내비게이션 바 몰입형 숨김/표시 (JS: AndroidNative.setNavBarHidden(true|false)) */
+        @JavascriptInterface
+        fun setNavBarHidden(hidden: Boolean): Boolean {
+            ui.post {
+                try {
+                    val w = window ?: return@post
+                    val c = WindowCompat.getInsetsController(w, w.decorView)
+                    c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    if (hidden) c.hide(WindowInsetsCompat.Type.navigationBars()) else c.show(WindowInsetsCompat.Type.navigationBars())
+                    immersiveNavOn = hidden
+                    try { rootFrame.requestApplyInsets() } catch (t0: Throwable) { }
+                } catch (t: Throwable) { Log.w(TAG, "v423 navBar 토글 실패: ${t.message}") }
+            }
+            return true
+        }
+
+        /** v423 ①: 상태바·내비게이션 바 색을 가게(지점) 테마 색과 동기화 (JS: AndroidNative.setThemeColor('#2563EB')) */
+        @JavascriptInterface
+        fun setThemeColor(hex: String): Boolean {
+            return try {
+                val c = Color.parseColor(String(hex).trim())
+                ui.post {
+                    try {
+                        val w = window ?: return@post
+                        w.statusBarColor = c
+                        w.navigationBarColor = c
+                        /* Android 15+ edge-to-edge — 인셋 영역(rootFrame 배경)도 가게 테마 색으로 (검은 상태바·내비바 방지) */
+                        try { rootFrame.setBackgroundColor(c) } catch (t1: Throwable) { }
+                        val lum = (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) / 255.0
+                        val lightBars = lum > 0.62
+                        val ctrl = WindowCompat.getInsetsController(w, w.decorView)
+                        ctrl.isAppearanceLightStatusBars = lightBars
+                        ctrl.isAppearanceLightNavigationBars = lightBars
+                        themeColorHex = String(hex).trim()
+                    } catch (t: Throwable) { Log.w(TAG, "v423 themeColor 적용 실패: ${t.message}") }
+                }
+                true
+            } catch (t: Throwable) { false }
+        }
+
+        /** v423 ①: 마지막으로 적용한 시스템 바 색 (진단용) */
+        @JavascriptInterface
+        fun getThemeColor(): String = themeColorHex
 
         /** v325 🎵 대기 종료(재개·정지) — 멜로디를 즉시 멈춘다 (v326: MediaPlayer pause + seekTo(0))
          *  · v328: 여기서 stopVoiceClipNow() 를 부르지 않는다 — 재개 순간 pauseEnd 의 ui.post{stopVoiceClipNow} 가

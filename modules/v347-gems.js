@@ -1111,3 +1111,23 @@
     }
   }catch(e){}
 })();
+
+/* ==== v423-loader — index.html 스크립트 줄을 늘리지 않고 v423 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v423-ux.js : 129·130 오너 핸즈프리 5분 대기·고정 대기 버튼·음성 없는 대기 멜로디(스피커 포함)
+                  · 121 예약 대화방 통째 삭제 · 122 BeeChat 1:1 개별 메시지 삭제 · 123 15분 리마인드 차임+TTS 7개 국어
+                  · 133 예약 변경/다시 예약하기 분리 · 128 AI 렌즈 BYOK 알리 연동·아마존 제거·✕ 겹침
+                  · v423 ① 내비바 몰입형+테마색 · ② POS [추천]·[숨김] 5버튼 1줄 · ③ expired 자동 취소 7개 국어
+                  · ④ 지점 칩 롱프레스 4종+[가게 관리] 헤더 · ⑤ POS 섹션 칩 롱프레스 이름 변경/삭제 (v423) */
+(function v423Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v423-ux.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v423-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

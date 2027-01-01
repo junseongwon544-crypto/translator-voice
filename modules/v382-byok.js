@@ -826,11 +826,55 @@
         for (var i = 0; i < arr.length; i++) {
           var m = arr[i] || {};
           if (!m.url) continue;
+          /* v423 128: 구형 아마존 링크 제거 — 네이버·쿠팡 등 나머지 쇼핑몰만 남긴다 */
+          if (m.amz === true || /amazon\.|amazon\.com|아마존/i.test(String(m.url || '') + ' ' + String(m.name || ''))) continue;
           out.push({ store: String(m.name || 'mall'), label: String(m.name || 'mall'), url: String(m.url) });
         }
       }
     } catch (e0) { }
     return out;
+  }
+  /* v423 128: BYOK 모드에서도 알리익스프레스 실상품 카드가 뜨게 — 워커 /shop/image-search 에 같은 사진을 보내
+     aliProducts·aliStatus 만 받아 합친다 (워커 응답 실패·시간초과여도 BYOK 결과는 그대로 보여 준다) */
+  function normalizeAli423(arr) {
+    var out = [];
+    if (!Array.isArray(arr)) return out;
+    for (var i = 0; i < arr.length && out.length < 8; i++) {
+      var it = arr[i] || {}; var title = String(it.title == null ? '' : it.title).replace(/\s+/g, ' ').trim();
+      if (!title) continue;
+      out.push({
+        title: title.slice(0, 200), imageUrl: String(it.imageUrl || ''),
+        price: (it.price === null || it.price === undefined || it.price === '') ? null : (isFinite(Number(it.price)) ? Number(it.price) : null),
+        originalPrice: (it.originalPrice === null || it.originalPrice === undefined || it.originalPrice === '') ? null : (isFinite(Number(it.originalPrice)) ? Number(it.originalPrice) : null),
+        currency: String(it.currency || 'KRW').toUpperCase(), url: String(it.url || ''), affiliateUrl: String(it.affiliateUrl || ''),
+        shopName: String(it.shopName || ''), orders: it.orders == null ? null : Number(it.orders), rating: it.rating == null ? null : Number(it.rating)
+      });
+    }
+    return out;
+  }
+  function workerAliLookup423(src, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      try {
+        var m = /^data:([^;]+);base64,(.*)$/.exec(src);
+        var body = { dataUrl: src, locale: lang() };
+        if (m) { body.mimeType = m[1]; body.imageBase64 = m[2]; } else { body.imageBase64 = src.replace(/^data:[^,]*,/, ''); }
+        var url = WORKER + '/shop/image-search';
+        var headers = { 'Content-Type': 'application/json' };
+        try { if (typeof window.jb283WorkerHeaders === 'function') headers = window.jb283WorkerHeaders(url, headers) || headers; } catch (eH) { }
+        var ctrl = null, signal; try { if (typeof AbortController !== 'undefined') { ctrl = new AbortController(); signal = ctrl.signal; } } catch (eC) { }
+        var done = false;
+        var finish = function (o) { if (done) return; done = true; try { clearTimeout(tm); } catch (eT) { } try { if (ctrl) ctrl.abort(); } catch (eA) { } resolve(o); };
+        var tm = setTimeout(function () { finish({ ok: false, status: 'timeout', products: [] }); }, Math.max(3000, Number(opts.timeoutMs) || 12000));
+        var init = { method: 'POST', headers: headers, body: JSON.stringify(body) };
+        if (signal) init.signal = signal;
+        fetch(url, init).then(function (r) { return r.text().then(function (raw) {
+          var j = null; try { j = raw ? JSON.parse(raw) : null; } catch (eP) { j = null; }
+          if (!r.ok || !j || j.ok === false) { finish({ ok: false, status: 'error', products: [], error: String((j && (j.aliError || j.error)) || ('http_' + r.status)) }); return; }
+          finish({ ok: true, status: String(j.aliStatus || 'empty'), products: normalizeAli423(j.aliProducts), error: String(j.aliError || '') });
+        }); }).catch(function (err) { finish({ ok: false, status: 'error', products: [], error: String((err && err.name) || 'network') }); });
+      } catch (e) { resolve({ ok: false, status: 'error', products: [] }); }
+    });
   }
   function shopSearch(dataUrl, opts) {
     opts = opts || {};
@@ -847,7 +891,10 @@
       + '"queries":{"ko":"search query in Korean","en":"search query in English"}}\n'
       + 'Give 1 to 4 short features. confidence is 0 to 1. Never add text outside the JSON.';
     if (opts.locale) prompt += '\nUser language: ' + String(opts.locale).slice(0, 8);
-    return directCall(prompt, src, { maxTokens: 700, timeoutMs: Number(opts.timeoutMs) || 15000, models: GEMINI_VISION_MODELS }, pk).then(function (res) {
+    var pDirect = directCall(prompt, src, { maxTokens: 700, timeoutMs: Number(opts.timeoutMs) || 15000, models: GEMINI_VISION_MODELS }, pk);
+    var pAli = workerAliLookup423(src, { timeoutMs: Math.min(Number(opts.timeoutMs) || 15000, 12000) });
+    return Promise.all([pDirect, pAli]).then(function (prs) {
+      var res = prs[0]; var ali = prs[1] || { products: [], status: 'error' };
       var o = parseJsonLoose(res.text);
       if (!o || !o.product) return { ok: false, error: 'no_result' };
       var p = o.product || {};
@@ -856,13 +903,18 @@
       var feats = [];
       if (Object.prototype.toString.call(p.features) === '[object Array]') { for (var i = 0; i < p.features.length && feats.length < 6; i++) feats.push(String(p.features[i] || '')); }
       var links = mallLinksFor(query);
+      var aliProducts = (ali && Array.isArray(ali.products)) ? ali.products : [];
       var out = {
         ok: true,
         product: { name: String(p.name || '').trim(), brand: String(p.brand || '').trim(), category: String(p.category || '').trim(), confidence: Number(p.confidence) || 0, features: feats },
         queries: { ko: String(q.ko || ''), en: String(q.en || '') },
-        links: links, model: String(res.model || ''), latencyMs: Number(res.ms || 0), dataUrl: src, byok: true, raw: o
+        links: links,
+        aliProducts: aliProducts,
+        aliStatus: (ali && aliProducts.length > 0 && ali.status === 'ok') ? 'ok' : String((ali && ali.status) || (aliProducts.length ? 'ok' : 'empty')),
+        aliError: String((ali && ali.error) || ''),
+        model: String(res.model || ''), latencyMs: Number(res.ms || 0), dataUrl: src, byok: true, raw: o
       };
-      var hasAny = !!(out.product.name || out.product.brand) || !!(out.queries.ko || out.queries.en) || out.links.length > 0;
+      var hasAny = !!(out.product.name || out.product.brand) || !!(out.queries.ko || out.queries.en) || out.links.length > 0 || aliProducts.length > 0;
       if (!hasAny) return { ok: false, error: 'no_result' };
       return out;
     }, function (err) { onByokError(err, 'lens'); return { ok: false, error: 'byok_error' }; });
@@ -1055,7 +1107,7 @@
     showErrBanner: showErrBanner, closeErrBanner: closeErrBanner, errBannerOpen: errBannerOpen, lensResultsShown: lensResultsShown,
     ic: ic, intercept: ic, aiLensOpen: aiLensOpen, directCall: directCall, workerCall: workerCall, shopSearch: shopSearch, retranslate: retranslate, onByokError: onByokError,
     ensureSettingsNote: ensureSettingsNote, openApiConnect: openApiConnect, openGeminiGuide: openGeminiGuide,
-    _debug: { parseJsonLoose: parseJsonLoose, mallLinksFor: mallLinksFor, scrub: scrub, legacyProxyOpen: legacyProxyOpen }
+    _debug: { parseJsonLoose: parseJsonLoose, mallLinksFor: mallLinksFor, scrub: scrub, legacyProxyOpen: legacyProxyOpen, workerAliLookup: workerAliLookup423 }
   };
 
   try {

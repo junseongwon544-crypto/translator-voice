@@ -257,6 +257,12 @@
   /* ------------------------------------------------------------------ *
    *  75번 예약내역 — 4탭 · 취소 필터 · 카드형
    * ------------------------------------------------------------------ */
+  /* v423 ③: expired 배지 7개 국어 (ko 자동 취소 · en Auto-canceled …) — v423 모듈이 없으면 한국어 기본값 */
+  function expLabel423(kind) {
+    try { if (window.jb423L10n && typeof window.jb423L10n.term === 'function') return window.jb423L10n.term(kind); } catch (e0) { }
+    if (kind === 'expiredBig') return '자동 취소된 예약';
+    return '자동 취소';
+  }
   function statusInfo(st) {
     st = String(st || '');
     if (st === 'approved') return { lab: '예약 확정', cls: 'confirmed', big: '예약 확정' };
@@ -266,7 +272,7 @@
     if (st === 'completed') return { lab: '이용 완료', cls: 'done', big: '이용 완료' };
     if (st === 'cancelled') return { lab: '취소됨', cls: 'muted', big: '취소된 예약' };
     if (st === 'rejected') return { lab: '거절됨', cls: 'muted', big: '거절된 예약' };
-    if (st === 'expired') return { lab: '만료', cls: 'muted', big: '만료된 예약' };
+    if (st === 'expired') return { lab: expLabel423('expired'), cls: 'muted', big: expLabel423('expiredBig') };
     return { lab: st || '예약', cls: 'muted', big: st || '예약' };
   }
   function isMutedStatus(st) { return ['cancelled', 'rejected', 'expired', 'no_show'].indexOf(String(st || '')) >= 0; }
@@ -456,6 +462,54 @@
     h += '</div></div>';
     return h;
   }
+  /* v423 133: 예약 변경 버튼·변경 요청 문구 7개 국어 */
+  var MODIFY_LAB = { ko: '예약 변경', en: 'Change booking', ja: '予約変更', zh: '修改预约', th: 'เปลี่ยนการจอง', vi: 'Thay đổi lịch hẹn', es: 'Cambiar reserva' };
+  var MODIFY_NO_ROOM = { ko: '예약 대화방이 없어 변경 요청을 보낼 수 없어요', en: 'No booking chat is available to send the change request', ja: '予約チャットがないため変更リクエストを送れません', zh: '没有预约对话，无法发送修改请求', th: 'ไม่มีแชทการจองจึงส่งคำขอเปลี่ยนแปลงไม่ได้', vi: 'Không có trò chuyện đặt chỗ để gửi yêu cầu thay đổi', es: 'No hay chat de reserva para enviar el cambio' };
+  function lang423v394() {
+    var l = 'ko';
+    try { l = String(localStorage.getItem('ui_lang_v1') || 'ko').slice(0, 2).toLowerCase(); } catch (e0) { }
+    if (l === 'zh') l = 'zh';
+    return MODIFY_LAB[l] ? l : 'ko';
+  }
+  function modifyLabel423() { return MODIFY_LAB[lang423v394()] || MODIFY_LAB.ko; }
+  function modifyDraft423(b) {
+    var l = lang423v394();
+    var when = String((b && b.date) || '') + ' ' + t398((b && b.time) || '');
+    var party = String((b && b.partySize) || 1);
+    var item = String((b && (b.itemName || b.sectionName)) || '');
+    var tail = item ? (' (' + item + ')') : '';
+    if (l === 'en') return 'I would like to change my booking · currently ' + when + ' · ' + party + ' guests' + tail + '. Could we change the date or time?';
+    if (l === 'ja') return '予約の変更をお願いします · 現在 ' + when + ' · ' + party + '名' + tail + '。日時を変更できますか？';
+    if (l === 'zh') return '我想修改预约 · 目前 ' + when + ' · ' + party + '人' + tail + '。可以改日期或时间吗？';
+    if (l === 'th') return 'ขอเปลี่ยนการจอง · ตอนนี้ ' + when + ' · ' + party + ' คน' + tail + ' ขอเปลี่ยนวันหรือเวลาได้ไหม';
+    if (l === 'vi') return 'Tôi muốn thay đổi lịch hẹn · hiện tại ' + when + ' · ' + party + ' người' + tail + '. Có thể đổi ngày hoặc giờ không?';
+    if (l === 'es') return 'Quiero cambiar mi reserva · actualmente ' + when + ' · ' + party + ' personas' + tail + '. ¿Podemos cambiar la fecha o la hora?';
+    return '예약 변경을 요청하고 싶어요 · 현재 ' + when + ' · ' + party + '명' + tail + '. 날짜나 시간을 바꿀 수 있을까요?';
+  }
+  function startModify423(b) {
+    if (!b) return false;
+    var rid = String(b.roomId || '');
+    if (!rid) { try { toast(MODIFY_NO_ROOM[lang423v394()] || MODIFY_NO_ROOM.ko); } catch (e0) { } return false; }
+    var draft = modifyDraft423(b);
+    var opened = false;
+    try { var j = JB(); if (j && j.room && typeof j.room.open === 'function') { j.room.open(rid); opened = true; } } catch (e1) { }
+    if (!opened) return false;
+    var tries = 0;
+    (function fill() {
+      try {
+        var inp = el('v381RoomText');
+        if (inp && inp.value !== draft) {
+          inp.value = draft;
+          try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e2) { }
+          try { inp.focus(); } catch (e3) { }
+          return;
+        }
+      } catch (e4) { }
+      tries++; if (tries < 16) setTimeout(fill, 120);
+    })();
+    return true;
+  }
+
   function detailHtml(S) {
     var b = S.detailBk || {};
     var st = String(b.status || '');
@@ -492,8 +546,14 @@
       var t0 = Number(b.totalPrice) || 0;
       if (t0 > 0) h += '<div class="v394Amount v394AmountDisc"><small>PREMIUM -' + pd.pct + '%</small><b class="v394Final">' + esc(money(Math.round(t0 * (100 - pd.pct) / 100), b.currency)) + '</b><em><s class="v394Orig">' + esc(money(t0, b.currency)) + '</s></em></div>';
     }
+    /* v423 133: 진행 중(요청됨·예약 확정 등)은 [예약 변경], 종료(완료·취소·거절·만료)는 [다시 예약하기] */
+    var ended423 = ['completed', 'cancelled', 'canceled', 'rejected', 'expired', 'no_show'].indexOf(st) >= 0;
     h += '<div class="v394StBtns">';
-    h += '<button type="button" class="v394ReBtn" id="v394ReBookBtn" data-v381-bk="pickShop" data-shop="' + esc(b.shopId || '') + '">다시 예약하기</button>';
+    if (ended423) {
+      h += '<button type="button" class="v394ReBtn" id="v394ReBookBtn" data-v381-bk="pickShop" data-shop="' + esc(b.shopId || '') + '">다시 예약하기</button>';
+    } else {
+      h += '<button type="button" class="v394ReBtn v394ModifyBtn" id="v394ModifyBtn" data-v394="modify" data-id="' + esc(b.bookingId) + '">' + esc(modifyLabel423()) + '</button>';
+    }
     h += '<button type="button" id="v394ReceiptBtn" data-v394="receipt" aria-expanded="' + (S.v394Receipt ? 'true' : 'false') + '">영수증/내역</button>';
     h += '</div>';
     /* v394 A5: 취소 버튼 — 마감·취소 불가 상태에서도 먹통이 아니라 시각적 잠금 배지와 함께 탭 가능(서버 409 cancel_blocked 안내) */
@@ -827,12 +887,21 @@
       try { var jcr = JB(); if (jcr && jcr.book && jcr.book.requestCancel) { jcr.book.requestCancel(crId); } } catch (eCR) { }
       return;
     }
+    if (act === 'modify') {
+      var mbid = String(node.getAttribute('data-id') || '');
+      var mb = (S.detailBk && String(S.detailBk.bookingId) === mbid) ? S.detailBk : null;
+      if (!mb) { var marr = S.mine || []; for (var mi = 0; mi < marr.length; mi++) if (marr[mi] && String(marr[mi].bookingId) === mbid) { mb = marr[mi]; break; } }
+      startModify423(mb);
+      return;
+    }
     if (act === 'openDetail') {
       var id = String(node.getAttribute('data-id') || '');
       var arr = S.mine || []; var found = null;
       for (var i = 0; i < arr.length; i++) if (arr[i] && String(arr[i].bookingId) === id) { found = arr[i]; break; }
       if (!found) return;
       S.detailBk = found; S.view = 'mineDetail'; S.v394Acc = {}; S.v394Receipt = false; S.delAsk = '';
+      /* v423 133: 상세 진입 시 이전 화면의 오류 배너(특히 「찾을 수 없어요」)를 지운다 */
+      S.err = ''; S.msg = ''; S.v394CancelBlocked = null;
       shopMeta(S, found.shopId);
       paintState(S);
       try { var main = el('ch3Main'); if (main) main.scrollTop = 0; } catch (eS) { }
@@ -1246,7 +1315,8 @@
       openSummary: openSummaryModal, openRuleModal: openRuleModal, checkRuleBottom: checkRuleBottom,
       T394: T394, tr: tr394, uiLang: uiLang394,
       tzLabel: tzLabel, tzOfBooking: tzOfBooking, wallToMs: wallToMs, msText: msText, msHM: msHM,
-      ruleBoxHtml: ruleBoxHtml, userTz: userTz, deadlineHtml: deadlineHtml
+      ruleBoxHtml: ruleBoxHtml, userTz: userTz, deadlineHtml: deadlineHtml,
+      v423: { modifyLabel: modifyLabel423, startModify: function (b) { return startModify423(b || (S && S.detailBk)); }, draft: modifyDraft423 }
     };
     if (typeof document !== 'undefined') {
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

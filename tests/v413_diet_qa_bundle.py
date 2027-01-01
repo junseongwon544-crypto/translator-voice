@@ -110,14 +110,14 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 422 · versionName "1.0.222"',
-      re.search(r'versionCode\s*=\s*422\b', gradle) is not None and 'versionName = "1.0.222"' in gradle)
+check('⓪-4 build.gradle.kts versionCode 423 · versionName "1.0.223"',
+      re.search(r'versionCode\s*=\s*423\b', gradle) is not None and 'versionName = "1.0.223"' in gradle)
 check('⓪-5 index.html 1.0.217 — 푸터 2곳 · V265_VERSION 217/417 · ver 폴백 216 · 1.0.215 0회 · ≤ 4,300,000 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.222') == 2 and "var V265_VERSION = '1.0.' + '222', V265_VERSION_CODE = 422;" in html
-      and "if(!ver) ver = '1.0.' + '222';" in html and '1.0.215' not in html and idx_bytes <= 4300000)
+      html.count('June bee Version 1.0.223') == 2 and "var V265_VERSION = '1.0.' + '223', V265_VERSION_CODE = 423;" in html
+      and "if(!ver) ver = '1.0.' + '223';" in html and '1.0.215' not in html and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.217 (7) · v349 1.0.217 (7) · v342 1.0.217/416 · v397 fallback 1.0.217',
-      v160.count('June bee Version 1.0.222') == 7 and v349.count('June bee Version 1.0.222') == 7
-      and "var VERSION = '1.0.222', VERSION_CODE = 422;" in v342 and "return '1.0.222'; }" in v397)
+      v160.count('June bee Version 1.0.223') == 7 and v349.count('June bee Version 1.0.223') == 7
+      and "var VERSION = '1.0.223', VERSION_CODE = 423;" in v342 and "return '1.0.223'; }" in v397)
 
 # ---- 공지 경량화: 최근 10판 + v413 = 11장 / 아카이브 온디맨드 ----
 core = parse_notice_langs(notices)
@@ -203,6 +203,7 @@ V413_CHG |= {'modules/v160-i18n.js','modules/v341-qr-bee.gif','modules/v341-qr-b
 V413_CHG |= {'modules/v411-owner-ai.js','modules/v419-ux.js','modules/v420-ux.js','modules/v389-owner-window.js','modules/v410-ai.js'}
 V413_CHG |= {'modules/v421-ux.js'}   # v421 ②③④⑦⑧⑨ 통합 + POS ①⑤⑥ · [가게]·7개국어·슬라이드
 V413_CHG |= {'modules/v422-ux.js','modules/v395-booking-chrome.js','modules/v402-tablet-desktop.js','modules/v421-ux.js','modules/v406-ux.js','modules/v389-owner-window.js','modules/v347-gems.js','modules/v397-ux.js','modules/v349-fixes.js','modules/v342-beechat-error-report.js','modules/v160-i18n.js'}   # v422 ①~⑫ + 스티어링 4건
+V413_CHG |= {'modules/v382-byok.js','modules/v423-ux.js'}   # v423 121~133·128·129/130 + 149·150 (v318·v381·v389·v394·v402·v422·v347 등은 위 목록 포함)
 check('⓪-24 변경 모듈 범위 — v413 다이어트 이후 변경 모듈 + v417(ch3-messenger · v417-ux) · v420(v411 · v419 · v420 · v389 · v410) 만 변경',
       chg_set == V413_CHG, sorted(chg_set ^ V413_CHG))
 d_idx = _git('diff', '--numstat', BASE_SHA, '--', 'index.html')

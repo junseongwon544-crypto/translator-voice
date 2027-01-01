@@ -11,7 +11,7 @@
   ⑧ HoneyWay·POS·BeeChat [가게]·예약 현황 7개 국어 실시간 동시 재렌더 (ui_lang_v1 변경 → 즉시)
   ⑨ 위치·화면별 1칸 슬라이드 (첫 화면 특가 · 커뮤니티 아래 · 여행 비서 아래) + 풍경·음식 감성 컷 하루씩
   (긴급) 아코디언 재클릭 접힘 · 전체 탭 겹침 0px · 하단 도크 3그룹 정렬(1280) · 3분할 3칸 화이트 본문 + 지점 테마 헤더
-  ⓪ 정적 — 버전 1.0.221/421 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html 4,289,843 B · v421-loader · Google/FCM
+  ⓪ 정적 — 버전 1.0.221/421 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html 4,289,858 B · v421-loader · Google/FCM
   실행: LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v421_qa_bundle.py
 """
 import hashlib, json, os, re, subprocess, sys
@@ -43,7 +43,7 @@ def J(pg, js): return json.loads(pg.evaluate("() => JSON.stringify(" + js + ")")
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.221/421 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html 4,289,843 B · v421-loader]')
+print('\n[⓪ 정적 — 버전 1.0.221/421 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html 4,289,858 B · v421-loader]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -85,14 +85,14 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 422 · versionName "1.0.222"',
-      re.search(r'versionCode\s*=\s*422\b', gradle) is not None and 'versionName = "1.0.222"' in gradle)
-check('⓪-5 index.html 1.0.221 — 푸터 2곳 · V265_VERSION 221/421 · ver 폴백 221 · 1.0.220 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.222') == 2 and "var V265_VERSION = '1.0.' + '222', V265_VERSION_CODE = 422;" in html
-      and "if(!ver) ver = '1.0.' + '222';" in html and '1.0.220' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+check('⓪-4 build.gradle.kts versionCode 423 · versionName "1.0.223"',
+      re.search(r'versionCode\s*=\s*423\b', gradle) is not None and 'versionName = "1.0.223"' in gradle)
+check('⓪-5 index.html 1.0.221 — 푸터 2곳 · V265_VERSION 221/421 · ver 폴백 221 · 1.0.220 0회 · 용량 무증가 4,289,858 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.223') == 2 and "var V265_VERSION = '1.0.' + '223', V265_VERSION_CODE = 423;" in html
+      and "if(!ver) ver = '1.0.' + '223';" in html and '1.0.220' not in html and idx_bytes == 4289858 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.221 (7) · v349 1.0.221 (7) · v342 1.0.221/421 · v397 fallback 1.0.221',
-      v160.count('June bee Version 1.0.222') == 7 and v349.count('June bee Version 1.0.222') == 7
-      and "var VERSION = '1.0.222', VERSION_CODE = 422;" in v342 and "return '1.0.222'; }" in v397)
+      v160.count('June bee Version 1.0.223') == 7 and v349.count('June bee Version 1.0.223') == 7
+      and "var VERSION = '1.0.223', VERSION_CODE = 423;" in v342 and "return '1.0.223'; }" in v397)
 check('⓪-7 v347 v421-loader — v421-ux.js 추가 (index.html 스크립트 줄 무증가)',
       "var files = ['v421-ux.js'];" in v347 and "setAttribute('data-v421-mod', files[i])" in v347)
 check('⓪-8 정적 표식 — v421(jb421Ux · v421Css · v421ShopItem · v421ShopBranch · v421ShopAdd · v421ResvForm · v421TipPanel · v421HoldPanel · v421DelConfirm · v421Cell · v421CommCell · v421TripCell · data-v421-branch · onBookingFilter · onSelectBooking · DAY24)',

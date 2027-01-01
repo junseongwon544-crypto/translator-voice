@@ -47,19 +47,19 @@
         · [← 홈] → 포스 창(예약 현황 · HoneyWay · 예약 대화 · BeeChat · 오너 모드 · 떠 있는 모달) 모두 접고 분할 해제 → 번역기 홈
           작업 표시줄 버튼은 [포스] 로 바뀜 · [포스] 를 누르면 보던 분할(2분할 or 3분할) 그대로 복귀
    · ⑪ v404 하단 3총사 (상호 배타)
-        · [핸즈프리] ON/OFF — 기존 번역기 핸즈프리 모드(window.jb221 earStart/earStop) 를 그대로 토글 · 포스 창 유지
+        · [번역기] ON/OFF — 기존 번역기 번역기 모드(window.jb221 earStart/earStop) 를 그대로 토글 · 포스 창 유지
         · [QR 스캔] — 기존 QR 스캐너(jb347Ch3.scanInviteQr) 1탭 호출 · 없으면 토스트 폴백(예외 0)
-        · [읽어주기] ON/OFF — 새 채팅·예약 요청을 speechSynthesis 로 읽어 줌 · localStorage(jb404_tts_read_v1)
-            — 핸즈프리를 켜면 읽어주기 자동 OFF, 읽어주기를 켜면 핸즈프리 자동 OFF (토스트 안내 · 동시에 켜질 수 없음)
+        · [스피커] ON/OFF — 새 채팅·예약 요청을 speechSynthesis 로 읽어 줌 · localStorage(jb404_tts_read_v1)
+            — 번역기를 켜면 스피커 자동 OFF, 스피커를 켜면 번역기 자동 OFF (토스트 안내 · 동시에 켜질 수 없음)
    · ⑫ v404 P0 — .v381Overlay(예약 확인·규정·오너 모드 등 모든 시트) z-index 를 100069 로 올려
         BeeChat(bringToFront 100061) · 분할 창(100062~) · 작업 표시줄(100068) 위에 항상 표시 ([바로 예약] → 예약 확인 모달 가림 해결)
    · ⑬ v405 — 실기기 피드백 7건 + 후속:
-        · [읽어주기] Android WebView 미지원 수정 — AndroidNative.speak / AndroidBridge.speak 네이티브 TTS 폴백 (ttsSupported·speak·stopSpeak)
+        · [스피커] Android WebView 미지원 수정 — AndroidNative.speak / AndroidBridge.speak 네이티브 TTS 폴백 (ttsSupported·speak·stopSpeak)
         · 작업 표시줄 창 버튼 토글 — 이미 맨 앞에 열린 창은 다시 누르면 그 항목만 단독 닫힘(최소화) · 뒤에 가려진 창은 맨 앞으로(bringToFront)
             — 2분할·3분할 공통: 분할 칸이 열려 있으면 그 칸만 닫힘 · BeeChat 칸은 닫으면 2분할로 자연 전환
         · 가로·세로 조건부 중복 정리 — 가로 포스 창: [HoneyWay] [예약 현황] [BeeChat] [오너 모드] 4창만(예약 대화 제거) · HoneyWay 내부 3버튼 숨김 · BeeChat 하단 HoneyWay 탭 숨김(owner/staff)
             — 세로(폰) 포스 창: [예약 현황] [예약 대화] [오너 모드] 3버튼 · 2분할 = 위 예약 현황 | 아래 예약 대화(#v400ChatWin) · 3분할 = 예약 현황 | 예약 대화 | BeeChat
-        · [핸즈프리] 정중앙 큰 글씨 투명 자막(#v405Cap · pointer-events none · 1~2줄 · text-shadow) — jb332EarTts / #out 번역 결과에 연결 · window.jb405Caption 테스트 훅
+        · [번역기] 정중앙 큰 글씨 투명 자막(#v405Cap · pointer-events none · 1~2줄 · text-shadow) — jb332EarTts / #out 번역 결과에 연결 · window.jb405Caption 테스트 훅
         · [미리 보기] 오너 모드 상단 토글 — 누르면 닫힘 대신 유저용 HoneyWay 미리 보기 화면(ownerEnterPreview)으로 전환 · 중복 [유저 화면으로 미리 보기] 버튼 숨김 · 예약 현황 창 열기 1줄(nowrap)
    ---------------------------------------------------------------------
    · ES5 · index.html 무증가 — v347-gems v402-loader 가 불러온다.
@@ -78,7 +78,7 @@
   var SPLIT_MIN_W = 900;        /* v403 가로 3분할 픽스 최소 폭(가로 방향) */
   var SS_SPLIT_OPTOUT = 'jb403_split_optout_v1';
   var LS_PRESET = 'jb404_pos_preset_v1';    /* v404: 포스 분할 프리셋 '2' | '3' */
-  var LS_TTS = 'jb404_tts_read_v1';         /* v404: 읽어주기 ON/OFF */
+  var LS_TTS = 'jb404_tts_read_v1';         /* v404: 스피커 ON/OFF */
   var LAYER_KINDS = ['hw', 'chat', 'v389', 'owner'];
   var LAYER_IDS = { hw: 'v400HwWin', chat: 'v400ChatWin', v389: 'v389Win', owner: 'v381OwnerModal', ch3: 'ch3App' };
 
@@ -152,7 +152,7 @@
   /* ---------- v417 슬롯 도우미 ---------- */
   var LS_SLOTS = 'jb417_slots_v1';
   var SLOT_KINDS = ['v389', 'ch3', 'pos', 'trans', 'owner', 'hands', 'ai'];
-  var SLOT_LABEL = { v389: '예약 현황', ch3: 'BeeChat', pos: '간편 POS', trans: '번역기', owner: '내 가게 관리', hands: '핸즈프리', ai: 'AI' };
+  var SLOT_LABEL = { v389: '예약 현황', ch3: 'BeeChat', pos: '간편 POS', trans: '번역기', owner: '내 가게 관리', hands: '번역기', ai: 'AI' };
   var V417_BARH = 30;
   function loadSlots() {
     try {
@@ -509,7 +509,7 @@
       '#v402Dock .v404Lb{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '#v402Dock .v404DockAct.on{background:linear-gradient(135deg,#FFB347,#F97316);color:#2B1200;border-color:#7C2D12}',
       'html[data-theme="dark"] #v402Dock .v404DockAct.on{background:linear-gradient(135deg,#FDBA74,#F97316);color:#1F0F00;border-color:#FDBA74}',
-      /* ---------- ⑫ v405 조건부 중복 정리 · 세로(폰) 예약 대화 칸 · 핸즈프리 자막 ---------- */
+      /* ---------- ⑫ v405 조건부 중복 정리 · 세로(폰) 예약 대화 칸 · 번역기 자막 ---------- */
       'html.v402DockOn #ch3Tabs5 .ch3-tabAuto{display:none !important}',
       'html.v402DockOn.v405Land #v400HwBody .v400HwBtns{display:none !important}',
       '.v381OwnerBar{flex-wrap:nowrap !important;gap:6px !important}',
@@ -522,7 +522,7 @@
       'html.v403Split.v404Stack.v405ChatPane.v404Split2 #v400ChatWin{border-bottom:0 !important}',
       'html.v403Split.v404Stack.v405ChatPane #v400ChatWin .v402Resize,html.v403Split.v404Stack.v405ChatPane #v400ChatWin .v400SizeBar{display:none !important}',
       'html.v403Split.v404Stack.v405ChatPane #v400ChatWin .v400Tbar{flex:none}',
-      /* v405 핸즈프리 정중앙 큰 글씨 투명 자막 — 터치 통과(pointer-events none) */
+      /* v405 번역기 정중앙 큰 글씨 투명 자막 — 터치 통과(pointer-events none) */
       '#v405Cap{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:100067;pointer-events:none;text-align:center;padding:0 12px;box-sizing:border-box;display:none}',
       '#v405Cap.on{display:block}',
       '#v405Cap i{display:-webkit-box;margin:0 auto;max-width:100%;font-style:normal;font-weight:900;font-size:clamp(26px,6.4vw,70px);line-height:1.18;letter-spacing:-.6px;color:#FFFFFF;text-shadow:0 3px 16px rgba(0,0,0,.92),0 1px 5px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.95);word-break:keep-all;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;text-align:center}',
@@ -679,9 +679,9 @@
       '<button type="button" class="v402DockBtn v403DockSplit v404DockSplit2" id="v402DockSplit2" data-v402-dock="split2" data-ic="◫" data-full="2분할" data-short="2분할" aria-pressed="false" hidden><span class="v404Lb">2분할</span></button>' +
       '<button type="button" class="v402DockBtn v403DockSplit" id="v402DockSplit" data-v402-dock="split" data-ic="▥" data-full="3분할" data-short="3분할" aria-pressed="false" hidden><span class="v404Lb">3분할</span></button>' +
       '<span class="v402DockSep" aria-hidden="true"></span>' +
-      '<button type="button" class="v402DockBtn v404DockAct" id="v402DockHands" data-v402-dock="hands" data-ic="♬" data-full="핸즈프리" data-short="핸즈" aria-pressed="false"><span class="v404Lb">핸즈프리</span></button>' +
+      '<button type="button" class="v402DockBtn v404DockAct" id="v402DockHands" data-v402-dock="hands" data-ic="♬" data-full="번역기" data-short="번역" aria-pressed="false"><span class="v404Lb">번역기</span></button>' +
       '<button type="button" class="v402DockBtn v404DockAct" id="v402DockQr" data-v402-dock="qr" data-ic="▩" data-full="QR 스캔" data-short="QR"><span class="v404Lb">QR 스캔</span></button>' +
-      '<button type="button" class="v402DockBtn v404DockAct" id="v402DockTts" data-v402-dock="tts" data-ic="♪" data-full="읽어주기" data-short="읽기" aria-pressed="false"><span class="v404Lb">읽어주기</span></button>' +
+      '<button type="button" class="v402DockBtn v404DockAct" id="v402DockTts" data-v402-dock="tts" data-ic="♪" data-full="스피커" data-short="스피커" aria-pressed="false"><span class="v404Lb">스피커</span></button>' +
       '<span class="v402DockSp" aria-hidden="true"></span>';
     (document.body || document.documentElement).appendChild(d);
     d.addEventListener('click', onDockClick, false);
@@ -794,7 +794,7 @@
   }
   function H221() { try { return window.jb221 || null; } catch (e) { return null; } }
   function handsOn() { try { var h = H221(); return !!(h && typeof h.earOn === 'function' && h.earOn()); } catch (e) { return false; } }
-  /* v405: [읽어주기] WebView — AndroidNative.speak(4인자 래퍼 · ok) → AndroidBridge.speak(3인자) → speechSynthesis 순서 */
+  /* v405: [스피커] WebView — AndroidNative.speak(4인자 래퍼 · ok) → AndroidBridge.speak(3인자) → speechSynthesis 순서 */
   function nativeTts() { try { var n = window.AndroidNative; if (n && n.ok && typeof n.speak === 'function') return n; } catch (e) { } return null; }
   function bridgeTts() { try { var b = window.AndroidBridge; if (b && typeof b.speak === 'function') return b; } catch (e) { } return null; }
   function webTts() { try { return (typeof window.speechSynthesis !== 'undefined' && !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined'); } catch (e) { return false; } }
@@ -806,7 +806,7 @@
   }
 
   /* =====================================================================
-     ⑬ v405 핸즈프리 정중앙 큰 글씨 투명 자막
+     ⑬ v405 번역기 정중앙 큰 글씨 투명 자막
         · hands-free ON 일 때만 표시 · jb332EarTts(번역문) / #out 번역 결과 DOM 변화에 연결
         · window.jb405Caption(text) — 테스트·수동 표시 훅 (hands-free ON 상태에서 표시)
      ===================================================================== */
@@ -978,29 +978,29 @@
   }
 
   /* =====================================================================
-     ⑪ v404 하단 3총사 — 핸즈프리 · QR 스캔 · 읽어주기 (핸즈프리 ↔ 읽어주기 상호 배타)
+     ⑪ v404 하단 3총사 — 번역기 · QR 스캔 · 스피커 (번역기 ↔ 스피커 상호 배타)
      ===================================================================== */
   function toggleHands() {
     var h = H221();
-    if (!h || typeof h.earToggle !== 'function') { toast('핸즈프리는 지원되지 않는 기기예요'); return false; }
+    if (!h || typeof h.earToggle !== 'function') { toast('번역기는 지원되지 않는 기기예요'); return false; }
     var was = handsOn();
     var preTts = !!S.tts;
     try { h.earToggle(); } catch (e0) { }
     var now = handsOn();
     S.hands = now;
-    /* v422 ⑧: 핸즈프리 ON → 읽어주기 자동 OFF · OFF → 켜기 직전 상태 그대로 복구(기본 ON) */
+    /* v422 ⑧: 번역기 ON → 스피커 자동 OFF · OFF → 켜기 직전 상태 그대로 복구(기본 ON) */
     if (now) {
       S.handsTtsPrev = preTts ? 1 : 0;
       if (S.tts) { try { setTts(false, true); } catch (eT0) { S.tts = false; } }
       captionArm();
-      try { toast('핸즈프리를 켜서 읽어주기를 자동으로 껐어요'); } catch (eT1) { }
+      try { toast('번역기를 켜서 스피커를 자동으로 껐어요'); } catch (eT1) { }
     } else {
       captionHide();
       var want = (S.handsTtsPrev === null || S.handsTtsPrev === undefined) ? true : !!S.handsTtsPrev;
       S.handsTtsPrev = null;
       if (want && !S.tts) { try { setTts(true, true); } catch (eT2) { } }
       else if (!want && S.tts) { try { setTts(false, true); } catch (eT3) { } }
-      if (was && !now) { try { toast(want ? '핸즈프리를 껐어요 · 읽어주기를 다시 켰어요' : '핸즈프리 모드를 껐어요'); } catch (eT4) { } }
+      if (was && !now) { try { toast(want ? '번역기를 껐어요 · 스피커를 다시 켰어요' : '번역기 모드를 껐어요'); } catch (eT4) { } }
     }
     setOn('v402DockHands', now); setPressed('v402DockHands', now);
     setOn('v402DockTts', !!S.tts); setPressed('v402DockTts', !!S.tts);
@@ -1074,11 +1074,11 @@
   function setTts(on, quiet) {
     on = !!on;
     if (on) {
-      if (!ttsSupported()) { if (!quiet) toast('이 기기에서는 읽어주기를 지원하지 않아요'); return false; }
+      if (!ttsSupported()) { if (!quiet) toast('이 기기에서는 스피커를 지원하지 않아요'); return false; }
       if (handsOn()) {
         try { var h = H221(); if (h && typeof h.earStop === 'function') h.earStop(); else if (h && typeof h.earToggle === 'function') h.earToggle(); } catch (e0) { }
         S.handsTtsPrev = null;
-        if (!quiet) toast('핸즈프리를 껐어요 · 읽어주기와 함께 켤 수 없어요');
+        if (!quiet) toast('번역기를 껐어요 · 스피커와 함께 켤 수 없어요');
       }
       S.tts = true;
       markTtsSeen();
@@ -1094,7 +1094,7 @@
   }
   function toggleTts() { return setTts(!S.tts); }
   function ttsPoll() {
-    /* v408: 채팅 메시지 본문 낭독 OFF (카운터 프라이버시 · 소음 방지) — 읽어주기는 v389 알림 4종 고정 멘트만 재생 */
+    /* v408: 채팅 메시지 본문 낭독 OFF (카운터 프라이버시 · 소음 방지) — 스피커는 v389 알림 4종 고정 멘트만 재생 */
     if (!S.tts) return;
     try { if (document.hidden) return; } catch (eH) { }
     var now = Date.now();
@@ -1200,13 +1200,13 @@
     var idx = ['A', 'B', 'C'].indexOf(slot); if (idx < 0) return false;
     return toggleSlotIdx417(idx);
   }
-  /* 핸즈프리가 켜지면 읽어주기는 자동으로 꺼진다 (동시에 켜질 수 없음) */
+  /* 번역기가 켜지면 스피커는 자동으로 꺼진다 (동시에 켜질 수 없음) */
   function syncActionState() {
     if (handsOn() && S.tts) {
       S.tts = false;
       try { localStorage.setItem(LS_TTS, '0'); } catch (e0) { }
       stopSpeak();
-      toast('핸즈프리가 켜져서 읽어주기를 껐어요');
+      toast('번역기가 켜져서 스피커를 껐어요');
     }
   }
 
@@ -1815,7 +1815,7 @@
   function init() {
     if (S.started) return; S.started = true;
     try { injectCss(); } catch (e0) { }
-    /* v408: [읽어주기] 기본값 ON (저장값이 '0' 일 때만 OFF) */
+    /* v408: [스피커] 기본값 ON (저장값이 '0' 일 때만 OFF) */
     try { var ttsSaved408 = localStorage.getItem(LS_TTS); S.tts = (ttsSaved408 === null || ttsSaved408 === '') ? true : (ttsSaved408 === '1'); } catch (eT0) { S.tts = true; }
     try { S.preset = loadPreset(); } catch (eP0) { }
     try { loadSlots(); } catch (ePS9) { }

@@ -33,7 +33,13 @@
   var LS_HIDDEN = 'jb389_hidden_bookings_v1';
   var POLL_MS = 5000;
   var AUTH_IDLE_MS = 9000;
-  var STATUS_LAB = { requested: '요청됨', approved: '승인됨', counter_proposed: '다른 시간 제안', cancel_requested: '취소 요청', rejected: '거절됨', cancelled: '취소됨', completed: '완료' };
+  var STATUS_LAB = { requested: '요청됨', approved: '승인됨', counter_proposed: '다른 시간 제안', cancel_requested: '취소 요청', rejected: '거절됨', cancelled: '취소됨', completed: '완료', expired: '자동 취소' };
+  /* v423 ③: expired(자동 취소) 배지 7개 국어 — ko 자동 취소 · en Auto-canceled · ja 自動キャンセル · zh 自动取消 · th ยกเลิกอัตโนมัติ · vi Tự động hủy · es Cancelada automáticamente */
+  function statusLabel389(st) {
+    st = String(st || '');
+    /* ko 원문은 '자동 취소' — 7개 국어는 v423 이 T421 dict 에 등록한 번역으로 표시된다 */
+    return STATUS_LAB[st] || st;
+  }
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -881,7 +887,7 @@
      · 채팅 메시지 본문은 읽지 않는다(카운터 프라이버시) — 문의 / 예약 / 취소 요청 / 취소 불가 4종만
      · B 목소리 ko-kr-storyteller-9 (차분한 여성 톤) — 브리지 speakVoice 가 있으면 그 목소리, 웹은 여성 한국어 음성 + 낮은 톤 */
   var OWNER_VOICE_B = 'ko-kr-storyteller-9';
-  var OWNER_SPEECH_398 = { booking: 1, cancel_request: 1, cancel_blocked: 1, inquiry: 1 };
+  var OWNER_SPEECH_398 = { booking: 1, cancel_request: 1, cancel_blocked: 1, inquiry: 1, hold_reminder: 1 };
   /* v415 ④: 시안 B 목소리(ko-kr-storyteller-9) 고정 멘트 4종 mp3 — modules/alerts/ (+ android assets 미러)
      · [읽어주기] ON 일 때만 재생 · 같은 이벤트 ID 는 한 번만(중복 재생 방지) · Audio 실패/차단 시 기존 TTS 브리지로 안전 폴백 */
   var OWNER_ALERT_MP3 = {
@@ -951,26 +957,28 @@
     try {
       var text = ownerSpeechText408(kind, ctx); if (!text) return false;
       var done = false, why = '';
+      var lcode = (String(kind || '') === 'hold_reminder') ? uiLang423v389() : 'ko';
+      var langTag = OWNER_TTS_LANG_423[lcode] || 'ko-KR';
       try {
         var B = window.AndroidBridge;
-        if (B && typeof B.speakVoice === 'function') {
+        if (lcode === 'ko' && B && typeof B.speakVoice === 'function') {
           var rv = ''; try { rv = B.speakVoice(text, 'ko-KR', OWNER_VOICE_B, true); } catch (eBV) { rv = ''; }
           if (rv !== '' && rv !== undefined && rv !== null) { done = true; why = 'bridge_voice_B'; }
         }
         if (!done && B && typeof B.speak === 'function') {
-          var r = ''; try { r = B.speak(text, 'ko-KR', true); } catch (eB1) { try { r = B.speak(text, 'ko-KR'); } catch (eB2) { r = ''; } }
+          var r = ''; try { r = B.speak(text, langTag, true); } catch (eB1) { try { r = B.speak(text, langTag); } catch (eB2) { r = ''; } }
           if (r !== '' && r !== undefined && r !== null) { done = true; why = 'bridge'; }
         }
       } catch (eBr) { }
       if (!done) {
         try {
           if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined') {
-            var u = new window.SpeechSynthesisUtterance(text); u.lang = 'ko-KR';
+            var u = new window.SpeechSynthesisUtterance(text); u.lang = langTag;
             /* B 톤 — 차분한 여성 한국어 음성 + 조금 낮은 톤 · 여유 있는 속도 */
             u.rate = 0.94; u.pitch = 1.06;
-            var vv = pickVoiceB408(); if (vv) { try { u.voice = vv; } catch (eV) { } }
+            if (lcode === 'ko') { var vv = pickVoiceB408(); if (vv) { try { u.voice = vv; } catch (eV) { } } }
             try { if (typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (eC) { }
-            window.speechSynthesis.speak(u); done = true; why = 'web_voice_B';
+            window.speechSynthesis.speak(u); done = true; why = (lcode === 'ko' ? 'web_voice_B' : 'web_voice_7');
           }
         } catch (eWeb) { }
       }
@@ -995,9 +1003,27 @@
     } catch (e1) { }
     return '가게';
   }
+  /* v423 123: 15분 리마인드(booking_hold_reminder) 7개 국어 TTS 문구 */
+  var HOLD_SPEECH_423 = {
+    ko: '예약 응답 마감 5분 전이에요. 예약 요청에 응답해 주세요.',
+    en: 'Five minutes left to respond to the booking request. Please reply now.',
+    ja: '予約リクエストの回答期限まで残り5分です。回答してください。',
+    zh: '预约请求还剩5分钟截止，请尽快回复。',
+    th: 'เหลือเวลาตอบรับคำขอจองอีก 5 นาที กรุณาตอบกลับ',
+    vi: 'Còn 5 phút để phản hồi yêu cầu đặt chỗ. Vui lòng trả lời ngay.',
+    es: 'Quedan 5 minutos para responder a la solicitud de reserva. Responde ahora.'
+  };
+  var OWNER_TTS_LANG_423 = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN', th: 'th-TH', vi: 'vi-VN', es: 'es-ES' };
+  function uiLang423v389() {
+    var l = 'ko';
+    try { l = String(localStorage.getItem('ui_lang_v1') || 'ko').slice(0, 2).toLowerCase(); } catch (e0) { }
+    if (l === 'kr') l = 'ko';
+    return HOLD_SPEECH_423[l] ? l : 'ko';
+  }
   function ownerSpeechText408(kind, ctx) {
     kind = String(kind || '');
     var shop = shopNameForSpeech408(ctx || {});
+    if (kind === 'hold_reminder') return HOLD_SPEECH_423[uiLang423v389()] || HOLD_SPEECH_423.ko;
     if (kind === 'booking') return shop + '에 새로운 예약 요청이 도착했습니다.';
     if (kind === 'cancel_request') return shop + '에 예약 취소 요청이 도착했습니다.';
     if (kind === 'cancel_blocked') return shop + ' 손님께 취소 불가 안내 메시지가 발송되었습니다.';
@@ -1066,7 +1092,9 @@
   }
   function alertOwner(title, body, ctx) {
     if (!W.owner) return false;
-    var cOk = chime();
+    var nm423 = notifyMode398();
+    /* v423 123: 알림 방식이 무음·진동이면 차임을 울리지 않는다 (소리일 때만 차임 → 음성 안내) */
+    var cOk = (nm423 === 'sound') ? chime() : false;
     var vOk = vibrateAlert();
     showBanner(title, body, ctx);
     var rawKind = String((ctx && ctx.kind) || 'booking');
@@ -1396,7 +1424,7 @@
     if (isPend419) h += '<em class="v419NewBadge" aria-label="새 요청">1</em>';
     /* 펼친 상세 — 이름 · 날짜 · 시간 · 인원 · 금액 · 액션 버튼 전체 */
     h += '<div class="v419BkDet">';
-    h += '<div class="v389BkTop"><b>' + esc(name) + '</b>' + (brLab415 ? '<span class="v415BkBr">' + esc(brLab415) + '</span>' : '') + (showDateTag ? '<span class="v415BkDate' + dayTagCls415(b.date) + '">' + esc(dayTag415(b.date)) + '</span>' : '') + '<span class="v389St st-' + esc(st) + '">' + esc(STATUS_LAB[st] || st) + '</span></div>';
+    h += '<div class="v389BkTop"><b>' + esc(name) + '</b>' + (brLab415 ? '<span class="v415BkBr">' + esc(brLab415) + '</span>' : '') + (showDateTag ? '<span class="v415BkDate' + dayTagCls415(b.date) + '">' + esc(dayTag415(b.date)) + '</span>' : '') + '<span class="v389St st-' + esc(st) + '">' + esc(statusLabel389(st)) + '</span></div>';
     var dur419 = (Number(b.durationMin) > 0 && String(b.itemName || '').indexOf('분') < 0) ? (' · ' + esc(String(b.durationMin)) + '분') : '';
     var secPart419 = (b.sectionName && b.itemName && b.sectionName !== b.itemName) ? (' · ' + esc(b.sectionName)) : '';
     h += '<div class="v389BkLine"><b>' + esc(b.itemName || b.sectionName || '예약') + '</b>' + secPart419 + dur419 + '</div>';
@@ -2149,7 +2177,7 @@
     grouped: grouped421, isNewStatus: bkNew421, isClosedStatus: bkClosed421, shopScoped: shopScoped415,
     _setFilter: function (f) { W.statusFilter = String(f || 'all'); try { renderWin(); } catch (e0) { } return W.statusFilter; },
     alerts: function () { return W.alertLog; },
-    showHoldBanner: function (title, body, ctx) { var c = ctx || {}; c.kind = 'hold_reminder'; return showBanner(title || '예약 요청 응답 마감 5분 전이에요', body || '예약 요청에 20분 안에 응답하지 않으면 자동 취소돼요. 5분 남았어요.', c); },
+    showHoldBanner: function (title, body, ctx) { var c = ctx || {}; c.kind = 'hold_reminder'; return alertOwner(title || '예약 요청 응답 마감 5분 전이에요', body || '예약 요청에 20분 안에 응답하지 않으면 자동 취소돼요. 5분 남았어요.', c); },
     alertAudio: { urls: OWNER_ALERT_MP3, phrases: OWNER_ALERT_PHRASE_415, voice: OWNER_VOICE_B, log: function () { return (W.alertAudioLog || []).slice(); }, last: function () { return W.lastSpeech415 || null; }, stop: stopAlertAudio415 },
     _speak: speakOwner398, _playAlertMp3: playAlertMp3_415,
     chatRooms: { items: chatBookingItems, rows: chatBookingRows, rowHtml: chatBookingRowHtml, render: renderChatBookingRooms, reload: function () { loadMineRooms(true); }, sig: function () { return chatRoomsSig(chatBookingItems()); } },

@@ -8,9 +8,9 @@
         (오너 3분할 지점 테마 헤더 · 하단 도크 활성 버튼 구분색은 유지)
    · ⑤ HoneyWay 가게 카드 황금 비율 — 사진 4:3(≈62%) : 글씨 컴팩트(≈38%) · 광고 카드 균형
    · ⑥ 감성 글씨체(Gowun Dodum) 전 화면 고정 + HoneyWay [가] 버튼 삭제 + 비율별 글씨 최적화
-   · ⑦ 빈 슬롯 자동 도킹 — 오너 모드 · 핸즈프리 · AI (+ 예약 현황 · BeeChat · 간편 POS)
-        슬롯 드롭다운에 오너 모드 · 핸즈프리 · AI 옵션 추가 · 핸즈프리/AI 슬롯 창(#v422HandsWin · #v422AiWin)
-   · ⑧ 읽어주기 기본 ON · 핸즈프리 ON → 읽어주기 자동 OFF · 핸즈프리 OFF → 직전 상태 복구 (v402)
+   · ⑦ 빈 슬롯 자동 도킹 — 오너 모드 · 번역기 · AI (+ 예약 현황 · BeeChat · 간편 POS)
+        슬롯 드롭다운에 오너 모드 · 번역기 · AI 옵션 추가 · 번역기/AI 슬롯 창(#v422HandsWin · #v422AiWin)
+   · ⑧ 스피커 기본 ON · 번역기 ON → 스피커 자동 OFF · 번역기 OFF → 직전 상태 복구 (v402)
    · ⑨ 하단 도크 [메인] 직접 클릭 → [메인] 단독 점등 (window.__v422MainOnly → v402 mainOnly417)
    · ⑩ 3분할 3칸 상단 헤더 48px 높이 통일 · 지점 테마 프레임(헤더·구분선·슬롯 바·하단 도크) · 헤더 흰 글씨
    · ⑪ 예약 현황 3열 접힘 미니 카드 동일 높이(stretch · space-between · 시간/상태 점 일직선)
@@ -28,12 +28,15 @@
   var BRANCH_COLORS = { '1': '#2563EB', '2': '#D97706', '3': '#059669', '4': '#7C3AED' };
   var T422 = {
     '방문 대기': { en: 'Visiting', ja: '来店待ち', zh: '到店等待', th: 'รอมาใช้บริการ', vi: 'Chờ đến', es: 'Visita hoy' },
-    '핸즈프리': { en: 'Hands-free', ja: 'ハンズフリー', zh: '免提', th: 'แฮนด์ฟรี', vi: 'Rảnh tay', es: 'Manos libres' },
+    '번역기': { en: 'Translator', ja: '翻訳機', zh: '翻译机', th: 'เครื่องแปล', vi: 'Trình dịch', es: 'Traductor' },
+    '스피커': { en: 'Speaker', ja: 'スピーカー', zh: '扬声器', th: 'ลำโพง', vi: 'Loa', es: 'Altavoz' },
     'AI': { en: 'AI', ja: 'AI', zh: 'AI', th: 'AI', vi: 'AI', es: 'AI' },
     '켜짐': { en: 'On', ja: 'オン', zh: '开', th: 'เปิด', vi: 'Bật', es: 'Encendido' },
     '꺼짐': { en: 'Off', ja: 'オフ', zh: '关', th: 'ปิด', vi: 'Tắt', es: 'Apagado' },
-    '핸즈프리 켜기': { en: 'Turn on hands-free', ja: 'ハンズフリーをオン', zh: '开启免提', th: 'เปิดแฮนด์ฟรี', vi: 'Bật rảnh tay', es: 'Activar manos libres' },
-    '핸즈프리 끄기': { en: 'Turn off hands-free', ja: 'ハンズフリーをオフ', zh: '关闭免提', th: 'ปิดแฮนด์ฟรี', vi: 'Tắt rảnh tay', es: 'Desactivar manos libres' }
+    '번역기 켜기': { en: 'Turn on translator', ja: '翻訳機をオン', zh: '开启翻译机', th: 'เปิดเครื่องแปล', vi: 'Bật trình dịch', es: 'Activar traductor' },
+    '번역기 끄기': { en: 'Turn off translator', ja: '翻訳機をオフ', zh: '关闭翻译机', th: 'ปิดเครื่องแปล', vi: 'Tắt trình dịch', es: 'Desactivar traductor' },
+    '스피커 켜기': { en: 'Turn on speaker', ja: 'スピーカーをオン', zh: '开启扬声器', th: 'เปิดลำโพง', vi: 'Bật loa', es: 'Activar altavoz' },
+    '스피커 끄기': { en: 'Turn off speaker', ja: 'スピーカーをオフ', zh: '关闭扬声器', th: 'ปิดลำโพง', vi: 'Tắt loa', es: 'Desactivar altavoz' }
   };
 
   function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }
@@ -163,7 +166,7 @@
          '#v389BkList .v389Bk.v419Bk.v419Open{height:auto !important}' +
          '#v389BkList .v389Bk.v419Bk.v419Open .v419BkSum{flex:none !important;height:auto !important;min-height:40px !important}' +
          '#v389BkList .v389Bk.v419Bk .v410BkBadges{flex:none !important}' +
-         /* ---------- ⑦④ 핸즈프리 · AI 슬롯 창 ---------- */
+         /* ---------- ⑦④ 번역기 · AI 슬롯 창 ---------- */
          '#v422HandsWin,#v422AiWin{position:fixed;display:none;flex-direction:column;overflow:hidden;box-sizing:border-box;background:#FFFFFF;z-index:100062}' +
          '#v422HandsWin[hidden],#v422AiWin[hidden]{display:none !important}' +
          'html.v403Split #v422HandsWin.v417InSlot,html.v403Split #v422AiWin.v417InSlot{display:flex !important;position:fixed !important;left:var(--v417L) !important;top:var(--v417T) !important;right:auto !important;bottom:auto !important;width:var(--v417W) !important;height:var(--v417H) !important;max-width:none !important;max-height:none !important;margin:0 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;z-index:var(--v417Z,100062) !important}' +
@@ -321,7 +324,7 @@
   }
 
   /* =====================================================================
-     ⑦ 핸즈프리 · AI 슬롯 창 (빈 슬롯 자동 도킹)
+     ⑦ 번역기 · AI 슬롯 창 (빈 슬롯 자동 도킹)
      ===================================================================== */
   var PANE = { hands: null, ai: null };
   function ensureHandsWin() {
@@ -333,7 +336,7 @@
         '<div class="v422HandsIco" aria-hidden="true">🎧</div>' +
         '<div class="v422HandsState" id="v422HandsState">' + esc(loc422('꺼짐')) + '</div>' +
         '<div class="v422HandsCap" id="v422HandsCap"></div>' +
-        '<button type="button" class="v422HandsToggle" id="v422HandsToggle" data-v422="handsToggle">' + esc(loc422('핸즈프리 켜기')) + '</button>' +
+        '<button type="button" class="v422HandsToggle" id="v422HandsToggle" data-v422="handsToggle">' + esc(loc422('번역기 켜기')) + '</button>' +
         '</div>';
       (document.body || document.documentElement).appendChild(w);
     } catch (e) { }
@@ -354,7 +357,7 @@
       var on = handsOnNow();
       var st = el('v422HandsState'), btn = el('v422HandsToggle'), cap = el('v422HandsCap');
       if (st) { var tx = loc422(on ? '켜짐' : '꺼짐'); if (st.textContent !== tx) st.textContent = tx; }
-      if (btn) { var bl = loc422(on ? '핸즈프리 끄기' : '핸즈프리 켜기'); if (btn.textContent !== bl) btn.textContent = bl; }
+      if (btn) { var bl = loc422(on ? '번역기 끄기' : '번역기 켜기'); if (btn.textContent !== bl) btn.textContent = bl; }
       if (cap) {
         var t = ''; try { var c = el('v405Cap'); var i = c ? c.querySelector('i') : null; if (i && c.className.indexOf('on') >= 0) t = String(i.textContent || ''); } catch (e0) { }
         if (!t) { try { t = String(T402().captionText() || ''); } catch (e1) { } }
@@ -500,7 +503,7 @@
       if (tg.closest('#v410DockAI')) { onAiDockClick(); }
       /* AI 창 안 닫기 ✕ → 슬롯도 비우기 */
       if (tg.closest('#v422AiWin') && tg.closest('[data-v410="aiClose"]')) { onAiPaneCloseClick(); }
-      /* 핸즈프리 슬롯 창 토글 */
+      /* 번역기 슬롯 창 토글 */
       if (tg.closest('#v422HandsToggle')) {
         try { ev.preventDefault(); } catch (eH0) { }
         try { ev.stopPropagation(); } catch (eH1) { }

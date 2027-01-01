@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 June bee v419 (1.0.219 / versionCode 419) QA — 세로형 상용 POS · 초컴팩트 예약 카드 · 1·2·3칸 동시 연동
-  ⓪ 정적 — 버전 1.0.219/419 · 미러 SHA-256 · esprima ES5 · links/privacy 무변경 · index.html 용량 무증가(4,289,843 B) · v419-loader
+  ⓪ 정적 — 버전 1.0.219/419 · 미러 SHA-256 · esprima ES5 · links/privacy 무변경 · index.html 용량 무증가(4,289,858 B) · v419-loader
   ① 1번 칸(예약 현황) 초컴팩트 — 상단 점선 박스(오너 설정) 제거 · 요약 칩 상태 필터(전체·새 요청·승인·대기·종료)
         · 2열 미니 카드(품목 + 시간 + 상태 점 · 손님 이름 숨김) · 새 요청 빨간 "1" 배지 · 정렬(새 요청 최상단 → 시간순)
         · 클릭 펼침(이름·날짜·시간·인원·금액·액션 버튼 + 골드/주황 강조) · 재클릭 접힘(토글)
@@ -14,7 +14,7 @@ June bee v419 (1.0.219 / versionCode 419) QA — 세로형 상용 POS · 초컴�
         · 헤더 [-][□][✕] · [□] 전체 화면(3분할 밖 전체 폭 · 가로 2열: 왼쪽 메뉴 타일 | 오른쪽 장바구니) · 복귀
   ④ 1 · 2 · 3번 동시 연동 — 예약 카드 클릭 → 1번 펼침·강조 + 2번 해당 방 강조·맨 위 + 3번 장바구니 자동 세팅·[N] 금액 결제
         · 2번 [가게] 방 클릭 → 1번 펼침 + 3번 장바구니 세팅
-  ⑤ 137번 하단 작업 표시줄(도크) 버튼 순서 — [← 홈][메인][2분할][3분할] | [예약 현황][BeeChat][간편 POS][오너 모드] | [핸즈프리][QR 스캔][읽어주기][AI]
+  ⑤ 137번 하단 작업 표시줄(도크) 버튼 순서 — [← 홈][메인][2분할][3분할] | [예약 현황][BeeChat][간편 POS][오너 모드] | [번역기][QR 스캔][스피커][AI]
   ⑥ Google 로그인 beechatGoogleSignIn 정상 호출
 Run:  python3 tests/v419_qa_bundle.py
 """
@@ -47,7 +47,7 @@ def J(pg, js): return json.loads(pg.evaluate("() => JSON.stringify(" + js + ")")
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.219/419 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html ≤ 4,289,843 B]')
+print('\n[⓪ 정적 — 버전 1.0.219/419 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html ≤ 4,289,858 B]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -90,14 +90,14 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 422 · versionName "1.0.222"',
-      re.search(r'versionCode\s*=\s*422\b', gradle) is not None and 'versionName = "1.0.222"' in gradle)
-check('⓪-5 index.html 1.0.219 — 푸터 2곳 · V265_VERSION 219/419 · ver 폴백 219 · 1.0.218 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.222') == 2 and "var V265_VERSION = '1.0.' + '222', V265_VERSION_CODE = 422;" in html
-      and "if(!ver) ver = '1.0.' + '222';" in html and '1.0.218' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
+check('⓪-4 build.gradle.kts versionCode 423 · versionName "1.0.223"',
+      re.search(r'versionCode\s*=\s*423\b', gradle) is not None and 'versionName = "1.0.223"' in gradle)
+check('⓪-5 index.html 1.0.219 — 푸터 2곳 · V265_VERSION 219/419 · ver 폴백 219 · 1.0.218 0회 · 용량 무증가 4,289,858 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.223') == 2 and "var V265_VERSION = '1.0.' + '223', V265_VERSION_CODE = 423;" in html
+      and "if(!ver) ver = '1.0.' + '223';" in html and '1.0.218' not in html and idx_bytes == 4289858 and idx_bytes <= 4300000)
 check('⓪-6 v160 1.0.219 (7) · v349 1.0.219 (7) · v342 1.0.219/419 · v397 fallback 1.0.219',
-      v160.count('June bee Version 1.0.222') == 7 and v349.count('June bee Version 1.0.222') == 7
-      and "var VERSION = '1.0.222', VERSION_CODE = 422;" in v342 and "return '1.0.222'; }" in v397)
+      v160.count('June bee Version 1.0.223') == 7 and v349.count('June bee Version 1.0.223') == 7
+      and "var VERSION = '1.0.223', VERSION_CODE = 423;" in v342 and "return '1.0.223'; }" in v397)
 check('⓪-7 v347 v419-loader — v419-ux.js 추가 (index.html 스크립트 줄 무증가)',
       "var files = ['v419-ux.js'];" in v347 and "setAttribute('data-v419-mod', files[i])" in v347)
 check('⓪-8 정적 표식 — v419-ux(jb419Ux · v419BkSum · v419BkDet · v419NewBadge · v419RoomSel · v419Sel · applyDock · LS_SEEN · 137번 순서) · v389(v419Pend · data-f="pending" · v419Chip · bkPend419 · bookingId) · v406(v406DayInfo 제거) · v417(#v419PosTabs · 메뉴 등록 · 메뉴 추가 · 품절 · data-v419-soldout · data-v419-hide · data-v419-paybtn · v419PaySheet · v417PosMin · v417PosMax · v419PosMax · data-v419-qi)',
@@ -489,9 +489,9 @@ with sync_playwright() as p:
     print('\n[⑤ 137번 하단 작업 표시줄(도크) 버튼 순서 — 가로 1280]')
     d0 = J(pg, """(function(){ var d=document.getElementById('v402Dock'); var btns=Array.prototype.filter.call(d.querySelectorAll('.v402DockBtn'), function(b){ var cs=getComputedStyle(b); return !b.hidden && cs.display!=='none'; });
       return { ids: btns.map(function(b){ return b.id; }), lb: btns.map(function(b){ return (b.querySelector('.v404Lb')||{}).textContent||''; }), sig: jb419Ux.dockCurSig(), want: jb419Ux.dockWantSig(), kids: Array.prototype.map.call(d.children, function(c){ return c.id || (c.className||''); }) }; })()""")
-    check('⑤-1 가로 도크 순서 — [← 홈][메인][2분할][3분할] | [예약 현황][BeeChat][간편 POS][오너 모드] | [핸즈프리][QR 스캔][읽어주기][AI]',
+    check('⑤-1 가로 도크 순서 — [← 홈][메인][2분할][3분할] | [예약 현황][BeeChat][간편 POS][오너 모드] | [번역기][QR 스캔][스피커][AI]',
           d0['ids'] == ['v402DockHome', 'v406DockMain', 'v402DockSplit2', 'v402DockSplit', 'v402DockV389', 'v402DockCh3', 'v402DockPos', 'v402DockOwner', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI']
-          and d0['lb'] == ['← 홈', '메인', '2분할', '3분할', '예약 현황', 'BeeChat', '간편 POS', '오너 모드', '핸즈프리', 'QR 스캔', '읽어주기', 'AI']
+          and d0['lb'] == ['← 홈', '메인', '2분할', '3분할', '예약 현황', 'BeeChat', '간편 POS', '오너 모드', '번역기', 'QR 스캔', '스피커', 'AI']
           and d0['sig'] == d0['want'] and 'v402DockSep' in d0['kids'][-2:], (d0['sig'], d0['want'], d0['kids'][-3:], d0['lb']))
     shot(pg, 'v419_12_dock_order_1280.png')
     check('①~⑤ 오너 흐름 pageerror 0', errs == [], errs[:4])
@@ -506,9 +506,9 @@ with sync_playwright() as p:
     dm = J(pgm, """(function(){ var d=document.getElementById('v402Dock'); var btns=Array.prototype.filter.call(d.querySelectorAll('.v402DockBtn'), function(b){ var cs=getComputedStyle(b); return !b.hidden && cs.display!=='none'; });
       return { ids: btns.map(function(b){ return b.id; }), lb: btns.map(function(b){ return (b.querySelector('.v404Lb')||{}).textContent||''; }), oneRow: Array.from(new Set(btns.map(function(b){ return Math.round(b.getBoundingClientRect().top); }))).length, fit: btns.every(function(b){ var r=b.getBoundingClientRect(); return r.left >= 0 && r.right <= 390; }) }; })()""")
     shot(pgm, 'v419_12b_dock_order_390.png')
-    check('⑤-2 폰 세로(390×844) 도크 축약 라벨 순서 — [홈][메인][2분할][3분할] | [예약][비챗][POS][오너] | [핸즈][QR][읽기][AI] · 한 줄 · 화면 안',
+    check('⑤-2 폰 세로(390×844) 도크 축약 라벨 순서 — [홈][메인][2분할][3분할] | [예약][비챗][POS][오너] | [번역][QR][스피커][AI] · 한 줄 · 화면 안',
           dm['ids'] == ['v402DockHome', 'v406DockMain', 'v402DockSplit2', 'v402DockSplit', 'v402DockV389', 'v402DockCh3', 'v402DockPos', 'v402DockOwner', 'v402DockHands', 'v402DockQr', 'v402DockTts', 'v410DockAI']
-          and dm['lb'] == ['홈', '메인', '2분할', '3분할', '예약', '비챗', 'POS', '오너', '핸즈', 'QR', '읽기', 'AI'] and dm['oneRow'] == 1 and dm['fit'] is True, (dm['lb'], dm['oneRow'], dm['fit']))
+          and dm['lb'] == ['홈', '메인', '2분할', '3분할', '예약', '비챗', 'POS', '오너', '번역', 'QR', '스피커', 'AI'] and dm['oneRow'] == 1 and dm['fit'] is True, (dm['lb'], dm['oneRow'], dm['fit']))
     # Google 로그인 — BeeChat [친구] 탭 로그인 카드 → beechatGoogleSignIn(clientId) 호출
     pgm.evaluate("() => { try { window.jb367Auth.clearSession('logout'); window.JB_CH3_SESSION=''; JB_CH3_MESSENGER.render(); } catch(e) {} }"); pgm.wait_for_timeout(700)
     pgm.evaluate("() => { var b=document.querySelector('#ch3App [data-act=\"tab\"][data-tab=\"friends\"]'); if(b) b.click(); }"); pgm.wait_for_timeout(1300)

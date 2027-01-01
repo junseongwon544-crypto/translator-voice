@@ -107,6 +107,7 @@
   var FREE_AUTO_MAX = 10;
   var FREE_EAR_MAX = 20;
   var PAUSE_SILENCE_MS = 6000;              /* v379: 10초 → 6초 (번역 TTS 종료 뒤 무음 대기) */
+  var OWNER_PAUSE_SILENCE_MS = 300000;      /* v423 129번: 오너 모드 핸즈프리 — 무음 5분 유지 (일반 사용자는 6초 그대로) */
   var AUTO_OFF_AFTER_PAUSE_MS = 30000;      /* v379: 대기(paused) 진입 뒤 30초 무사용 → 핸즈프리/이어폰 완전 OFF */
   var pausedSince = 0;
   var speakingAt = 0;
@@ -404,6 +405,7 @@
   function pauseAudioStop(){
     var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
     if(A && typeof A.pauseEnd === 'function'){ try{ A.pauseEnd(); }catch(e){} }
+    try{ webMelodyStop423(); }catch(eW){}   /* v423 130: 웹 대기 멜로디 정지 */
     stopCueGate();
   }
   function stopVoiceClipOnly(){
@@ -467,6 +469,78 @@
     try{ var A = window.AndroidNative; if(A && typeof A.cancelListening === 'function') A.cancelListening(); }catch(e0){}
   }
 
+  /* v423 129·130번 — 오너 모드 핸즈프리 5분 대기 · 대기 멜로디(음성 제외 · 스피커 포함) */
+  function ownerModeOn423(){
+    try{ if(window.jb410OwnerMode && typeof window.jb410OwnerMode.isOn === 'function') return !!window.jb410OwnerMode.isOn(); }catch(e0){}
+    try{ return localStorage.getItem('jb410_owner_mode_on') === '1'; }catch(e1){}
+    return false;
+  }
+  function ownerHandsfreeOn423(){
+    try{ var s = st(); if(!s.earOn) return false; }catch(e0){ return false; }
+    return ownerModeOn423();
+  }
+  function ownerPauseLimitMs423(){
+    var ms = OWNER_PAUSE_SILENCE_MS;
+    try{
+      var r = NaN;
+      if(typeof window.jb423OwnerTicketRemainMs === 'function') r = Number(window.jb423OwnerTicketRemainMs());
+      else { var raw = localStorage.getItem('jb423_owner_hf_remain_ms'); if(raw != null && raw !== '') r = Number(raw); }
+      if(isFinite(r) && r > 0 && r < ms) ms = Math.max(10000, Math.round(r));
+    }catch(e1){}
+    return ms;
+  }
+  function pauseSilenceMs423(){
+    try{ var s = st(); if(s.earOn && ownerModeOn423()) return ownerPauseLimitMs423(); }catch(e0){}
+    return PAUSE_SILENCE_MS;
+  }
+  function ownerStandbyNow423(){ return ownerHandsfreeOn423() && paused; }
+  /* 오너 모드 대기 멜로디 — 음성 안내 없이 기존 잔잔한 대기 멜로디만, 이어폰 미연결(스피커)에서도 재생 */
+  var webMelody423 = { ctx:null, tmr:0 };
+  function webMelodyStop423(){
+    try{ if(webMelody423.tmr){ clearInterval(webMelody423.tmr); webMelody423.tmr = 0; } }catch(e0){}
+    try{ if(webMelody423.ctx && webMelody423.ctx.close){ webMelody423.ctx.close(); } }catch(e1){}
+    webMelody423.ctx = null;
+  }
+  function webMelodyStart423(){
+    try{
+      if(webMelody423.tmr) return true;
+      var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return false;
+      var ctx = new AC(); webMelody423.ctx = ctx;
+      if(ctx.state === 'suspended' && ctx.resume){ try{ ctx.resume(); }catch(eS){} }
+      function chimeOnce(){
+        try{
+          var t0 = ctx.currentTime + 0.02;
+          function tone(f, st, dur){
+            var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+            try{ o.frequency.setValueAtTime(f, t0 + st); }catch(eF){ o.frequency.value = f; }
+            try{ g.gain.setValueAtTime(0.0001, t0 + st); g.gain.linearRampToValueAtTime(0.035, t0 + st + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t0 + st + dur); }catch(eG){ g.gain.value = 0.03; }
+            o.connect(g); g.connect(ctx.destination); o.start(t0 + st); o.stop(t0 + st + dur + 0.05);
+          }
+          tone(523.25, 0, 1.15); tone(659.25, 0.55, 1.25); tone(783.99, 1.1, 1.5);
+        }catch(eC){}
+      }
+      chimeOnce();
+      webMelody423.tmr = setInterval(chimeOnce, 4200);
+      return true;
+    }catch(e){ return false; }
+  }
+  function pauseAudioStartOwner423(langCode){
+    var A = (typeof window !== 'undefined') ? window.AndroidNative : null;
+    var mode = '';
+    if(A && typeof A.pauseMelodyOnly === 'function'){
+      try{ if(A.pauseMelodyOnly()) mode = 'native_melody'; }catch(e0){}
+    }
+    if(!mode){
+      if(A && typeof A.pauseBegin === 'function'){
+        /* 구 APK 호환 — pauseMelodyOnly 가 없으면 pauseBegin 으로 멜로디 재생 (스피커 포함) */
+        try{ if(A.pauseBegin(base(langCode) || langNow(), earbudConnected())) mode = 'native_pause_begin'; }catch(e1){}
+      }
+    }
+    if(!mode){ if(webMelodyStart423()) mode = 'web_melody'; }
+    try{ window.__v423StandbyAudioLog = window.__v423StandbyAudioLog || []; window.__v423StandbyAudioLog.push({ mode: mode || 'none', voice:false, ear: earbudConnected() ? 1 : 0, at: Date.now() }); }catch(e2){}
+    return !!mode;
+  }
+
   function enterPause(manual, reason){
     if(paused) return false;
     var s = st();
@@ -482,7 +556,11 @@
     /* v327 🔇 대기 소리(멜로디·안내)는 이어폰 연결 시에만 — 스피커(이어폰 없음)에서는 아무 소리도 내지 않는다 (정리만) */
     try{ queryRoute(); }catch(eQ327){}
     var earNow = earbudConnected();
-    if(earNow){
+    var ownerHf = false; try{ ownerHf = !!(s.earOn && ownerModeOn423()); }catch(eOH){}
+    if(ownerHf){
+      /* v423 130번 — 오너 모드: 음성 안내 없이 잔잔한 대기 멜로디만 · 이어폰/스피커 관계없이 재생 */
+      pauseAudioStartOwner423(s.listenLang || langNow());
+    } else if(earNow){
       /* v325 🎵 대기 중 음악 + 대기 안내 — 양쪽 귀 공통(모노) · 차례(다음에 말할 사람) 언어로 안내 */
       if(s.earOn){
         pauseAudioStart(langNow());
@@ -916,7 +994,7 @@
   function paintPauseBanner(){
     try{
       var b = el('v327PauseBanner');
-      var show = !!(paused || appReturn) && !pauseBannerBlocked();
+      var show = !!(paused || appReturn) && !pauseBannerBlocked() && !ownerStandbyNow423();   /* v423 129: 오너 대기는 화면 위 고정 [대기 모드 · 다시 시작] 버튼으로 */
       if(!show){ if(b && b.classList) b.classList.remove('on'); paintPauseBackdrop(false); return false; }
       var ttl = t('pauseBannerTitle'), sub = t('pauseBannerSub');
       if(!b){
@@ -1183,6 +1261,9 @@
         var sEar = st();
         if(sEar.earOn){
           /* 이미 켜져 있을 때의 끄는 탭은 항상 허용 */
+        } else if(ownerModeOn423()){
+          /* v423 129: 오너 모드 핸즈프리는 사용자 등급 잠금 없이 허용 (티켓/체험 상한은 오너 쪽 정책이 따로 관리) */
+          earGateUntil = nowMs() + 1500;
         } else if(tier === 'premium' || tier === 'pro'){
           /* v379: 프로 이상은 핸즈프리(연간 36시간/60시간) — 한도 소진 잠금은 v379-quota 가 막고 충전 팝업을 띄운다 */
           earGateUntil = nowMs() + 1500;
@@ -1263,9 +1344,10 @@
         /* v336 🎙 말소리가 최근 1.5초 안에 들렸으면 대기 보류 — v379: 실제 활동 + VOICE_HOLD_MAX_MS 를 넘겨 연장하지 않는다 */
         if(recentVoice() && voiceHoldAllowed()) lastActivityAt = Math.min(nowMs(), voiceHoldUntil);
         if(readGuideOpen()) lastActivityAt = nowMs();   /* v344 사용설명서 읽는 중에는 대기(paused)하지 않는다 */
-        if(!paused && (nowMs() - lastActivityAt) >= PAUSE_SILENCE_MS) enterPause(false, 'silence');
-        /* v379 ④ 2단계: 대기(paused) 진입 뒤 30초 무사용 → 핸즈프리/이어폰 버튼 완전 OFF */
-        else if(paused && pausedSince > 0 && (nowMs() - pausedSince) >= AUTO_OFF_AFTER_PAUSE_MS) autoOffIdle();
+        var __lim423 = pauseSilenceMs423();
+        if(!paused && (nowMs() - lastActivityAt) >= __lim423) enterPause(false, 'silence');
+        /* v379 ④ 2단계: 대기(paused) 진입 뒤 30초 무사용 → 핸즈프리/이어폰 버튼 완전 OFF · v423 129: 오너 모드 대기는 버튼으로 재개할 때까지 유지 */
+        else if(paused && pausedSince > 0 && (nowMs() - pausedSince) >= AUTO_OFF_AFTER_PAUSE_MS){ if(!ownerHandsfreeOn423()) autoOffIdle(); }
         /* 무료 등급 — 자동 모드 10회 왕복 맛보기 완료 */
         if(!paused && jbGetTier() === 'free' && s.dialogOn && freeTurns() >= FREE_AUTO_MAX && !freeEndShown){
           freeEndShown = true;
@@ -1273,7 +1355,7 @@
           guidePro('autoTurns');
         }
         /* 무료 등급 — 핸즈프리 왕복 20회 무료 체험 완료 → 프리미엄 안내/잠금 (v379: PRO 는 시간 한도제) */
-        if(!paused && jbGetTier() === 'free' && s.earOn && earTurns() >= FREE_EAR_MAX){
+        if(!paused && jbGetTier() === 'free' && s.earOn && earTurns() >= FREE_EAR_MAX && !ownerModeOn423()){   /* v423 129: 오너 모드 핸즈프리는 무료 체험 횟수에 막지 않는다 */
           try{ var hE = hooks(); if(hE && typeof hE.v221EarStop === 'function') hE.v221EarStop(); }catch(eE){}
           guidePremium('earTurns');
         }
@@ -1297,7 +1379,7 @@
       if(active && !v340FastTmr){ try{ v340FastTmr = setInterval(tick, 500); }catch(eF){} }
       else if(!active && v340FastTmr){ try{ clearInterval(v340FastTmr); }catch(eC){} v340FastTmr = 0; }
       if(active && !paused && !v340EdgeTmr){
-        var dueE = PAUSE_SILENCE_MS - (nowMs() - lastActivityAt);
+        var dueE = __lim423 - (nowMs() - lastActivityAt);
         if(dueE > 0 && dueE < 520){ try{ v340EdgeTmr = setTimeout(function(){ v340EdgeTmr = 0; try{ tick(); }catch(eE){} }, Math.max(8, dueE)); }catch(eE0){} }
       }
     }catch(e){}
@@ -1328,6 +1410,8 @@
           diagSt.pauseAt = nowMs();
           if(readGuideOpen()){ lastActivityAt = nowMs(); return; }   /* v344 사용설명서 읽는 중 — 네이티브 무음 대기도 무시 */
           if(recentVoice() && voiceHoldAllowed()){ lastActivityAt = nowMs(); return; }   /* v336 말하는 중이면 대기 보류 (v341: 최대 3초) */
+          /* v423 129: 오너 모드 핸즈프리는 네이티브 6초 무음 신호로 대기하지 않고 5분 타이머로만 대기한다 (세션은 다음 듣기에서 이어짐) */
+          if(ownerHandsfreeOn423()){ setRealActivity(nowMs()); return; }
           if(activeMode() && !paused) enterPause(false, 'native');
         });
         window.__jbOn('cueDiag', function(d){ if(d && typeof d === 'object'){ try{ diagSt.cue = d; }catch(eCD){} } });
@@ -1359,6 +1443,9 @@
     FREE_AUTO_MAX: FREE_AUTO_MAX,
     FREE_EAR_MAX: FREE_EAR_MAX,
     PAUSE_SILENCE_MS: PAUSE_SILENCE_MS,
+    OWNER_PAUSE_SILENCE_MS: OWNER_PAUSE_SILENCE_MS,
+    pauseSilenceMs: pauseSilenceMs423,
+    ownerHandsfreeOn: ownerHandsfreeOn423,
     AUTO_OFF_AFTER_PAUSE_MS: AUTO_OFF_AFTER_PAUSE_MS,
     autoOffIdle: autoOffIdle,
     pausedSince: function(){ return pausedSince; },

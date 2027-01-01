@@ -3228,7 +3228,9 @@
       h += '<div class="v381BookHead"><div><b>' + esc(S.shop ? S.shop.name : '예약') + '</b><small>' + (S.shop ? (S.shop.region || S.shop.city || '') : '예약') + '</small></div><button type="button" class="v381BtnSm" id="v381BkMineBtn" data-v381-bk="mine">내 예약' + (mineN ? ' ' + mineN : '') + '</button></div>';
     }
     if (S.msg) h += '<div class="v381Note' + (S.msgKind === 'err' ? ' err' : '') + '" id="v381BkMsg">' + esc(S.msg) + '</div>';
-    if (S.err) h += '<div class="v381Note err" id="v381BkErr">' + esc(S.err) + '</div>';
+    /* v423 133: 예약 상세(진행 중·확정 예약)에는 이전 오류 배너를 띄우지 않는다 — 특히 「찾을 수 없어요」 빨간 배너 겹침 제거 */
+    var hideErr423 = (S.view === 'mineDetail' && !!S.detailBk && String(S.err || '') === '찾을 수 없어요');
+    if (S.err && !hideErr423) h += '<div class="v381Note err" id="v381BkErr">' + esc(S.err) + '</div>';
     if (S.needLogin) h += '<div class="v394LoginCta" id="v394LoginCta"><span>BeeChat 로그인 후 예약 요청과 홍보 글쓰기를 할 수 있어요</span><button type="button" class="v381BtnSm" data-v381-bk="loginGo">로그인하기</button></div>';
     if (S.view === 'mine') h += uMineHtml(S);
     else if (S.view === 'mineDetail' && S.detailBk) h += (window.jb394 && window.jb394.detailHtml ? window.jb394.detailHtml(S) : uMineHtml(S));
@@ -3281,9 +3283,9 @@
     S.mine = S.mine === null ? null : S.mine;
     mineBookings({ limit: 30 }).then(function (r) {
       if (r && r.ok && Array.isArray(r.items)) { S.mine = r.items; S.err = ''; }
-      else { if (S.mine === null) S.mine = []; S.err = apiErrText(r, '예약을 불러오지 못했어요'); }
+      else { if (S.mine === null) S.mine = []; if (S.view !== 'mineDetail') S.err = apiErrText(r, '예약을 불러오지 못했어요'); }
       uPaint(S);
-    }, function () { if (S.mine === null) S.mine = []; S.err = '예약을 불러오지 못했어요'; uPaint(S); });
+    }, function () { if (S.mine === null) S.mine = []; if (S.view !== 'mineDetail') S.err = '예약을 불러오지 못했어요'; uPaint(S); });
   }
   function uLoadSchedule(S) {
     if (!S.shop) return;

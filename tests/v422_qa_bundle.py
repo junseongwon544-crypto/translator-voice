@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v422 검사 — June bee v422 (1.0.222 / versionCode 422)
+"""v422 검사 — June bee v422 (1.0.223 / versionCode 423)
   ① 번역기 홈 좌우 잘림/밀림 원복 — 100% 폭 · 1줄 버튼(누르고 말하기 nowrap)
   ② BeeChat 유저(오너 모드 OFF) 헤더 정리 — 프로필 · 닫기 · 깔끔한 버튼(QR/핀 숨김) · 프로필 시트 [오너 모드 켜기]
   ③ HoneyWay 탭 진입 시 최상단 프로필 줄 숨김 · 바로 HoneyWay [음성 예약]
@@ -13,7 +13,7 @@
   ⑩ 3분할 3칸 상단 헤더 48px 동일 · 지점 테마 프레임(헤더·구분선·슬롯 바·도크) · 헤더 흰 글씨 · theme-color
   ⑪ 예약 현황 3열 접힘 미니 카드 동일 높이 (배지 유/무 혼합 0px 오차)
   ⑫ '방문 대기' 칩 라벨(7개 국어) · 'N호점' 지점 칩 · [가게] 지점 배지 테마색
-  ⓪ 정적 — 버전 1.0.222/422 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html 4,289,843 B · v422-loader · Google/FCM
+  ⓪ 정적 — 버전 1.0.223/423 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html 4,289,858 B · v422-loader · Google/FCM
   실행: LD_LIBRARY_PATH=/workspace/tmp_v264_sim/sysroot/usr/lib/x86_64-linux-gnu python3 tests/v422_qa_bundle.py
 """
 import hashlib, json, os, re, subprocess, sys
@@ -45,7 +45,7 @@ def J(pg, js): return json.loads(pg.evaluate("() => JSON.stringify(" + js + ")")
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — 버전 1.0.222/422 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html 4,289,843 B · v422-loader]')
+print('\n[⓪ 정적 — 버전 1.0.223/423 · 미러 SHA · esprima ES5 · links/privacy 무변경 · index.html 4,289,858 B · v422-loader]')
 html = rd(INDEX); idx_bytes = os.path.getsize(INDEX)
 gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))
 v160 = rd(os.path.join(ROOT, 'modules/v160-i18n.js'))
@@ -87,19 +87,19 @@ for i, b in enumerate(re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*type="text/plai
     except Exception as e: bad_inline.append('%d:%s' % (i, str(e)[:80]))
 check('⓪-3 index.html 인라인 스크립트 esprima ES5 OK', not bad_inline, bad_inline[:3])
 
-check('⓪-4 build.gradle.kts versionCode 422 · versionName "1.0.222"',
-      re.search(r'versionCode\s*=\s*422\b', gradle) is not None and 'versionName = "1.0.222"' in gradle)
-check('⓪-5 index.html 1.0.222 — 푸터 2곳 · V265_VERSION 222/422 · ver 폴백 222 · 1.0.221 0회 · 용량 무증가 4,289,843 B (%d B)' % idx_bytes,
-      html.count('June bee Version 1.0.222') == 2 and "var V265_VERSION = '1.0.' + '222', V265_VERSION_CODE = 422;" in html
-      and "if(!ver) ver = '1.0.' + '222';" in html and '1.0.221' not in html and idx_bytes == 4289843 and idx_bytes <= 4300000)
-check('⓪-6 v160 1.0.222 (7) · v349 1.0.222 (7) · v342 1.0.222/422 · v397 fallback 1.0.222',
-      v160.count('June bee Version 1.0.222') == 7 and v349.count('June bee Version 1.0.222') == 7
-      and "var VERSION = '1.0.222', VERSION_CODE = 422;" in v342 and "return '1.0.222'; }" in v397)
+check('⓪-4 build.gradle.kts versionCode 423 · versionName "1.0.223"',
+      re.search(r'versionCode\s*=\s*423\b', gradle) is not None and 'versionName = "1.0.223"' in gradle)
+check('⓪-5 index.html 1.0.223 — 푸터 2곳 · V265_VERSION 223/423 · ver 폴백 223 · 1.0.221 0회 · 용량 무증가 4,289,858 B (%d B)' % idx_bytes,
+      html.count('June bee Version 1.0.223') == 2 and "var V265_VERSION = '1.0.' + '223', V265_VERSION_CODE = 423;" in html
+      and "if(!ver) ver = '1.0.' + '223';" in html and '1.0.221' not in html and idx_bytes == 4289858 and idx_bytes <= 4300000)
+check('⓪-6 v160 1.0.223 (7) · v349 1.0.223 (7) · v342 1.0.223/423 · v397 fallback 1.0.223',
+      v160.count('June bee Version 1.0.223') == 7 and v349.count('June bee Version 1.0.223') == 7
+      and "var VERSION = '1.0.223', VERSION_CODE = 423;" in v342 and "return '1.0.223'; }" in v397)
 check('⓪-7 v347 v422-loader — v422-ux.js 추가 (index.html 스크립트 줄 무증가)',
       "var files = ['v422-ux.js'];" in v347 and "setAttribute('data-v422-mod', files[i])" in v347)
 check('⓪-8 정적 표식 — v422(jb422Ux · v422Css · v422HandsWin · v422AiWin · v422UserHead · v422Honey · --v422theme · v422MainOnly · Gowun Dodum) · v402(핸즈프리/AI 슬롯 · dockKindToEmpty417 · handsTtsPrev · mainOnly417) · v395(isOwner 오너모드 OFF) · v389(방문 대기 · 호점) · v421(방문 대기 · T421) · v406(호점)',
       all(x in v422 for x in ['window.jb422Ux', 'v422Css', 'v422HandsWin', 'v422AiWin', 'v422UserHead', 'v422Honey', '--v422theme', '__v422MainOnly', 'Gowun', 'v422ShopBranch' if False else 'v421ShopBranch', 'v422HandsWin.v417InSlot'])
-      and all(x in v402 for x in ['function dockKindToEmpty417', "kind === 'hands'", "kind === 'ai'", 'handsTtsPrev', 'window.__v422MainOnly', "hands: '핸즈프리'"])
+      and all(x in v402 for x in ['function dockKindToEmpty417', "kind === 'hands'", "kind === 'ai'", 'handsTtsPrev', 'window.__v422MainOnly', "hands: '번역기'"])
       and 'jb410OwnerMode.isOn()' in v395 and 'v422' in v395
       and ">방문 대기 ' + pN" in v389 and "(i + 1) + '호점'" in v389
       and "'방문 대기': { en: 'Visiting'" in v421 and "['pending', '방문 대기']" in v421
