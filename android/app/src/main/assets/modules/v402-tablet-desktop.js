@@ -153,7 +153,7 @@
   var LS_SLOTS = 'jb417_slots_v1';
   var SLOT_KINDS = ['v389', 'ch3', 'pos', 'trans', 'owner', 'hands', 'ai'];
   var SLOT_LABEL = { v389: '예약 현황', ch3: 'BeeChat', pos: '간편 POS', trans: '번역기', owner: '내 가게 관리', hands: '번역기', ai: 'AI' };
-  var V417_BARH = 30;
+  var V417_BARH = 0;   /* v423 152: 상단 슬롯 전환 바(1 예약 현황 v - …) 제거 — 창이 칸 맨 위(0px)부터 시작 */
   function loadSlots() {
     try {
       var raw = localStorage.getItem(LS_SLOTS); if (!raw) return;
@@ -374,6 +374,16 @@
       if (kindVisible(kind)) {
         var cur = slotFor(kind);
         if (cur && !S.slotOff[cur]) return false;   /* 이미 보이는 칸에 있으면 기존 토글에 맡긴다 */
+      }
+      /* v423 152: 헤더 [✕] 로 닫았던 바로 그 창(같은 kind)을 도크에서 다시 누르면 빈 칸에 그대로 다시 도킹 */
+      var sl = 'ABC'[idx];
+      if (slotArr()[idx] === kind && S.slotOff[sl]) {
+        S.slotOff[sl] = false;
+        if (kind === 'owner') { try { var omK = el('v381OwnerModal'); if (omK) omK.hidden = false; } catch (eOK) { } }
+        kindEnsureOpen(kind);
+        S.slotAt = Date.now();
+        layoutSlots417(); updateSplitBtn(); renderDock();
+        return true;
       }
       return setSlotKind417(idx, kind);
     } catch (e) { return false; }

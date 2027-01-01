@@ -118,6 +118,13 @@ _mi = html.find('V217_MALLS'); _mblock = html[_mi:_mi + 1100] if _mi >= 0 else '
 check('⓪-11 아마존 링크 제거 — index.html V217_MALLS (7개 국어 쇼핑몰 링크) 에 amazon/아마존 0건 · 네이버·쿠팡·구글쇼핑 등 나머지 유지',
       _mi >= 0 and 'amazon' not in _mblock.lower() and '아마존' not in _mblock and '네이버 쇼핑' in _mblock and '쿠팡' in _mblock and 'Google Shopping' in _mblock, _mblock[:220])
 check('⓪-12 알림 mp3 4종 그대로 (회귀 0)', sorted(os.listdir(ALERTS)) == ['alert-booking.mp3', 'alert-cancel_blocked.mp3', 'alert-cancel_request.mp3', 'alert-inquiry.mp3'])
+v402src = rd(os.path.join(ROOT, 'modules/v402-tablet-desktop.js'))
+check('⓪-13 v423 151·152 정적 — 슬림 [v] 손잡이(11px 알약·::after 셰브런) · BeeChat 탭바 아래 여백 12px · 상단 슬롯 바 제거(V417_BARH=0 · .v417Bar height 0/visibility hidden)',
+      'var V417_BARH = 0;' in v402src and all(x in v423 for x in [
+          'html.v402DockOn #v402Dock #v408DockToggle{top:-11px !important', 'height:11px !important', 'width:44px !important',
+          '#v408DockToggle::after{content:"";display:block;width:0 !important;height:0 !important;border-left:4px solid transparent',
+          'html.v402DockOn #ch3App .ch3-tabs{padding-bottom:12px !important}',
+          '.v417Bar{height:0 !important;min-height:0 !important;max-height:0 !important;padding:0 !important;border:0 !important;overflow:hidden !important;visibility:hidden !important;pointer-events:none !important}']))
 
 # ============================================================================
 #  공통 하네스
@@ -379,6 +386,29 @@ with sync_playwright() as p:
           tab149['dialId'] and tab149['order'] == ['friends', 'chats', 'dial', 'shop', 'groups'] and tab149['dialIdx'] == 2 and tab149['txt'][2] == '다이얼'
           and bool(J(pg, "(function(){ var b=document.getElementById('v423DialTab'); return !!(b && b.querySelector('svg')); })()")), tab149)
     shot(pg, 'v423_16_beechat_dial_tab_1280.png')
+    # ---- 152 상단 슬롯 전환 바 제거 + 151 슬림 [v] 손잡이·다이얼 라벨 가림 0 (1280) ----
+    geo151 = J(pg, """(function(){ function R(e){ if(!e) return null; var r=e.getBoundingClientRect(); return {l:Math.round(r.left*10)/10,t:Math.round(r.top*10)/10,r:Math.round(r.right*10)/10,b:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10}; }
+      var bar=document.getElementById('v417BarA'), tgl=document.getElementById('v408DockToggle'), dlg=document.getElementById('v423DialTab'), lab=dlg? dlg.querySelector('.ch3-tablab'):null; var tabs=document.getElementById('ch3Tabs5'); var dock=document.getElementById('v402Dock');
+      var csBar=bar?getComputedStyle(bar):null; var tr=R(tgl), lr=R(lab), dr=R(dock), rr=R(tabs);
+      var ov=false; if(tr&&lr) ov = !(tr.r<=lr.l || lr.r<=tr.l || tr.b<=lr.t || lr.b<=tr.t);
+      var hs=['#v389Win .v389Tbar','#ch3App .ch3-header','#v417Pos .v417PosHead'].map(function(s){ var e=document.querySelector(s); return { s:s, r:R(e) }; });
+      var wins=['v389Win','ch3App','v417Pos'].map(function(id){ var e=document.getElementById(id); return { id:id, r:R(e) }; });
+      return { bar:{ hidden:bar?bar.hidden:null, h:csBar?csBar.height:null, vis:csBar?csBar.visibility:null, disp:csBar?csBar.display:null, r:R(bar) },
+        emptyHidden: document.getElementById('v417EmptyA')? document.getElementById('v417EmptyA').hidden : null,
+        hs:hs, wins:wins, tgl:{r:tr, h:tr?tr.h:0, cx: tr? Math.round((tr.l+tr.r)/2):0}, dock:{r:rr, cx: rr? Math.round((rr.l+rr.r)/2):0},
+        dial:{ r:dr, lab:lr, txt:lab?lab.textContent:'', overlap:ov, gap: (lr&&tr)? Math.round((tr.t-lr.b)*10)/10 : null, tabsPB: tabs? getComputedStyle(tabs).paddingBottom:null } }; })()""")
+    check('152-1 (스티어링) 상단 3분할 슬롯 전환 바(1 예약 현황 v - …) 제거 — .v417Bar 높이 0 · visibility hidden(화면 0px) · 노출 0',
+          geo151['bar']['hidden'] is False and geo151['bar']['h'] == '0px' and geo151['bar']['vis'] == 'hidden' and geo151['bar']['r']['h'] == 0, geo151['bar'])
+    check('152-2 3분할 3칸 파란 헤더가 화면 맨 위(top 0)부터 시작 · 창 3개 모두 top 0 · 위 빈 틈 0 (세로 30px 회수)',
+          all(h['r'] and abs(h['r']['t']) <= 1 and h['r']['h'] == 48 for h in geo151['hs'])
+          and all(w['r'] and abs(w['r']['t']) <= 1 for w in geo151['wins']), (geo151['hs'], geo151['wins']))
+    check('151-1 (스티어링) [v] 접기 손잡이 슬림화 — 높이 11px(≤12) · 폭 44px · 도크 가운데 정렬(중심 오차 ≤2px)',
+          geo151['tgl']['r'] and geo151['tgl']['h'] <= 12 and geo151['tgl']['h'] >= 9 and geo151['tgl']['r']['w'] == 44
+          and abs(geo151['tgl']['cx'] - geo151['dock']['cx']) <= 2, (geo151['tgl'], geo151['dock']))
+    check('151-2 (스티어링) BeeChat [다이얼] 라벨이 손잡이에 가리지 않고 100% 읽힘 (라벨·손잡이 겹침 false · 라벨 아래→손잡이 위 여유 ≥ 2px · 탭바 아래 여백 12px)',
+          geo151['dial']['txt'] == '다이얼' and geo151['dial']['lab'] and geo151['dial']['overlap'] is False
+          and geo151['dial']['gap'] is not None and geo151['dial']['gap'] >= 2 and geo151['dial']['tabsPB'] == '12px', geo151['dial'])
+    shot(pg, 'v423_final_dial_1280.png')
     pg.evaluate("() => { document.getElementById('v423DialTab').click(); }"); pg.wait_for_timeout(700)
     dial149 = J(pg, """(function(){ var d=document.getElementById('v374Dialer'); var b=document.getElementById('v423DialTab'); var bn=document.getElementById('v375DlBanner');
       return { open: !!(d && !d.hidden && (d.classList.contains('v374DialOpen') || getComputedStyle(d).display !== 'none')), banner: bn? bn.textContent : '', active: b? b.classList.contains('on'):false,
@@ -576,6 +606,23 @@ with sync_playwright() as p:
     inv150 = J(pg, "(function(){ var h=document.getElementById('v402DockHands'), t=document.getElementById('v402DockTts'); return { ids: [!!h, !!t], hid: [h.getAttribute('data-v402-dock'), t.getAttribute('data-v402-dock')], ttsOn: jb402TabletDesktop.state().tts }; })()")
     check('150-5 내부 핸들러 ID·동작 불변 — #v402DockHands/#v402DockTts · data-v402-dock=hands/tts · 읽어주기 설정 상태 유지', inv150['ids'] == [True, True] and inv150['hid'] == ['hands', 'tts'], inv150)
 
+    # ---- 152 빈 슬롯 자동 도킹 (파란 헤더 [✕] 로 창을 닫은 뒤 도크로 빈 칸에 도킹) — 상단 바 제거와 무관하게 유지 ----
+    pg.evaluate("() => { try { jb402TabletDesktop.setPreset('3'); } catch(e) {} }"); pg.wait_for_timeout(1200)
+    pre152 = J(pg, "(function(){ return { slots: jb402TabletDesktop.slots.list(), pos: jb417Ux.posVisible(), split: jb402TabletDesktop.isSplit() }; })()")
+    pg.evaluate("() => { var c=document.getElementById('v417PosClose'); if(c) c.click(); }"); pg.wait_for_timeout(300)
+    # QA 하네스는 Date.now() 가 고정(2027-01-01 15:30)이라 tickSplit 의 650ms 경과 조건을 맞추기 위해 slotAt 만 과거로 돌린 뒤 sync()
+    pg.evaluate("() => { try { jb402TabletDesktop.state().slotAt = Date.now() - 5000; jb402TabletDesktop.sync(); } catch(e) {} }"); pg.wait_for_timeout(900)
+    emp152 = J(pg, """(function(){ var e=document.getElementById('v417EmptyC'); var r=e?e.getBoundingClientRect():null; var p=document.getElementById('v417Pos'); var pr=p?p.getBoundingClientRect():null; var bar=document.getElementById('v417BarC'); var cs=bar?getComputedStyle(bar):null;
+      return { offC: jb402TabletDesktop.slots.off('C'), pos: jb417Ux.posVisible(), emptyShown: !!(e && !e.hidden), txt: e? e.textContent.replace(/\\n/g,' / ') : '', r: r? {t:Math.round(r.top), l:Math.round(r.left), w:Math.round(r.width), h:Math.round(r.height)} : null, pr: pr? {t:Math.round(pr.top)} : null, barVis: cs? cs.visibility : null }; })()""")
+    check('152-3 파란 헤더 [✕] 로 간편 POS 닫기 → 칸 C 가 빈 슬롯 안내(켜기)로 바뀜 · 위 여백 0(빈 슬롯 top 0 · 높이 ≥ 700)',
+          pre152['slots'] == ['v389', 'ch3', 'pos'] and pre152['pos'] and emp152['offC'] and emp152['pos'] is False and emp152['emptyShown']
+          and emp152['r'] and abs(emp152['r']['t']) <= 1 and emp152['r']['h'] >= 700 and '켜기' in emp152['txt'], (pre152, emp152))
+    pg.evaluate("() => { document.getElementById('v402DockPos').click(); }"); pg.wait_for_timeout(1600)
+    dock152 = J(pg, """(function(){ var p=document.getElementById('v417Pos'); var pr=p?p.getBoundingClientRect():null; var e=document.getElementById('v417EmptyC'); return { slots: jb402TabletDesktop.slots.list(), offC: jb402TabletDesktop.slots.off('C'), pos: jb417Ux.posVisible(), emptyHidden: e? e.hidden : null, top: pr? Math.round(pr.top):-1, h: pr? Math.round(pr.height):0 }; })()""")
+    check('152-4 빈 슬롯에서 도크 [간편 POS] 누름 → 그 자리(칸 C)에 자동 도킹 복귀 · top 0 · 빈 안내 숨김 (자동 도킹 유지)',
+          dock152['slots'] == ['v389', 'ch3', 'pos'] and dock152['offC'] is False and dock152['pos'] and dock152['emptyHidden'] and abs(dock152['top']) <= 1 and dock152['h'] >= 700, dock152)
+    pg.evaluate("() => { try { JB_CH3_MESSENGER.render(); jb423Ux.tick(); } catch(e) {} }"); pg.wait_for_timeout(700)
+
     check('⓪-A pageerror 0 (오너 1280 3분할 전체 흐름)', len(errs) == 0, errs[:4])
     ctx.close()
 
@@ -628,6 +675,26 @@ with sync_playwright() as p:
     shot(pgb, 'v423_21_beechat_dial_tab_390.png')
     check('149-5 390px 모바일 BeeChat — 다이얼 탭이 가운데(2번째 인덱스)에 보이고 크기 정상 (아이콘+[다이얼] 라벨)',
           m149['order'][0] == 'friends' and m149['order'][1] == 'chats' and m149['order'][2] == 'dial' and m149['txt'] == '다이얼' and m149['w'] > 0 and m149['h'] >= 40, m149)
+    # ---- 152 + 151 (390) — 2분할(세로 스택: 예약 현황 / BeeChat) 로 다이얼 탭이 도크 바로 위에 오게 해 확인 ----
+    pgb.evaluate("() => { try { jb402TabletDesktop.setPreset('2'); } catch(e) {} }"); pgb.wait_for_timeout(1800)
+    geo390 = J(pgb, """(function(){ function R(e){ if(!e) return null; var r=e.getBoundingClientRect(); return {l:Math.round(r.left*10)/10,t:Math.round(r.top*10)/10,r:Math.round(r.right*10)/10,b:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10}; }
+      var bar=document.getElementById('v417BarA'), tgl=document.getElementById('v408DockToggle'), dlg=document.getElementById('v423DialTab'), lab=dlg? dlg.querySelector('.ch3-tablab'):null; var tabs=document.getElementById('ch3Tabs5'); var dock=document.getElementById('v402Dock');
+      var csBar=bar?getComputedStyle(bar):null; var tr=R(tgl), lr=R(lab), rr=R(dock), tb=R(tabs);
+      var ov=false; if(tr&&lr) ov = !(tr.r<=lr.l || lr.r<=tr.l || tr.b<=lr.t || lr.b<=tr.t);
+      var h1=document.querySelector('#v389Win .v389Tbar'), h2=document.querySelector('#ch3App .ch3-header');
+      return { preset: jb402TabletDesktop.preset(), slots: jb402TabletDesktop.slots.list(), stack: jb402TabletDesktop.isStacked(),
+        bar:{ h:csBar?csBar.height:null, vis:csBar?csBar.visibility:null }, h1:R(h1), h2:R(h2),
+        tgl:{r:tr, h:tr?tr.h:0, cx: tr? Math.round((tr.l+tr.r)/2):0}, dock:{r:rr, cx: rr? Math.round((rr.l+rr.r)/2):0},
+        dial:{ r:R(dlg), lab:lr, txt:lab?lab.textContent:'', overlap:ov, gap:(lr&&tr)? Math.round((tr.t-lr.b)*10)/10 : null, tabs:tb, tabsPB: tabs? getComputedStyle(tabs).paddingBottom:null },
+        sw:document.documentElement.scrollWidth, vw:window.innerWidth }; })()""")
+    shot(pgb, 'v423_final_dial_390.png')
+    check('152-5 390px 2분할(세로 스택) — 상단 슬롯 바 제거 · 첫 헤더 top 0 · 가로 넘침 0',
+          geo390['preset'] == '2' and geo390['stack'] and geo390['slots'] == ['v389', 'ch3'] and geo390['bar']['h'] == '0px' and geo390['bar']['vis'] == 'hidden'
+          and geo390['h1'] and abs(geo390['h1']['t']) <= 1 and geo390['sw'] <= geo390['vw'] + 2, geo390)
+    check('151-3 (스티어링) 390px 도크 바로 위 BeeChat — 슬림 손잡이 11px · 다이얼 라벨 겹침 false · 여유 ≥ 2px · 탭바 아래 여백 12px',
+          geo390['tgl']['r'] and geo390['tgl']['h'] <= 12 and geo390['tgl']['r']['w'] == 44 and abs(geo390['tgl']['cx'] - geo390['dock']['cx']) <= 2
+          and geo390['dial']['txt'] == '다이얼' and geo390['dial']['overlap'] is False and geo390['dial']['gap'] is not None and geo390['dial']['gap'] >= 2 and geo390['dial']['tabsPB'] == '12px', geo390['dial'])
+    pgb.evaluate("() => { try { jb402TabletDesktop.setPreset('3'); } catch(e) {} }"); pgb.wait_for_timeout(1000)
     pgb.evaluate("() => { var b=document.getElementById('v423DialTab'); if(b) b.click(); }"); pgb.wait_for_timeout(700)
     m149b = J(pgb, "(function(){ var d=document.getElementById('v374Dialer'); var bn=document.getElementById('v375DlBanner'); var b=document.getElementById('v423DialTab'); return { open: !!(d && !d.hidden && (d.classList.contains('v374DialOpen') || getComputedStyle(d).display !== 'none')), banner: bn? bn.textContent:'', on: b? b.classList.contains('on'):false }; })()")
     shot(pgb, 'v423_22_dialer_open_390.png')

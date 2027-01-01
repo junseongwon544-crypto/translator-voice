@@ -192,6 +192,19 @@
          '#ch3App.v403Split #ch3Tabs5 #v423DialTab .ch3-tablab{font-size:9.5px}' +
          /* 150 — 도크 [번역기]·[스피커] 버튼 라벨 폭 안정 */
          '#v402Dock #v402DockHands .v404Lb,#v402Dock #v402DockTts .v404Lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}';
+    /* v423 151 — 하단 도크 중앙 [v] 접기 손잡이 슬림화 (세로 11px 얇은 알약 · 다이얼 라벨 가림 0) */
+    s += 'html.v402DockOn #v402Dock #v408DockToggle{top:-11px !important;width:44px !important;min-width:44px !important;height:11px !important;min-height:11px !important;max-height:11px !important;padding:0 !important;border-width:1.5px !important;border-bottom:0 !important;border-radius:8px 8px 0 0 !important;font-size:0 !important;line-height:0 !important;overflow:visible !important;display:flex !important;align-items:center !important;justify-content:center !important;box-shadow:0 -2px 5px rgba(15,23,42,.10) !important}' +
+         'html.v402DockOn #v402Dock #v408DockToggle::before{content:"";position:absolute;left:-6px;right:-6px;top:-4px;bottom:-6px}' +
+         'html.v402DockOn #v402Dock #v408DockToggle::after{content:"";display:block;width:0 !important;height:0 !important;border-left:4px solid transparent;border-right:4px solid transparent;border-top:4px solid #7A6A45;transform-origin:50% 50%}' +
+         'html[data-theme="dark"].v402DockOn #v402Dock #v408DockToggle::after{border-top-color:#FDE68A}' +
+         'html.v408DockMin.v402DockOn #v402Dock #v408DockToggle::after{transform:rotate(180deg)}' +
+         'html.v408DockMin.v402DockOn #v402Dock #v408DockToggle{top:-11px !important;width:44px !important;min-width:44px !important;height:11px !important;min-height:11px !important;max-height:11px !important;border:1.5px solid #E3CF92 !important;border-bottom:0 !important;border-radius:8px 8px 0 0 !important;background:#FFFDF5 !important}' +
+         'html[data-theme="dark"].v408DockMin.v402DockOn #v402Dock #v408DockToggle{background:#1C2028 !important;border-color:#92610C !important}';
+    /* v423 151 — 도크가 켜진 BeeChat 하단 탭바: 슬림 손잡이(11px) 위로 [다이얼] 라벨이 100% 보이게 아래 여백 확보 */
+    s += 'html.v402DockOn #ch3App .ch3-tabs{padding-bottom:12px !important}';
+    /* v423 152 — 상단 3분할/2분할 슬롯 전환 바(1 예약 현황 v - …) 제거: 높이 0 · 숨김 (내부 슬롯 좌표/폭 계산은 유지) */
+    s += '.v417Bar{height:0 !important;min-height:0 !important;max-height:0 !important;padding:0 !important;border:0 !important;overflow:hidden !important;visibility:hidden !important;pointer-events:none !important}' +
+         '#v417Bars{height:0 !important;min-height:0 !important;overflow:visible !important}';
     /* 121·122 롱프레스 표시 */
     s += '#ch3Msgs .ch3-msg.v423LpTgt{filter:brightness(.94)}';
     return s;
