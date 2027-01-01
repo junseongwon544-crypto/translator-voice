@@ -1311,3 +1311,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v435-loader — index.html 스크립트 줄을 늘리지 않고 v435 모듈을 불러온다 (async=false 로 순서 보장 · v433 뒤) ====
+   · v435-shared-mail.js : 172번 메일 [공유] 예약 확인서 (window.jbSharedMail.onReceive · PII 마스킹 · 무료취소 오라우팅 차단)
+                         · 170번 공항 지오펜스 네이티브 브리지 글루(토글 동기화 · 밀린 공유 메일 pollSharedMail · 권한 안내 한 줄) */
+(function v435Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v435-shared-mail.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v435-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

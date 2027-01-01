@@ -198,6 +198,8 @@
     lsSet(LS_ON, v);
     if (!on) closeSheet();
     paintSettings();
+    /* v435 170번 — 네이티브 공항 지오펜스 등록·해제 동기화 (켤 때만 권한 안내 · v435-shared-mail.js 가 정의) */
+    try { if (typeof window.jb435GeofenceToggle === 'function') window.jb435GeofenceToggle(!!on); } catch (e435) { }
     try { toast(tr(on ? 'setOn' : 'setOff')); } catch (e0) { }
     return isEnabled();
   }

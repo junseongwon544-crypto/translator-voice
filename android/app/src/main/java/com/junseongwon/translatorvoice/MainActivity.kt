@@ -226,6 +226,18 @@ class MainActivity : Activity() {
     private var pendingSharedInspect = ""   // 아직 페이지에 넘기지 못한 공유 주소
     private var sharedInspectSent = 0       // 늦게 도착한 예전 요청을 버리기 위한 번호
 
+    // ---- v435 ✈️ 170번 공항 지오펜스 — Geofence EXIT → window.jbAirportTaxi.onAirportExit(JSON) ----
+    private var pendingAirportExit = ""      // 아직 페이지에 넘기지 못한 공항 이탈 정보(JSON)
+    private var airportExitSent = 0          // 늦게 도착한 예전 전달을 버리기 위한 번호
+    private var airportExitTries = 0         // 페이지 준비 지연 재시도 횟수 (무한 반복 방지)
+
+    // ---- v435 📧 172번 공유 예약 확인 메일 — v279 주소 판독보다 먼저 window.jbSharedMail.onReceive(text) ----
+    @Volatile private var queuedSharedMail = ""   // JS 가 아직 못 가져간 공유 예약 메일 원문 (pollSharedMail 로도 꺼낸다 · 메모리에만 둔다)
+    private var pendingSharedMail = ""       // 아직 페이지에 넘기지 못한 공유 예약 메일
+    private var sharedMailSent = 0           // 늦게 도착한 예전 전달을 버리기 위한 번호
+    private var sharedMailTries = 0          // 페이지 준비 지연 재시도 횟수
+    private val airportPrefs by lazy { getSharedPreferences("jb_airport_geofence", MODE_PRIVATE) }
+
     // ---- v185: 📸 위젯 미니 팝업 '카메라 번역' ----
     //  · 미니 팝업 → EXTRA_WIDGET_ACTION("camera") → 페이지 부팅 뒤 window.jbWidgetAction('camera')
     private var pendingWidgetCamera = false  // 아직 페이지에 넘기지 못한 카메라 번역 요청
@@ -585,6 +597,11 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        // v435 ✈️ 공항 지오펜스 리시버가 살아 있는 MainActivity 로 EXIT 를 넘길 때 쓴다
+        @JvmStatic var instance: MainActivity? = null
+        // v435 ✈️ 공항 도착 택시 도우미 위치 권한 — 사용자가 설정에서 기능을 켤 때만 묻는다
+        const val REQ_AIRPORT_FG = 5301
+        const val REQ_AIRPORT_BG = 5302
         const val REQ_MIC = 1001
         const val REQ_MEDIA = 1002
         const val REQ_YT_AUDIO_PERM = 1004   // v232 🎧 내부 오디오 캡처용 RECORD_AUDIO 런타임 권한
@@ -1296,6 +1313,8 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // v435 ✈️ 공항 지오펜스 리시버 → WebView 브리지 전달 통로
+        instance = this
 
         // v222 👆 이어폰 원터치 — EarphoneForegroundService 의 MediaSession 미디어 버튼을 이 Activity 로 넘긴다
         earphoneHostRef = java.lang.ref.WeakReference(this)
@@ -1341,8 +1360,10 @@ class MainActivity : Activity() {
         widgetMicFromIntent(intent)
         // v166: ✈️ 공항 · 비행기 버튼으로 열렸으면 공항 혼잡도 · 내 비행기 창을 연다
         widgetAirportFromIntent(intent)
-        // v223: 🎓 유튜브 학습 — 유튜브·Clipdown 앱에서 공유로 열렸으면 링크를 받아 둔다
+        // v223: 🎓 유튜브 학습 — 유튜브·Clipdown 앱에서 공유로 열렸으면 링크를 받아 둔다 (v435 172번 예약 메일 우선 분기 포함)
         sharedUrlFromIntent(intent)
+        // v435 ✈️ 170번 공항 알림을 눌러 열렸으면 공항 코드를 받아 둔다
+        airportExitFromIntent(intent)
         // v280: 🆘 SOS 홈 화면 바로가기·딥링크 — 앱이 열리자마자 SOS 창을 띄운다
         sosShortcutFromIntent(intent)
         // v348: 🐝 BeeChat 홈 화면 바로가기·딥링크 (junebee://beechat)
@@ -1486,6 +1507,9 @@ class MainActivity : Activity() {
                 if (pendingOpenFlights) ui.postDelayed({ deliverOpenFlights() }, 650)
                 // v279: 공유 인텐트로 받은 주소 → 🛡️ 판독 모달
                 ui.postDelayed({ deliverSharedInspect() }, 650)
+                // v435 170번 공항 이탈 → window.jbAirportTaxi.onAirportExit · 172번 공유 예약 메일 → window.jbSharedMail.onReceive
+                if (pendingAirportExit.isNotEmpty()) ui.postDelayed({ deliverAirportExit() }, 650)
+                if (pendingSharedMail.isNotEmpty()) ui.postDelayed({ deliverSharedMail() }, 650)
                 // v357: 플로팅 기본 꺼짐 — 앱을 열자마자 권한 안내를 띄우지 않는다(헤더 🐝 PRO·설정 버튼을 눌렀을 때만)
             }
 
@@ -1737,6 +1761,8 @@ class MainActivity : Activity() {
 
         initTts()
         askMicIfNeeded()
+        // v435 ✈️ 공항 지오펜스 — 이미 위치 권한이 있고 토글이 켜져 있을 때만 조용히 다시 등록한다 (권한 창 없음)
+        try { airportGeofenceBoot() } catch (t: Throwable) { Log.w(TAG, "v435 geofence boot: ${t.message}") }
 
         /* v250 🎧 블루투스 상태 리시버 — onCreate 에서 등록하고 onDestroy 에서 해제한다.
            예전에는 onResume/onPause 에서 등록·해제해, 이어폰 모드로 화면이 꺼진(onPause) 동안
@@ -2028,6 +2054,7 @@ class MainActivity : Activity() {
         widgetMicFromIntent(intent)
         widgetAirportFromIntent(intent)
         sharedUrlFromIntent(intent)
+        airportExitFromIntent(intent)            // v435 ✈️ 공항 알림 탭
         sosShortcutFromIntent(intent)
         messengerShortcutFromIntent(intent)      // v348 🐝 BeeChat 바로가기
         flightPriceAlertFromIntent(intent)       // v360 🔔 항공권 가격 알림 탭
@@ -2151,6 +2178,20 @@ class MainActivity : Activity() {
         try {
             if (intent.action != Intent.ACTION_SEND) return
             val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+            // v435 172번: 메일 앱 [공유] → 예약 컨펌 메일이면 v279 URL 판독 모달보다 먼저 예약 확인서 파싱 경로로 보낸다
+            //   (메일 본문에 http(s) 링크가 들어 있어도 URL 판독으로 빼앗기지 않는다)
+            val subj = try { intent.getStringExtra(Intent.EXTRA_SUBJECT) ?: "" } catch (eS: Exception) { "" }
+            val mailText = if (subj.isNotBlank() && !text.contains(subj)) (subj + "\n" + text) else text
+            if (isBookingConfirmationMail(mailText)) {
+                val body = if (mailText.length > 24000) mailText.substring(0, 24000) else mailText
+                pendingSharedMail = body
+                queuedSharedMail = body
+                sharedMailTries = 0
+                try { intent.removeExtra(Intent.EXTRA_TEXT); intent.removeExtra(Intent.EXTRA_SUBJECT) } catch (e: Exception) { }
+                Log.i(TAG, "v435 공유 예약 메일 수신 len=" + body.length + " (pageLoaded=$pageLoaded)")
+                if (pageLoaded) deliverSharedMail()
+                return
+            }
             // v279: 🛡️ 공유한 글 안에 http(s) 주소가 있으면 유튜브 여부와 상관없이 먼저 주소 판독 모달로 보낸다
             val anyUrl = extractAnyUrl(text)
             if (anyUrl.isNotBlank()) {
@@ -2216,6 +2257,233 @@ class MainActivity : Activity() {
             }
         } catch (t: Throwable) {
             Log.w(TAG, "v279 공유 주소 전달 실패: ${t.message}")
+        }
+    }
+
+    // =====================================================================
+    //  v435 📧 172번 — 메일 앱 [공유] → 예약 컨펌 메일 우선 분기
+    //    · 공유 텍스트(제목+본문)에 예약 확인서 신호가 있으면 v279 주소 판독보다 먼저
+    //      window.jbSharedMail.onReceive(text) 로 넘긴다 (앱이 없을 때는 queuedSharedMail 에 남아 pollSharedMail 로 꺼낸다)
+    // =====================================================================
+
+    /**
+     * 공유한 텍스트가 예약 확인 메일인지 판별한다 (v435 172번)
+     *  · OTA·항공사 브랜드 + 예약 신호, 또는 강한 예약 신호 2개 이상이면 확인서 메일로 본다
+     *  · "무료취소" 같은 혜택 문구도 확인서 쪽 신호로 취급한다 (취소 확인서 판별은 웹 jbSharedMail 이 한다)
+     */
+    private fun isBookingConfirmationMail(text: String): Boolean {
+        val t = text.trim()
+        if (t.length < 24) return false
+        val low = t.lowercase(Locale.ROOT)
+        val brands = listOf(
+            "agoda", "trip.com", "tripcom", "booking.com", "klook", "kkday", "expedia", "hotels.com",
+            "airbnb", "airasia", "vietjet", "thaiairways", "thaiair", "koreanair", "jejuair", "jinair",
+            "tway", "asiana", "yanolja", "myrealtrip", "12go", "getyourguide", "viator", "makemytrip"
+        )
+        val strong = listOf(
+            "예약번호", "예약 번호", "예약확인", "예약 확인", "예약이 확정", "예약이 완료", "예약 완료", "예약 확정",
+            "체크인", "체크아웃", "무료취소", "무료 취소", "탑승권", "e-ticket", "eticket",
+            "confirmation number", "confirmation code", "booking confirmation", "reservation confirmation",
+            "booking number", "reservation number", "booking reference", "reservation reference", "booking id",
+            "itinerary", "voucher", "바우처", "check-in", "check in", "check-out", "check out",
+            "booking confirmed", "reservation confirmed", "예약 내역", "예약 상세"
+        )
+        val weak = listOf(
+            "hotel", "hostel", "resort", "flights", "flight", "호텔", "리조트", "숙소", "항공편", "항공권",
+            "예약", "booking", "reservation", "탑승", "boarding", "gate", "terminal", "게이트"
+        )
+        val brand = brands.any { low.contains(it) }
+        val s = strong.count { low.contains(it) }
+        val w = weak.count { low.contains(it) }
+        if (s >= 2) return true
+        if (brand && s >= 1) return true
+        if (s >= 1 && w >= 1) return true
+        return false
+    }
+
+    /** v435 172번: 페이지 부팅 뒤 window.jbSharedMail.onReceive(text) 를 부른다 (없으면 0.7초 뒤 다시) */
+    private fun deliverSharedMail() {
+        val text = pendingSharedMail
+        if (text.isEmpty()) return
+        pendingSharedMail = ""
+        if (sharedMailTries > 20) {
+            // 20번 넘게 페이지가 준비되지 않았다 — queuedSharedMail 에 남겨 두어 다음 부팅 때 pollSharedMail() 로 꺼낸다
+            pendingSharedMail = text
+            Log.w(TAG, "v435 공유 메일 전달 보류 — pollSharedMail 대기")
+            return
+        }
+        val token = ++sharedMailSent
+        val jsArg = JSONObject.quote(text)
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(window.jbSharedMail && typeof window.jbSharedMail.onReceive === 'function'){ var r = window.jbSharedMail.onReceive(" + jsArg + "); return (r && r.ok) ? 'ok' : 'no'; } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != sharedMailSent) return@evaluateJavascript
+                Log.i(TAG, "v435 공유 예약 메일 전달: $r")
+                if (r == "\"ok\"") {
+                    queuedSharedMail = ""
+                    sharedMailTries = 0
+                } else if (pendingSharedMail.isEmpty()) {
+                    sharedMailTries++
+                    pendingSharedMail = text
+                    ui.postDelayed({ deliverSharedMail() }, 700)
+                }
+            }
+        } catch (t: Throwable) {
+            pendingSharedMail = text
+            Log.w(TAG, "v435 공유 메일 전달 실패: ${t.message}")
+        }
+    }
+
+    // =====================================================================
+    //  v435 ✈️ 170번 — 공항 지오펜스 EXIT → WebView 브리지 · 위치 권한 안내
+    //    · GeofencingClient 가 EXIT 를 올려 주면 dispatchAirportExit 이
+    //      window.jbAirportTaxi.onAirportExit({ airportCode, lat, lng }) 를 부른다
+    //    · 위치 권한은 앱 시작 시 묻지 않는다 — 사용자가 설정에서 기능을 켤 때만 7개 국어 안내 뒤 요청
+    // =====================================================================
+
+    /** Geofence EXIT → WebView 의 window.jbAirportTaxi.onAirportExit(...) 호출 (페이지 전이면 pendingAirportExit 에 대기) */
+    fun dispatchAirportExit(code: String, lat: Double?, lng: Double?): Boolean {
+        val rawCode = (code ?: "").trim().toUpperCase(Locale.ROOT)
+        val safeCode = if (Regex("^[A-Z]{3}$").matches(rawCode)) rawCode else ""
+        val la = if (lat != null && !lat.isNaN() && !lat.isInfinite() && lat >= -90.0 && lat <= 90.0) lat else null
+        val ln = if (lng != null && !lng.isNaN() && !lng.isInfinite() && lng >= -180.0 && lng <= 180.0) lng else null
+        if (safeCode.isEmpty() && (la == null || ln == null)) return false
+        val o = JSONObject()
+        if (safeCode.isNotEmpty()) o.put("airportCode", safeCode)
+        if (la != null && ln != null) { o.put("lat", la); o.put("lng", ln) }
+        pendingAirportExit = o.toString()
+        airportExitTries = 0
+        Log.i(TAG, "v435 공항 이탈 감지: code=$safeCode lat=$la lng=$ln (pageLoaded=$pageLoaded)")
+        if (pageLoaded) deliverAirportExit()
+        return true
+    }
+
+    /** v435 170번: 페이지가 준비됐으면 window.jbAirportTaxi.onAirportExit(JSON) 호출 (없으면 0.7초 뒤 다시) */
+    private fun deliverAirportExit() {
+        val payload = pendingAirportExit
+        if (payload.isEmpty() || !pageLoaded) return
+        pendingAirportExit = ""
+        if (airportExitTries > 20) {
+            pendingAirportExit = payload
+            Log.w(TAG, "v435 공항 이탈 전달 보류 — 페이지 준비 안 됨")
+            return
+        }
+        val token = ++airportExitSent
+        try {
+            webView.evaluateJavascript(
+                "(function(){ try { if(window.jbAirportTaxi && typeof window.jbAirportTaxi.onAirportExit === 'function'){ window.jbAirportTaxi.onAirportExit(" + payload + "); return 'ok'; } return 'no'; } catch(e){ return 'err'; } })()"
+            ) { r ->
+                if (token != airportExitSent) return@evaluateJavascript
+                Log.i(TAG, "v435 공항 이탈 전달: $r")
+                if (r == "\"ok\"") {
+                    airportExitTries = 0
+                } else if (pendingAirportExit.isEmpty()) {
+                    airportExitTries++
+                    pendingAirportExit = payload
+                    ui.postDelayed({ deliverAirportExit() }, 700)
+                }
+            }
+        } catch (t: Throwable) {
+            pendingAirportExit = payload
+            Log.w(TAG, "v435 공항 이탈 전달 실패: ${t.message}")
+        }
+    }
+
+    /** v435 170번: 공항 지오펜스 알림을 눌러 열렸으면 extra 의 공항 코드로 같은 브리지를 부른다 */
+    private fun airportExitFromIntent(intent: Intent?) {
+        if (intent == null) return
+        val code = try { intent.getStringExtra(AirportExitNotifier.EXTRA_CODE) ?: "" } catch (e: Exception) { "" }
+        if (code.isBlank()) return
+        try { intent.removeExtra(AirportExitNotifier.EXTRA_CODE) } catch (e: Exception) { }
+        dispatchAirportExit(code, null, null)
+    }
+
+    /** v435 170번: 앱 시작 — 토글이 켜져 있고 위치 권한이 이미 있을 때만 조용히 등록한다 (권한 창은 띄우지 않는다) */
+    private fun airportGeofenceBoot() {
+        try {
+            val on = airportPrefs.getBoolean("on", true)
+            if (!on) return
+            if (AirportGeofenceManager.hasForegroundLocation(this)) AirportGeofenceManager.register(this)
+        } catch (t: Throwable) {
+            Log.w(TAG, "v435 geofence boot: ${t.message}")
+        }
+    }
+
+    /** v435 170번: 웹 토글 동기화(앱 시작 · 토글 끔) — 권한 창을 띄우지 않는다 */
+    private fun setAirportGeofenceEnabledFromWeb(on: Boolean): Boolean {
+        return try {
+            airportPrefs.edit().putBoolean("on", on).apply()
+            if (!on) {
+                AirportGeofenceManager.unregister(this)
+            } else if (AirportGeofenceManager.hasForegroundLocation(this)) {
+                AirportGeofenceManager.register(this)
+            }
+            true
+        } catch (t: Throwable) {
+            Log.w(TAG, "v435 geofence sync: ${t.message}")
+            false
+        }
+    }
+
+    /** v435 170번: 사용자가 설정에서 공항 도착 택시 도우미를 켰을 때 — 필요하면 7개 국어 안내 뒤 위치 권한을 묻는다 */
+    private fun enableAirportGeofenceFromWeb(): Boolean {
+        ui.post {
+            try { askAirportGeofencePermission() } catch (t: Throwable) { Log.w(TAG, "v435 geofence prompt: ${t.message}") }
+        }
+        return true
+    }
+
+    private fun askAirportGeofencePermission() {
+        airportPrefs.edit().putBoolean("on", true).apply()
+        val lang = airportLang435()
+        if (!AirportGeofenceManager.hasForegroundLocation(this)) {
+            showAirportPermDialog(AirportGeofenceTexts.title(lang), AirportGeofenceTexts.foreground(lang)) {
+                try {
+                    requestPermissions(
+                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                        REQ_AIRPORT_FG
+                    )
+                } catch (t: Throwable) { Log.w(TAG, "v435 fg perm req: ${t.message}") }
+            }
+            return
+        }
+        afterAirportForegroundGranted()
+    }
+
+    /** 전면 위치 권한이 생기면 바로 등록하고, Android 10+ 에서는 "항상 허용"(배경 위치)을 한 번 더 안내한다 */
+    private fun afterAirportForegroundGranted() {
+        val lang = airportLang435()
+        AirportGeofenceManager.register(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !AirportGeofenceManager.hasBackgroundLocation(this)) {
+            showAirportPermDialog(AirportGeofenceTexts.title(lang), AirportGeofenceTexts.background(lang)) {
+                try {
+                    requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), REQ_AIRPORT_BG)
+                } catch (t: Throwable) { Log.w(TAG, "v435 bg perm req: ${t.message}") }
+            }
+        }
+    }
+
+    private fun showAirportPermDialog(title: String, message: String, onOk: () -> Unit) {
+        try {
+            val lang = airportLang435()
+            AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(AirportGeofenceTexts.ok(lang)) { _, _ -> onOk() }
+                .setNegativeButton(AirportGeofenceTexts.cancel(lang), null)
+                .show()
+        } catch (t: Throwable) {
+            Log.w(TAG, "v435 perm dialog: ${t.message}")
+        }
+    }
+
+    /** v435 170번: 안내 문구 언어 — 기기 언어가 7개 국어(ko/en/ja/zh/th/vi/es)면 그 언어, 아니면 한국어 */
+    private fun airportLang435(): String {
+        val l = try { Locale.getDefault().language.lowercase(Locale.ROOT) } catch (e: Exception) { "ko" }
+        return when (l) {
+            "ko", "en", "ja", "zh", "th", "vi", "es" -> l
+            else -> "ko"
         }
     }
 
@@ -2724,6 +2992,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        // v435 ✈️ 공항 지오펜스 리시버가 죽은 Activity 로 넘기지 않게
+        if (instance === this) instance = null
         srGeneration++
         try {
             if (earphoneHostRef?.get() === this) earphoneHostRef = null
@@ -4028,6 +4298,29 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun ping(): String = "ok"
+
+        /** v435 ✈️ 170번: 공항 도착 택시 도우미 ON/OFF 를 네이티브 지오펜스에 조용히 반영 (앱 시작 · 토글 끔 — 권한 창 없음) */
+        @JavascriptInterface
+        fun setAirportGeofenceEnabled(on: Boolean): Boolean {
+            return try { this@MainActivity.setAirportGeofenceEnabledFromWeb(on) } catch (t: Throwable) { false }
+        }
+
+        /** v435 ✈️ 170번: 사용자가 설정에서 이 기능을 켰을 때 — 필요하면 7개 국어 안내 뒤 위치 권한을 묻는다 */
+        @JavascriptInterface
+        fun enableAirportGeofenceWithPrompt(): Boolean {
+            return try { this@MainActivity.enableAirportGeofenceFromWeb() } catch (t: Throwable) { false }
+        }
+
+        /** v435 📧 172번: 웹이 아직 못 가져간 공유 예약 메일이 있으면 꺼낸다 (한 번 꺼내면 비운다 · 메모리에만 둔다) */
+        @JavascriptInterface
+        fun pollSharedMail(): String {
+            return try {
+                if (pendingSharedMail.isNotEmpty()) return ""
+                val t = queuedSharedMail
+                queuedSharedMail = ""
+                t
+            } catch (t: Throwable) { "" }
+        }
 
         /** v341 📺 자동 대화(마주 보고 대화) 중 화면이 꺼지지 않게 — JS(v341-final-fixes)가 모드에 맞춰 켜고 끈다 (FLAG_KEEP_SCREEN_ON) */
         @JavascriptInterface
@@ -9830,6 +10123,18 @@ class MainActivity : Activity() {
                         Toast.makeText(this, "카메라 권한을 허용해야 사진을 찍을 수 있어요", Toast.LENGTH_SHORT).show()
                     }
                 }
+            }
+            REQ_AIRPORT_FG -> {
+                // v435 ✈️ 170번 공항 지오펜스 — 전면 위치 권한이 허용되면 등록하고 "항상 허용"을 한 번 더 안내
+                if (AirportGeofenceManager.hasForegroundLocation(this)) {
+                    afterAirportForegroundGranted()
+                } else {
+                    try { Toast.makeText(this, AirportGeofenceTexts.denied(airportLang435()), Toast.LENGTH_LONG).show() } catch (t: Throwable) { }
+                }
+            }
+            REQ_AIRPORT_BG -> {
+                // v435 ✈️ 170번 — "항상 허용"을 거절해도 전면 권한만으로 등록은 이미 되어 있다
+                try { AirportGeofenceManager.register(this) } catch (t: Throwable) { }
             }
             REQ_LT_ALARM -> {
                 // v179: 🔔 막차 1시간 전 알림 — Android 13+ 알림 권한을 허용하면 기다리던 예약을 바로 건다

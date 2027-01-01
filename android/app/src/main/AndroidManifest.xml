@@ -12,6 +12,9 @@
     <!-- GPS 로 지금 있는 나라를 알아내 오른쪽 번역 언어를 현지 언어로 자동 설정 -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- v435 ✈️ 170번 공항 지오펜스 — 화면이 꺼져 있을 때도 공항 이탈을 감지하려면 "항상 허용"(Android 10+).
+         앱 시작 시 강제로 묻지 않고, 사용자가 설정에서 공항 도착 택시 도우미를 켤 때만 안내 후 요청한다 -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <!-- v158: Android 7~9(API 24~28)에서 사진첩(Pictures/JuneBee)에 직접 쓸 때만 필요하다.
          Android 10 부터는 MediaStore 로 쓰므로 권한이 필요 없다 -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
@@ -192,6 +195,11 @@
             android:launchMode="singleTop"
             android:taskAffinity=""
             android:theme="@style/Theme.WidgetMiniTranslate" />
+
+        <!-- v435 ✈️ 170번 공항 지오펜스 EXIT 수신기 — GeofencingClient(Play Services)만 호출한다 -->
+        <receiver
+            android:name=".AirportGeofenceReceiver"
+            android:exported="false" />
 
         <!-- v165 🐝 June bee 빠른 번역 — 홈 화면 수동 모드 위젯
              · 🎤 내 말 / 🎤 상대 말을 누르면 MainActivity 가 EXTRA_WIDGET_MIC("left"|"right") 로 열려

@@ -40,8 +40,8 @@ android {
         applicationId = "com.junseongwon.translatorvoice"
         minSdk = 24
         targetSdk = 36
-        versionCode = 434
-        versionName = "1.0.234"
+        versionCode = 435
+        versionName = "1.0.235"
 
         // v201: ⚡ Deepgram Nova-3 직접 마이크 — BuildConfig.DEEPGRAM_API_KEY (local.properties 에서만 읽는다)
         buildConfigField("String", "DEEPGRAM_API_KEY", "\"$dgKey\"")
@@ -186,6 +186,9 @@ dependencies {
 
     // ==== v348 홈 화면 바로가기 ShortcutManagerCompat ====
     implementation("androidx.core:core-ktx:1.13.1")
+
+    // ==== v435 ✈️ 170번 공항 지오펜스 (GeofencingClient · Geofence · GeofencingEvent) ====
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 
     // ==== v348 1:1 번역 통화 WebRTC 스켈레톤 (BeeChatCallManager · 통화 UI 는 M2) ====
     implementation("io.github.webrtc-sdk:android:150.7871.10")
