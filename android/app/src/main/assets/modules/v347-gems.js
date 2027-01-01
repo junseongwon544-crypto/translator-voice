@@ -1149,3 +1149,22 @@
     }
   }catch(e){}
 })();
+
+/* ==== v428-loader — index.html 스크립트 줄을 늘리지 않고 v428 모듈을 불러온다 (async=false 로 순서 보장) ====
+   · v428-restaurant.js : 4대 카테고리 오너 플랫폼 — 식당·카페(food) 전용
+        · ① 홀·테이블 맵(구역·테이블 상태 4종·자리 이동·합석) ② 메뉴 옵션(사이즈·맵기·토핑 추가금)
+        · ③ 주방 조리 상태 보드(접수→조리 중→서빙 완료·경과 시간·예약/워크인/포장 배지)
+        · ④ 테이블 QR 주문 미리보기(7개 국어·옵션·주문 → 주방 큐 즉시 반영) */
+(function v428Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v428-restaurant.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v428-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();
