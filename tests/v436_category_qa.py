@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """v436 QA — 오너 모드 2. 카테고리 2단 구조(대분류 4종 + 세부 카테고리 펼침/직접 입력) + 즉시 플랫폼 전환
-  ⓪ 정적 — v432-polish/v426-massage/v381-booking/notices ES5 · 미러 SHA · 버전 1.0.238 / 436
+  ⓪ 정적 — v432-polish/v426-massage/v381-booking/notices ES5 · 미러 SHA · 버전 1.0.239 / 439
      · v436 공지 7개 국어 최상단(+v435 유지, 깨진 카드 0) · v435/434/432 기능 마커 보존 · 2단 정의 라벨 전수
   ① 390×844 — 기존 beauty(힐링) 로드: 1단 마사지·스파 강조 + 2단 뷰티·네일 표시 + 서브라인 일관 + 플랫폼 활성
   ② 식당·카페 클릭 → 실제 식당 전환 (2. 섹션·품목 / 3. 시간표 / 간편 POS 식당 버튼·테이블맵)
@@ -67,9 +67,9 @@ for f in sorted(os.listdir(os.path.join(ROOT, 'modules'))):
     if not (os.path.exists(b) and sha(a) == sha(b)): mirror_bad.append('modules/' + f)
 check('⓪-2 루트 ↔ android assets 미러 SHA-256 일치 — 0개 불일치', not mirror_bad, mirror_bad[:5])
 
-check('⓪-3 버전 1.0.238 / versionCode 438 — index 푸터 2곳 · V265_VERSION · build.gradle.kts · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
-      html.count('June bee Version 1.0.238') == 2 and "var V265_VERSION = '1.0.' + '238', V265_VERSION_CODE = 438;" in html
-      and re.search(r'versionCode\s*=\s*438\b', gradle) is not None and 'versionName = "1.0.238"' in gradle
+check('⓪-3 버전 1.0.239 / versionCode 439 — index 푸터 2곳 · V265_VERSION · build.gradle.kts · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
+      html.count('June bee Version 1.0.239') == 2 and "var V265_VERSION = '1.0.' + '239', V265_VERSION_CODE = 439;" in html
+      and re.search(r'versionCode\s*=\s*439\b', gradle) is not None and 'versionName = "1.0.239"' in gradle
       and os.path.getsize(INDEX) <= 4290000)
 
 # 공지 — 7개 국어 각각 [v436, v435, v434, ... v402] 22장 · 깨진 카드 0
@@ -89,13 +89,14 @@ for i, (a, b, lg) in enumerate(bounds):
         cards.append(m.group(1)); pos = m.end()
     if pos < len(body): leftovers.append(body[pos:])
     left = [x for x in leftovers if x.strip() not in ("'", "\"'\"")]
+    v439_t = {'ko': 'June bee v439 업데이트', 'en': 'June bee v439 update', 'ja': 'June bee v439 アップデート', 'zh': 'June bee v439 更新', 'th': 'อัปเดต June bee v439', 'vi': 'Cập nhật June bee v439', 'es': 'Actualización de June bee v439'}[lg]
     v438_t = {'ko': 'June bee v438 업데이트', 'en': 'June bee v438 update', 'ja': 'June bee v438 アップデート', 'zh': 'June bee v438 更新', 'th': 'อัปเดต June bee v438', 'vi': 'Cập nhật June bee v438', 'es': 'Actualización de June bee v438'}[lg]
     v437_t = {'ko': 'June bee v437 업데이트', 'en': 'June bee v437 update', 'ja': 'June bee v437 アップデート', 'zh': 'June bee v437 更新', 'th': 'อัปเดต June bee v437', 'vi': 'Cập nhật June bee v437', 'es': 'Actualización de June bee v437'}[lg]
     v436_t = {'ko': 'June bee v436 업데이트', 'en': 'June bee v436 update', 'ja': 'June bee v436 アップデート', 'zh': 'June bee v436 更新', 'th': 'อัปเดต June bee v436', 'vi': 'Cập nhật June bee v436', 'es': 'Actualización de June bee v436'}[lg]
     v435_t = {'ko': 'June bee v435 업데이트', 'en': 'June bee v435 update', 'ja': 'June bee v435 アップデート', 'zh': 'June bee v435 更新', 'th': 'อัปเดต June bee v435', 'vi': 'Cập nhật June bee v435', 'es': 'Actualización de June bee v435'}[lg]
-    ok = len(cards) == 24 and cards[0] == v438_t and cards[1] == v437_t and cards[2] == v436_t and 'v435' in cards[3] and 'v434' in cards[4] and not left and 'v432' in ''.join(cards) and 'v426' in ''.join(cards)
+    ok = len(cards) == 25 and cards[0] == v439_t and cards[1] == v438_t and cards[2] == v437_t and cards[3] == v436_t and 'v435' in cards[4] and 'v434' in cards[5] and not left and 'v432' in ''.join(cards) and 'v426' in ''.join(cards)
     if not ok: notice_ok = False; notice_detail.append((lg, len(cards), cards[:4], [x[:30] for x in left[:2]]))
-check('⓪-4 공지 — 7개 국어 각각 최상단 v438 · 2번째 v437 · 3번째 v436 · 이어서 v435~v402 24장 정상 카드(깨진 카드 0)', notice_ok and notices.count('June bee v436') == 7 and notices.count('v432') >= 7, notice_detail[:3])
+check('⓪-4 공지 — 7개 국어 각각 최상단 v439 · 2번째 v438 · 3번째 v437 · 이어서 v436~v402 25장 정상 카드(깨진 카드 0)', notice_ok and notices.count('June bee v436') == 7 and notices.count('v432') >= 7, notice_detail[:3])
 
 # 2단 카테고리 정의 라벨 전수 (brief 승인 목록)
 subs_expect = {
@@ -322,7 +323,7 @@ with sync_playwright() as p:
           s3['chips'] == ['마사지·스파', '식당·카페', '호텔·숙박*', '투어·액티비티'] and s3['subCur'] == '호텔·숙박'
           and s3['sel'] == 'hotel' and s3['formCat'] == 'hotel' and s3['shopCat'] == 'hotel' and s3['cat420'] == 'hotel'
           and s3['flags'] == {'m': False, 'r': False, 'h': True, 't': False} and s3['posBtns'] == {'v429PosOpen': '호텔'}
-          and s3['tabs'] == ['1. 기본 정보', '2. 섹션·품목', '3. 시간표'] and s3['subline'].startswith('호텔·숙박 · '), [s3['chips'], s3['subCur'], s3['flags'], s3['posBtns'], s3['tabs'], s3['subline']])
+          and s3['tabs'] == ['1. 기본 정보', '2. 섹션·품목', '3. 객실·요금 달력'] and s3['subline'].startswith('호텔·숙박 · '), [s3['chips'], s3['subCur'], s3['flags'], s3['posBtns'], s3['tabs'], s3['subline']])
     pg.evaluate("() => { try { jb410OwnerMode.setOn(true); } catch(e){} var b=document.getElementById('v429PosOpen'); if (b) b.click(); }")
     pg.wait_for_timeout(900)
     r3 = J(pg, """(function(){ var d=document.getElementById('v429Hotel'); var c=document.getElementById('v429Card'); var t=c? c.querySelector('.v429Head') : null; var tabs=Array.prototype.map.call(document.querySelectorAll('#v429Card [data-v429-tab]'), function(b){ return b.textContent; }); return { open: !!(d && !d.hidden), title: t? t.textContent : '', tabs: tabs }; })()""")
@@ -341,7 +342,7 @@ with sync_playwright() as p:
           s4['chips'] == ['마사지·스파', '식당·카페', '호텔·숙박', '투어·액티비티*'] and s4['subCur'] == '투어·액티비티'
           and s4['sel'] == 'tour' and s4['formCat'] == 'tour' and s4['shopCat'] == 'tour' and s4['cat420'] == 'tour'
           and s4['flags'] == {'m': False, 'r': False, 'h': False, 't': True} and s4['posBtns'] == {'v430PosOpen': '투어'}
-          and s4['tabs'] == ['1. 기본 정보', '2. 섹션·품목', '3. 시간표'] and s4['subline'].startswith('투어·액티비티 · '), [s4['chips'], s4['subCur'], s4['flags'], s4['posBtns'], s4['tabs'], s4['subline']])
+          and s4['tabs'] == ['1. 기본 정보', '2. 섹션·품목', '3. 출발·회차 달력'] and s4['subline'].startswith('투어·액티비티 · '), [s4['chips'], s4['subCur'], s4['flags'], s4['posBtns'], s4['tabs'], s4['subline']])
     pg.evaluate("() => { try { jb410OwnerMode.setOn(true); } catch(e){} var b=document.getElementById('v430PosOpen'); if (b) b.click(); }")
     pg.wait_for_timeout(900)
     r4 = J(pg, """(function(){ var d=document.getElementById('v430Hotel'); var c=document.getElementById('v430Card'); var t=c? c.querySelector('.v430Head') : null; var txt=c? String(c.innerText||'').slice(0,200) : ''; return { open: !!(d && !d.hidden), title: t? t.textContent : '', txt: txt }; })()""")

@@ -21,6 +21,7 @@
   var VERSION = 373;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var SLOT_MS = 3000;
+  var TEMP_SHOW_MS = 4500;   /* v439: 상단 1줄 알림은 4.5초 일시 배너 */
   var WORKER = 'https://june-bee-ai.junseongwon544.workers.dev';
   var LS_CONG = 'jb361_slot_cong_v1';
   var LS_FLIGHT = 'jb361_slot_flight_v1';
@@ -102,7 +103,7 @@
   }
 
   /* ---------- 상태 ---------- */
-  var STATE = { injected:false, curKey:'', curType:'', curIdx:-1, curAlert:null, hookAlerts:[], congBusy:false, flightBusy:false, wxBusy:false, lastRefresh:0, lastErr:'' };
+  var STATE = { injected:false, curKey:'', curType:'', curIdx:-1, curAlert:null, hookAlerts:[], congBusy:false, flightBusy:false, wxBusy:false, lastRefresh:0, lastErr:'', tempSig:'', tempAt:0 };
   var PRIORITY = { congestion:100, flight:80, protest:70, traffic:70, weather:60, info:50, event:40, deals:30 };
   var ICONS = { congestion:'🛫', flight:'✈️', protest:'🚧', traffic:'🚧', weather:'🌧️', info:'ℹ️', event:'🎉', deals:'🔥' };
   var DEFAULT_COLOR = { congestion:'congestion', flight:'flight', protest:'protest', traffic:'protest', weather:'weather', info:'flight', event:'event', deals:'deals' };
@@ -526,6 +527,18 @@
       if(!items.length || !splashGone()){
         if(!bar.hidden) bar.hidden = true;
         STATE.curKey = ''; STATE.curType = ''; STATE.curIdx = -1; STATE.curAlert = null;
+        STATE.tempSig = ''; STATE.tempAt = 0;
+        return false;
+      }
+      /* v439: 상단 노란 바 상시 유지 → 4~5초 일시 배너. 알림 묶음(시그니처)이 바뀔 때만 4.5초 다시 표시 */
+      var sig = todayIso() + '|';
+      for(var si = 0; si < items.length; si++) sig += String(items[si] && items[si].key || '') + ',';
+      if(STATE.tempSig !== sig){ STATE.tempSig = sig; STATE.tempAt = Date.now(); }
+      if(!STATE.tempAt) STATE.tempAt = Date.now();
+      if(Date.now() - STATE.tempAt > TEMP_SHOW_MS){
+        if(!bar.hidden) bar.hidden = true;
+        try{ bar.setAttribute('data-v439-temp', '1'); }catch(eT1){}
+        STATE.curKey = ''; STATE.curType = ''; STATE.curIdx = -1; STATE.curAlert = null;
         return false;
       }
       var n = nowMs();
@@ -537,6 +550,7 @@
       try{ bar.setAttribute('data-type', a.color || 'flight'); bar.setAttribute('data-key', a.key); bar.setAttribute('data-slot', String(idx)); }catch(e0){}
       var ico = el('v361SlotIco'); if(ico && ico.textContent !== a.icon) ico.textContent = a.icon;
       var tx = el('v361SlotTxt'); if(tx && tx.textContent !== a.text) tx.textContent = a.text;
+      try{ bar.setAttribute('data-v439-temp', '0'); bar.setAttribute('data-v439-shown', String(STATE.tempAt || '')); }catch(eT0){}
       if(bar.hidden) bar.hidden = false;
       return true;
     }catch(e){ return false; }

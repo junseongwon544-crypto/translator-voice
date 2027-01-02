@@ -99,11 +99,11 @@ check('⓪-8 MainActivity 172 — isBookingConfirmationMail 이 v279 extractAnyU
                                  'fun pollSharedMail(): String', '@Volatile private var queuedSharedMail', 'intent.getStringExtra(Intent.EXTRA_SUBJECT)'])
       and all(x in ma for x in ['agoda', 'trip.com', 'booking.com', 'klook', '항공편', '호텔', '예약번호', '체크인', '무료취소', 'confirmation number', 'itinerary'])
       and 'if (pendingSharedMail.isNotEmpty()) ui.postDelayed({ deliverSharedMail() }, 650)' in ma)
-check('⓪-9 build.gradle.kts — play-services-location:21.3.0 · versionCode 438 · versionName "1.0.236"',
-      'com.google.android.gms:play-services-location:21.3.0' in gradle and re.search(r'versionCode\s*=\s*438\b', gradle) is not None
-      and 'versionName = "1.0.238"' in gradle)
-check('⓪-10 버전 1.0.238 / 436 — index 푸터 2곳 · V265_VERSION · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
-      html.count('June bee Version 1.0.238') == 2 and "var V265_VERSION = '1.0.' + '238', V265_VERSION_CODE = 438;" in html
+check('⓪-9 build.gradle.kts — play-services-location:21.3.0 · versionCode 439 · versionName "1.0.236"',
+      'com.google.android.gms:play-services-location:21.3.0' in gradle and re.search(r'versionCode\s*=\s*439\b', gradle) is not None
+      and 'versionName = "1.0.239"' in gradle)
+check('⓪-10 버전 1.0.239 / 439 — index 푸터 2곳 · V265_VERSION · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
+      html.count('June bee Version 1.0.239') == 2 and "var V265_VERSION = '1.0.' + '239', V265_VERSION_CODE = 439;" in html
       and os.path.getsize(INDEX) < 4290000)
 
 bad_es5 = []

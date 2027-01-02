@@ -1345,3 +1345,19 @@
     }
   }catch(e){}
 })();
+
+/* ==== v439-loader — index.html 스크립트 줄을 늘리지 않고 v439 모듈을 불러온다 (async=false 로 순서 보장 · v438 뒤) ====
+   · v439-hotel-tour.js : 앱 정리 4건 + 공통 오너 UX(시간표 브레이크 분리·다중 선택·스캔 4종 문구·Enter·공통 바·후기 요청) + 호텔 아고다형 완성 + 투어 출발·회차 달력·POS */
+(function v439Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v439-hotel-tour.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v439-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

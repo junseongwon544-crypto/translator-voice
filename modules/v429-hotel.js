@@ -61,7 +61,7 @@
     appTitle: { ko: '호텔·숙박 운영', en: 'Hotel', ja: 'ホテル運営', zh: '酒店住宿运营', th: 'ระบบโรงแรม', vi: 'Vận hành khách sạn', es: 'Gestión de hotel' },
     posBtn: { ko: '호텔', en: 'Hotel', ja: 'ホテル', zh: '酒店', th: 'โรงแรม', vi: 'Khách sạn', es: 'Hotel' },
     tabRooms: { ko: '객실 보드', en: 'Rooms', ja: '客室ボード', zh: '客房看板', th: 'บอร์ดห้อง', vi: 'Bảng phòng', es: 'Habitaciones' },
-    tabCal: { ko: '체크인 달력', en: 'Calendar', ja: 'チェックインカレンダー', zh: '入住日历', th: 'ปฏิทินเช็กอิน', vi: 'Lịch nhận phòng', es: 'Calendario' },
+    tabCal: { ko: '3. 객실·요금 달력', en: '3. Room & rate calendar', ja: '3. 客室・料金カレンダー', zh: '3. 客房·房价日历', th: '3. ปฏิทินห้อง·ราคา', vi: '3. Lịch phòng·giá', es: '3. Calendario habitaciones·tarifas' },
     tabRates: { ko: '요금·옵션', en: 'Rates', ja: '料金・オプション', zh: '房价·选项', th: 'ราคา·ตัวเลือก', vi: 'Giá·Tùy chọn', es: 'Tarifas·Opciones' },
     tabQr: { ko: '손님 QR', en: 'Guest QR', ja: 'お客様QR', zh: '客人QR', th: 'QR ลูกค้า', vi: 'QR khách', es: 'QR cliente' },
     filterAll: { ko: '전체', en: 'All', ja: 'すべて', zh: '全部', th: 'ทั้งหมด', vi: 'Tất cả', es: 'Todos' },
@@ -161,7 +161,50 @@
     peakTag: { ko: '성수기', en: 'Peak', ja: '繁忙期', zh: '旺季', th: 'ไฮซีซั่น', vi: 'Cao điểm', es: 'Temporada alta' },
     weekendTag: { ko: '주말', en: 'Weekend', ja: '週末', zh: '周末', th: 'สุดสัปดาห์', vi: 'Cuối tuần', es: 'Fin de semana' },
     baseTag: { ko: '평일', en: 'Weekday', ja: '平日', zh: '平日', th: 'วันธรรมดา', vi: 'Ngày thường', es: 'Entre semana' },
-    resShort: { ko: '예약', en: 'Booked', ja: '予約', zh: '已订', th: 'จองแล้ว', vi: 'Đã đặt', es: 'Reservada' }
+    resShort: { ko: '예약', en: 'Booked', ja: '予約', zh: '已订', th: 'จองแล้ว', vi: 'Đã đặt', es: 'Reservada' },
+    /* v439 호텔 아고다형 완성 */
+    typeSetTitle: { ko: '객실 타입 설정', en: 'Room type settings', ja: '客室タイプ設定', zh: '房型设置', th: 'ตั้งค่าประเภทห้อง', vi: 'Cài đặt loại phòng', es: 'Ajustes del tipo de habitación' },
+    typePhoto: { ko: '객실 사진', en: 'Room photo', ja: '客室写真', zh: '客房照片', th: 'รูปห้องพัก', vi: 'Ảnh phòng', es: 'Foto de la habitación' },
+    photoPick: { ko: '사진 선택', en: 'Choose photo', ja: '写真を選ぶ', zh: '选择照片', th: 'เลือกรูปภาพ', vi: 'Chọn ảnh', es: 'Elegir foto' },
+    areaL: { ko: '면적(㎡)', en: 'Area (m²)', ja: '面積(㎡)', zh: '面积(㎡)', th: 'พื้นที่(ตร.ม.)', vi: 'Diện tích (m²)', es: 'Superficie (m²)' },
+    maxGuestsL: { ko: '최대 인원', en: 'Max guests', ja: '最大人数', zh: '最多入住', th: 'จำนวนคนสูงสุด', vi: 'Số khách tối đa', es: 'Máx. huéspedes' },
+    bedL: { ko: '침대', en: 'Bed', ja: 'ベッド', zh: '床型', th: 'เตียง', vi: 'Giường', es: 'Cama' },
+    bedPh: { ko: '예: 더블베드 1개', en: 'e.g. 1 double bed', ja: '例: ダブルベッド1台', zh: '例: 1张双人床', th: 'เช่น เตียงดับเบิล 1 เตียง', vi: 'VD: 1 giường đôi', es: 'Ej: 1 cama doble' },
+    viewL: { ko: '전망', en: 'View', ja: '眺望', zh: '景观', th: 'วิว', vi: 'Tầm nhìn', es: 'Vista' },
+    viewPh: { ko: '예: 시티뷰', en: 'e.g. City view', ja: '例: シティビュー', zh: '例: 城市景观', th: 'เช่น วิวเมือง', vi: 'VD: view thành phố', es: 'Ej: vistas ciudad' },
+    baseNoBfL: { ko: '기본 1박(조식 미포함)', en: 'Base 1 night (no breakfast)', ja: '基本1泊（朝食なし）', zh: '基础1晚（不含早餐）', th: 'ราคา 1 คืน (ไม่รวมอาหารเช้า)', vi: 'Giá 1 đêm (không bữa sáng)', es: '1 noche base (sin desayuno)' },
+    bfSupL: { ko: '조식 포함 차액(+금액)', en: 'Breakfast add-on (+amount)', ja: '朝食込み差額（+金額）', zh: '含早餐差额（+金额）', th: 'ส่วนต่างรวมอาหารเช้า (+บาท)', vi: 'Phụ thu bữa sáng (+tiền)', es: 'Suplemento desayuno (+importe)' },
+    freeCancelL: { ko: '무료 취소', en: 'Free cancellation', ja: '無料キャンセル', zh: '免费取消', th: 'ยกเลิกฟรี', vi: 'Hủy miễn phí', es: 'Cancelación gratis' },
+    payLaterL: { ko: '후지불', en: 'Pay later', ja: '後払い', zh: '先住后付', th: 'จ่ายทีหลัง', vi: 'Trả sau', es: 'Pago posterior' },
+    chipAc: { ko: '에어컨', en: 'Air conditioning', ja: 'エアコン', zh: '空调', th: 'เครื่องปรับอากาศ', vi: 'Điều hòa', es: 'Aire acondicionado' },
+    chipTub: { ko: '욕조', en: 'Bathtub', ja: 'バスタブ', zh: '浴缸', th: 'อ่างอาบน้ำ', vi: 'Bồn tắm', es: 'Bañera' },
+    chipBalcony: { ko: '발코니', en: 'Balcony', ja: 'バルコニー', zh: '阳台', th: 'ระเบียง', vi: 'Ban công', es: 'Balcón' },
+    chipNoSmoke: { ko: '금연', en: 'Non-smoking', ja: '禁煙', zh: '禁烟', th: 'ห้ามสูบบุหรี่', vi: 'Không hút thuốc', es: 'No fumadores' },
+    chipFridge: { ko: '냉장고', en: 'Fridge', ja: '冷蔵庫', zh: '冰箱', th: 'ตู้เย็น', vi: 'Tủ lạnh', es: 'Nevera' },
+    chipPool: { ko: '전용 수영장', en: 'Private pool', ja: '専用プール', zh: '独立泳池', th: 'สระว่ายน้ำส่วนตัว', vi: 'Hồ bơi riêng', es: 'Piscina privada' },
+    chipTv: { ko: 'TV', en: 'TV', ja: 'TV', zh: '电视', th: 'ทีวี', vi: 'TV', es: 'TV' },
+    chipWifi: { ko: '무료 Wi-Fi', en: 'Free Wi-Fi', ja: '無料Wi-Fi', zh: '免费Wi-Fi', th: 'Wi-Fi ฟรี', vi: 'Wi-Fi miễn phí', es: 'Wi-Fi gratis' },
+    bldgTitle: { ko: '건물·동 구분', en: 'Buildings', ja: '棟の区分', zh: '楼栋区分', th: 'แยกอาคาร', vi: 'Phân tòa nhà', es: 'Edificios' },
+    addBldg: { ko: '+ 동 추가', en: '+ Building', ja: '+ 棟追加', zh: '+ 添加楼栋', th: '+ เพิ่มอาคาร', vi: '+ Thêm tòa', es: '+ Añadir edificio' },
+    bldgPh: { ko: '동 이름 (예: A동)', en: 'Building name (e.g. A)', ja: '棟名（例: A棟）', zh: '楼栋名称（例: A栋）', th: 'ชื่ออาคาร (เช่น A)', vi: 'Tên tòa (VD: A)', es: 'Nombre (ej: A)' },
+    halfDayL: { ko: '반일 숙박(데이유즈 / 0.5박) 판매', en: 'Day-use / half-night stay', ja: '半日宿泊（デイユース/0.5泊）販売', zh: '半日住宿（日间房/0.5晚）销售', th: 'ขายพักครึ่งวัน (เดย์ยูส / 0.5 คืน)', vi: 'Bán nghỉ nửa ngày (day-use / 0.5 đêm)', es: 'Venta de media estancia (day-use / 0.5 noche)' },
+    hoursL: { ko: '이용 시간', en: 'Hours', ja: '利用時間', zh: '使用时间', th: 'ระยะเวลา', vi: 'Thời gian', es: 'Horas' },
+    halfRateL: { ko: '반일 요금', en: 'Half-day rate', ja: '半日料金', zh: '半日房价', th: 'ราคาครึ่งวัน', vi: 'Giá nửa ngày', es: 'Tarifa media estancia' },
+    h4: { ko: '4시간', en: '4 hours', ja: '4時間', zh: '4小时', th: '4 ชั่วโมง', vi: '4 giờ', es: '4 horas' },
+    h6: { ko: '6시간', en: '6 hours', ja: '6時間', zh: '6小时', th: '6 ชั่วโมง', vi: '6 giờ', es: '6 horas' },
+    allBldg: { ko: '전체', en: 'All', ja: 'すべて', zh: '全部', th: 'ทั้งหมด', vi: 'Tất cả', es: 'Todos' },
+    calTotalL: { ko: '총 {n}방', en: 'Total {n} rooms', ja: '全{n}室', zh: '共{n}间', th: 'ทั้งหมด {n} ห้อง', vi: 'Tổng {n} phòng', es: 'Total {n} hab.' },
+    calRemainShort: { ko: '잔여 {n}', en: '{n} left', ja: '残り{n}', zh: '余{n}', th: 'ว่าง {n}', vi: 'Còn {n}', es: 'Quedan {n}' },
+    calBlocked: { ko: '마감', en: 'Closed', ja: '締切', zh: '停售', th: 'ปิด', vi: 'Đóng', es: 'Cerrado' },
+    calHint: { ko: '날짜 칸을 누르거나 끌어 여러 날을 선택하세요 · 1박 요금 덮어쓰기 / 마감(방 막기)', en: 'Tap or drag date cells to select several days · override the nightly rate / block rooms', ja: '日付セルをタップまたはドラッグで複数選択 · 1泊料金の上書き／締切（部屋を塞ぐ）', zh: '点击或拖动日期格可多选 · 覆盖每晚房价／停售（锁房）', th: 'แตะหรือลากช่องวันที่เพื่อเลือกหลายวัน · เขียนทับราคาต่อคืน / ปิดห้อง', vi: 'Chạm hoặc kéo ô ngày để chọn nhiều ngày · ghi đè giá mỗi đêm / khóa phòng', es: 'Toca o arrastra celdas para elegir varios días · sobrescribir tarifa por noche / cerrar habitaciones' },
+    calSelN: { ko: '{n}일 선택', en: '{n} days selected', ja: '{n}日選択', zh: '已选{n}天', th: 'เลือก {n} วัน', vi: 'Đã chọn {n} ngày', es: '{n} días elegidos' },
+    calSetRate: { ko: '1박 요금 덮어쓰기', en: 'Override nightly rate', ja: '1泊料金を上書き', zh: '覆盖每晚房价', th: 'เขียนทับราคาต่อคืน', vi: 'Ghi đè giá mỗi đêm', es: 'Sobrescribir tarifa por noche' },
+    calApplyRate: { ko: '요금 적용', en: 'Apply rate', ja: '料金適用', zh: '应用房价', th: 'ใช้ราคา', vi: 'Áp dụng giá', es: 'Aplicar tarifa' },
+    calBlockBtn: { ko: '마감(방 막기)', en: 'Block rooms', ja: '締切（部屋を塞ぐ）', zh: '停售（锁房）', th: 'ปิดห้อง', vi: 'Khóa phòng', es: 'Cerrar habitaciones' },
+    calUnblockBtn: { ko: '마감 해제', en: 'Unblock', ja: '締切解除', zh: '解除停售', th: 'เปิดห้อง', vi: 'Mở khóa', es: 'Reabrir' },
+    calClearRate: { ko: '요금 원래대로', en: 'Reset rate', ja: '料金を元に戻す', zh: '恢复原价', th: 'รีเซ็ตราคา', vi: 'Đặt lại giá', es: 'Restablecer tarifa' },
+    calTotalEdit: { ko: '총 방 수', en: 'Total rooms', ja: '総部屋数', zh: '总房间数', th: 'จำนวนห้องทั้งหมด', vi: 'Tổng số phòng', es: 'Total habitaciones' },
+    typePickHint: { ko: '객실 타입(스탠다드·디럭스·스위트)을 누르면 사진·스펙·요금을 설정할 수 있어요', en: 'Pick a room type (Standard · Deluxe · Suite) to edit its photo, specs and rates', ja: '客室タイプ（スタンダード・デラックス・スイート）を選ぶと写真・仕様・料金を設定できます', zh: '选择房型（标准·豪华·套房）即可设置照片、规格和房价', th: 'เลือกประเภทห้อง (สแตนดาร์ด·ดีลักซ์·สวีท) เพื่อตั้งค่ารูป ข้อมูลจำเพาะ และราคา', vi: 'Chọn loại phòng (Standard·Deluxe·Suite) để đặt ảnh, thông số và giá', es: 'Elige un tipo (Estándar·Deluxe·Suite) para ajustar foto, detalles y tarifas' }
   };
   var WD = {
     ko: ['일', '월', '화', '수', '목', '금', '토'],
@@ -296,7 +339,19 @@
       weekend: { mode: 'pct', pct: 20, fixed: 1500 },
       peaks: [{ id: 'pk_ny', name: '신정 연휴', from: '2027-01-01', to: '2027-01-03', mode: 'pct', pct: 30, fixed: 0 }],
       options: defaultOptions(),
-      filter: 'all'
+      filter: 'all',
+      /* v439: 동 추가 · 반일 숙박 */
+      buildings: [],
+      halfDay: { on: false, hours: 4, rate: 0 },
+      /* v439: 호텔 POS 전용 저장소 — 고객 페이지·객실 섹션과 완전 분리 (룸서비스·미니바·세탁·레이트/얼리 체크인 추가금·파손) */
+      posOnly: [
+        { id: 'po_rs', name: '룸서비스', price: 300 },
+        { id: 'po_mb', name: '미니바', price: 150 },
+        { id: 'po_ld', name: '세탁', price: 200 },
+        { id: 'po_late', name: '레이트 체크아웃 추가금', price: 200 },
+        { id: 'po_early', name: '얼리 체크인 추가금', price: 200 },
+        { id: 'po_dmg', name: '파손 변상', price: 500 }
+      ]
     };
   }
   function normalizeRule(r) {
@@ -317,11 +372,29 @@
     for (var p = 0; p < s.peaks.length; p++) { s.peaks[p] = normalizeRule(s.peaks[p]); if (!s.peaks[p].id) s.peaks[p].id = 'pk' + p; }
     if (!s.filter) s.filter = 'all';
     if (s.seq == null) s.seq = s.bookings.length;
+    /* v439: 동 구분 · 반일 숙박 · 호텔 POS 전용 저장소 */
+    if (Object.prototype.toString.call(s.buildings) !== '[object Array]') s.buildings = [];
+    if (!s.halfDay || typeof s.halfDay !== 'object') s.halfDay = { on: false, hours: 4, rate: 0 };
+    if (s.halfDay.on !== true) s.halfDay.on = false;
+    if (Number(s.halfDay.hours) !== 6) s.halfDay.hours = 4;
+    if (s.halfDay.rate == null) s.halfDay.rate = 0;
+    if (Object.prototype.toString.call(s.posOnly) !== '[object Array]' || !s.posOnly.length) s.posOnly = blankState().posOnly;
     for (var i = 0; i < s.types.length; i++) {
       var t = s.types[i]; if (!t.id) t.id = 'ty' + i;
       if (t.rate == null) t.rate = 0;
       if (t.cap == null) t.cap = 2;
       if (t.name == null) t.name = '';
+      /* v439: 호텔 객실 타입 스펙·옵션 칩·조식 차액·무료 취소/후지불·날짜별 요금/마감 */
+      if (t.area == null) t.area = '';
+      if (t.bed == null) t.bed = '';
+      if (t.view == null) t.view = '';
+      if (Object.prototype.toString.call(t.chips) !== '[object Array]') t.chips = [];
+      if (t.photo == null) t.photo = '';
+      if (t.bfSup == null) t.bfSup = 0;
+      if (t.freeCancel == null) t.freeCancel = true;
+      if (t.payLater == null) t.payLater = true;
+      if (!t.dateRates || typeof t.dateRates !== 'object') t.dateRates = {};
+      if (!t.dateBlocked || typeof t.dateBlocked !== 'object') t.dateBlocked = {};
     }
     for (var k = 0; k < s.rooms.length; k++) {
       var r = s.rooms[k];
@@ -334,6 +407,7 @@
       if (r.memo == null) r.memo = '';
       if (r.name == null) r.name = '';
       if (r.bookingId == null) r.bookingId = '';
+      if (r.building == null) r.building = '';
       if (!r.options || Object.prototype.toString.call(r.options) !== '[object Array]') r.options = [];
     }
     for (var b = 0; b < s.bookings.length; b++) {
@@ -375,7 +449,9 @@
   function roomLabel(r) {
     if (!r) return '';
     if (trimStr(r.name)) return String(r.name);
-    return tr('roomUnit', { n: r.no });
+    var base = tr('roomUnit', { n: r.no });
+    var bd = trimStr(r.building || '');
+    return bd ? (bd + ' ' + base) : base;
   }
   function typeNameL(t, l) {
     if (!t) return '';
@@ -414,10 +490,54 @@
   function nightRateFor(s, type, date) {
     s = s || state();
     var base = num(type && type.rate);
+    /* v439: 날짜별 1박 요금 덮어쓰기 최우선 */
+    if (type && type.dateRates && type.dateRates[date] != null && type.dateRates[date] !== '' && isFinite(Number(type.dateRates[date]))) {
+      return { rate: Math.max(0, Math.round(Number(type.dateRates[date]))), kind: 'override', name: '' };
+    }
     var p = peakFor(s, date);
     if (p) return { rate: applyRule(base, p), kind: 'peak', name: String(p.name || '') };
     if (isWeekendNight(date)) return { rate: applyRule(base, s.weekend), kind: 'weekend', name: '' };
     return { rate: Math.round(base), kind: 'base', name: '' };
+  }
+  /* v439: 객실 타입별 총 방 수 · 날짜별 잔여 방 수 · 마감(방 막기) */
+  function typeRooms(s, typeId) {
+    var out = []; for (var i = 0; i < s.rooms.length; i++) if (String(s.rooms[i].typeId) === String(typeId)) out.push(s.rooms[i]);
+    return out;
+  }
+  function typeTotal(s, ty) { return typeRooms(s, ty && ty.id).length; }
+  function typeBlocked(ty, date) { return !!(ty && ty.dateBlocked && ty.dateBlocked[date]); }
+  function typeRemaining(s, ty, date) {
+    if (!ty) return 0;
+    if (typeBlocked(ty, date)) return 0;
+    var rooms = typeRooms(s, ty.id); var n = 0;
+    for (var i = 0; i < rooms.length; i++) if (!hasActive(s, rooms[i].id, date)) n++;
+    return n;
+  }
+  function setTypeTotal(s, ty, total) {
+    if (!ty) return false;
+    total = Math.max(0, Math.min(60, Math.round(num(total))));
+    var rooms = typeRooms(s, ty.id); var cur = rooms.length;
+    if (total > cur) {
+      for (var a = cur; a < total; a++) {
+        var maxNo = 0; for (var i = 0; i < s.rooms.length; i++) { var rb = String(s.rooms[i].building || ''); if (rb === '') maxNo = Math.max(maxNo, Number(s.rooms[i].no) || 0); }
+        var no = maxNo + 1; var id = 'rm' + no; var n = 1;
+        while (roomById(s, id)) { id = 'rm' + no + 'x' + n; n++; }
+        s.rooms.push({ id: id, no: no, typeId: ty.id, cap: Math.max(1, Math.round(num(ty.cap) || 2)), status: 'vacant', guest: '', memo: '', options: [], bookingId: '', name: '', building: '' });
+      }
+    } else if (total < cur) {
+      var remove = [];
+      rooms.sort(function (x, y) { return (Number(y.no) || 0) - (Number(x.no) || 0); });
+      for (var k = 0; k < rooms.length && remove.length < (cur - total); k++) {
+        var r = rooms[k];
+        if (activeBooking(s, r)) continue;
+        remove.push(String(r.id));
+      }
+      if (remove.length) {
+        var keep = []; for (var q = 0; q < s.rooms.length; q++) if (remove.indexOf(String(s.rooms[q].id)) < 0) keep.push(s.rooms[q]);
+        s.rooms = keep;
+      }
+    }
+    return true;
   }
   function quote(typeId, checkIn, nights, optIds, s) {
     s = s || state();
@@ -522,7 +642,9 @@
   /* =====================================================================
      UI 상태
      ===================================================================== */
-  var UI = { open: false, tab: 'rooms', typeAdd: false, sheetRoom: '', calAnchor: '', qrType: '', qrDate: '', qrNights: 1, rmenu: '', input: null, confirm: null, reg: null, lastTab: '' };
+  var UI = { open: false, tab: 'rooms', typeAdd: false, sheetRoom: '', calAnchor: '', qrType: '', qrDate: '', qrNights: 1, rmenu: '', input: null, confirm: null, reg: null, lastTab: '',
+    /* v439: 동 필터/추가 · 달력 다중 선택 */
+    bldg: '', bldgAdd: false, calSel: null, calSelType: '' };
   var G = { open: false, lang: 'ko', typeId: '', date: '', nights: 1, opts: [], guest: '', done: false };
   var LAST_SID = '';
 
@@ -796,11 +918,44 @@
   function roomsFiltered(s) {
     var out = []; var list = roomsSorted(s);
     var f = String(s.filter || 'all');
+    var bf = String(UI.bldg || '');
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
-      if (f === 'all' || String(r.typeId) === f) out.push(r);
+      if (f !== 'all' && String(r.typeId) !== f) continue;
+      if (bf && String(r.building || '') !== bf) continue;
+      out.push(r);
     }
     return out;
+  }
+  var SPEC_CHIPS = [['ac', 'chipAc'], ['tub', 'chipTub'], ['balcony', 'chipBalcony'], ['nonsmoking', 'chipNoSmoke'], ['fridge', 'chipFridge'], ['pool', 'chipPool'], ['tv', 'chipTv'], ['wifi', 'chipWifi']];
+  function typeSettingsHtml(s, ty) {
+    var l = lang();
+    var h = '<div class="v439TypePanel" id="v439TypePanel" data-type="' + esc(ty.id) + '">';
+    h += '<div class="v439TPHead"><b>' + esc(typeNameL(ty, l) + ' · ' + tr('typeSetTitle')) + '</b></div>';
+    h += '<div class="v439PhotoRow">' + (ty.photo ? '<img class="v439TPhoto" src="' + esc(ty.photo) + '" alt="">' : '<span class="v439TPhotoPh">' + esc(tr('typePhoto')) + '</span>') +
+      '<label class="v439PhotoBtn"><input type="file" accept="image/*" id="v439TypePhotoIn" data-v439-tphoto="' + esc(ty.id) + '" style="display:none">' + esc(tr('photoPick')) + '</label>' +
+      (ty.photo ? '<button type="button" class="v439PhotoDel" data-v439-tphotodel="' + esc(ty.id) + '">' + esc(tr('del')) + '</button>' : '') + '</div>';
+    h += '<div class="v439SpecGrid">' +
+      '<label class="v439Fld"><span>' + esc(tr('areaL')) + '</span><input type="number" min="0" inputmode="numeric" data-v439-tarea="' + esc(ty.id) + '" value="' + esc(String(ty.area == null ? '' : ty.area)) + '"></label>' +
+      '<label class="v439Fld"><span>' + esc(tr('maxGuestsL')) + '</span><input type="number" min="1" max="20" inputmode="numeric" data-v439-tcap="' + esc(ty.id) + '" value="' + esc(String(ty.cap == null ? 2 : ty.cap)) + '"></label>' +
+      '<label class="v439Fld"><span>' + esc(tr('bedL')) + '</span><input type="text" maxlength="20" data-v439-tbed="' + esc(ty.id) + '" value="' + esc(String(ty.bed || '')) + '" placeholder="' + esc(tr('bedPh')) + '"></label>' +
+      '<label class="v439Fld"><span>' + esc(tr('viewL')) + '</span><input type="text" maxlength="20" data-v439-tview="' + esc(ty.id) + '" value="' + esc(String(ty.view || '')) + '" placeholder="' + esc(tr('viewPh')) + '"></label>' +
+      '</div>';
+    h += '<div class="v439ChipRow">';
+    for (var c = 0; c < SPEC_CHIPS.length; c++) {
+      var ck = SPEC_CHIPS[c][0]; var on = (ty.chips || []).indexOf(ck) >= 0;
+      h += '<button type="button" class="v439Chip' + (on ? ' on' : '') + '" data-v439-tchip="' + esc(ty.id + '|' + ck) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(tr(SPEC_CHIPS[c][1])) + '</button>';
+    }
+    h += '</div>';
+    h += '<div class="v439SpecGrid">' +
+      '<label class="v439Fld"><span>' + esc(tr('baseNoBfL')) + '</span><input type="number" min="0" step="50" inputmode="numeric" data-v429-trate="' + esc(ty.id) + '" value="' + esc(String(num(ty.rate))) + '"></label>' +
+      '<label class="v439Fld"><span>' + esc(tr('bfSupL')) + '</span><input type="number" min="0" step="10" inputmode="numeric" data-v439-tbfsup="' + esc(ty.id) + '" value="' + esc(String(num(ty.bfSup))) + '"></label>' +
+      '</div>';
+    h += '<div class="v439ToggleRow">' +
+      '<button type="button" class="v439Tgl' + (ty.freeCancel !== false ? ' on' : '') + '" data-v439-tfree="' + esc(ty.id) + '" aria-pressed="' + (ty.freeCancel !== false ? 'true' : 'false') + '">' + esc(tr('freeCancelL')) + '</button>' +
+      '<button type="button" class="v439Tgl' + (ty.payLater !== false ? ' on' : '') + '" data-v439-tpay="' + esc(ty.id) + '" aria-pressed="' + (ty.payLater !== false ? 'true' : 'false') + '">' + esc(tr('payLaterL')) + '</button></div>';
+    h += '</div>';
+    return h;
   }
   function roomsHtml(s) {
     var h = '<div id="v429RoomsTab">';
@@ -815,15 +970,30 @@
     if (UI.typeAdd) {
       h += '<div class="v429TypeForm"><input type="text" id="v429TypeName" maxlength="20" placeholder="' + esc(tr('typePh')) + '" aria-label="' + esc(tr('typePh')) + '"><button type="button" data-v429-typeok="1">' + esc(tr('add')) + '</button></div>';
     }
+    /* v439: 선택한 객실 타입의 사진·스펙/옵션 칩·요금 설정 */
+    if (f !== 'all') { var tySel = typeById(s, f); if (tySel) h += typeSettingsHtml(s, tySel); }
+    else h += '<div class="v439TypeHint" id="v439TypeHint">' + esc(tr('typePickHint')) + '</div>';
+    /* v439: 선택적 건물/동 구분 */
+    h += '<div class="v439BldgBar" id="v439BldgBar"><span class="v439BldgLab">' + esc(tr('bldgTitle')) + '</span>';
+    if (s.buildings.length) {
+      h += '<button type="button" class="v439BldgBtn' + (!UI.bldg ? ' on' : '') + '" data-v429-bldg="">' + esc(tr('allBldg')) + '</button>';
+      for (var b = 0; b < s.buildings.length; b++) {
+        var bn = String(s.buildings[b]);
+        h += '<button type="button" class="v439BldgBtn' + (UI.bldg === bn ? ' on' : '') + '" data-v429-bldg="' + esc(bn) + '">' + esc(bn) + '</button>';
+      }
+    }
+    h += '<button type="button" class="v439BldgAdd" data-v429-bldgadd="1">' + esc(tr('addBldg')) + '</button>';
+    if (UI.bldgAdd) h += '<span class="v439BldgForm"><input type="text" id="v439BldgName" maxlength="14" placeholder="' + esc(tr('bldgPh')) + '" aria-label="' + esc(tr('bldgPh')) + '"><button type="button" data-v429-bldgok="1">' + esc(tr('add')) + '</button></span>';
+    h += '</div>';
     var list = roomsFiltered(s);
     h += '<div class="v429RGrid" id="v429RGrid">';
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
       var ty2 = typeById(s, r.typeId);
-      var b = activeBooking(s, r);
+      var bk = activeBooking(s, r);
       var gtxt = '';
-      if (r.status === 'occupied') gtxt = String(r.guest || (b ? b.guest : '') || '');
-      else if (b && b.status === 'reserved') gtxt = tr('resShort') + ' · ' + mdStr(b.checkIn);
+      if (r.status === 'occupied') gtxt = String(r.guest || (bk ? bk.guest : '') || '');
+      else if (bk && bk.status === 'reserved') gtxt = tr('resShort') + ' · ' + mdStr(bk.checkIn);
       h += '<button type="button" class="v429Room st-' + esc(r.status) + '" data-v429-room="' + esc(r.id) + '" data-status="' + esc(r.status) + '" style="' + tileStyle(r.status) + '">' +
         '<b>' + esc(roomLabel(r)) + '</b>' +
         '<i class="v429RSt">' + esc(statusText(r.status)) + '</i>' +
@@ -834,6 +1004,14 @@
     h += '</div>';
     if (!list.length) h += '<div class="v429Empty">' + esc(tr('noRooms')) + '</div>';
     h += '<div class="v429RoomsFoot"><button type="button" class="v429AddBtn" data-v429-addroom="1">' + esc(tr('addRoom')) + '</button></div>';
+    /* v439: 반일 숙박(데이유즈 / 0.5박) 판매 — OFF 면 기존 1박 화면 그대로 */
+    h += '<div class="v439HalfBox" id="v439HalfBox"><label class="v439HalfTgl"><input type="checkbox" id="v439HalfOn" data-v429-halfon="1"' + (s.halfDay.on ? ' checked' : '') + '><span>' + esc(tr('halfDayL')) + '</span></label>';
+    if (s.halfDay.on) {
+      h += '<div class="v439SpecGrid">' +
+        '<label class="v439Fld"><span>' + esc(tr('hoursL')) + '</span><select id="v439HalfHours" data-v429-halfhours="1"><option value="4"' + (Number(s.halfDay.hours) === 4 ? ' selected' : '') + '>' + esc(tr('h4')) + '</option><option value="6"' + (Number(s.halfDay.hours) === 6 ? ' selected' : '') + '>' + esc(tr('h6')) + '</option></select></label>' +
+        '<label class="v439Fld"><span>' + esc(tr('halfRateL')) + '</span><input type="number" min="0" step="50" inputmode="numeric" id="v439HalfRate" data-v429-halfrate="1" value="' + esc(String(num(s.halfDay.rate))) + '"></label></div>';
+    }
+    h += '</div>';
     h += '</div>';
     return h;
   }
@@ -882,22 +1060,29 @@
     UI.rmenu = String(rid); renderDlg();
   }
   function addRoom() {
-    var s = state(); var maxNo = 0;
-    for (var i = 0; i < s.rooms.length; i++) maxNo = Math.max(maxNo, Number(s.rooms[i].no) || 0);
-    var no = maxNo + 1; var id = 'rm' + no; var n = 1;
-    while (roomById(s, id)) { id = 'rm' + no + 'x' + n; n++; }
+    var s = state(); var bld = String(UI.bldg || ''); var maxNo = 0;
+    for (var i = 0; i < s.rooms.length; i++) { if (String(s.rooms[i].building || '') === bld) maxNo = Math.max(maxNo, Number(s.rooms[i].no) || 0); }
+    var no = maxNo + 1; var id = 'rm' + (bld ? bld.replace(/\s+/g, '') : '') + no; var n = 1;
+    while (roomById(s, id)) { id = 'rm' + (bld ? bld.replace(/\s+/g, '') : '') + no + 'x' + n; n++; }
     var ty = null;
     if (s.filter && s.filter !== 'all') ty = typeById(s, s.filter);
     if (!ty) ty = s.types[0] || null;
-    var r = { id: id, no: no, typeId: ty ? ty.id : '', cap: ty ? Math.max(1, Math.round(num(ty.cap) || 2)) : 2, status: 'vacant', guest: '', memo: '', options: [], bookingId: '', name: '' };
+    var r = { id: id, no: no, typeId: ty ? ty.id : '', cap: ty ? Math.max(1, Math.round(num(ty.cap) || 2)) : 2, status: 'vacant', guest: '', memo: '', options: [], bookingId: '', name: '', building: bld };
     s.rooms.push(r); save(); renderOverlay();
     toast(roomLabel(r) + ' ' + tr('add')); return r;
   }
   function addType() {
     var inp = el('v429TypeName'); var nm = trimStr(inp ? inp.value : '').slice(0, 20);
     if (!nm) nm = tr('newType');
-    var s = state(); var t = { id: uid('ty'), name: nm, rate: 0, cap: 2 };
+    var s = state(); var t = { id: uid('ty'), name: nm, rate: 0, cap: 2, area: '', bed: '', view: '', chips: [], photo: '', bfSup: 0, freeCancel: true, payLater: true, dateRates: {}, dateBlocked: {} };
     s.types.push(t); s.filter = String(t.id); save(); UI.typeAdd = false; renderOverlay(); return t;
+  }
+  function addBuilding() {
+    var inp = el('v439BldgName'); var nm = trimStr(inp ? inp.value : '').slice(0, 14);
+    if (!nm) { toast(tr('bldgPh')); return false; }
+    var s = state();
+    if (s.buildings.indexOf(nm) < 0) s.buildings.push(nm);
+    UI.bldg = nm; UI.bldgAdd = false; save(); renderOverlay(); return true;
   }
   function setRoomStatus(rid, st) {
     var s = state(); var r = roomById(s, rid); if (!r) return false;
@@ -983,46 +1168,132 @@
     if (st === 'in') { var c = themeColor(); return 'background:' + c + ';border-color:' + c + ';color:' + themeInk(); }
     return '';
   }
+  function calSelDates() {
+    var out = [];
+    if (!UI.calSel || !UI.calSelType) return out;
+    var m = UI.calSel[UI.calSelType] || {};
+    for (var k in m) if (Object.prototype.hasOwnProperty.call(m, k) && m[k]) out.push(k);
+    out.sort(); return out;
+  }
+  function calSelSet(typeId, anchor, last) {
+    var a = anchor < last ? anchor : last; var b = anchor < last ? last : anchor;
+    UI.calSel = {}; UI.calSel[typeId] = {};
+    var d = parseD(a); var end = parseD(b); var guard = 0;
+    while (d <= end && guard < 60) { UI.calSel[typeId][fmtD(d)] = 1; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); guard++; }
+    UI.calSelType = typeId;
+  }
+  function calPaintSel() {
+    var cal = el('v429Cal'); if (!cal) return;
+    var cells = qsa('[data-v429-ccal]', cal);
+    for (var i = 0; i < cells.length; i++) {
+      var p = String(cells[i].getAttribute('data-v429-ccal') || '').split('|');
+      var on = !!(UI.calSel && UI.calSel[p[0]] && UI.calSel[p[0]][p[1]]);
+      if (on) { if (!cells[i].classList.contains('v439Sel')) cells[i].classList.add('v439Sel'); }
+      else if (cells[i].classList.contains('v439Sel')) cells[i].classList.remove('v439Sel');
+    }
+  }
+  var CD = { down: false, typeId: '', anchor: '', last: '', moved: false };
+  function calCellFromPoint(x, y) {
+    try { var e = document.elementFromPoint(x, y); if (!e || !e.closest) return null; return e.closest('#v429Cal [data-v429-ccal]'); } catch (e0) { return null; }
+  }
+  function onPtrDown(ev) {
+    try {
+      var tg = ev && ev.target; if (!tg || !tg.closest) return;
+      if (!UI.open || UI.tab !== 'cal') return;
+      var cell = tg.closest('#v429Cal [data-v429-ccal]'); if (!cell) return;
+      if (ev.pointerType === 'mouse' && ev.button != null && ev.button !== 0) return;
+      var p = String(cell.getAttribute('data-v429-ccal') || '').split('|'); if (!p[0] || !p[1]) return;
+      CD.down = true; CD.typeId = p[0]; CD.anchor = p[1]; CD.last = p[1]; CD.moved = false;
+      calSelSet(p[0], p[1], p[1]); calPaintSel();
+      try { ev.preventDefault(); } catch (e1) { }
+    } catch (e) { }
+  }
+  function onPtrMove(ev) {
+    try {
+      if (!CD.down) return;
+      var cell = calCellFromPoint(Number(ev.clientX) || 0, Number(ev.clientY) || 0); if (!cell) return;
+      var p = String(cell.getAttribute('data-v429-ccal') || '').split('|');
+      if (p[0] !== CD.typeId || !/^\d{4}-\d{2}-\d{2}$/.test(String(p[1] || ''))) return;
+      if (p[1] !== CD.last) { CD.last = p[1]; CD.moved = true; }
+      calSelSet(CD.typeId, CD.anchor, CD.last); calPaintSel();
+      try { if (ev.cancelable) ev.preventDefault(); } catch (e1) { }
+    } catch (e) { }
+  }
+  function onPtrUp(ev) {
+    try {
+      if (!CD.down) return;
+      CD.down = false;
+      if (UI.open && UI.tab === 'cal') renderOverlay();
+    } catch (e) { }
+  }
   function calHtml(s) {
     var days = weekDays(); var today = todayStr();
-    var h = '<div id="v429Cal">';
+    var h = '<div id="v429Cal" class="v439Cal">';
     h += '<div class="v429CalNav">';
     h += '<button type="button" data-v429-cal="prev">' + esc('< ' + tr('calPrev')) + '</button>';
     h += '<button type="button" data-v429-cal="today">' + esc(tr('calToday')) + '</button>';
     h += '<button type="button" data-v429-cal="next">' + esc(tr('calNext') + ' >') + '</button>';
     h += '<span class="v429CalRange" id="v429CalRange">' + esc(mdStr(days[0]) + ' ~ ' + mdStr(days[6])) + '</span>';
     h += '</div>';
-    h += '<div class="v429CalScroll"><div class="v429CalInner">';
-    h += '<div class="v429CalRowG v429CalHead"><div class="v429CalCell"></div>';
-    for (var d = 0; d < days.length; d++) {
-      var ds = days[d];
-      h += '<div class="v429CalDay' + (ds === today ? ' today' : '') + '" data-v429-day="' + esc(ds) + '"><b>' + esc(mdStr(ds)) + '</b><em>' + esc(wdName(ds)) + '</em><span class="v429CalRem" data-v429-rem="' + esc(ds) + '">' + esc(tr('remainN', { n: remainingFor(s, ds) })) + '</span></div>';
-    }
+    h += '<div class="v439CalHint" id="v439CalHint">' + esc(tr('calHint')) + '</div>';
+    h += '<div class="v439CalTable" id="v439CalTable">';
+    h += '<div class="v439CalHd"><div class="v439CalHdType">' + esc(tr('typeSetTitle')) + '</div>';
+    for (var d0 = 0; d0 < days.length; d0++) h += '<div class="v439CalHdDay' + (days[d0] === today ? ' today' : '') + '"><b>' + esc(mdStr(days[d0])) + '</b><em>' + esc(wdName(days[d0])) + '</em></div>';
     h += '</div>';
     for (var t = 0; t < s.types.length; t++) {
       var ty = s.types[t]; if (!ty) continue;
-      var rows = [];
-      for (var k = 0; k < s.rooms.length; k++) if (String(s.rooms[k].typeId) === String(ty.id)) rows.push(s.rooms[k]);
-      if (!rows.length) continue;
-      rows.sort(function (x, y) { return (Number(x.no) || 0) - (Number(y.no) || 0); });
-      h += '<div class="v429CalRowG v429CalType"><div class="v429CalCell v429CalTypeLab">' + esc(typeNameL(ty, lang())) + '</div><div class="v429CalTypeSpan"></div></div>';
-      for (var i = 0; i < rows.length; i++) {
-        var r = rows[i];
-        h += '<div class="v429CalRowG v429CalRow" data-v429-row="' + esc(r.id) + '"><div class="v429CalCell v429CalRoom"><b>' + esc(roomLabel(r)) + '</b><span>' + esc(statusText(r.status)) + '</span></div>';
-        for (var c = 0; c < days.length; c++) {
-          var day = days[c];
-          var b = bookingOn(s, r.id, day);
-          if (b) {
-            h += '<div class="v429CalCell"><button type="button" class="v429CalBar k-' + esc(b.status) + '" data-v429-bar="' + esc(b.id) + '" data-v429-barroom="' + esc(r.id) + '" style="' + barStyle(b.status) + '"><b>' + esc(b.guest) + '</b><span>' + esc(tr('nightsN', { n: b.nights })) + '</span></button></div>';
-          } else {
-            h += '<div class="v429CalCell"><button type="button" class="v429CalEmpty" data-v429-cell="' + esc(r.id + '|' + day) + '" aria-label="' + esc(roomLabel(r) + ' ' + mdStr(day)) + '"></button></div>';
-          }
-        }
-        h += '</div>';
+      var total = typeTotal(s, ty);
+      h += '<div class="v439CalTrow" data-v439-ctype="' + esc(ty.id) + '">';
+      h += '<div class="v439CalTinfo"><b>' + esc(typeNameL(ty, lang())) + '</b>' +
+        '<span class="v439CalTotal" id="v439CalTotal_' + esc(ty.id) + '">' + esc(tr('calTotalL', { n: total })) + '</span>' +
+        '<label class="v439CalTotIn"><em>' + esc(tr('calTotalEdit')) + '</em><input type="number" min="0" max="60" inputmode="numeric" data-v439-ctotal="' + esc(ty.id) + '" value="' + esc(String(total)) + '" aria-label="' + esc(typeNameL(ty, lang()) + ' ' + tr('calTotalEdit')) + '"></label></div>';
+      for (var c = 0; c < days.length; c++) {
+        var day = days[c];
+        var blocked = typeBlocked(ty, day);
+        var rem = typeRemaining(s, ty, day);
+        var dr = (ty.dateRates && ty.dateRates[day] != null && ty.dateRates[day] !== '') ? Number(ty.dateRates[day]) : null;
+        var sel = !!(UI.calSel && UI.calSel[ty.id] && UI.calSel[ty.id][day]);
+        h += '<button type="button" class="v439CalCell' + (blocked ? ' blocked' : '') + (rem <= 0 && !blocked ? ' full' : '') + (day === today ? ' today' : '') + (sel ? ' v439Sel' : '') + '" data-v429-ccal="' + esc(ty.id + '|' + day) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' +
+          '<b>' + (blocked ? esc(tr('calBlocked')) : esc(tr('calRemainShort', { n: rem }))) + '</b>' +
+          '<span>' + (blocked ? '/' + total : ('/' + total)) + '</span>' +
+          (dr != null ? '<em>' + esc(comma(dr)) + '</em>' : '') +
+          '</button>';
       }
+      h += '</div>';
     }
-    h += '</div></div></div>';
+    h += '</div>';
+    var seld = calSelDates();
+    if (UI.calSelType && seld.length) {
+      var sty = typeById(s, UI.calSelType);
+      h += '<div class="v439CalBulk" id="v439CalBulk" data-type="' + esc(UI.calSelType) + '"><div class="v439CalBulkTop"><b>' + esc((sty ? typeNameL(sty, lang()) : '') + ' · ' + tr('calSelN', { n: seld.length })) + '</b><span>' + esc(mdStr(seld[0]) + (seld.length > 1 ? (' ~ ' + mdStr(seld[seld.length - 1])) : '')) + '</span></div>' +
+        '<div class="v439CalBulkIn"><input type="number" min="0" step="50" inputmode="numeric" id="v439CalRateVal" placeholder="' + esc(tr('calSetRate')) + '" aria-label="' + esc(tr('calSetRate')) + '"><button type="button" class="pri" data-v429-calbulk="rate">' + esc(tr('calApplyRate')) + '</button></div>' +
+        '<div class="v439CalBulkBtns"><button type="button" data-v429-calbulk="block">' + esc(tr('calBlockBtn')) + '</button><button type="button" data-v429-calbulk="unblock">' + esc(tr('calUnblockBtn')) + '</button><button type="button" data-v429-calbulk="clear">' + esc(tr('calClearRate')) + '</button><button type="button" data-v429-calbulk="cancel">' + esc(tr('cancel')) + '</button></div></div>';
+    }
+    h += '</div>';
     return h;
+  }
+  function applyCalBulk(kind) {
+    var s = state(); var typeId = String(UI.calSelType || ''); var ty = typeById(s, typeId); if (!ty) return false;
+    var dates = calSelDates(); if (!dates.length) return false;
+    if (kind === 'rate') {
+      var inp = el('v439CalRateVal'); var v = Math.max(0, Math.round(num(inp ? inp.value : 0)));
+      if (!(v > 0)) { toast(tr('calSetRate')); return false; }
+      if (!ty.dateRates) ty.dateRates = {};
+      for (var i = 0; i < dates.length; i++) ty.dateRates[dates[i]] = v;
+      toast(typeNameL(ty, lang()) + ' · ' + dates.length + ' · ' + comma(v) + ' ' + cur());
+    } else if (kind === 'block') {
+      if (!ty.dateBlocked) ty.dateBlocked = {};
+      for (var b = 0; b < dates.length; b++) ty.dateBlocked[dates[b]] = 1;
+      toast(tr('calBlockBtn') + ' · ' + dates.length);
+    } else if (kind === 'unblock') {
+      if (ty.dateBlocked) for (var u = 0; u < dates.length; u++) { delete ty.dateBlocked[dates[u]]; }
+      toast(tr('calUnblockBtn') + ' · ' + dates.length);
+    } else if (kind === 'clear') {
+      if (ty.dateRates) for (var c = 0; c < dates.length; c++) { delete ty.dateRates[dates[c]]; }
+      toast(tr('calClearRate') + ' · ' + dates.length);
+    }
+    UI.calSel = null; UI.calSelType = '';
+    save(); renderOverlay(); return true;
   }
   function calNav(dir) {
     if (dir === 'today') UI.calAnchor = todayStr();
@@ -1047,9 +1318,10 @@
     var s = state(); var rg = UI.reg; if (!rg) return false;
     var room = roomById(s, rg.roomId); if (!room) return false;
     var nights = Math.max(1, Math.min(30, Math.round(num(rg.nights) || 1)));
+    var roomType = typeById(s, room.typeId);
     for (var i = 0; i < nights; i++) {
       var d = addDaysStr(rg.date, i);
-      if (bookingOn(s, room.id, d)) { toast(tr('overlap')); return false; }
+      if (typeBlocked(roomType, d) || bookingOn(s, room.id, d)) { toast(tr('overlap')); return false; }
     }
     var today = todayStr();
     var st = (rg.source === 'walkin' && rg.date === today) ? 'in' : 'reserved';
@@ -1257,7 +1529,7 @@
     for (var i = 0; i < rooms.length; i++) {
       var r = rooms[i]; if (String(r.typeId) !== String(type.id)) continue;
       var free = true;
-      for (var k = 0; k < q.nights; k++) { if (bookingOn(s, r.id, addDaysStr(G.date, k))) { free = false; break; } }
+      for (var k = 0; k < q.nights; k++) { var dk = addDaysStr(G.date, k); if (typeBlocked(type, dk) || bookingOn(s, r.id, dk)) { free = false; break; } }
       if (free) { pick = r; break; }
     }
     if (!pick) { toast(trl('noRooms', G.lang)); return false; }
@@ -1379,6 +1651,7 @@
   function setTab(tab) {
     if (['rooms', 'cal', 'rates', 'qr'].indexOf(tab) < 0) return false;
     UI.tab = tab; UI.sheetRoom = ''; UI.rmenu = ''; UI.input = null; UI.confirm = null; UI.reg = null; UI.typeAdd = false;
+    UI.calSel = null; UI.calSelType = ''; UI.bldgAdd = false;
     renderDlg(); renderOverlay(); return true;
   }
 
@@ -1494,6 +1767,33 @@
       /* ---- 호텔 오버레이 ---- */
       if (tg.closest('#v429Hotel')) {
         if (tg.closest('#v429Close')) { stopEv(ev); closeOverlay(); return; }
+        /* v439 공통 내비게이션·저장 바 */
+        var ovb9 = tg.closest('[data-v439-ovback]'); if (ovb9) { stopEv(ev); try { window.jb439.overlay.act('back', 'hotel'); } catch (e439a) { } return; }
+        var ovc9 = tg.closest('[data-v439-ovclose]'); if (ovc9) { stopEv(ev); try { window.jb439.overlay.act('close', 'hotel'); } catch (e439b) { } return; }
+        var ovs9 = tg.closest('[data-v439-ovsave]'); if (ovs9) { stopEv(ev); try { window.jb439.overlay.act('save', 'hotel'); } catch (e439c) { } return; }
+        /* v439: 동 구분 · 객실 타입 스펙/옵션 칩 · 달력 일괄 적용 */
+        var bl = tg.closest('[data-v429-bldg]');
+        if (bl) { stopEv(ev); UI.bldg = String(bl.getAttribute('data-v429-bldg') || ''); UI.bldgAdd = false; renderOverlay(); return; }
+        if (tg.closest('[data-v429-bldgadd]')) { stopEv(ev); UI.bldgAdd = !UI.bldgAdd; renderOverlay(); return; }
+        if (tg.closest('[data-v429-bldgok]')) { stopEv(ev); addBuilding(); return; }
+        var tc = tg.closest('[data-v439-tchip]');
+        if (tc) {
+          stopEv(ev); var tcp = String(tc.getAttribute('data-v439-tchip') || '').split('|'); var stc = state(); var tyc = typeById(stc, tcp[0]);
+          if (tyc) {
+            if (!tyc.chips) tyc.chips = [];
+            var ix = tyc.chips.indexOf(tcp[1]); if (ix >= 0) tyc.chips.splice(ix, 1); else tyc.chips.push(tcp[1]);
+            save(); renderOverlay();
+          }
+          return;
+        }
+        var tfr = tg.closest('[data-v439-tfree]');
+        if (tfr) { stopEv(ev); var tfy = typeById(state(), tfr.getAttribute('data-v439-tfree')); if (tfy) { tfy.freeCancel = (tfy.freeCancel === false); save(); renderOverlay(); } return; }
+        var tpy = tg.closest('[data-v439-tpay]');
+        if (tpy) { stopEv(ev); var tp2 = typeById(state(), tpy.getAttribute('data-v439-tpay')); if (tp2) { tp2.payLater = (tp2.payLater === false); save(); renderOverlay(); } return; }
+        var tpd = tg.closest('[data-v439-tphotodel]');
+        if (tpd) { stopEv(ev); var tp3 = typeById(state(), tpd.getAttribute('data-v439-tphotodel')); if (tp3) { tp3.photo = ''; save(); renderOverlay(); } return; }
+        var cbk = tg.closest('[data-v429-calbulk]');
+        if (cbk) { stopEv(ev); applyCalBulk(String(cbk.getAttribute('data-v429-calbulk') || '')); return; }
         var tb = tg.closest('[data-v429-tab]');
         if (tb) { stopEv(ev); setTab(String(tb.getAttribute('data-v429-tab') || 'rooms')); return; }
         var fb = tg.closest('[data-v429-filter]');
@@ -1604,6 +1904,15 @@
       if (id === 'v429QrDate') { UI.qrDate = /^\d{4}-\d{2}-\d{2}$/.test(String(tg.value || '')) ? String(tg.value) : UI.qrDate; refreshQr(); return; }
       if (id === 'v429QrNights') { UI.qrNights = Math.max(1, Math.min(30, Math.round(num(tg.value) || 1))); refreshQr(); return; }
 
+      /* v439: 객실 타입 스펙 · 반일 숙박 */
+      var s9i = state();
+      var ta9 = tg.getAttribute('data-v439-tarea'); if (ta9) { var tya9 = typeById(s9i, ta9); if (tya9) { tya9.area = String(tg.value || '').slice(0, 10); save(); } return; }
+      var tca9 = tg.getAttribute('data-v439-tcap'); if (tca9) { var tyb9 = typeById(s9i, tca9); if (tyb9) { tyb9.cap = Math.max(1, Math.min(20, Math.round(num(tg.value) || 2))); save(); } return; }
+      var tbe9 = tg.getAttribute('data-v439-tbed'); if (tbe9) { var tyd9 = typeById(s9i, tbe9); if (tyd9) { tyd9.bed = String(tg.value || '').slice(0, 20); save(); } return; }
+      var tvi9 = tg.getAttribute('data-v439-tview'); if (tvi9) { var tye9 = typeById(s9i, tvi9); if (tye9) { tye9.view = String(tg.value || '').slice(0, 20); save(); } return; }
+      var tbf9 = tg.getAttribute('data-v439-tbfsup'); if (tbf9) { var tyf9 = typeById(s9i, tbf9); if (tyf9) { tyf9.bfSup = Math.max(0, Math.round(num(tg.value))); save(); } return; }
+      if (id === 'v439HalfRate') { s9i.halfDay.rate = Math.max(0, Math.round(num(tg.value))); save(); return; }
+
       /* 요금 · 옵션 */
       var s = state();
       if (id === 'v429WkVal') {
@@ -1636,6 +1945,35 @@
     try {
       var tg = ev && ev.target; if (!tg || !tg.getAttribute) return;
       var id = String(tg.id || '');
+      /* v439: 달력 총 방 수 · 반일 숙박 · 객실 타입 사진 */
+      var ct9 = tg.getAttribute('data-v439-ctotal');
+      if (ct9) { var s9c = state(); var ty9c = typeById(s9c, ct9); if (ty9c) { setTypeTotal(s9c, ty9c, tg.value); save(); renderOverlay(); } return; }
+      if (id === 'v439HalfOn') { var s9h = state(); s9h.halfDay.on = !!tg.checked; save(); renderOverlay(); return; }
+      if (id === 'v439HalfHours') { var s9u = state(); s9u.halfDay.hours = (Number(tg.value) === 6) ? 6 : 4; save(); renderOverlay(); return; }
+      if (id === 'v439TypePhotoIn') {
+        var tid9 = String(tg.getAttribute('data-v439-tphoto') || ''); var f9 = (tg.files && tg.files[0]) ? tg.files[0] : null;
+        if (f9 && tid9 && typeof FileReader !== 'undefined') {
+          var fr9 = new FileReader();
+          fr9.onload = function () {
+            try {
+              var img9 = new Image();
+              img9.onload = function () {
+                try {
+                  var cw9 = img9.width, ch9 = img9.height; var mx9 = 520; var sc9 = Math.min(1, mx9 / Math.max(cw9, ch9));
+                  var cv9 = document.createElement('canvas'); cv9.width = Math.max(1, Math.round(cw9 * sc9)); cv9.height = Math.max(1, Math.round(ch9 * sc9));
+                  var cx9 = cv9.getContext('2d'); cx9.drawImage(img9, 0, 0, cv9.width, cv9.height);
+                  var data9 = ''; try { data9 = cv9.toDataURL('image/jpeg', 0.72); } catch (eC9) { data9 = String(fr9.result || ''); }
+                  var s9p = state(); var ty9p = typeById(s9p, tid9); if (ty9p) { ty9p.photo = data9; save(); renderOverlay(); }
+                } catch (eD9) { }
+              };
+              img9.onerror = function () { try { var s9e = state(); var ty9e = typeById(s9e, tid9); if (ty9e) { ty9e.photo = String(fr9.result || ''); save(); renderOverlay(); } } catch (eE9) { } };
+              img9.src = String(fr9.result || '');
+            } catch (eF9) { }
+          };
+          fr9.readAsDataURL(f9);
+        }
+        return;
+      }
       if (id === 'v429QrType') { var s = state(); if (typeById(s, String(tg.value || ''))) UI.qrType = String(tg.value); refreshQr(); return; }
       if (id === 'v429QrDate') { if (/^\d{4}-\d{2}-\d{2}$/.test(String(tg.value || ''))) UI.qrDate = String(tg.value); refreshQr(); return; }
       if (id === 'v429QrNights') { UI.qrNights = Math.max(1, Math.min(30, Math.round(num(tg.value) || 1))); refreshQr(); return; }
@@ -1706,7 +2044,18 @@
     },
     calendar: {
       week: weekDays, anchor: calAnchor, nav: calNav, remaining: function (d) { return remainingFor(state(), d || todayStr()); },
-      openReg: function (rid, date) { UI.tab = 'cal'; renderOverlay(); return openReg(rid, date); }
+      openReg: function (rid, date) { UI.tab = 'cal'; renderOverlay(); return openReg(rid, date); },
+      /* v439: 타입별 총 방 수·날짜별 잔여·마감·요금 덮어쓰기·다중 선택 */
+      typeTotal: function (tid) { var s = state(); var ty = typeById(s, tid); return ty ? typeTotal(s, ty) : 0; },
+      typeRemaining: function (tid, d) { var s = state(); var ty = typeById(s, tid); return ty ? typeRemaining(s, ty, d) : 0; },
+      typeBlocked: function (tid, d) { var s = state(); var ty = typeById(s, tid); return ty ? typeBlocked(ty, d) : false; },
+      setTotal: function (tid, n) { var s = state(); var ty = typeById(s, tid); if (!ty) return false; setTypeTotal(s, ty, n); save(); renderOverlay(); return true; },
+      select: function (tid, a, b) { if (!typeById(state(), tid)) return false; calSelSet(tid, a || b, b || a); if (UI.open && UI.tab === 'cal') renderOverlay(); return true; },
+      bulk: function (kind) { return applyCalBulk(String(kind || '')); },
+      sel: function () { return { type: UI.calSelType, dates: calSelDates() }; },
+      setRate: function (tid, dates, v) { var s = state(); var ty = typeById(s, tid); if (!ty) return false; ty.dateRates = ty.dateRates || {}; for (var i = 0; i < (dates || []).length; i++) ty.dateRates[dates[i]] = Math.max(0, Math.round(num(v))); save(); renderOverlay(); return true; },
+      block: function (tid, dates, on) { var s = state(); var ty = typeById(s, tid); if (!ty) return false; ty.dateBlocked = ty.dateBlocked || {}; for (var i = 0; i < (dates || []).length; i++) { if (on === false) delete ty.dateBlocked[dates[i]]; else ty.dateBlocked[dates[i]] = 1; } save(); renderOverlay(); return true; },
+      rateOn: function (tid, d) { var s = state(); var ty = typeById(s, tid); if (!ty || !ty.dateRates) return null; return (ty.dateRates[d] != null) ? Number(ty.dateRates[d]) : null; }
     },
     rates: {
       quote: function (typeId, checkIn, nights, optIds) { return quote(typeId, checkIn, nights, optIds || [], state()); },
@@ -1715,6 +2064,26 @@
       ruleVal: ruleVal
     },
     options: { all: function () { return state().options.slice(); } },
+    /* v439: 건물/동 · 반일 숙박 · 호텔 POS 전용 저장소 */
+    buildings: {
+      all: function () { return state().buildings.slice(); },
+      add: function (name) { var s = state(); var nm = trimStr(name || '').slice(0, 14); if (!nm) return false; if (s.buildings.indexOf(nm) < 0) s.buildings.push(nm); UI.bldg = nm; save(); renderOverlay(); return nm; },
+      set: function (name) { UI.bldg = String(name || ''); if (UI.open) renderOverlay(); return UI.bldg; }
+    },
+    halfDay: {
+      get: function () { var h = state().halfDay; return { on: !!h.on, hours: Number(h.hours) || 4, rate: Number(h.rate) || 0 }; },
+      set: function (o) { var s = state(); o = o || {}; if (o.on != null) s.halfDay.on = !!o.on; if (o.hours != null) s.halfDay.hours = (Number(o.hours) === 6) ? 6 : 4; if (o.rate != null) s.halfDay.rate = Math.max(0, Math.round(num(o.rate))); save(); if (UI.open) renderOverlay(); return s.halfDay; }
+    },
+    typeSet: {
+      get: function (tid) { var ty = typeById(state(), tid); return ty || null; },
+      set: function (tid, o) { var s = state(); var ty = typeById(s, tid); if (!ty) return false; o = o || {}; for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ty[k] = o[k]; save(); if (UI.open) renderOverlay(); return ty; },
+      toggleChip: function (tid, k) { var s = state(); var ty = typeById(s, tid); if (!ty) return false; ty.chips = ty.chips || []; var ix = ty.chips.indexOf(k); if (ix >= 0) ty.chips.splice(ix, 1); else ty.chips.push(k); save(); if (UI.open) renderOverlay(); return ty.chips.slice(); }
+    },
+    posOnly: {
+      all: function () { return state().posOnly.slice(); },
+      add: function (name, price) { var s = state(); var nm = trimStr(name || '').slice(0, 24); if (!nm) return false; var it = { id: uid('po'), name: nm, price: Math.max(0, Math.round(num(price))) }; s.posOnly.push(it); save(); return it; },
+      del: function (id) { var s = state(); var out = []; for (var i = 0; i < s.posOnly.length; i++) if (String(s.posOnly[i].id) !== String(id)) out.push(s.posOnly[i]); s.posOnly = out; save(); return true; }
+    },
     bookings: {
       all: function () { return state().bookings.slice(); }, byId: function (id) { return bookingById(state(), id); },
       add: function (o) { var s = state(); var b = newBooking(s, o || {}); save(); renderOverlay(); return b; }
@@ -1737,6 +2106,10 @@
     try { window.addEventListener('click', onWinClick, true); } catch (e1) { }
     try { window.addEventListener('input', onWinInput, true); } catch (e2) { }
     try { window.addEventListener('change', onWinChange, true); } catch (e3) { }
+    try { window.addEventListener('pointerdown', onPtrDown, true); } catch (e15) { }
+    try { window.addEventListener('pointermove', onPtrMove, false); } catch (e16) { }
+    try { window.addEventListener('pointerup', onPtrUp, false); } catch (e17) { }
+    try { window.addEventListener('pointercancel', onPtrUp, false); } catch (e18) { }
     try { window.addEventListener('touchstart', lpStart, true); } catch (e4) { }
     try { window.addEventListener('mousedown', function (ev) { if (!ev || ev.button == null || ev.button === 0) lpStart(ev); }, true); } catch (e5) { }
     try { window.addEventListener('touchend', lpClear, true); } catch (e6) { }

@@ -1575,6 +1575,10 @@
       /* ---- 투어 오버레이 ---- */
       if (tg.closest('#v430Hotel')) {
         if (tg.closest('#v430Close')) { stopEv(ev); closeOverlay(); return; }
+        /* v439 공통 내비게이션·저장 바 */
+        var ovb9 = tg.closest('[data-v439-ovback]'); if (ovb9) { stopEv(ev); try { window.jb439.overlay.act('back', 'tour'); } catch (e439a) { } return; }
+        var ovc9 = tg.closest('[data-v439-ovclose]'); if (ovc9) { stopEv(ev); try { window.jb439.overlay.act('close', 'tour'); } catch (e439b) { } return; }
+        var ovs9 = tg.closest('[data-v439-ovsave]'); if (ovs9) { stopEv(ev); try { window.jb439.overlay.act('save', 'tour'); } catch (e439c) { } return; }
         var tb = tg.closest('[data-v430-tab]');
         if (tb) { stopEv(ev); setTab(String(tb.getAttribute('data-v430-tab') || 'board')); return; }
         var dn = tg.closest('[data-v430-date]');

@@ -372,8 +372,9 @@ with sync_playwright() as p:
       return { state: st, running: jb433Anim.isRunning(), nCells: cells.length, animName: cs? cs.animationName : '', iter: cs? cs.animationIterationCount : '', dur: cs? cs.animationDuration : '',
         gridCls: document.getElementById('v214IconGrid').className, aiOpen: !document.getElementById('aiModal').hidden }; })()""")
     st = a1['state'] or {}
-    check('③-1 여행 비서 진입 → 아이콘 8개 이상이 위→아래·왼→오 순서로 55ms 간격 파도타기 1회 (v205PrepToggle → v265CallBtn, 지연 0,55,110…)',
-          a1['aiOpen'] and st.get('kind') == 'assistant' and st.get('count', 0) >= 8 and st.get('ids', [None])[0] == 'v205PrepToggle' and st.get('ids', [None])[-1] == 'v265CallBtn'
+    check('③-1 여행 비서 진입 → 아이콘 8개 이상이 위→아래·왼→오 순서로 55ms 간격 파도타기 1회 (v205PrepToggle → v240AllToolsBtn, 지연 0,55,110…)',
+          a1['aiOpen'] and st.get('kind') == 'assistant' and st.get('count', 0) >= 8 and st.get('ids', [None])[0] == 'v205PrepToggle' and st.get('ids', [None])[-1] == 'v240AllToolsBtn'
+          # v439: AI 튜터(v265CallCell)는 홈 [더보기] 안으로 접혀 파도타기 대상에서 빠진다
           and st.get('delays') == [i * 55 for i in range(st.get('count', 0))] and a1['nCells'] == st.get('count'), {'a1': a1})
     check('③-2 파도타기 중 — .v433WaveRun + .v433Cell · animation-name v433Wave · iteration-count 1',
           'v433WaveRun' in (a1['gridCls'] or '') and 'v433Wave' in (a1['animName'] or '') and a1['iter'] == '1', a1)

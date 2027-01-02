@@ -737,9 +737,10 @@
      ===================================================================== */
   var FIRST = { idx: 0, at: 0, shown: false };
   function firstSlides() {
-    /* v421 ⑨: 위치·화면별 1칸 슬라이드 — 국내=항공 특가 / 해외=마사지 ↔ 투어·액티비티 / 귀국 하루 전=공항 샌딩·기념품 + 오늘의 풍경·음식 감성 컷 */
-    try { if (window.jb421Ux && window.jb421Ux.slides && typeof window.jb421Ux.slides.first === 'function') { var o = window.jb421Ux.slides.first(); if (o) return o; } } catch (e421s) { }
-    var sl = dealSlideItems(); return sl;
+    /* v439: 첫 화면 특가(#v420FirstDeal)는 항공 특가 전용으로 원복 — 유저 위치 기반 일반 가게 카드는 예약 홈/특가 목록에서만 노출 */
+    var fl = flightDeals(); var fo = [];
+    for (var j = 0; j < fl.length; j++) fo.push({ kind: 'flight', id: fl[j].id, title: fl[j].city + ' 항공권', sub: '오늘 땡처리 항공 특가', price: comma(fl[j].price) + ' ' + fl[j].currency, photo: '', disc: 0, city: fl[j].city });
+    return { mode: 'home', city: '', tag: '항공 특가 (오늘 땡처리)', items: fo };
   }
   function ensureFirst() {
     var box = el('v420FirstDeal'); if (box) return box;

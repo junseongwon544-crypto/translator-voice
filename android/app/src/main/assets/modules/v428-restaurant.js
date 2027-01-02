@@ -1503,6 +1503,10 @@
       /* ---- 레스토랑 오버레이 ---- */
       if (tg.closest('#v428Rest')) {
         if (tg.closest('#v428Close')) { stopEv(ev); closeOverlay(); return; }
+        /* v439 공통 내비게이션·저장 바 */
+        var ovb9 = tg.closest('[data-v439-ovback]'); if (ovb9) { stopEv(ev); try { window.jb439.overlay.act('back', 'rest'); } catch (e439a) { } return; }
+        var ovc9 = tg.closest('[data-v439-ovclose]'); if (ovc9) { stopEv(ev); try { window.jb439.overlay.act('close', 'rest'); } catch (e439b) { } return; }
+        var ovs9 = tg.closest('[data-v439-ovsave]'); if (ovs9) { stopEv(ev); try { window.jb439.overlay.act('save', 'rest'); } catch (e439c) { } return; }
         var tb = tg.closest('[data-v428-tab]');
         if (tb) { stopEv(ev); setTab(String(tb.getAttribute('data-v428-tab') || 'hall')); return; }
         var zc = tg.closest('[data-v428-zone]');

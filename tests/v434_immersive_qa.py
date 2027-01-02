@@ -83,10 +83,10 @@ for f in ['v431-polish.js', 'v318-stereo-tier.js', 'notices.js', 'v347-gems.js',
 if sha(INDEX) != sha(os.path.join(ASSETS, 'index.html')): mir.append('index.html')
 check('⓪-11 루트 ↔ android assets 미러 SHA-256 일치 (index.html · v431 · v318 · notices · v433 · v433-anim · v347)', not mir, mir)
 html = rd(INDEX)
-check('⓪-12 버전 1.0.238 / versionCode 438 — 푸터 2곳 · V265_VERSION · build.gradle.kts',
-      html.count('June bee Version 1.0.238') == 2 and "var V265_VERSION = '1.0.' + '238', V265_VERSION_CODE = 438;" in html
-      and re.search(r'versionCode\s*=\s*438\b', rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))) is not None
-      and 'versionName = "1.0.238"' in rd(os.path.join(ROOT, 'android/app/build.gradle.kts')))
+check('⓪-12 버전 1.0.239 / versionCode 439 — 푸터 2곳 · V265_VERSION · build.gradle.kts',
+      html.count('June bee Version 1.0.239') == 2 and "var V265_VERSION = '1.0.' + '239', V265_VERSION_CODE = 439;" in html
+      and re.search(r'versionCode\s*=\s*439\b', rd(os.path.join(ROOT, 'android/app/build.gradle.kts'))) is not None
+      and 'versionName = "1.0.239"' in rd(os.path.join(ROOT, 'android/app/build.gradle.kts')))
 
 # ============================================================================
 #  하네스

@@ -2780,12 +2780,14 @@
         '<button type="button" class="v381BtnSm" id="v418AllSecApply" data-v381-act="ownerAllSecApply"' + (O.busy ? ' disabled' : '') + '>모든 섹션에 동일 적용</button>' +
         '<button type="button" class="v381BtnSm" id="v418PrevCopy" data-v381-act="ownerPrevCopy">' + esc(prevCopyLabel418()) + '</button>' +
         '</div>';
-      /* v394 D2: 브레이크 타임(점심시간) 제외 자동 생성 — 선택 구간은 시간대를 만들지 않는다 */
-      h += '<div class="v394BreakRow" id="v394BreakRow">';
-      h += '<div class="v394BreakHead"><b>브레이크 타임</b><span>선택 · 자동 생성할 때 이 구간은 시간대를 만들지 않아요</span></div>';
-      h += '<div class="v394BreakIn"><input type="time" id="v394BreakStart" value="' + esc(O.form.breakStart || '') + '" aria-label="브레이크 타임 시작"><em>~</em><input type="time" id="v394BreakEnd" value="' + esc(O.form.breakEnd || '') + '" aria-label="브레이크 타임 끝"><label class="v394AutoCapIn">정원 <input type="number" id="v394AutoCap" min="1" max="100" value="' + esc(String(O.form._autoCap || 2)) + '"></label></div>';
-      h += '<div class="v394BreakBtns"><button type="button" class="v381BtnSm" id="v381OwnerAddSlot" data-v381-act="ownerSlotAdd">＋ 시간대 추가</button><button type="button" class="v381BtnSm v394AutoBtn" id="v394AutoGenBtn" data-v381-act="ownerSlotAuto">브레이크 제외 · 10~19시 자동 생성</button></div></div>';
-      h += '<div class="v381Row3 v394SaveRow"><button type="button" class="v381BtnSm" data-v381-act="ownerSlotFill">10~19시 1시간 간격 채우기</button><button type="button" class="v381BtnPri sm" id="v381OwnerSave" data-v381-act="ownerSave">저장 · 미리 보기</button></div>';
+      /* v394 D2 + v439: 브레이크 타임 박스(시간만) ↔ 시간대 만들기 박스(기본 정원 + 시간대 추가 + 자동 생성) 분리 */
+      h += '<div class="v394BreakRow v439BreakRow" id="v394BreakRow">';
+      h += '<div class="v439BreakBox" id="v439BreakBox"><div class="v394BreakHead"><b>브레이크 타임</b><span>선택 · 자동 생성할 때 이 구간은 시간대를 만들지 않아요</span></div>';
+      h += '<div class="v394BreakIn"><input type="time" id="v394BreakStart" value="' + esc(O.form.breakStart || '') + '" aria-label="브레이크 타임 시작"><em>~</em><input type="time" id="v394BreakEnd" value="' + esc(O.form.breakEnd || '') + '" aria-label="브레이크 타임 끝"></div></div>';
+      h += '<div class="v439TimeBox" id="v439TimeBox"><div class="v394BreakHead"><b>시간대 만들기</b><span>기본 정원과 시간대를 한 번에 만들어요</span></div>';
+      h += '<div class="v394BreakIn"><label class="v394AutoCapIn">기본 정원 <input type="number" id="v394AutoCap" min="1" max="100" value="' + esc(String(O.form._autoCap || 2)) + '"></label></div>';
+      h += '<div class="v394BreakBtns"><button type="button" class="v381BtnSm" id="v381OwnerAddSlot" data-v381-act="ownerSlotAdd">＋ 시간대 추가</button><button type="button" class="v381BtnSm v394AutoBtn" id="v394AutoGenBtn" data-v381-act="ownerSlotAuto">브레이크 제외 · 10~19시 자동 생성</button></div></div></div>';
+      h += '<div class="v381Row3 v394SaveRow"><button type="button" class="v381BtnSm v439FillBtn" data-v381-act="ownerSlotFill">10~19시 1시간 간격 채우기</button><button type="button" class="v381BtnPri sm" id="v381OwnerSave" data-v381-act="ownerSave">저장 · 미리 보기</button></div>';
     }
     return h;
   }
@@ -3178,6 +3180,8 @@
       if (r && r.ok) {
         var lab = act === 'accept' ? '예약을 승낙했어요 · 확정 카드를 보냈어요' : (act === 'cancel' ? '예약을 취소했어요' : (act === 'complete' ? '방문 완료로 표시했어요' : (act === 'cancel_approve' ? '취소 요청을 승인했어요 · 예약이 취소됐어요' : (act === 'cancel_reject' ? '취소 요청을 거절했어요 · 예약이 그대로 유지돼요' : '처리했어요'))));
         ownerSetNote(lab); toast(lab);
+        /* v439: 예약 완료/종료 → BeeChat 자동 후기 요청 메시지 + [후기 작성하기] */
+        try { if (act === 'complete' && window.jb439 && jb439.review && typeof jb439.review.ask === 'function') jb439.review.ask(id); } catch (eReview439) { }
       } else {
         var m = '처리하지 못했어요';
         if (r && r.error === 'slot_full') m = '그 시간은 정원이 차서 승낙할 수 없어요. 대안 시간을 제안해 주세요';

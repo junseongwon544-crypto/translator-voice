@@ -4,7 +4,7 @@
        눈(snow)이면 여행 비서·커뮤니티 배경에 눈송이, 비(rain)면 빗줄기
      · 경량 Canvas (#v358WxCanvas) · pointer-events:none (터치 방해 0)
      · 모달/번역기 열리면 자동 정지 · prefers-reduced-motion 이면 끔 · 오프라인/날씨 없음 → 표시 안 함
-     · ⚙️ 설정(#setModal)에 ON/OFF 토글 (기본 ON · localStorage jb358_wxfx_on_v1)
+     · ⚙️ 설정(#setModal)에 ON/OFF 토글 (v439: 기본 OFF · 사용자가 설정에서 켜기 · localStorage jb358_wxfx_on_v1)
    ===================================================================== */
 (function(){
   'use strict';
@@ -20,7 +20,7 @@
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
     head:{ko:'🌨️ 날씨 배경 애니메이션', en:'🌨️ Weather background', ja:'🌨️ 天気の背景アニメーション', zh:'🌨️ 天气背景动画', th:'🌨️ แอนิเมชันพื้นหลังตามอากาศ', vi:'🌨️ Hiệu ứng nền theo thời tiết', es:'🌨️ Animación de fondo según el tiempo'},
-    desc:{ko:'눈·비가 오는 날 여행 비서·커뮤니티 배경에 눈송이·빗줄기를 보여 줘요 (기본 켜짐)', en:'Show snowflakes or rain streaks behind the Assistant and Community when it snows or rains (on by default)', ja:'雪・雨の日に旅行アシスタントとコミュニティの背景へ雪や雨を表示します（既定オン）', zh:'下雪或下雨时在旅行助手和社区背景显示雪花或雨线（默认开启）', th:'แสดงเกล็ดหิมะหรือสายฝนด้านหลังผู้ช่วยเดินทางและชุมชนในวันที่มีหิมะหรือฝน (ค่าเริ่มต้นเปิด)', vi:'Hiển thị bông tuyết hoặc mưa sau Trợ lý du lịch và Cộng đồng khi có tuyết hoặc mưa (mặc định bật)', es:'Muestra copos de nieve o lluvia de fondo en el Asistente y la Comunidad cuando nieva o llueve (activado por defecto)'},
+    desc:{ko:'눈·비가 오는 날 여행 비서·커뮤니티 배경에 눈송이·빗줄기를 보여 줘요 (기본 꺼짐 · 설정에서 켜기)', en:'Show snowflakes or rain streaks behind the Assistant and Community when it snows or rains (off by default, turn on in settings)', ja:'雪・雨の日に旅行アシスタントとコミュニティの背景へ雪や雨を表示します（既定オフ・設定でオン）', zh:'下雪或下雨时在旅行助手和社区背景显示雪花或雨线（默认关闭，可在设置中开启）', th:'แสดงเกล็ดหิมะหรือสายฝนด้านหลังผู้ช่วยเดินทางและชุมชนในวันที่มีหิมะหรือฝน (ค่าเริ่มต้นปิด · เปิดได้ในการตั้งค่า)', vi:'Hiển thị bông tuyết hoặc mưa sau Trợ lý du lịch và Cộng đồng khi có tuyết hoặc mưa (mặc định tắt · bật trong Cài đặt)', es:'Muestra copos de nieve o lluvia de fondo en el Asistente y la Comunidad cuando nieva o llueve (desactivado por defecto · actívalo en ajustes)'}, 
     on:{ko:'켜짐', en:'ON', ja:'オン', zh:'开', th:'เปิด', vi:'Bật', es:'Sí'},
     off:{ko:'꺼짐', en:'OFF', ja:'オフ', zh:'关', th:'ปิด', vi:'Tắt', es:'No'},
     snow:{ko:'❄️ 눈', en:'❄️ Snow', ja:'❄️ 雪', zh:'❄️ 雪', th:'❄️ หิมะ', vi:'❄️ Tuyết', es:'❄️ Nieve'},
@@ -33,12 +33,12 @@
   var LS_ON = 'jb358_wxfx_on_v1';
   var LS_CACHE = 'jb358_wxfx_cache_v1';
   var TTL = 20 * 60 * 1000;
-  var STATE = { mode:'', screen:'', on:true, running:false, raf:0, cv:null, ctx:null, W:0, H:0, parts:[], last:0, hidden:false, reduced:false };
+  var STATE = { mode:'', screen:'', on:false, running:false, raf:0, cv:null, ctx:null, W:0, H:0, parts:[], last:0, hidden:false, reduced:false };
   var BLOCK_IDS = ['setModal','proModal','v228ProModal','helpModal','noticeModal','v234DrawerModal','ch3App','v285FoodModal','v288CourseShareModal','v238PreTripModal','v265DiaryModal','v346WorldModal','v306MeetModal','v283Lightbox','v215Tool','v171Viewer','liveFullModal','weatherModal','v271TrManual','v271AsstManual','v265First','v353EventModal','packModal','v347DealsModal','v355DealsPop'];
 
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
-  function isOn(){ try{ return lsGet(LS_ON) !== '0'; }catch(e){ return true; } }
+  function isOn(){ try{ return lsGet(LS_ON) === '1'; }catch(e){ return false; } }
   function setOn(v){
     lsSet(LS_ON, v ? '1' : '0');
     STATE.on = !!v;
