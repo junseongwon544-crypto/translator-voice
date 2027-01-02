@@ -61,68 +61,68 @@
     return LANGS.indexOf(l) >= 0 ? l : 'ko';
   }
   var T = {
-    expired: { ko: '자동 취소', en: 'Auto-canceled', ja: '自動キャンセル', zh: '自动取消', th: 'ยกเลิกอัตโนมัติ', vi: 'Tự động hủy', es: 'Cancelada automáticamente' },
-    expiredBig: { ko: '자동 취소된 예약', en: 'Auto-canceled booking', ja: '自動キャンセルされた予約', zh: '已自动取消的预约', th: 'การจองที่ถูกยกเลิกอัตโนมัติ', vi: 'Lịch hẹn đã tự động hủy', es: 'Reserva cancelada automáticamente' },
-    standby: { ko: '대기 모드 · 다시 시작', en: 'Standby · Resume', ja: '待機モード · 再開', zh: '待机模式 · 重新开始', th: 'โหมดพัก · เริ่มอีกครั้ง', vi: 'Chế độ chờ · Bắt đầu lại', es: 'Modo espera · Reanudar' },
-    standbyAria: { ko: '대기 모드에서 다시 시작', en: 'Resume from standby', ja: '待機モードから再開', zh: '从待机模式重新开始', th: 'เริ่มอีกครั้งจากโหมดพัก', vi: 'Bắt đầu lại từ chế độ chờ', es: 'Reanudar desde modo espera' },
-    recommended: { ko: '추천', en: 'Featured', ja: 'おすすめ', zh: '推荐', th: 'แนะนำ', vi: 'Nổi bật', es: 'Destacado' },
-    hide: { ko: '숨김', en: 'Hide', ja: '非表示', zh: '隐藏', th: 'ซ่อน', vi: 'Ẩn', es: 'Ocultar' },
-    showAgain: { ko: '다시 올리기', en: 'Show again', ja: '再表示', zh: '重新上架', th: 'แสดงอีกครั้ง', vi: 'Hiện lại', es: 'Mostrar' },
-    featuredOn: { ko: '추천 메뉴로 표시했어요', en: 'Marked as featured', ja: 'おすすめに設定しました', zh: '已设为推荐菜单', th: 'ตั้งเป็นเมนูแนะนำแล้ว', vi: 'Đã đánh dấu là nổi bật', es: 'Marcado como destacado' },
-    featuredOff: { ko: '추천 표시를 껐어요', en: 'Removed from featured', ja: 'おすすめを解除しました', zh: '已取消推荐', th: 'ยกเลิกเมนูแนะนำแล้ว', vi: 'Đã bỏ đánh dấu nổi bật', es: 'Quitado de destacados' },
-    shopManage: { ko: '가게 관리', en: 'Shop settings', ja: '店舗管理', zh: '店铺管理', th: 'จัดการร้าน', vi: 'Quản lý cửa hàng', es: 'Gestionar tienda' },
-    rename: { ko: '이름 변경', en: 'Rename', ja: '名前を変更', zh: '重命名', th: 'เปลี่ยนชื่อ', vi: 'Đổi tên', es: 'Renombrar' },
-    holiday: { ko: '오늘 휴무 ON/OFF', en: 'Today closed ON/OFF', ja: '本日休業 ON/OFF', zh: '今日休息 ON/OFF', th: 'วันนี้หยุด ON/OFF', vi: 'Nghỉ hôm nay ON/OFF', es: 'Cerrado hoy ON/OFF' },
-    pauseBook: { ko: '잠시 예약 중지', en: 'Pause bookings', ja: '予約を一時停止', zh: '暂停预约', th: 'หยุดรับจองชั่วคราว', vi: 'Tạm dừng nhận đặt chỗ', es: 'Pausar reservas' },
-    branchColor: { ko: '지점 색상 바꾸기', en: 'Change branch color', ja: '店舗カラーを変更', zh: '更改分店颜色', th: 'เปลี่ยนสีสาขา', vi: 'Đổi màu chi nhánh', es: 'Cambiar color de sucursal' },
-    stateOpen: { ko: '지금 영업 중', en: 'Open now', ja: '営業中', zh: '营业中', th: 'เปิดอยู่', vi: 'Đang mở', es: 'Abierto' },
-    stateClosed: { ko: '오늘 휴무', en: 'Closed today', ja: '本日休業', zh: '今日休息', th: 'วันนี้หยุด', vi: 'Nghỉ hôm nay', es: 'Cerrado hoy' },
-    statePaused: { ko: '예약 중지 중', en: 'Bookings paused', ja: '予約停止中', zh: '暂停预约中', th: 'หยุดรับจองอยู่', vi: 'Đang tạm dừng nhận đặt chỗ', es: 'Reservas en pausa' },
-    stateActive: { ko: '예약 받는 중', en: 'Accepting bookings', ja: '予約受付中', zh: '正在接受预约', th: 'กำลังรับจอง', vi: 'Đang nhận đặt chỗ', es: 'Aceptando reservas' },
-    cancel: { ko: '취소', en: 'Cancel', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Hủy', es: 'Cancelar' },
-    del: { ko: '삭제', en: 'Delete', ja: '削除', zh: '删除', th: 'ลบ', vi: 'Xóa', es: 'Eliminar' },
-    save: { ko: '저장', en: 'Save', ja: '保存', zh: '保存', th: 'บันทึก', vi: 'Lưu', es: 'Guardar' },
-    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
-    ok: { ko: '확인', en: 'OK', ja: '確認', zh: '确认', th: 'ตกลง', vi: 'Xác nhận', es: 'Aceptar' },
-    renameShopTitle: { ko: '가게 이름 변경', en: 'Rename shop', ja: '店舗名を変更', zh: '更改店铺名称', th: 'เปลี่ยนชื่อร้าน', vi: 'Đổi tên cửa hàng', es: 'Cambiar nombre de la tienda' },
-    renameShopPh: { ko: '새 가게 이름', en: 'New shop name', ja: '新しい店舗名', zh: '新店铺名称', th: 'ชื่อร้านใหม่', vi: 'Tên cửa hàng mới', es: 'Nuevo nombre de tienda' },
-    shopRenamed: { ko: '가게 이름을 바꿨어요', en: 'Shop renamed', ja: '店舗名を変更しました', zh: '已更改店铺名称', th: 'เปลี่ยนชื่อร้านแล้ว', vi: 'Đã đổi tên cửa hàng', es: 'Nombre de la tienda cambiado' },
-    shopRenameFail: { ko: '이름을 저장하지 못했어요', en: 'Could not save the name', ja: '名前を保存できませんでした', zh: '无法保存名称', th: 'บันทึกชื่อไม่สำเร็จ', vi: 'Không lưu được tên', es: 'No se pudo guardar el nombre' },
-    shopNameEmpty: { ko: '가게 이름을 입력해 주세요', en: 'Enter a shop name', ja: '店舗名を入力してください', zh: '请输入店铺名称', th: 'กรุณากรอกชื่อร้าน', vi: 'Hãy nhập tên cửa hàng', es: 'Introduce un nombre de tienda' },
-    todayClosedOn: { ko: '오늘 휴무로 바꿨어요', en: 'Marked as closed today', ja: '本日休業にしました', zh: '已设为今日休息', th: 'ตั้งเป็นวันนี้หยุดแล้ว', vi: 'Đã đặt nghỉ hôm nay', es: 'Marcado como cerrado hoy' },
-    todayClosedOff: { ko: '오늘 영업으로 되돌렸어요', en: 'Reopened for today', ja: '本日営業に戻しました', zh: '已恢复今日营业', th: 'กลับมาเปิดวันนี้แล้ว', vi: 'Đã mở lại hôm nay', es: 'Reabierto para hoy' },
-    holidayFail: { ko: '휴무 상태를 저장하지 못했어요', en: 'Could not save the holiday status', ja: '休業状態を保存できませんでした', zh: '无法保存休息状态', th: 'บันทึกสถานะวันหยุดไม่สำเร็จ', vi: 'Không lưu được trạng thái nghỉ', es: 'No se pudo guardar el estado de cierre' },
-    pauseOn: { ko: '잠시 예약을 중지했어요', en: 'Bookings paused for now', ja: '予約を一時停止しました', zh: '已暂停预约', th: 'หยุดรับจองชั่วคราวแล้ว', vi: 'Đã tạm dừng nhận đặt chỗ', es: 'Reservas pausadas por ahora' },
-    pauseOff: { ko: '예약을 다시 받아요', en: 'Bookings resumed', ja: '予約受付を再開しました', zh: '已恢复接受预约', th: 'กลับมารับจองแล้ว', vi: 'Đã nhận đặt chỗ lại', es: 'Reservas reanudadas' },
-    colorTitle: { ko: '지점 색상', en: 'Branch color', ja: '店舗カラー', zh: '分店颜色', th: 'สีสาขา', vi: 'Màu chi nhánh', es: 'Color de sucursal' },
-    colorBlue: { ko: '파랑', en: 'Blue', ja: 'ブルー', zh: '蓝色', th: 'สีน้ำเงิน', vi: 'Xanh dương', es: 'Azul' },
-    colorAmber: { ko: '앰버', en: 'Amber', ja: 'アンバー', zh: '琥珀色', th: 'สีอำพัน', vi: 'Hổ phách', es: 'Ámbar' },
-    colorGreen: { ko: '에메랄드', en: 'Emerald', ja: 'エメラルド', zh: '翡翠绿', th: 'สีมรกต', vi: 'Ngọc lục bảo', es: 'Esmeralda' },
-    colorPurple: { ko: '퍼플', en: 'Purple', ja: 'パープル', zh: '紫色', th: 'สีม่วง', vi: 'Tím', es: 'Morado' },
-    colorPicked: { ko: '지점 색상을 바꿨어요', en: 'Branch color changed', ja: '店舗カラーを変更しました', zh: '已更改分店颜色', th: 'เปลี่ยนสีสาขาแล้ว', vi: 'Đã đổi màu chi nhánh', es: 'Color de sucursal cambiado' },
-    delRoomTitle: { ko: '예약 대화방 삭제', en: 'Delete booking chat', ja: '予約チャットを削除', zh: '删除预约对话', th: 'ลบแชทการจอง', vi: 'Xóa trò chuyện đặt chỗ', es: 'Eliminar chat de reserva' },
-    delRoomDesc: { ko: '이 예약 대화방을 목록에서 삭제할까요? 예약과 메시지는 서버에 그대로 남아요', en: 'Remove this booking chat from the list? The booking and messages stay on the server', ja: 'この予約チャットを一覧から削除しますか？予約とメッセージはサーバーに残ります', zh: '要从列表中删除这个预约对话吗？预约和消息仍保留在服务器', th: 'ลบแชทการจองนี้ออกจากรายการหรือไม่? การจองและข้อความยังอยู่บนเซิร์ฟเวอร์', vi: 'Xóa trò chuyện đặt chỗ này khỏi danh sách? Đặt chỗ và tin nhắn vẫn còn trên máy chủ', es: '¿Quitar este chat de reserva de la lista? La reserva y los mensajes siguen en el servidor' },
-    delRoomDone: { ko: '예약 대화방을 삭제했어요', en: 'Booking chat removed', ja: '予約チャットを削除しました', zh: '已删除预约对话', th: 'ลบแชทการจองแล้ว', vi: 'Đã xóa trò chuyện đặt chỗ', es: 'Chat de reserva eliminado' },
-    delMsgTitle: { ko: '메시지 삭제', en: 'Delete message', ja: 'メッセージを削除', zh: '删除消息', th: 'ลบข้อความ', vi: 'Xóa tin nhắn', es: 'Eliminar mensaje' },
-    delMsgDesc: { ko: '이 메시지를 삭제할까요?', en: 'Delete this message?', ja: 'このメッセージを削除しますか？', zh: '删除这条消息吗？', th: 'ลบข้อความนี้หรือไม่?', vi: 'Xóa tin nhắn này?', es: '¿Eliminar este mensaje?' },
-    delMsgDone: { ko: '메시지를 삭제했어요', en: 'Message deleted', ja: 'メッセージを削除しました', zh: '已删除消息', th: 'ลบข้อความแล้ว', vi: 'Đã xóa tin nhắn', es: 'Mensaje eliminado' },
-    delMsgNone: { ko: '삭제할 메시지를 찾지 못했어요', en: 'Could not find that message', ja: '削除するメッセージが見つかりません', zh: '未找到要删除的消息', th: 'ไม่พบข้อความที่จะลบ', vi: 'Không tìm thấy tin nhắn để xóa', es: 'No se encontró el mensaje' },
-    renameSecTitle: { ko: '섹션 이름 변경', en: 'Rename section', ja: 'セクション名を変更', zh: '重命名分类', th: 'เปลี่ยนชื่อหมวด', vi: 'Đổi tên mục', es: 'Cambiar nombre de sección' },
-    renameSecPh: { ko: '새 섹션 이름', en: 'New section name', ja: '新しいセクション名', zh: '新分类名称', th: 'ชื่อหมวดใหม่', vi: 'Tên mục mới', es: 'Nuevo nombre de sección' },
-    delSecTitle: { ko: '섹션 삭제', en: 'Delete section', ja: 'セクションを削除', zh: '删除分类', th: 'ลบหมวด', vi: 'Xóa mục', es: 'Eliminar sección' },
-    delSecDesc: { ko: '이 섹션과 안의 메뉴를 삭제할까요? HoneyWay 고객 화면에서도 사라져요', en: 'Delete this section and its menu items? They also disappear from HoneyWay for customers', ja: 'このセクションと中のメニューを削除しますか？HoneyWayの顧客画面からも消えます', zh: '删除该分类及其中菜单吗？HoneyWay 顾客画面中也会消失', th: 'ลบหมวดนี้และเมนูข้างในหรือไม่? จะหายจากหน้าลูกค้า HoneyWay ด้วย', vi: 'Xóa mục này và các món bên trong? Chúng cũng mất khỏi màn hình khách HoneyWay', es: '¿Eliminar esta sección y sus menús? También desaparecen de HoneyWay para clientes' },
-    delSecDone: { ko: '섹션을 삭제했어요', en: 'Section deleted', ja: 'セクションを削除しました', zh: '已删除分类', th: 'ลบหมวดแล้ว', vi: 'Đã xóa mục', es: 'Sección eliminada' },
-    secRenamed: { ko: '섹션 이름을 바꿨어요', en: 'Section renamed', ja: 'セクション名を変更しました', zh: '已重命名分类', th: 'เปลี่ยนชื่อหมวดแล้ว', vi: 'Đã đổi tên mục', es: 'Sección renombrada' },
-    secEmpty: { ko: '섹션 이름을 입력해 주세요', en: 'Enter a section name', ja: 'セクション名を入力してください', zh: '请输入分类名称', th: 'กรุณากรอกชื่อหมวด', vi: 'Hãy nhập tên mục', es: 'Introduce un nombre de sección' },
+    expired: { ko: '자동 취소', en: 'Auto-canceled', ja: '自動キャンセル', zh: '自动取消', th: 'ยกเลิกอัตโนมัติ', vi: 'Tự động hủy', es: 'Cancelada automáticamente', ru:'Автоматически отменено' },
+    expiredBig: { ko: '자동 취소된 예약', en: 'Auto-canceled booking', ja: '自動キャンセルされた予約', zh: '已自动取消的预约', th: 'การจองที่ถูกยกเลิกอัตโนมัติ', vi: 'Lịch hẹn đã tự động hủy', es: 'Reserva cancelada automáticamente', ru:'Автоматически отмененное бронирование' },
+    standby: { ko: '대기 모드 · 다시 시작', en: 'Standby · Resume', ja: '待機モード · 再開', zh: '待机模式 · 重新开始', th: 'โหมดพัก · เริ่มอีกครั้ง', vi: 'Chế độ chờ · Bắt đầu lại', es: 'Modo espera · Reanudar', ru:'Режим ожидания · Возобновить' },
+    standbyAria: { ko: '대기 모드에서 다시 시작', en: 'Resume from standby', ja: '待機モードから再開', zh: '从待机模式重新开始', th: 'เริ่มอีกครั้งจากโหมดพัก', vi: 'Bắt đầu lại từ chế độ chờ', es: 'Reanudar desde modo espera', ru:'Возобновить работу из режима ожидания' },
+    recommended: { ko: '추천', en: 'Featured', ja: 'おすすめ', zh: '推荐', th: 'แนะนำ', vi: 'Nổi bật', es: 'Destacado', ru:'Рекомендуемые' },
+    hide: { ko: '숨김', en: 'Hide', ja: '非表示', zh: '隐藏', th: 'ซ่อน', vi: 'Ẩn', es: 'Ocultar', ru:'Скрывать' },
+    showAgain: { ko: '다시 올리기', en: 'Show again', ja: '再表示', zh: '重新上架', th: 'แสดงอีกครั้ง', vi: 'Hiện lại', es: 'Mostrar', ru:'Показать еще раз' },
+    featuredOn: { ko: '추천 메뉴로 표시했어요', en: 'Marked as featured', ja: 'おすすめに設定しました', zh: '已设为推荐菜单', th: 'ตั้งเป็นเมนูแนะนำแล้ว', vi: 'Đã đánh dấu là nổi bật', es: 'Marcado como destacado', ru:'Отмечено как избранное' },
+    featuredOff: { ko: '추천 표시를 껐어요', en: 'Removed from featured', ja: 'おすすめを解除しました', zh: '已取消推荐', th: 'ยกเลิกเมนูแนะนำแล้ว', vi: 'Đã bỏ đánh dấu nổi bật', es: 'Quitado de destacados', ru:'Удален из избранного' },
+    shopManage: { ko: '가게 관리', en: 'Shop settings', ja: '店舗管理', zh: '店铺管理', th: 'จัดการร้าน', vi: 'Quản lý cửa hàng', es: 'Gestionar tienda', ru:'Настройки магазина' },
+    rename: { ko: '이름 변경', en: 'Rename', ja: '名前を変更', zh: '重命名', th: 'เปลี่ยนชื่อ', vi: 'Đổi tên', es: 'Renombrar', ru:'Переименовать' },
+    holiday: { ko: '오늘 휴무 ON/OFF', en: 'Today closed ON/OFF', ja: '本日休業 ON/OFF', zh: '今日休息 ON/OFF', th: 'วันนี้หยุด ON/OFF', vi: 'Nghỉ hôm nay ON/OFF', es: 'Cerrado hoy ON/OFF', ru:'Сегодня закрыто ВКЛ/ВЫКЛ' },
+    pauseBook: { ko: '잠시 예약 중지', en: 'Pause bookings', ja: '予約を一時停止', zh: '暂停预约', th: 'หยุดรับจองชั่วคราว', vi: 'Tạm dừng nhận đặt chỗ', es: 'Pausar reservas', ru:'Приостановить бронирование' },
+    branchColor: { ko: '지점 색상 바꾸기', en: 'Change branch color', ja: '店舗カラーを変更', zh: '更改分店颜色', th: 'เปลี่ยนสีสาขา', vi: 'Đổi màu chi nhánh', es: 'Cambiar color de sucursal', ru:'Изменить цвет ветки' },
+    stateOpen: { ko: '지금 영업 중', en: 'Open now', ja: '営業中', zh: '营业中', th: 'เปิดอยู่', vi: 'Đang mở', es: 'Abierto', ru:'Открыть сейчас' },
+    stateClosed: { ko: '오늘 휴무', en: 'Closed today', ja: '本日休業', zh: '今日休息', th: 'วันนี้หยุด', vi: 'Nghỉ hôm nay', es: 'Cerrado hoy', ru:'Сегодня закрыто' },
+    statePaused: { ko: '예약 중지 중', en: 'Bookings paused', ja: '予約停止中', zh: '暂停预约中', th: 'หยุดรับจองอยู่', vi: 'Đang tạm dừng nhận đặt chỗ', es: 'Reservas en pausa', ru:'Бронирования приостановлены' },
+    stateActive: { ko: '예약 받는 중', en: 'Accepting bookings', ja: '予約受付中', zh: '正在接受预约', th: 'กำลังรับจอง', vi: 'Đang nhận đặt chỗ', es: 'Aceptando reservas', ru:'Прием заказов' },
+    cancel: { ko: '취소', en: 'Cancel', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Hủy', es: 'Cancelar', ru:'Отмена' },
+    del: { ko: '삭제', en: 'Delete', ja: '削除', zh: '删除', th: 'ลบ', vi: 'Xóa', es: 'Eliminar', ru:'Удалить' },
+    save: { ko: '저장', en: 'Save', ja: '保存', zh: '保存', th: 'บันทึก', vi: 'Lưu', es: 'Guardar', ru:'Сохранять' },
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' },
+    ok: { ko: '확인', en: 'OK', ja: '確認', zh: '确认', th: 'ตกลง', vi: 'Xác nhận', es: 'Aceptar', ru:'ХОРОШО' },
+    renameShopTitle: { ko: '가게 이름 변경', en: 'Rename shop', ja: '店舗名を変更', zh: '更改店铺名称', th: 'เปลี่ยนชื่อร้าน', vi: 'Đổi tên cửa hàng', es: 'Cambiar nombre de la tienda', ru:'Переименовать магазин' },
+    renameShopPh: { ko: '새 가게 이름', en: 'New shop name', ja: '新しい店舗名', zh: '新店铺名称', th: 'ชื่อร้านใหม่', vi: 'Tên cửa hàng mới', es: 'Nuevo nombre de tienda', ru:'Новое название магазина' },
+    shopRenamed: { ko: '가게 이름을 바꿨어요', en: 'Shop renamed', ja: '店舗名を変更しました', zh: '已更改店铺名称', th: 'เปลี่ยนชื่อร้านแล้ว', vi: 'Đã đổi tên cửa hàng', es: 'Nombre de la tienda cambiado', ru:'Магазин переименован' },
+    shopRenameFail: { ko: '이름을 저장하지 못했어요', en: 'Could not save the name', ja: '名前を保存できませんでした', zh: '无法保存名称', th: 'บันทึกชื่อไม่สำเร็จ', vi: 'Không lưu được tên', es: 'No se pudo guardar el nombre', ru:'Не удалось сохранить имя' },
+    shopNameEmpty: { ko: '가게 이름을 입력해 주세요', en: 'Enter a shop name', ja: '店舗名を入力してください', zh: '请输入店铺名称', th: 'กรุณากรอกชื่อร้าน', vi: 'Hãy nhập tên cửa hàng', es: 'Introduce un nombre de tienda', ru:'Введите название магазина' },
+    todayClosedOn: { ko: '오늘 휴무로 바꿨어요', en: 'Marked as closed today', ja: '本日休業にしました', zh: '已设为今日休息', th: 'ตั้งเป็นวันนี้หยุดแล้ว', vi: 'Đã đặt nghỉ hôm nay', es: 'Marcado como cerrado hoy', ru:'Помечено как закрытое сегодня' },
+    todayClosedOff: { ko: '오늘 영업으로 되돌렸어요', en: 'Reopened for today', ja: '本日営業に戻しました', zh: '已恢复今日营业', th: 'กลับมาเปิดวันนี้แล้ว', vi: 'Đã mở lại hôm nay', es: 'Reabierto para hoy', ru:'Открыто на сегодня' },
+    holidayFail: { ko: '휴무 상태를 저장하지 못했어요', en: 'Could not save the holiday status', ja: '休業状態を保存できませんでした', zh: '无法保存休息状态', th: 'บันทึกสถานะวันหยุดไม่สำเร็จ', vi: 'Không lưu được trạng thái nghỉ', es: 'No se pudo guardar el estado de cierre', ru:'Не удалось сохранить статус выходного дня.' },
+    pauseOn: { ko: '잠시 예약을 중지했어요', en: 'Bookings paused for now', ja: '予約を一時停止しました', zh: '已暂停预约', th: 'หยุดรับจองชั่วคราวแล้ว', vi: 'Đã tạm dừng nhận đặt chỗ', es: 'Reservas pausadas por ahora', ru:'Бронирование пока приостановлено' },
+    pauseOff: { ko: '예약을 다시 받아요', en: 'Bookings resumed', ja: '予約受付を再開しました', zh: '已恢复接受预约', th: 'กลับมารับจองแล้ว', vi: 'Đã nhận đặt chỗ lại', es: 'Reservas reanudadas', ru:'Бронирование возобновлено' },
+    colorTitle: { ko: '지점 색상', en: 'Branch color', ja: '店舗カラー', zh: '分店颜色', th: 'สีสาขา', vi: 'Màu chi nhánh', es: 'Color de sucursal', ru:'Цвет ветки' },
+    colorBlue: { ko: '파랑', en: 'Blue', ja: 'ブルー', zh: '蓝色', th: 'สีน้ำเงิน', vi: 'Xanh dương', es: 'Azul', ru:'Синий' },
+    colorAmber: { ko: '앰버', en: 'Amber', ja: 'アンバー', zh: '琥珀色', th: 'สีอำพัน', vi: 'Hổ phách', es: 'Ámbar', ru:'Янтарь' },
+    colorGreen: { ko: '에메랄드', en: 'Emerald', ja: 'エメラルド', zh: '翡翠绿', th: 'สีมรกต', vi: 'Ngọc lục bảo', es: 'Esmeralda', ru:'Изумруд' },
+    colorPurple: { ko: '퍼플', en: 'Purple', ja: 'パープル', zh: '紫色', th: 'สีม่วง', vi: 'Tím', es: 'Morado', ru:'Фиолетовый' },
+    colorPicked: { ko: '지점 색상을 바꿨어요', en: 'Branch color changed', ja: '店舗カラーを変更しました', zh: '已更改分店颜色', th: 'เปลี่ยนสีสาขาแล้ว', vi: 'Đã đổi màu chi nhánh', es: 'Color de sucursal cambiado', ru:'Цвет ветки изменен' },
+    delRoomTitle: { ko: '예약 대화방 삭제', en: 'Delete booking chat', ja: '予約チャットを削除', zh: '删除预约对话', th: 'ลบแชทการจอง', vi: 'Xóa trò chuyện đặt chỗ', es: 'Eliminar chat de reserva', ru:'Удалить чат бронирования' },
+    delRoomDesc: { ko: '이 예약 대화방을 목록에서 삭제할까요? 예약과 메시지는 서버에 그대로 남아요', en: 'Remove this booking chat from the list? The booking and messages stay on the server', ja: 'この予約チャットを一覧から削除しますか？予約とメッセージはサーバーに残ります', zh: '要从列表中删除这个预约对话吗？预约和消息仍保留在服务器', th: 'ลบแชทการจองนี้ออกจากรายการหรือไม่? การจองและข้อความยังอยู่บนเซิร์ฟเวอร์', vi: 'Xóa trò chuyện đặt chỗ này khỏi danh sách? Đặt chỗ và tin nhắn vẫn còn trên máy chủ', es: '¿Quitar este chat de reserva de la lista? La reserva y los mensajes siguen en el servidor', ru:'Удалить этот чат бронирования из списка? Бронирование и сообщения остаются на сервере.' },
+    delRoomDone: { ko: '예약 대화방을 삭제했어요', en: 'Booking chat removed', ja: '予約チャットを削除しました', zh: '已删除预约对话', th: 'ลบแชทการจองแล้ว', vi: 'Đã xóa trò chuyện đặt chỗ', es: 'Chat de reserva eliminado', ru:'Чат бронирования удален.' },
+    delMsgTitle: { ko: '메시지 삭제', en: 'Delete message', ja: 'メッセージを削除', zh: '删除消息', th: 'ลบข้อความ', vi: 'Xóa tin nhắn', es: 'Eliminar mensaje', ru:'Удалить сообщение' },
+    delMsgDesc: { ko: '이 메시지를 삭제할까요?', en: 'Delete this message?', ja: 'このメッセージを削除しますか？', zh: '删除这条消息吗？', th: 'ลบข้อความนี้หรือไม่?', vi: 'Xóa tin nhắn này?', es: '¿Eliminar este mensaje?', ru:'Удалить это сообщение?' },
+    delMsgDone: { ko: '메시지를 삭제했어요', en: 'Message deleted', ja: 'メッセージを削除しました', zh: '已删除消息', th: 'ลบข้อความแล้ว', vi: 'Đã xóa tin nhắn', es: 'Mensaje eliminado', ru:'Сообщение удалено' },
+    delMsgNone: { ko: '삭제할 메시지를 찾지 못했어요', en: 'Could not find that message', ja: '削除するメッセージが見つかりません', zh: '未找到要删除的消息', th: 'ไม่พบข้อความที่จะลบ', vi: 'Không tìm thấy tin nhắn để xóa', es: 'No se encontró el mensaje', ru:'Не удалось найти это сообщение' },
+    renameSecTitle: { ko: '섹션 이름 변경', en: 'Rename section', ja: 'セクション名を変更', zh: '重命名分类', th: 'เปลี่ยนชื่อหมวด', vi: 'Đổi tên mục', es: 'Cambiar nombre de sección', ru:'Переименовать раздел' },
+    renameSecPh: { ko: '새 섹션 이름', en: 'New section name', ja: '新しいセクション名', zh: '新分类名称', th: 'ชื่อหมวดใหม่', vi: 'Tên mục mới', es: 'Nuevo nombre de sección', ru:'Новое название раздела' },
+    delSecTitle: { ko: '섹션 삭제', en: 'Delete section', ja: 'セクションを削除', zh: '删除分类', th: 'ลบหมวด', vi: 'Xóa mục', es: 'Eliminar sección', ru:'Удалить раздел' },
+    delSecDesc: { ko: '이 섹션과 안의 메뉴를 삭제할까요? HoneyWay 고객 화면에서도 사라져요', en: 'Delete this section and its menu items? They also disappear from HoneyWay for customers', ja: 'このセクションと中のメニューを削除しますか？HoneyWayの顧客画面からも消えます', zh: '删除该分类及其中菜单吗？HoneyWay 顾客画面中也会消失', th: 'ลบหมวดนี้และเมนูข้างในหรือไม่? จะหายจากหน้าลูกค้า HoneyWay ด้วย', vi: 'Xóa mục này và các món bên trong? Chúng cũng mất khỏi màn hình khách HoneyWay', es: '¿Eliminar esta sección y sus menús? También desaparecen de HoneyWay para clientes', ru:'Удалить этот раздел и пункты его меню? Они также исчезают из HoneyWay для клиентов.' },
+    delSecDone: { ko: '섹션을 삭제했어요', en: 'Section deleted', ja: 'セクションを削除しました', zh: '已删除分类', th: 'ลบหมวดแล้ว', vi: 'Đã xóa mục', es: 'Sección eliminada', ru:'Раздел удален' },
+    secRenamed: { ko: '섹션 이름을 바꿨어요', en: 'Section renamed', ja: 'セクション名を変更しました', zh: '已重命名分类', th: 'เปลี่ยนชื่อหมวดแล้ว', vi: 'Đã đổi tên mục', es: 'Sección renombrada', ru:'Раздел переименован' },
+    secEmpty: { ko: '섹션 이름을 입력해 주세요', en: 'Enter a section name', ja: 'セクション名を入力してください', zh: '请输入分类名称', th: 'กรุณากรอกชื่อหมวด', vi: 'Hãy nhập tên mục', es: 'Introduce un nombre de sección', ru:'Введите название раздела' },
     /* v423 149·150 — BeeChat 중앙 [다이얼] 탭 · 하단 도크 [번역기]·[스피커] 이름 변경 (7개 국어) */
-    dial: { ko: '다이얼', en: 'Dialer', ja: 'ダイヤル', zh: '拨号', th: 'โทรออก', vi: 'Quay số', es: 'Marcador' },
-    dialSoon: { ko: '현지어 실시간 번역 전화 · 준비 중이에요', en: 'Live translated call · coming soon', ja: '現地語のリアルタイム翻訳通話 · 準備中です', zh: '当地语言实时翻译通话 · 即将推出', th: 'โทรแปลภาษาอัตโนมัติ · กำลังจะเปิดให้ใช้', vi: 'Gọi dịch trực tiếp · sắp ra mắt', es: 'Llamada traducida en vivo · próximamente' },
-    translator: { ko: '번역기', en: 'Translator', ja: '翻訳機', zh: '翻译机', th: 'เครื่องแปล', vi: 'Trình dịch', es: 'Traductor' },
-    translatorShort: { ko: '번역', en: 'Trans', ja: '翻訳', zh: '翻译', th: 'แปล', vi: 'Dịch', es: 'Trad' },
-    translatorTip: { ko: '번역기 켜기/끄기', en: 'Translator on/off', ja: '翻訳機のオン/オフ', zh: '翻译机开/关', th: 'เปิด/ปิดเครื่องแปล', vi: 'Bật/tắt trình dịch', es: 'Traductor encendido/apagado' },
-    speaker: { ko: '스피커', en: 'Speaker', ja: 'スピーカー', zh: '扬声器', th: 'ลำโพง', vi: 'Loa', es: 'Altavoz' },
-    speakerShort: { ko: '스피커', en: 'Speak', ja: 'スピーカー', zh: '扬声器', th: 'ลำโพง', vi: 'Loa', es: 'Voz' },
-    speakerTip: { ko: '스피커 켜기/끄기', en: 'Speaker on/off', ja: 'スピーカーのオン/オフ', zh: '扬声器开/关', th: 'เปิด/ปิดลำโพง', vi: 'Bật/tắt loa', es: 'Altavoz encendido/apagado' }
+    dial: { ko: '다이얼', en: 'Dialer', ja: 'ダイヤル', zh: '拨号', th: 'โทรออก', vi: 'Quay số', es: 'Marcador', ru:'номеронабиратель' },
+    dialSoon: { ko: '현지어 실시간 번역 전화 · 준비 중이에요', en: 'Live translated call · coming soon', ja: '現地語のリアルタイム翻訳通話 · 準備中です', zh: '当地语言实时翻译通话 · 即将推出', th: 'โทรแปลภาษาอัตโนมัติ · กำลังจะเปิดให้ใช้', vi: 'Gọi dịch trực tiếp · sắp ra mắt', es: 'Llamada traducida en vivo · próximamente', ru:'Звонок в прямом эфире · скоро будет' },
+    translator: { ko: '번역기', en: 'Translator', ja: '翻訳機', zh: '翻译机', th: 'เครื่องแปล', vi: 'Trình dịch', es: 'Traductor', ru:'Переводчик' },
+    translatorShort: { ko: '번역', en: 'Trans', ja: '翻訳', zh: '翻译', th: 'แปล', vi: 'Dịch', es: 'Trad', ru:'Транс' },
+    translatorTip: { ko: '번역기 켜기/끄기', en: 'Translator on/off', ja: '翻訳機のオン/オフ', zh: '翻译机开/关', th: 'เปิด/ปิดเครื่องแปล', vi: 'Bật/tắt trình dịch', es: 'Traductor encendido/apagado', ru:'Переводчик вкл/выкл' },
+    speaker: { ko: '스피커', en: 'Speaker', ja: 'スピーカー', zh: '扬声器', th: 'ลำโพง', vi: 'Loa', es: 'Altavoz', ru:'Спикер' },
+    speakerShort: { ko: '스피커', en: 'Speak', ja: 'スピーカー', zh: '扬声器', th: 'ลำโพง', vi: 'Loa', es: 'Voz', ru:'Говорить' },
+    speakerTip: { ko: '스피커 켜기/끄기', en: 'Speaker on/off', ja: 'スピーカーのオン/オフ', zh: '扬声器开/关', th: 'เปิด/ปิดลำโพง', vi: 'Bật/tắt loa', es: 'Altavoz encendido/apagado', ru:'Динамик вкл/выкл' }
   };
   function t423(k) {
     var row = T[k]; if (!row) return k;
@@ -871,8 +871,8 @@
   /* =====================================================================
      123 보조 — 상태 문구(휴무·예약 중지)
      ===================================================================== */
-  T.badgeClosed = { ko: '오늘 휴무', en: 'Closed today', ja: '本日休業', zh: '今日休息', th: 'วันนี้หยุด', vi: 'Nghỉ hôm nay', es: 'Cerrado hoy' };
-  T.badgePaused = { ko: '예약 중지', en: 'Paused', ja: '予約停止', zh: '暂停预约', th: 'หยุดรับจอง', vi: 'Tạm dừng', es: 'En pausa' };
+  T.badgeClosed = { ko: '오늘 휴무', en: 'Closed today', ja: '本日休業', zh: '今日休息', th: 'วันนี้หยุด', vi: 'Nghỉ hôm nay', es: 'Cerrado hoy', ru:'Сегодня закрыто' };
+  T.badgePaused = { ko: '예약 중지', en: 'Paused', ja: '予約停止', zh: '暂停预约', th: 'หยุดรับจอง', vi: 'Tạm dừng', es: 'En pausa', ru:'Приостановлено' };
 
   /* =====================================================================
      v421 i18n 사전 보강 (v389 예약 카드의 「자동 취소」 · 「숨김」 등 7개 국어)
@@ -1004,8 +1004,8 @@
       }
     } catch (e) { }
   }
-  T.translatorOn = { ko: '번역기 켜기', en: 'Turn on translator', ja: '翻訳機をオン', zh: '开启翻译机', th: 'เปิดเครื่องแปล', vi: 'Bật trình dịch', es: 'Activar traductor' };
-  T.translatorOff = { ko: '번역기 끄기', en: 'Turn off translator', ja: '翻訳機をオフ', zh: '关闭翻译机', th: 'ปิดเครื่องแปล', vi: 'Tắt trình dịch', es: 'Desactivar traductor' };
+  T.translatorOn = { ko: '번역기 켜기', en: 'Turn on translator', ja: '翻訳機をオン', zh: '开启翻译机', th: 'เปิดเครื่องแปล', vi: 'Bật trình dịch', es: 'Activar traductor', ru:'Включить переводчик' };
+  T.translatorOff = { ko: '번역기 끄기', en: 'Turn off translator', ja: '翻訳機をオフ', zh: '关闭翻译机', th: 'ปิดเครื่องแปล', vi: 'Tắt trình dịch', es: 'Desactivar traductor', ru:'Выключить переводчик' };
 
   /* =====================================================================
      주기 tick · 초기화

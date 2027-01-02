@@ -259,7 +259,7 @@
       zh: '你好！我想咨询一下' + name + '。',
       th: 'สวัสดี! อยากสอบถามเกี่ยวกับ ' + name + ' ค่ะ',
       vi: 'Xin chào! Tôi muốn hỏi về ' + name + '.',
-      es: '¡Hola! Quisiera preguntar sobre ' + name + '.'
+      es: '¡Hola! Quisiera preguntar sobre ', ru:'Привет! У меня есть вопрос о' + name + '.'
     };
     return map[l] || map.ko;
   }

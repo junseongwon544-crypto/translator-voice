@@ -26,41 +26,41 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    title:{ko:'🔥 뚝 떨어진 항공권', en:'🔥 Flight price drops', ja:'🔥 急落した航空券', zh:'🔥 大降价机票', th:'🔥 ตั๋วเครื่องบินราคาตก', vi:'🔥 Vé máy bay giảm sâu', es:'🔥 Billetes que caen'},
-    lead:{ko:'평소보다 확 떨어진 특가만 골라 보여 줘요 · 가격·경유·수하물 조건은 예약 화면에서 꼭 확인하세요', en:'Only genuinely big drops · always check price, stops and baggage on the booking page', ja:'本当に大きく下がった特価だけ · 価格・乗り継ぎ・荷物条件は予約画面で必ず確認してください', zh:'只选确实大幅降价的机票 · 价格、经停和行李条件请在预订页面确认', th:'เลือกเฉพาะราคาที่ลดลงจริง · โปรดตรวจสอบราคา จุดต่อเครื่อง และสัมภาระในหน้า reserva', vi:'Chỉ những vé giảm thật sâu · luôn kiểm tra giá, quá cảnh và hành lý ở trang đặt vé', es:'Solo bajadas reales · revisa precio, escalas y equipaje en la página de reserva'},
-    close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    refresh:{ko:'🔄 새로고침', en:'🔄 Refresh', ja:'🔄 更新', zh:'🔄 刷新', th:'🔄 รีเฟรช', vi:'🔄 Làm mới', es:'🔄 Actualizar'},
-    loading:{ko:'특가를 찾는 중이에요…', en:'Looking for price drops…', ja:'特価を探しています…', zh:'正在找特价…', th:'กำลังค้นหาดีลราคาพิเศษ…', vi:'Đang tìm vé giảm giá…', es:'Buscando bajadas…'},
-    offline:{ko:'📶 인터넷에 연결되면 항공권 특가를 불러와요', en:'📶 Connect to the internet to load flight price drops', ja:'📶 インターネットに接続すると航空券の特価を読み込みます', zh:'📶 连接网络后即可加载机票特价', th:'📶 เชื่อมต่ออินเทอร์เน็ตเพื่อโหลดตั๋วราคาพิเศษ', vi:'📶 Kết nối mạng để tải vé giảm giá', es:'📶 Conéctate a internet para cargar las bajadas de vuelos'},
-    pending:{ko:'🧩 특가 피드를 준비 중이에요 · 서버가 연결되면 평소보다 싸게 떨어진 항공권만 여기에 보여요', en:'🧩 The deals feed is being prepared · once the server is live, only big flight drops will appear here', ja:'🧩 特価フィードを準備中です · サーバーがつながると普段より大きく下がった航空券だけがここに表示されます', zh:'🧩 特价推送正在准备中 · 服务器连接后将只显示大幅降价的机票', th:'🧩 กำลังเตรียมฟีดดีลพิเศษ · เมื่อเซิร์ฟเวอร์พร้อมจะแสดงเฉพาะตั๋วที่ลดมากกว่าปกติ', vi:'🧩 Đang chuẩn bị bảng vé giảm giá · khi máy chủ sẵn sàng sẽ hiển thị vé giảm sâu', es:'🧩 Preparando el tablón de ofertas · cuando el servidor esté listo verás aquí solo bajadas reales'},
-    unavailable:{ko:'⏳ 지금은 항공권 정보를 불러올 수 없어요 · 잠시 후 다시 시도해 주세요', en:'⏳ Could not load flight information now · please try again shortly', ja:'⏳ 今は航空券情報を読み込めません · しばらくしてから再試行してください', zh:'⏳ 暂时无法加载机票信息 · 请稍后重试', th:'⏳ ตอนนี้โหลดข้อมูลตั๋วไม่ได้ · โปรดลองใหม่ภายหลัง', vi:'⏳ Hiện chưa tải được thông tin vé · hãy thử lại sau', es:'⏳ No se pudo cargar la información de vuelos · inténtalo en un momento'},
-    empty:{ko:'지금은 뚝 떨어진 특가가 없어요', en:'No big flight drops right now', ja:'今は大きく下がった特価がありません', zh:'目前没有大降价的机票', th:'ตอนนี้ยังไม่มีดีลลดแรง', vi:'Hiện chưa có vé giảm sâu', es:'Ahora no hay grandes bajadas'},
-    lowest:{ko:'최저가', en:'Lowest', ja:'最安', zh:'最低价', th:'ราคาต่ำสุด', vi:'Rẻ nhất', es:'Mínimo'},
-    drop:{ko:'-{p}%', en:'-{p}%', ja:'-{p}%', zh:'-{p}%', th:'-{p}%', vi:'-{p}%', es:'-{p}%'},
-    direct:{ko:'직항', en:'Direct', ja:'直行', zh:'直飞', th:'ตรง', vi:'Bay thẳng', es:'Directo'},
-    stops:{ko:'경유 {n}회', en:'{n} stop(s)', ja:'乗り継ぎ{n}回', zh:'经停{n}次', th:'ต่อเครื่อง {n} ครั้ง', vi:'Quá cảnh {n}', es:'{n} escala(s)'},
-    book:{ko:'예약 페이지 열기 →', en:'Open booking page →', ja:'予約ページを開く →', zh:'打开预订页面 →', th:'เปิดหน้าจอง →', vi:'Mở trang đặt vé →', es:'Abrir página de reserva →'},
+    title:{ko:'🔥 뚝 떨어진 항공권', en:'🔥 Flight price drops', ja:'🔥 急落した航空券', zh:'🔥 大降价机票', th:'🔥 ตั๋วเครื่องบินราคาตก', vi:'🔥 Vé máy bay giảm sâu', es:'🔥 Billetes que caen', ru:'🔥Снижение цен на авиабилеты'},
+    lead:{ko:'평소보다 확 떨어진 특가만 골라 보여 줘요 · 가격·경유·수하물 조건은 예약 화면에서 꼭 확인하세요', en:'Only genuinely big drops · always check price, stops and baggage on the booking page', ja:'本当に大きく下がった特価だけ · 価格・乗り継ぎ・荷物条件は予約画面で必ず確認してください', zh:'只选确实大幅降价的机票 · 价格、经停和行李条件请在预订页面确认', th:'เลือกเฉพาะราคาที่ลดลงจริง · โปรดตรวจสอบราคา จุดต่อเครื่อง และสัมภาระในหน้า reserva', vi:'Chỉ những vé giảm thật sâu · luôn kiểm tra giá, quá cảnh và hành lý ở trang đặt vé', es:'Solo bajadas reales · revisa precio, escalas y equipaje en la página de reserva', ru:'Только по-настоящему большие скидки · всегда проверяйте цену, остановки и багаж на странице бронирования.'},
+    close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar', ru:'Закрывать'},
+    refresh:{ko:'🔄 새로고침', en:'🔄 Refresh', ja:'🔄 更新', zh:'🔄 刷新', th:'🔄 รีเฟรช', vi:'🔄 Làm mới', es:'🔄 Actualizar', ru:'🔄 Обновить'},
+    loading:{ko:'특가를 찾는 중이에요…', en:'Looking for price drops…', ja:'特価を探しています…', zh:'正在找特价…', th:'กำลังค้นหาดีลราคาพิเศษ…', vi:'Đang tìm vé giảm giá…', es:'Buscando bajadas…', ru:'Ждем снижения цен…'},
+    offline:{ko:'📶 인터넷에 연결되면 항공권 특가를 불러와요', en:'📶 Connect to the internet to load flight price drops', ja:'📶 インターネットに接続すると航空券の特価を読み込みます', zh:'📶 连接网络后即可加载机票特价', th:'📶 เชื่อมต่ออินเทอร์เน็ตเพื่อโหลดตั๋วราคาพิเศษ', vi:'📶 Kết nối mạng để tải vé giảm giá', es:'📶 Conéctate a internet para cargar las bajadas de vuelos', ru:'📶 Подключитесь к Интернету, чтобы загрузить информацию о снижении цен на авиабилеты.'},
+    pending:{ko:'🧩 특가 피드를 준비 중이에요 · 서버가 연결되면 평소보다 싸게 떨어진 항공권만 여기에 보여요', en:'🧩 The deals feed is being prepared · once the server is live, only big flight drops will appear here', ja:'🧩 特価フィードを準備中です · サーバーがつながると普段より大きく下がった航空券だけがここに表示されます', zh:'🧩 特价推送正在准备中 · 服务器连接后将只显示大幅降价的机票', th:'🧩 กำลังเตรียมฟีดดีลพิเศษ · เมื่อเซิร์ฟเวอร์พร้อมจะแสดงเฉพาะตั๋วที่ลดมากกว่าปกติ', vi:'🧩 Đang chuẩn bị bảng vé giảm giá · khi máy chủ sẵn sàng sẽ hiển thị vé giảm sâu', es:'🧩 Preparando el tablón de ofertas · cuando el servidor esté listo verás aquí solo bajadas reales', ru:'🧩 Лента предложений находится в стадии подготовки · как только сервер заработает, здесь будут появляться только крупные скидки'},
+    unavailable:{ko:'⏳ 지금은 항공권 정보를 불러올 수 없어요 · 잠시 후 다시 시도해 주세요', en:'⏳ Could not load flight information now · please try again shortly', ja:'⏳ 今は航空券情報を読み込めません · しばらくしてから再試行してください', zh:'⏳ 暂时无法加载机票信息 · 请稍后重试', th:'⏳ ตอนนี้โหลดข้อมูลตั๋วไม่ได้ · โปรดลองใหม่ภายหลัง', vi:'⏳ Hiện chưa tải được thông tin vé · hãy thử lại sau', es:'⏳ No se pudo cargar la información de vuelos · inténtalo en un momento', ru:'⏳ Не удалось загрузить информацию о рейсе · повторите попытку позже.'},
+    empty:{ko:'지금은 뚝 떨어진 특가가 없어요', en:'No big flight drops right now', ja:'今は大きく下がった特価がありません', zh:'目前没有大降价的机票', th:'ตอนนี้ยังไม่มีดีลลดแรง', vi:'Hiện chưa có vé giảm sâu', es:'Ahora no hay grandes bajadas', ru:'Сейчас больших рейсов не будет'},
+    lowest:{ko:'최저가', en:'Lowest', ja:'最安', zh:'最低价', th:'ราคาต่ำสุด', vi:'Rẻ nhất', es:'Mínimo', ru:'Самый низкий'},
+    drop:{ko:'-{p}%', en:'-{p}%', ja:'-{p}%', zh:'-{p}%', th:'-{p}%', vi:'-{p}%', es:'-{p}%', ru:'-{p}%'},
+    direct:{ko:'직항', en:'Direct', ja:'直行', zh:'直飞', th:'ตรง', vi:'Bay thẳng', es:'Directo', ru:'Прямой'},
+    stops:{ko:'경유 {n}회', en:'{n} stop(s)', ja:'乗り継ぎ{n}回', zh:'经停{n}次', th:'ต่อเครื่อง {n} ครั้ง', vi:'Quá cảnh {n}', es:'{n} escala(s)', ru:'{n} остановки(и)'},
+    book:{ko:'예약 페이지 열기 →', en:'Open booking page →', ja:'予約ページを開く →', zh:'打开预订页面 →', th:'เปิดหน้าจอง →', vi:'Mở trang đặt vé →', es:'Abrir página de reserva →', ru:'Открыть страницу бронирования →'},
     notice:{ko:'이 화면의 항공권 정보는 여러 예약처의 가격을 모아 비교해 보여 드리는 안내예요. 예약·결제·변경·환불은 각 항공사·예약처에서 진행해요. 가격은 수시로 변할 수 있어요.',
       en:'Flight information here compares prices gathered from multiple booking sites. Booking, payment, changes and refunds are handled by each airline or booking site. Prices can change at any time.',
       ja:'この画面の航空券情報は、複数の予約サイトの価格を集めて比較して表示しています。予約・決済・変更・払い戻しは各航空会社・予約サイトで行われます。価格は随時変わることがあります。',
       zh:'本页面的机票信息汇总比较了多个预订网站的价格。预订、支付、改签和退款由各航空公司或预订网站办理。价格可能会随时变动。',
       th:'ข้อมูลตั๋วเครื่องบินในหน้านี้รวบรวมและเปรียบเทียบราคาจากหลายเว็บไซต์จอง การจอง ชำระเงิน เปลี่ยนแปลง หรือคืนเงิน ดำเนินการโดยสายการบินหรือเว็บไซต์จองแต่ละแห่ง ราคาอาจเปลี่ยนแปลงได้ตลอดเวลา',
       vi:'Thông tin vé máy bay trên màn hình này tổng hợp và so sánh giá từ nhiều trang đặt vé. Việc đặt, thanh toán, thay đổi và hoàn vé do từng hãng bay hoặc trang đặt vé thực hiện. Giá có thể thay đổi bất cứ lúc nào.',
-      es:'La información de vuelos de esta pantalla reúne y compara precios de varias webs de reserva. La reserva, el pago, los cambios y los reembolsos los gestiona cada aerolínea o web de reserva. Los precios pueden cambiar en cualquier momento.'},
-    updatedFull:{ko:'최근 업데이트: {m}월 {d}일 {h}시 {mi}분', en:'Last updated: {mon} {d}, {h}:{mi}', ja:'最終更新: {m}月{d}日 {h}時{mi}分', zh:'最近更新: {m}月{d}日 {h}时{mi}分', th:'อัปเดตล่าสุด: {d}/{m} {h}:{mi}', vi:'Cập nhật lúc: {h}:{mi} {d}/{m}', es:'Actualizado: {d}/{m} {h}:{mi}'},
-    sortDrop:{ko:'↑↓ 할인율순', en:'↑↓ Best discount', ja:'↑↓ 割引率順', zh:'↑↓ 折扣率', th:'↑↓ ตามส่วนลด', vi:'↑↓ Theo giảm giá', es:'↑↓ Descuento'},
-    sortPrice:{ko:'가격순', en:'Price', ja:'価格順', zh:'价格', th:'ตามราคา', vi:'Theo giá', es:'Precio'},
-    roundTrip:{ko:'왕복', en:'Round trip', ja:'往復', zh:'往返', th:'ไป-กลับ', vi:'Khứ hồi', es:'Ida y vuelta'},
-    oneWay:{ko:'편도', en:'One way', ja:'片道', zh:'单程', th:'เที่ยวเดียว', vi:'Một chiều', es:'Solo ida'},
-    days:{ko:'{n}일', en:'{n} days', ja:'{n}日', zh:'{n}天', th:'{n} วัน', vi:'{n} ngày', es:'{n} días'},
-    via:{ko:'출발', en:'From', ja:'出発', zh:'出发', th:'ออกจาก', vi:'Từ', es:'Desde'},
-    dep:{ko:'출발 {t}', en:'Departs {t}', ja:'出発 {t}', zh:'出发 {t}', th:'ออก {t}', vi:'Khởi hành {t}', es:'Sale {t}'},
-    arr:{ko:'도착 {t}', en:'Arrives {t}', ja:'到着 {t}', zh:'到达 {t}', th:'ถึง {t}', vi:'Đến {t}', es:'Llega {t}'},
-    durHM:{ko:'{h}시간 {m}분', en:'{h}h {m}m', ja:'{h}時間{m}分', zh:'{h}小时{m}分', th:'{h} ชม. {m} น.', vi:'{h} giờ {m} phút', es:'{h} h {m} min'},
-    durH:{ko:'{h}시간', en:'{h}h', ja:'{h}時間', zh:'{h}小时', th:'{h} ชม.', vi:'{h} giờ', es:'{h} h'},
-    durM:{ko:'{m}분', en:'{m}m', ja:'{m}分', zh:'{m}分', th:'{m} น.', vi:'{m} phút', es:'{m} min'},
-    avg:{ko:'평균 {p}', en:'Avg {p}', ja:'平均 {p}', zh:'均价 {p}', th:'เฉลี่ย {p}', vi:'TB {p}', es:'Media {p}'},
-    alertBtn:{ko:'🔔 가격 알림', en:'🔔 Price alert', ja:'🔔 価格アラート', zh:'🔔 价格提醒', th:'🔔 แจ้งเตือนราคา', vi:'🔔 Báo giá', es:'🔔 Alerta de precio'}
+      es:'La información de vuelos de esta pantalla reúne y compara precios de varias webs de reserva. La reserva, el pago, los cambios y los reembolsos los gestiona cada aerolínea o web de reserva. Los precios pueden cambiar en cualquier momento.', ru:'В информации о рейсах здесь сравниваются цены, собранные с нескольких сайтов бронирования. Бронирование, оплата, изменения и возврат средств осуществляются каждой авиакомпанией или сайтом бронирования. Цены могут измениться в любой момент.'},
+    updatedFull:{ko:'최근 업데이트: {m}월 {d}일 {h}시 {mi}분', en:'Last updated: {mon} {d}, {h}:{mi}', ja:'最終更新: {m}月{d}日 {h}時{mi}分', zh:'最近更新: {m}月{d}日 {h}时{mi}分', th:'อัปเดตล่าสุด: {d}/{m} {h}:{mi}', vi:'Cập nhật lúc: {h}:{mi} {d}/{m}', es:'Actualizado: {d}/{m} {h}:{mi}', ru:'Последнее обновление: {mon} {d}, {h}:{mi}'},
+    sortDrop:{ko:'↑↓ 할인율순', en:'↑↓ Best discount', ja:'↑↓ 割引率順', zh:'↑↓ 折扣率', th:'↑↓ ตามส่วนลด', vi:'↑↓ Theo giảm giá', es:'↑↓ Descuento', ru:'↑↓ Лучшая скидка'},
+    sortPrice:{ko:'가격순', en:'Price', ja:'価格順', zh:'价格', th:'ตามราคา', vi:'Theo giá', es:'Precio', ru:'Цена'},
+    roundTrip:{ko:'왕복', en:'Round trip', ja:'往復', zh:'往返', th:'ไป-กลับ', vi:'Khứ hồi', es:'Ida y vuelta', ru:'Поездка туда и обратно'},
+    oneWay:{ko:'편도', en:'One way', ja:'片道', zh:'单程', th:'เที่ยวเดียว', vi:'Một chiều', es:'Solo ida', ru:'В одну сторону'},
+    days:{ko:'{n}일', en:'{n} days', ja:'{n}日', zh:'{n}天', th:'{n} วัน', vi:'{n} ngày', es:'{n} días', ru:'{n} дней'},
+    via:{ko:'출발', en:'From', ja:'出発', zh:'出发', th:'ออกจาก', vi:'Từ', es:'Desde', ru:'От'},
+    dep:{ko:'출발 {t}', en:'Departs {t}', ja:'出発 {t}', zh:'出发 {t}', th:'ออก {t}', vi:'Khởi hành {t}', es:'Sale {t}', ru:'Отправляется {t}'},
+    arr:{ko:'도착 {t}', en:'Arrives {t}', ja:'到着 {t}', zh:'到达 {t}', th:'ถึง {t}', vi:'Đến {t}', es:'Llega {t}', ru:'Прибывает {t}'},
+    durHM:{ko:'{h}시간 {m}분', en:'{h}h {m}m', ja:'{h}時間{m}分', zh:'{h}小时{m}分', th:'{h} ชม. {m} น.', vi:'{h} giờ {m} phút', es:'{h} h {m} min', ru:'{h}ч {m}м'},
+    durH:{ko:'{h}시간', en:'{h}h', ja:'{h}時間', zh:'{h}小时', th:'{h} ชม.', vi:'{h} giờ', es:'{h} h', ru:'{h}ч'},
+    durM:{ko:'{m}분', en:'{m}m', ja:'{m}分', zh:'{m}分', th:'{m} น.', vi:'{m} phút', es:'{m} min', ru:'{m}м'},
+    avg:{ko:'평균 {p}', en:'Avg {p}', ja:'平均 {p}', zh:'均价 {p}', th:'เฉลี่ย {p}', vi:'TB {p}', es:'Media {p}', ru:'Среднее {p}'},
+    alertBtn:{ko:'🔔 가격 알림', en:'🔔 Price alert', ja:'🔔 価格アラート', zh:'🔔 价格提醒', th:'🔔 แจ้งเตือนราคา', vi:'🔔 Báo giá', es:'🔔 Alerta de precio', ru:'🔔 Оповещение о цене'}
   };
   function t(k, vars){
     var s = L(T[k] || {}) || k;
@@ -89,9 +89,9 @@
     }catch(e){ return String(u || ''); }
   }
   var ORIGINS = [
-    { code:'PUS', flag:'🇰🇷', ko:'부산·김해', name:{ko:'김해', en:'Gimhae', ja:'金海', zh:'金海', th:'กิมแฮ', vi:'Gimhae', es:'Gimhae'} },
-    { code:'ICN', flag:'🇰🇷', ko:'인천', name:{ko:'인천', en:'Incheon', ja:'仁川', zh:'仁川', th:'อินชอน', vi:'Incheon', es:'Incheon'} },
-    { code:'TAE', flag:'🇰🇷', ko:'대구', name:{ko:'대구', en:'Daegu', ja:'大邱', zh:'大邱', th:'แทกู', vi:'Daegu', es:'Daegu'} }
+    { code:'PUS', flag:'🇰🇷', ko:'부산·김해', name:{ko:'김해', en:'Gimhae', ja:'金海', zh:'金海', th:'กิมแฮ', vi:'Gimhae', es:'Gimhae', ru:'Кимхэ'} },
+    { code:'ICN', flag:'🇰🇷', ko:'인천', name:{ko:'인천', en:'Incheon', ja:'仁川', zh:'仁川', th:'อินชอน', vi:'Incheon', es:'Incheon', ru:'Инчхон'} },
+    { code:'TAE', flag:'🇰🇷', ko:'대구', name:{ko:'대구', en:'Daegu', ja:'大邱', zh:'大邱', th:'แทกู', vi:'Daegu', es:'Daegu', ru:'Тэгу'} }
   ];
   /* v359: 도시/공항 코드 → 7개 국어 도시명 [ko, en, ja, zh, th, vi, es, 국가코드] (Travelpayouts IATA 코드 · 모르면 코드 그대로) */
   var CITY_R = {

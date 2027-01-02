@@ -19,10 +19,10 @@
   function hap(kind) { try { if (window.jb374Haptic) window.jb374Haptic(kind || 'tap'); } catch (e) { } }
 
   var T = {
-    airPush: { ko: '↑ 밀어 보내기', en: '↑ Push to send', ja: '↑ 押して送る', zh: '↑ 上推发送', th: '↑ ดันขึ้นส่ง', vi: '↑ Đẩy gửi', es: '↑ Empujar para enviar' },
-    airPull: { ko: '↓ 당겨 받기', en: '↓ Pull to receive', ja: '↓ 引いて受け取る', zh: '↓ 下拉接收', th: '↓ ดึงลงรับ', vi: '↓ Kéo nhận', es: '↓ Tirar para recibir' },
-    helpPushTitle: { ko: '↑ 밀어 보내기', en: '↑ Push to send', ja: '↑ 押して送る', zh: '↑ 上推发送', th: '↑ ดันขึ้นส่ง', vi: '↑ Đẩy gửi', es: '↑ Empujar para enviar' },
-    helpPullTitle: { ko: '↓ 당겨 받기', en: '↓ Pull to receive', ja: '↓ 引いて受け取る', zh: '↓ 下拉接收', th: '↓ ดึงลงรับ', vi: '↓ Kéo nhận', es: '↓ Tirar para recibir' },
+    airPush: { ko: '↑ 밀어 보내기', en: '↑ Push to send', ja: '↑ 押して送る', zh: '↑ 上推发送', th: '↑ ดันขึ้นส่ง', vi: '↑ Đẩy gửi', es: '↑ Empujar para enviar', ru:'↑ Нажмите, чтобы отправить' },
+    airPull: { ko: '↓ 당겨 받기', en: '↓ Pull to receive', ja: '↓ 引いて受け取る', zh: '↓ 下拉接收', th: '↓ ดึงลงรับ', vi: '↓ Kéo nhận', es: '↓ Tirar para recibir', ru:'↓ Потяните, чтобы получить' },
+    helpPushTitle: { ko: '↑ 밀어 보내기', en: '↑ Push to send', ja: '↑ 押して送る', zh: '↑ 上推发送', th: '↑ ดันขึ้นส่ง', vi: '↑ Đẩy gửi', es: '↑ Empujar para enviar', ru:'↑ Нажмите, чтобы отправить' },
+    helpPullTitle: { ko: '↓ 당겨 받기', en: '↓ Pull to receive', ja: '↓ 引いて受け取る', zh: '↓ 下拉接收', th: '↓ ดึงลงรับ', vi: '↓ Kéo nhận', es: '↓ Tirar para recibir', ru:'↓ Потяните, чтобы получить' },
     helpPushBody: {
       ko: '내 명함을 위로 밀어 올려 가까이 있는 상대에게 보내요. 상대가 아래로 당겨 받으면 내 명함이 나타나요. 보낸 명함은 60초 동안 유지돼요.',
       en: 'Swipe up to push your card to someone nearby. When they pull down, your card appears. The pushed card stays for 60 seconds.',
@@ -30,7 +30,7 @@
       zh: '向上推把你的名片发给附近的人。对方下拉就会出现你的名片。发出的名片保留 60 秒。',
       th: 'ดันนามบัตรขึ้นเพื่อส่งให้คนใกล้ๆ เมื่ออีกฝ่ายดึงลง นามบัตรจะปรากฏขึ้น นามบัตรที่ส่งจะอยู่ 60 วินาที',
       vi: 'Đẩy lên để gửi danh thiếp cho người ở gần. Khi họ kéo xuống, danh thiếp của bạn sẽ hiện ra. Danh thiếp gửi đi giữ 60 giây.',
-      es: 'Desliza hacia arriba para enviar tu tarjeta a alguien cercano. Cuando la otra persona tira hacia abajo, aparece tu tarjeta. La tarjeta enviada dura 60 segundos.'
+      es: 'Desliza hacia arriba para enviar tu tarjeta a alguien cercano. Cuando la otra persona tira hacia abajo, aparece tu tarjeta. La tarjeta enviada dura 60 segundos.', ru:'Проведите пальцем вверх, чтобы передать карту кому-то поблизости. Когда они опускаются, появляется ваша карта. Вставленная карта остается на месте 60 секунд.'
     },
     helpPullBody: {
       ko: '가까이 있는 상대가 밀어 보낸 명함을 아래로 당겨 받아요. 받은 명함은 [친구 추가] 또는 [명함첩 저장]을 눌러야 저장돼요.',
@@ -39,9 +39,9 @@
       zh: '下拉接收附近的人上推发来的名片。收到的名片要按［加好友］或［保存到名片夹］才会保存。',
       th: 'ดึงลงเพื่อรับนามบัตรที่คนใกล้ๆ ดันส่งมา นามบัตรที่รับจะถูกบันทึกเมื่อกด [เพิ่มเพื่อน] หรือ [บันทึกในกระเป๋า] เท่านั้น',
       vi: 'Kéo xuống để nhận danh thiếp người ở gần đẩy tới. Danh thiếp nhận được chỉ lưu khi bấm [Kết bạn] hoặc [Lưu vào ví].',
-      es: 'Tira hacia abajo para recibir una tarjeta empujada por alguien cercano. Solo se guarda al tocar [Añadir amigo] o [Guardar en cartera].'
+      es: 'Tira hacia abajo para recibir una tarjeta empujada por alguien cercano. Solo se guarda al tocar [Añadir amigo] o [Guardar en cartera].', ru:'Потяните вниз, чтобы получить карту, сдвинутую кем-то поблизости. Полученная карта сохраняется только при нажатии [Добавить друга] или [Сохранить в кошелек].'
     },
-    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' }
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' }
   };
   function t(k) { var r = T[k] || {}; return r[lang()] || r.en || r.ko || k; }
 

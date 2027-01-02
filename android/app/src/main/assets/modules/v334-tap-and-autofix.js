@@ -16,31 +16,31 @@
   var V334_T = {
     tap: {
       ko: '원터치 말하기', en: 'One-touch talk', ja: 'ワンタッチで話す', zh: '一键说话',
-      th: 'พูดแตะเดียว', vi: 'Nói một chạm', es: 'Hablar con un toque'
+      th: 'พูดแตะเดียว', vi: 'Nói một chạm', es: 'Hablar con un toque', ru:'Разговор в одно касание'
     },
     tapSub: {
       ko: '1탭 · 자동으로 끝', en: '1-tap · auto stop', ja: '1タップ・自動停止', zh: '单击 · 自动停止',
-      th: 'แตะ 1 ครั้ง · หยุดอัตโนมัติ', vi: '1 chạm · tự dừng', es: '1 toque · fin automático'
+      th: 'แตะ 1 ครั้ง · หยุดอัตโนมัติ', vi: '1 chạm · tự dừng', es: '1 toque · fin automático', ru:'1 нажатие · автоматическая остановка'
     },
     tapOn: {
       ko: '듣고 있습니다…', en: 'Listening…', ja: '聞き取り中…', zh: '正在聆听…',
-      th: 'กำลังฟัง…', vi: 'Đang nghe…', es: 'Escuchando…'
+      th: 'กำลังฟัง…', vi: 'Đang nghe…', es: 'Escuchando…', ru:'Слушаю…'
     },
     tapOnSub: {
       ko: '■ 다시 누르면 멈춤', en: '■ tap to stop', ja: '■ タップで停止', zh: '■ 点一下停止',
-      th: '■ แตะเพื่อหยุด', vi: '■ chạm để dừng', es: '■ toca para parar'
+      th: '■ แตะเพื่อหยุด', vi: '■ chạm để dừng', es: '■ toca para parar', ru:'■ нажмите, чтобы остановить'
     },
     tapAria: {
       ko: '원터치 말하기 — 말이 끝나면 자동으로 번역해요', en: 'One-touch talk — stops by itself when you finish',
       ja: 'ワンタッチで話す — 話し終わると自動で翻訳', zh: '一键说话 — 说完自动翻译',
       th: 'พูดแตะเดียว — พูดจบแล้วแปลอัตโนมัติ', vi: 'Nói một chạm — nói xong tự động dịch',
-      es: 'Hablar con un toque — al terminar traduce solo'
+      es: 'Hablar con un toque — al terminar traduce solo', ru:'Разговор в одно касание — прекращается сам по себе, когда вы заканчиваете'
     },
     tapOnAria: {
       ko: '듣고 있습니다 — 다시 누르면 지금까지 들은 말로 번역해요', en: 'Listening — tap again to stop and translate',
       ja: '聞き取り中 — もう一度タップすると停止して翻訳', zh: '正在聆听 — 再点一下停止并翻译',
       th: 'กำลังฟัง — แตะอีกครั้งเพื่อหยุดและแปล', vi: 'Đang nghe — chạm lần nữa để dừng và dịch',
-      es: 'Escuchando — toca otra vez para parar y traducir'
+      es: 'Escuchando — toca otra vez para parar y traducir', ru:'Слушаю — нажмите еще раз, чтобы остановить и перевести'
     }
   };
   var V334_NATIVE_EAR_MS = 1400;   /* 이어폰 자동모드 Deepgram 엔드포인팅 */

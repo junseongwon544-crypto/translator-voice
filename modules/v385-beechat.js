@@ -41,21 +41,21 @@
   function L(row) { return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
 
   var T = {
-    myProfile: { ko: '내 프로필', en: 'My profile', ja: 'マイプロフィール', zh: '我的资料', th: 'โปรไฟล์ของฉัน', vi: 'Hồ sơ của tôi', es: 'Mi perfil' },
-    statusPh: { ko: '상태 메시지를 남겨 보세요', en: 'Add a status message', ja: 'ステータスメッセージを入力', zh: '写一条状态消息', th: 'เขียนข้อความสถานะ', vi: 'Viết trạng thái', es: 'Escribe un estado' },
-    addFriend: { ko: '친구 추가', en: 'Add friend', ja: '友だち追加', zh: '添加朋友', th: 'เพิ่มเพื่อน', vi: 'Thêm bạn', es: 'Añadir amigo' },
-    qrBtn: { ko: '명함 QR', en: 'QR card', ja: '名刺QR', zh: '名片二维码', th: 'นามบัตร QR', vi: 'Thẻ QR', es: 'Tarjeta QR' },
-    darkMode: { ko: '다크 모드', en: 'Dark mode', ja: 'ダークモード', zh: '深色模式', th: 'โหมดมืด', vi: 'Chế độ tối', es: 'Modo oscuro' },
-    darkOn: { ko: '어두운 화면으로 바꿔요', en: 'Switches to a dark screen', ja: '暗い画面に切り替えます', zh: '切换到深色画面', th: 'เปลี่ยนเป็นหน้าจอมืด', vi: 'Chuyển sang màn hình tối', es: 'Cambia a pantalla oscura' },
-    darkOff: { ko: '밝은 화면으로 바꿔요', en: 'Switches to a light screen', ja: '明るい画面に切り替えます', zh: '切换到浅色画面', th: 'เปลี่ยนเป็นหน้าจอสว่าง', vi: 'Chuyển sang màn hình sáng', es: 'Cambia a pantalla clara' },
-    darkToastOn: { ko: '다크 모드를 켰어요', en: 'Dark mode on', ja: 'ダークモードをオンにしました', zh: '已开启深色模式', th: 'เปิดโหมดมืดแล้ว', vi: 'Đã bật chế độ tối', es: 'Modo oscuro activado' },
-    darkToastOff: { ko: '라이트 모드로 바꿨어요', en: 'Light mode on', ja: 'ライトモードにしました', zh: '已切换到浅色模式', th: 'เปลี่ยนเป็นโหมดสว่างแล้ว', vi: 'Đã chuyển sang chế độ sáng', es: 'Modo claro activado' },
-    exitToTranslator: { ko: '번역기로 돌아가기', en: 'Back to translator', ja: '翻訳機に戻る', zh: '返回翻译器', th: 'กลับไปที่Translator', vi: 'Quay lại trình dịch', es: 'Volver al traductor' },
-    recOpen: { ko: '펼치기', en: 'Show', ja: '開く', zh: '展开', th: 'ขยาย', vi: 'Mở', es: 'Mostrar' },
-    recClose: { ko: '접기', en: 'Hide', ja: '閉じる', zh: '收起', th: 'พับ', vi: 'Thu gọn', es: 'Ocultar' },
-    bannerTitle: { ko: '친구 더 찾기', en: 'Find more friends', ja: '友だちをもっと探す', zh: '寻找更多朋友', th: 'ค้นหาเพื่อนเพิ่ม', vi: 'Tìm thêm bạn bè', es: 'Encuentra más amigos' },
-    bannerDesc: { ko: '추천 친구를 펼쳐 보세요', en: 'Open recommended friends', ja: 'おすすめの友だちを開いてみましょう', zh: '展开推荐朋友看看', th: 'ลองขยายเพื่อนแนะนำ', vi: 'Mở bạn gợi ý để xem', es: 'Abre los amigos recomendados' },
-    recommended: { ko: '추천 친구', en: 'Recommended friends', ja: 'おすすめの友だち', zh: '推荐朋友', th: 'เพื่อนแนะนำ', vi: 'Bạn gợi ý', es: 'Amigos recomendados' }
+    myProfile: { ko: '내 프로필', en: 'My profile', ja: 'マイプロフィール', zh: '我的资料', th: 'โปรไฟล์ของฉัน', vi: 'Hồ sơ của tôi', es: 'Mi perfil', ru:'Мой профиль' },
+    statusPh: { ko: '상태 메시지를 남겨 보세요', en: 'Add a status message', ja: 'ステータスメッセージを入力', zh: '写一条状态消息', th: 'เขียนข้อความสถานะ', vi: 'Viết trạng thái', es: 'Escribe un estado', ru:'Добавить статусное сообщение' },
+    addFriend: { ko: '친구 추가', en: 'Add friend', ja: '友だち追加', zh: '添加朋友', th: 'เพิ่มเพื่อน', vi: 'Thêm bạn', es: 'Añadir amigo', ru:'Добавить друга' },
+    qrBtn: { ko: '명함 QR', en: 'QR card', ja: '名刺QR', zh: '名片二维码', th: 'นามบัตร QR', vi: 'Thẻ QR', es: 'Tarjeta QR', ru:'QR-карта' },
+    darkMode: { ko: '다크 모드', en: 'Dark mode', ja: 'ダークモード', zh: '深色模式', th: 'โหมดมืด', vi: 'Chế độ tối', es: 'Modo oscuro', ru:'Темный режим' },
+    darkOn: { ko: '어두운 화면으로 바꿔요', en: 'Switches to a dark screen', ja: '暗い画面に切り替えます', zh: '切换到深色画面', th: 'เปลี่ยนเป็นหน้าจอมืด', vi: 'Chuyển sang màn hình tối', es: 'Cambia a pantalla oscura', ru:'Переключается на темный экран' },
+    darkOff: { ko: '밝은 화면으로 바꿔요', en: 'Switches to a light screen', ja: '明るい画面に切り替えます', zh: '切换到浅色画面', th: 'เปลี่ยนเป็นหน้าจอสว่าง', vi: 'Chuyển sang màn hình sáng', es: 'Cambia a pantalla clara', ru:'Переключается на световой экран' },
+    darkToastOn: { ko: '다크 모드를 켰어요', en: 'Dark mode on', ja: 'ダークモードをオンにしました', zh: '已开启深色模式', th: 'เปิดโหมดมืดแล้ว', vi: 'Đã bật chế độ tối', es: 'Modo oscuro activado', ru:'Темный режим включен' },
+    darkToastOff: { ko: '라이트 모드로 바꿨어요', en: 'Light mode on', ja: 'ライトモードにしました', zh: '已切换到浅色模式', th: 'เปลี่ยนเป็นโหมดสว่างแล้ว', vi: 'Đã chuyển sang chế độ sáng', es: 'Modo claro activado', ru:'Световой режим включен' },
+    exitToTranslator: { ko: '번역기로 돌아가기', en: 'Back to translator', ja: '翻訳機に戻る', zh: '返回翻译器', th: 'กลับไปที่Translator', vi: 'Quay lại trình dịch', es: 'Volver al traductor', ru:'Вернуться к переводчику' },
+    recOpen: { ko: '펼치기', en: 'Show', ja: '開く', zh: '展开', th: 'ขยาย', vi: 'Mở', es: 'Mostrar', ru:'Показывать' },
+    recClose: { ko: '접기', en: 'Hide', ja: '閉じる', zh: '收起', th: 'พับ', vi: 'Thu gọn', es: 'Ocultar', ru:'Скрывать' },
+    bannerTitle: { ko: '친구 더 찾기', en: 'Find more friends', ja: '友だちをもっと探す', zh: '寻找更多朋友', th: 'ค้นหาเพื่อนเพิ่ม', vi: 'Tìm thêm bạn bè', es: 'Encuentra más amigos', ru:'Найдите больше друзей' },
+    bannerDesc: { ko: '추천 친구를 펼쳐 보세요', en: 'Open recommended friends', ja: 'おすすめの友だちを開いてみましょう', zh: '展开推荐朋友看看', th: 'ลองขยายเพื่อนแนะนำ', vi: 'Mở bạn gợi ý để xem', es: 'Abre los amigos recomendados', ru:'Открыть рекомендованных друзей' },
+    recommended: { ko: '추천 친구', en: 'Recommended friends', ja: 'おすすめの友だち', zh: '推荐朋友', th: 'เพื่อนแนะนำ', vi: 'Bạn gợi ý', es: 'Amigos recomendados', ru:'Рекомендуемые друзья' }
   };
   function t(k, vars) {
     var s = L(T[k] || {}) || k;

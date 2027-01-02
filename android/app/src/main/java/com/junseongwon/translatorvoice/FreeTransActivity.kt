@@ -35,13 +35,13 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * v333 🆓 0원 무료 번역기 — 본 앱 WebView·Deepgram 음성 코어와 완전히 분리된 독립 화면.
+ * v333/v440 🆓 0원 무료 번역기 — 본 앱 WebView·Deepgram 음성 코어와 완전히 분리된 독립 화면.
  *
  *  · STT  : 폰 내장 android.speech.SpeechRecognizer (API 키 0개 · 0원) — 크게 「눌러 말하기」 한 번
  *  · 번역 : Google gtx 무료 엔드포인트 → 실패(429·차단 등)하면 MyMemory 무료 API 자동 폴백 (키 0개)
  *  · TTS  : 폰 내장 TextToSpeech 로 번역문을 상대 언어로 읽어 준다 (🔊 읽어주기 토글)
  *  · 화면 : 1:1 마주보기 분할 — 위쪽 패널은 180° 뒤집어 상대가, 아래쪽 패널은 내가 바로 읽는다
- *  · 언어 : 한국어·English·日本語·中文(简)·ไทย·Tiếng Việt·Español·Français 8개 (언어 선택 · ⇄ 바꾸기)
+ *  · 언어 : 한국어·English·日本語·中文(简)·ไทย·Tiếng Việt·Español·Русский·Français 9개 (v440 ru 정식 편입) (언어 선택 · ⇄ 바꾸기)
  *
  *  MainActivity(WebView) · DeepgramSpeech · EarphoneForegroundService 는 전혀 건드리지 않는다.
  */
@@ -65,6 +65,7 @@ class FreeTransActivity : Activity(), RecognitionListener {
             Lang("th", "ไทย", "🇹🇭", "th-TH", Locale.forLanguageTag("th-TH")),
             Lang("vi", "Tiếng Việt", "🇻🇳", "vi-VN", Locale.forLanguageTag("vi-VN")),
             Lang("es", "Español", "🇪🇸", "es-ES", Locale.forLanguageTag("es-ES")),
+            Lang("ru", "Русский", "🇷🇺", "ru-RU", Locale.forLanguageTag("ru-RU")),
             Lang("fr", "Français", "🇫🇷", "fr-FR", Locale.forLanguageTag("fr-FR"))
         )
 

@@ -26,25 +26,25 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    labAir:{ko:'공항·혼잡도', en:'Airport·Crowd', ja:'空港・混雑', zh:'机场·拥挤度', th:'สนามบิน·ความแออัด', vi:'Sân bay·Đông', es:'Aeropuerto·Afluencia'},
-    labEntryPass:{ko:'입국 패스', en:'Entry pass', ja:'入国パス', zh:'入境通行证', th:'บัตรผ่านเข้าเมือง', vi:'Thẻ nhập cảnh', es:'Pase de entrada'},
-    labAiLens:{ko:'AI 렌즈', en:'AI lens', ja:'AIレンズ', zh:'AI 镜头', th:'เลนส์ AI', vi:'Ống kính AI', es:'Lente IA'},
-    labOneTouch:{ko:'원터치 말하기', en:'One-touch talk', ja:'ワンタッチで話す', zh:'一键说话', th:'พูดแตะเดียว', vi:'Nói một chạm', es:'Hablar con un toque'},
-    labPrep:{ko:'출국 준비', en:'Departure prep', ja:'出国準備', zh:'出境准备', th:'เตรียมเดินทาง', vi:'Chuẩn bị đi', es:'Prep salida'},
-    labAirFolder:{ko:'공항·혼잡도', en:'Airport·Crowd', ja:'空港・混雑', zh:'机场·拥挤度', th:'สนามบิน·ความแออัด', vi:'Sân bay·Đông', es:'Aeropuerto·Afluencia'},
-    labTrip:{ko:'여행 중', en:'On the trip', ja:'旅行中', zh:'旅行中', th:'ระหว่างทริป', vi:'Đang đi chơi', es:'En viaje'},
-    deals:{ko:'오늘 땡처리', en:'Today’s drops', ja:'今日の激安', zh:'今日特价', th:'ดีลวันนี้', vi:'Deal hôm nay', es:'Ofertas de hoy'},
-    hintAdd:{ko:'탭하면 바텀시트로 열려요 · 꾹 누르면 여행 비서 홈으로 꺼내고 홈에서 꾹 누르면 빼요', en:'Tap to open the bottom sheet · press and hold to pull it onto the Travel Assistant home, press and hold on home to remove', ja:'タップでボトムシートが開きます · 長押しで旅行アシスタントのホームに取り出し、ホームで長押しすると外せます', zh:'点按打开底部面板 · 长按可放到旅行助手首页，在首页长按可移除', th:'แตะเพื่อเปิดแผงด้านล่าง · กดค้างเพื่อนำไปไว้ที่หน้าหลักผู้ช่วยเดินทาง และกดค้างบนหน้าหลักเพื่อเอาออก', vi:'Nhấn giữ để đưa ra màn hình chính trợ lý du lịch · nhấn giữ ở màn hình chính để bỏ ra', es:'Mantén pulsado para sacarlo a la pantalla de inicio del asistente · mantén pulsado en inicio para quitarlo'},
-    addedToast:{ko:'홈에 꺼냈어요 · 홈에서 꾹 누르면 뺄 수 있어요', en:'Pulled onto the Travel Assistant home · press and hold on home to remove', ja:'旅行アシスタントのホームに取り出しました・ホームで長押しすると外せます', zh:'已放到旅行助手首页 · 在首页长按可移除', th:'นำไปไว้ที่หน้าหลักผู้ช่วยเดินทางแล้ว · กดค้างบนหน้าหลักเพื่อเอาออก', vi:'Đã đưa ra trang chính Trợ lý du lịch · nhấn giữ trên trang chính để bỏ ra', es:'Sacado a la pantalla de inicio del Asistente de viaje · mantén pulsado en inicio para quitarlo'},
-    removedToast:{ko:'홈에서 뺐어요', en:'Removed from home', ja:'ホームから外しました', zh:'已从首页移除', th:'เอาออกจากหน้าหลักแล้ว', vi:'Đã bỏ khỏi màn hình chính', es:'Quitado de inicio'},
-    alreadyToast:{ko:'이미 홈에 있어요', en:'Already on home', ja:'すでにホームにあります', zh:'已经在首页了', th:'อยู่ในหน้าหลักแล้ว', vi:'Đã có ở màn hình chính', es:'Ya está en inicio'},
-    moodLbl:{ko:'원터치 말하기', en:'One-touch talk', ja:'ワンタッチで話す', zh:'一键说话', th:'พูดแตะเดียว', vi:'Nói một chạm', es:'Hablar con un toque'},
-    padSaveApp:{ko:'저장', en:'Save', ja:'保存', zh:'保存', th:'บันทึก', vi:'Lưu', es:'Guardar'},
-    padSaveGal:{ko:'사진첩 저장', en:'Save to gallery', ja:'ギャラリーに保存', zh:'保存到相册', th:'บันทึกลงอัลบั้ม', vi:'Lưu vào thư viện', es:'Guardar en galería'},
-    padSavedApp:{ko:'낙서장에 저장했어요', en:'Saved to Notepad', ja:'メモに保存しました', zh:'已保存到便签', th:'บันทึกในกระดาษทดแล้ว', vi:'Đã lưu vào sổ tay', es:'Guardado en Notas'},
-    padSavedGal:{ko:'사진첩에 저장했어요', en:'Saved to gallery', ja:'ギャラリーに保存しました', zh:'已保存到相册', th:'บันทึกลงอัลบั้มแล้ว', vi:'Đã lưu vào thư viện', es:'Guardado en galería'},
-    padEmpty:{ko:'낙서하거나 입력한 내용이 없어요', en:'Nothing to save yet', ja:'保存する内容がありません', zh:'还没有可保存的内容', th:'ยังไม่มีอะไรให้บันทึก', vi:'Chưa có gì để lưu', es:'Aún no hay nada que guardar'},
-    padListHead:{ko:'저장한 낙서', en:'Saved notes', ja:'保存したメモ', zh:'已保存的便签', th:'บันทึกที่เก็บไว้', vi:'Ghi chú đã lưu', es:'Notas guardadas'}
+    labAir:{ko:'공항·혼잡도', en:'Airport·Crowd', ja:'空港・混雑', zh:'机场·拥挤度', th:'สนามบิน·ความแออัด', vi:'Sân bay·Đông', es:'Aeropuerto·Afluencia', ru:'Аэропорт·Толпа'},
+    labEntryPass:{ko:'입국 패스', en:'Entry pass', ja:'入国パス', zh:'入境通行证', th:'บัตรผ่านเข้าเมือง', vi:'Thẻ nhập cảnh', es:'Pase de entrada', ru:'Входной пропуск'},
+    labAiLens:{ko:'AI 렌즈', en:'AI lens', ja:'AIレンズ', zh:'AI 镜头', th:'เลนส์ AI', vi:'Ống kính AI', es:'Lente IA', ru:'AI-объектив'},
+    labOneTouch:{ko:'원터치 말하기', en:'One-touch talk', ja:'ワンタッチで話す', zh:'一键说话', th:'พูดแตะเดียว', vi:'Nói một chạm', es:'Hablar con un toque', ru:'Разговор в одно касание'},
+    labPrep:{ko:'출국 준비', en:'Departure prep', ja:'出国準備', zh:'出境准备', th:'เตรียมเดินทาง', vi:'Chuẩn bị đi', es:'Prep salida', ru:'Подготовка к отъезду'},
+    labAirFolder:{ko:'공항·혼잡도', en:'Airport·Crowd', ja:'空港・混雑', zh:'机场·拥挤度', th:'สนามบิน·ความแออัด', vi:'Sân bay·Đông', es:'Aeropuerto·Afluencia', ru:'Аэропорт·Толпа'},
+    labTrip:{ko:'여행 중', en:'On the trip', ja:'旅行中', zh:'旅行中', th:'ระหว่างทริป', vi:'Đang đi chơi', es:'En viaje', ru:'В поездке'},
+    deals:{ko:'오늘 땡처리', en:'Today’s drops', ja:'今日の激安', zh:'今日特价', th:'ดีลวันนี้', vi:'Deal hôm nay', es:'Ofertas de hoy', ru:'Сегодняшние капли'},
+    hintAdd:{ko:'탭하면 바텀시트로 열려요 · 꾹 누르면 여행 비서 홈으로 꺼내고 홈에서 꾹 누르면 빼요', en:'Tap to open the bottom sheet · press and hold to pull it onto the Travel Assistant home, press and hold on home to remove', ja:'タップでボトムシートが開きます · 長押しで旅行アシスタントのホームに取り出し、ホームで長押しすると外せます', zh:'点按打开底部面板 · 长按可放到旅行助手首页，在首页长按可移除', th:'แตะเพื่อเปิดแผงด้านล่าง · กดค้างเพื่อนำไปไว้ที่หน้าหลักผู้ช่วยเดินทาง และกดค้างบนหน้าหลักเพื่อเอาออก', vi:'Nhấn giữ để đưa ra màn hình chính trợ lý du lịch · nhấn giữ ở màn hình chính để bỏ ra', es:'Mantén pulsado para sacarlo a la pantalla de inicio del asistente · mantén pulsado en inicio para quitarlo', ru:'Нажмите, чтобы открыть нижний лист · нажмите и удерживайте, чтобы переместить его на главную страницу Travel Assistant, нажмите и удерживайте домашнюю страницу, чтобы удалить'},
+    addedToast:{ko:'홈에 꺼냈어요 · 홈에서 꾹 누르면 뺄 수 있어요', en:'Pulled onto the Travel Assistant home · press and hold on home to remove', ja:'旅行アシスタントのホームに取り出しました・ホームで長押しすると外せます', zh:'已放到旅行助手首页 · 在首页长按可移除', th:'นำไปไว้ที่หน้าหลักผู้ช่วยเดินทางแล้ว · กดค้างบนหน้าหลักเพื่อเอาออก', vi:'Đã đưa ra trang chính Trợ lý du lịch · nhấn giữ trên trang chính để bỏ ra', es:'Sacado a la pantalla de inicio del Asistente de viaje · mantén pulsado en inicio para quitarlo', ru:'Перенесено на главную страницу Travel Assistant · нажмите и удерживайте кнопку «Домой», чтобы удалить'},
+    removedToast:{ko:'홈에서 뺐어요', en:'Removed from home', ja:'ホームから外しました', zh:'已从首页移除', th:'เอาออกจากหน้าหลักแล้ว', vi:'Đã bỏ khỏi màn hình chính', es:'Quitado de inicio', ru:'Удален из дома'},
+    alreadyToast:{ko:'이미 홈에 있어요', en:'Already on home', ja:'すでにホームにあります', zh:'已经在首页了', th:'อยู่ในหน้าหลักแล้ว', vi:'Đã có ở màn hình chính', es:'Ya está en inicio', ru:'Уже дома'},
+    moodLbl:{ko:'원터치 말하기', en:'One-touch talk', ja:'ワンタッチで話す', zh:'一键说话', th:'พูดแตะเดียว', vi:'Nói một chạm', es:'Hablar con un toque', ru:'Разговор в одно касание'},
+    padSaveApp:{ko:'저장', en:'Save', ja:'保存', zh:'保存', th:'บันทึก', vi:'Lưu', es:'Guardar', ru:'Сохранять'},
+    padSaveGal:{ko:'사진첩 저장', en:'Save to gallery', ja:'ギャラリーに保存', zh:'保存到相册', th:'บันทึกลงอัลบั้ม', vi:'Lưu vào thư viện', es:'Guardar en galería', ru:'Сохранить в галерею'},
+    padSavedApp:{ko:'낙서장에 저장했어요', en:'Saved to Notepad', ja:'メモに保存しました', zh:'已保存到便签', th:'บันทึกในกระดาษทดแล้ว', vi:'Đã lưu vào sổ tay', es:'Guardado en Notas', ru:'Сохранено в блокноте'},
+    padSavedGal:{ko:'사진첩에 저장했어요', en:'Saved to gallery', ja:'ギャラリーに保存しました', zh:'已保存到相册', th:'บันทึกลงอัลบั้มแล้ว', vi:'Đã lưu vào thư viện', es:'Guardado en galería', ru:'Сохранено в галерее.'},
+    padEmpty:{ko:'낙서하거나 입력한 내용이 없어요', en:'Nothing to save yet', ja:'保存する内容がありません', zh:'还没有可保存的内容', th:'ยังไม่มีอะไรให้บันทึก', vi:'Chưa có gì để lưu', es:'Aún no hay nada que guardar', ru:'Пока нечего сохранять'},
+    padListHead:{ko:'저장한 낙서', en:'Saved notes', ja:'保存したメモ', zh:'已保存的便签', th:'บันทึกที่เก็บไว้', vi:'Ghi chú đã lưu', es:'Notas guardadas', ru:'Сохраненные заметки'}
   };
   function t(k, vars){
     var row = T[k] || {};

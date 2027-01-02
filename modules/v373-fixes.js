@@ -33,14 +33,14 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    backAria:{ko:'뒤로', en:'Back', ja:'戻る', zh:'返回', th:'ย้อนกลับ', vi:'Quay lại', es:'Atrás'},
-    airRestHead:{ko:'🛫 공항 레스토랑 안내', en:'🛫 Airport restaurants', ja:'🛫 空港レストラン案内', zh:'🛫 机场餐厅指南', th:'🛫 ร้านอาหารในสนามบิน', vi:'🛫 Nhà hàng sân bay', es:'🛫 Restaurantes del aeropuerto'},
-    airRestSub:{ko:'출국 전 공항 식당가에서 마지막 한 끼 챙기세요 · 공항마다 운영 시간이 달라요', en:'Grab your last meal at the airport before departure · hours vary by airport', ja:'出発前に空港の飲食店で最後の食事を · 営業時間は空港ごとに異なります', zh:'出发前在机场餐饮区吃最后一餐 · 各机场营业时间不同', th:'กินมื้อสุดท้ายที่ร้านอาหารในสนามบินก่อนออกเดินทาง · เวลาเปิดต่างกันในแต่ละแห่ง', vi:'Dùng bữa cuối tại khu nhà hàng sân bay trước khi bay · giờ mở cửa khác nhau', es:'Aprovecha tu última comida en el aeropuerto antes de salir · los horarios varían'},
-    airRestSearch:{ko:'🍽️ 이 공항 식당 지도에서 찾기', en:'🍽️ Find restaurants at this airport on the map', ja:'🍽️ この空港の飲食店を地図で探す', zh:'🍽️ 在地图上查找该机场餐厅', th:'🍽️ ค้นหาร้านอาหารของสนามบินนี้บนแผนที่', vi:'🍽️ Tìm nhà hàng sân bay này trên bản đồ', es:'🍽️ Buscar restaurantes de este aeropuerto en el mapa'},
-    asOf:{ko:'기준일 2026-12', en:'As of 2026-12', ja:'基準日 2026-12', zh:'截至 2026-12', th:'ข้อมูล ณ 2026-12', vi:'Cập nhật 2026-12', es:'Actualizado 2026-12'},
-    srcOfficial:{ko:'공식 안내', en:'Official', ja:'公式案内', zh:'官方指南', th:'ข้อมูลทางการ', vi:'Chính thức', es:'Oficial'},
-    srcUser:{ko:'여행자 제보(변동 가능)', en:'Traveler report (may change)', ja:'旅行者報告（変更の可能性）', zh:'旅行者反馈（可能变动）', th:'รายงานนักเดินทาง (อาจเปลี่ยนแปลง)', vi:'Du khách báo (có thể thay đổi)', es:'Reporte de viajero (puede cambiar)'},
-    postToday:{ko:'오늘 {n}/3개 작성 · 하루 3개까지', en:'{n}/3 posted today · up to 3 a day', ja:'今日 {n}/3件投稿 · 1日3件まで', zh:'今日已发 {n}/3 条 · 每天最多 3 条', th:'วันนี้โพสต์แล้ว {n}/3 · วันละไม่เกิน 3', vi:'Hôm nay đã đăng {n}/3 · tối đa 3 bài một ngày', es:'{n}/3 publicadas hoy · hasta 3 al día'}
+    backAria:{ko:'뒤로', en:'Back', ja:'戻る', zh:'返回', th:'ย้อนกลับ', vi:'Quay lại', es:'Atrás', ru:'Назад'},
+    airRestHead:{ko:'🛫 공항 레스토랑 안내', en:'🛫 Airport restaurants', ja:'🛫 空港レストラン案内', zh:'🛫 机场餐厅指南', th:'🛫 ร้านอาหารในสนามบิน', vi:'🛫 Nhà hàng sân bay', es:'🛫 Restaurantes del aeropuerto', ru:'🛫 Рестораны в аэропорту'},
+    airRestSub:{ko:'출국 전 공항 식당가에서 마지막 한 끼 챙기세요 · 공항마다 운영 시간이 달라요', en:'Grab your last meal at the airport before departure · hours vary by airport', ja:'出発前に空港の飲食店で最後の食事を · 営業時間は空港ごとに異なります', zh:'出发前在机场餐饮区吃最后一餐 · 各机场营业时间不同', th:'กินมื้อสุดท้ายที่ร้านอาหารในสนามบินก่อนออกเดินทาง · เวลาเปิดต่างกันในแต่ละแห่ง', vi:'Dùng bữa cuối tại khu nhà hàng sân bay trước khi bay · giờ mở cửa khác nhau', es:'Aprovecha tu última comida en el aeropuerto antes de salir · los horarios varían', ru:'Возьмите последний обед в аэропорту перед вылетом · часы работы различаются в зависимости от аэропорта.'},
+    airRestSearch:{ko:'🍽️ 이 공항 식당 지도에서 찾기', en:'🍽️ Find restaurants at this airport on the map', ja:'🍽️ この空港の飲食店を地図で探す', zh:'🍽️ 在地图上查找该机场餐厅', th:'🍽️ ค้นหาร้านอาหารของสนามบินนี้บนแผนที่', vi:'🍽️ Tìm nhà hàng sân bay này trên bản đồ', es:'🍽️ Buscar restaurantes de este aeropuerto en el mapa', ru:'🍽️ Найдите на карте рестораны в этом аэропорту.'},
+    asOf:{ko:'기준일 2026-12', en:'As of 2026-12', ja:'基準日 2026-12', zh:'截至 2026-12', th:'ข้อมูล ณ 2026-12', vi:'Cập nhật 2026-12', es:'Actualizado 2026-12', ru:'По состоянию на 2026–2012 гг.'},
+    srcOfficial:{ko:'공식 안내', en:'Official', ja:'公式案内', zh:'官方指南', th:'ข้อมูลทางการ', vi:'Chính thức', es:'Oficial', ru:'Официальный'},
+    srcUser:{ko:'여행자 제보(변동 가능)', en:'Traveler report (may change)', ja:'旅行者報告（変更の可能性）', zh:'旅行者反馈（可能变动）', th:'รายงานนักเดินทาง (อาจเปลี่ยนแปลง)', vi:'Du khách báo (có thể thay đổi)', es:'Reporte de viajero (puede cambiar)', ru:'Отчет путешественника (может измениться)'},
+    postToday:{ko:'오늘 {n}/3개 작성 · 하루 3개까지', en:'{n}/3 posted today · up to 3 a day', ja:'今日 {n}/3件投稿 · 1日3件まで', zh:'今日已发 {n}/3 条 · 每天最多 3 条', th:'วันนี้โพสต์แล้ว {n}/3 · วันละไม่เกิน 3', vi:'Hôm nay đã đăng {n}/3 · tối đa 3 bài một ngày', es:'{n}/3 publicadas hoy · hasta 3 al día', ru:'{n}/3 опубликовано сегодня · до 3 в день'}
   };
   function t(k, vars){
     var row = T[k]; var s = row ? L(row) : String(k || '');

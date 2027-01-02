@@ -29,10 +29,10 @@
     return 'ko';
   }
   var T = {
-    needTitle: { ko: '개인 API 설정이 필요해요', en: 'A personal API key is needed', ja: '個人APIの設定が必要です', zh: '需要设置个人 API', th: 'ต้องตั้งค่า API ส่วนตัว', vi: 'Cần cài đặt API cá nhân', es: 'Se necesita configurar tu API personal' },
-    needDesc: { ko: 'AI 튜터를 쓰려면 개인 Gemini API 키를 연결해 주세요.', en: 'Connect your personal Gemini API key to use the AI tutor.', ja: 'AIチューターを使うには個人のGemini APIキーを接続してください。', zh: '要使用 AI 导师，请连接个人 Gemini API 密钥。', th: 'เชื่อมต่อคีย์ Gemini API ส่วนตัวเพื่อใช้ AI ติวเตอร์', vi: 'Kết nối khóa Gemini API cá nhân để dùng AI gia sư.', es: 'Conecta tu clave de Gemini API personal para usar el tutor de IA.' },
-    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
-    openApi: { ko: '무료 키 연결하기', en: 'Connect a free key', ja: '無料キーをつなぐ', zh: '连接免费密钥', th: 'เชื่อมคีย์ฟรี', vi: 'Kết nối khóa miễn phí', es: 'Conectar clave gratis' }
+    needTitle: { ko: '개인 API 설정이 필요해요', en: 'A personal API key is needed', ja: '個人APIの設定が必要です', zh: '需要设置个人 API', th: 'ต้องตั้งค่า API ส่วนตัว', vi: 'Cần cài đặt API cá nhân', es: 'Se necesita configurar tu API personal', ru:'Требуется личный API-ключ.' },
+    needDesc: { ko: 'AI 튜터를 쓰려면 개인 Gemini API 키를 연결해 주세요.', en: 'Connect your personal Gemini API key to use the AI tutor.', ja: 'AIチューターを使うには個人のGemini APIキーを接続してください。', zh: '要使用 AI 导师，请连接个人 Gemini API 密钥。', th: 'เชื่อมต่อคีย์ Gemini API ส่วนตัวเพื่อใช้ AI ติวเตอร์', vi: 'Kết nối khóa Gemini API cá nhân để dùng AI gia sư.', es: 'Conecta tu clave de Gemini API personal para usar el tutor de IA.', ru:'Подключите свой личный ключ API Gemini, чтобы использовать наставника по искусственному интеллекту.' },
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' },
+    openApi: { ko: '무료 키 연결하기', en: 'Connect a free key', ja: '無料キーをつなぐ', zh: '连接免费密钥', th: 'เชื่อมคีย์ฟรี', vi: 'Kết nối khóa miễn phí', es: 'Conectar clave gratis', ru:'Подключить бесплатный ключ' }
   };
   function t(k) { var row = T[k] || {}; return String(row[lang()] || row.en || row.ko || k); }
   function byId(id) { try { return document.getElementById(id); } catch (e) { return null; } }

@@ -51,32 +51,32 @@
 
   var T = {
     /* 58-4 친구 목록 즐겨찾기 섹션 (ch3-messenger friendsHtml 가 T 에서 찾는다) */
-    favSection: { ko: '즐겨찾기 친구', en: 'Favorite friends', ja: 'お気に入りの友だち', zh: '收藏的朋友', th: 'เพื่อนในรายการโปรด', vi: 'Bạn yêu thích', es: 'Amigos favoritos' },
-    favAdd: { ko: '즐겨찾기', en: 'Add to favorites', ja: 'お気に入りに追加', zh: '收藏', th: 'เพิ่มในรายการโปรด', vi: 'Thêm vào yêu thích', es: 'Añadir a favoritos' },
-    favRemove: { ko: '즐겨찾기 해제', en: 'Remove favorite', ja: 'お気に入りを解除', zh: '取消收藏', th: 'นำออกจากรายการโปรด', vi: 'Bỏ yêu thích', es: 'Quitar de favoritos' },
-    favAddedToast: { ko: '즐겨찾기에 추가했어요', en: 'Added to favorites', ja: 'お気に入りに追加しました', zh: '已加入收藏', th: 'เพิ่มในรายการโปรดแล้ว', vi: 'Đã thêm vào yêu thích', es: 'Añadido a favoritos' },
-    favRemovedToast: { ko: '즐겨찾기에서 뺐어요', en: 'Removed from favorites', ja: 'お気に入りから外しました', zh: '已取消收藏', th: 'นำออกจากรายการโปรดแล้ว', vi: 'Đã bỏ khỏi yêu thích', es: 'Quitado de favoritos' },
-    friendsEmptyTitle: { ko: '아직 친구가 없어요', en: 'No friends yet', ja: 'まだ友だちがいません', zh: '还没有朋友', th: 'ยังไม่มีเพื่อน', vi: 'Chưa có bạn bè', es: 'Aún no hay amigos' },
-    friendsEmptySub: { ko: '오른쪽 위 친구 추가 버튼으로 BeeChat ID나 QR로 친구를 찾아보세요', en: 'Use the Add friend button at the top right to find friends by BeeChat ID or QR', ja: '右上の友だち追加ボタンからBeeChat IDやQRで友だちを探せます', zh: '点右上角的添加朋友按钮，用 BeeChat ID 或 QR 找朋友吧', th: 'กดปุ่มเพิ่มเพื่อนมุมขวาบนเพื่อค้นหาเพื่อนด้วย BeeChat ID หรือ QR', vi: 'Nhấn nút Thêm bạn ở góc trên bên phải để tìm bạn bằng BeeChat ID hoặc QR', es: 'Usa el botón Añadir amigo arriba a la derecha para buscar amigos por BeeChat ID o QR' },
+    favSection: { ko: '즐겨찾기 친구', en: 'Favorite friends', ja: 'お気に入りの友だち', zh: '收藏的朋友', th: 'เพื่อนในรายการโปรด', vi: 'Bạn yêu thích', es: 'Amigos favoritos', ru:'Любимые друзья' },
+    favAdd: { ko: '즐겨찾기', en: 'Add to favorites', ja: 'お気に入りに追加', zh: '收藏', th: 'เพิ่มในรายการโปรด', vi: 'Thêm vào yêu thích', es: 'Añadir a favoritos', ru:'Добавить в избранное' },
+    favRemove: { ko: '즐겨찾기 해제', en: 'Remove favorite', ja: 'お気に入りを解除', zh: '取消收藏', th: 'นำออกจากรายการโปรด', vi: 'Bỏ yêu thích', es: 'Quitar de favoritos', ru:'Удалить избранное' },
+    favAddedToast: { ko: '즐겨찾기에 추가했어요', en: 'Added to favorites', ja: 'お気に入りに追加しました', zh: '已加入收藏', th: 'เพิ่มในรายการโปรดแล้ว', vi: 'Đã thêm vào yêu thích', es: 'Añadido a favoritos', ru:'Добавлено в избранное' },
+    favRemovedToast: { ko: '즐겨찾기에서 뺐어요', en: 'Removed from favorites', ja: 'お気に入りから外しました', zh: '已取消收藏', th: 'นำออกจากรายการโปรดแล้ว', vi: 'Đã bỏ khỏi yêu thích', es: 'Quitado de favoritos', ru:'Удалено из избранного' },
+    friendsEmptyTitle: { ko: '아직 친구가 없어요', en: 'No friends yet', ja: 'まだ友だちがいません', zh: '还没有朋友', th: 'ยังไม่มีเพื่อน', vi: 'Chưa có bạn bè', es: 'Aún no hay amigos', ru:'Друзей пока нет' },
+    friendsEmptySub: { ko: '오른쪽 위 친구 추가 버튼으로 BeeChat ID나 QR로 친구를 찾아보세요', en: 'Use the Add friend button at the top right to find friends by BeeChat ID or QR', ja: '右上の友だち追加ボタンからBeeChat IDやQRで友だちを探せます', zh: '点右上角的添加朋友按钮，用 BeeChat ID 或 QR 找朋友吧', th: 'กดปุ่มเพิ่มเพื่อนมุมขวาบนเพื่อค้นหาเพื่อนด้วย BeeChat ID หรือ QR', vi: 'Nhấn nút Thêm bạn ở góc trên bên phải để tìm bạn bằng BeeChat ID hoặc QR', es: 'Usa el botón Añadir amigo arriba a la derecha para buscar amigos por BeeChat ID o QR', ru:'Используйте кнопку «Добавить друга» в правом верхнем углу, чтобы найти друзей по идентификатору BeeChat или QR.' },
     /* 58-5 친구 검색 화면 */
-    qrFindBtn: { ko: 'QR / 명함으로 찾기', en: 'Find by QR / card', ja: 'QR・名刺で探す', zh: '用 QR / 名片查找', th: 'ค้นหาด้วย QR / นามบัตร', vi: 'Tìm bằng QR / danh thiếp', es: 'Buscar con QR / tarjeta' },
-    reqSecTitle: { ko: '친구 요청', en: 'Friend requests', ja: '友だち申請', zh: '好友请求', th: 'คำขอเป็นเพื่อน', vi: 'Lời mời kết bạn', es: 'Solicitudes de amistad' },
-    reqRecvHead: { ko: '받은 요청', en: 'Received', ja: '届いた申請', zh: '收到的请求', th: 'คำขอที่ได้รับ', vi: 'Đã nhận', es: 'Recibidas' },
-    reqSentHead: { ko: '보낸 요청', en: 'Sent', ja: '送った申請', zh: '发出的请求', th: 'คำขอที่ส่ง', vi: 'Đã gửi', es: 'Enviadas' },
-    reqEmptyRecv: { ko: '받은 친구 요청이 없어요', en: 'No received friend requests', ja: '届いた友だち申請はありません', zh: '没有收到的好友请求', th: 'ไม่มีคำขอเป็นเพื่อนที่ได้รับ', vi: 'Không có lời mời đã nhận', es: 'No hay solicitudes recibidas' },
-    reqEmptySent: { ko: '보낸 친구 요청이 없어요', en: 'No sent friend requests', ja: '送った友だち申請はありません', zh: '没有发出的好友请求', th: 'ไม่มีคำขอเป็นเพื่อนที่ส่ง', vi: 'Không có lời mời đã gửi', es: 'No hay solicitudes enviadas' },
-    reqAccept: { ko: '수락', en: 'Accept', ja: '承認', zh: '接受', th: 'ยอมรับ', vi: 'Chấp nhận', es: 'Aceptar' },
-    reqDecline: { ko: '거절', en: 'Decline', ja: '拒否', zh: '拒绝', th: 'ปฏิเสธ', vi: 'Từ chối', es: 'Rechazar' },
-    reqPending: { ko: '대기 중', en: 'Pending', ja: '待機中', zh: '等待中', th: 'รอดำเนินการ', vi: 'Đang chờ', es: 'Pendiente' },
-    reqAcceptedToast: { ko: '친구 요청을 수락했어요', en: 'Friend request accepted', ja: '友だち申請を承認しました', zh: '已接受好友请求', th: 'ยอมรับคำขอเป็นเพื่อนแล้ว', vi: 'Đã chấp nhận lời mời', es: 'Solicitud aceptada' },
-    reqDeclinedToast: { ko: '친구 요청을 거절했어요', en: 'Friend request declined', ja: '友だち申請を拒否しました', zh: '已拒绝好友请求', th: 'ปฏิเสธคำขอเป็นเพื่อนแล้ว', vi: 'Đã từ chối lời mời', es: 'Solicitud rechazada' },
+    qrFindBtn: { ko: 'QR / 명함으로 찾기', en: 'Find by QR / card', ja: 'QR・名刺で探す', zh: '用 QR / 名片查找', th: 'ค้นหาด้วย QR / นามบัตร', vi: 'Tìm bằng QR / danh thiếp', es: 'Buscar con QR / tarjeta', ru:'Найти по QR/карте' },
+    reqSecTitle: { ko: '친구 요청', en: 'Friend requests', ja: '友だち申請', zh: '好友请求', th: 'คำขอเป็นเพื่อน', vi: 'Lời mời kết bạn', es: 'Solicitudes de amistad', ru:'Запросы в друзья' },
+    reqRecvHead: { ko: '받은 요청', en: 'Received', ja: '届いた申請', zh: '收到的请求', th: 'คำขอที่ได้รับ', vi: 'Đã nhận', es: 'Recibidas', ru:'Полученный' },
+    reqSentHead: { ko: '보낸 요청', en: 'Sent', ja: '送った申請', zh: '发出的请求', th: 'คำขอที่ส่ง', vi: 'Đã gửi', es: 'Enviadas', ru:'Отправил' },
+    reqEmptyRecv: { ko: '받은 친구 요청이 없어요', en: 'No received friend requests', ja: '届いた友だち申請はありません', zh: '没有收到的好友请求', th: 'ไม่มีคำขอเป็นเพื่อนที่ได้รับ', vi: 'Không có lời mời đã nhận', es: 'No hay solicitudes recibidas', ru:'Нет полученных запросов на добавление в друзья' },
+    reqEmptySent: { ko: '보낸 친구 요청이 없어요', en: 'No sent friend requests', ja: '送った友だち申請はありません', zh: '没有发出的好友请求', th: 'ไม่มีคำขอเป็นเพื่อนที่ส่ง', vi: 'Không có lời mời đã gửi', es: 'No hay solicitudes enviadas', ru:'Нет отправленных запросов на добавление в друзья' },
+    reqAccept: { ko: '수락', en: 'Accept', ja: '承認', zh: '接受', th: 'ยอมรับ', vi: 'Chấp nhận', es: 'Aceptar', ru:'Принимать' },
+    reqDecline: { ko: '거절', en: 'Decline', ja: '拒否', zh: '拒绝', th: 'ปฏิเสธ', vi: 'Từ chối', es: 'Rechazar', ru:'Отклонить' },
+    reqPending: { ko: '대기 중', en: 'Pending', ja: '待機中', zh: '等待中', th: 'รอดำเนินการ', vi: 'Đang chờ', es: 'Pendiente', ru:'В ожидании' },
+    reqAcceptedToast: { ko: '친구 요청을 수락했어요', en: 'Friend request accepted', ja: '友だち申請を承認しました', zh: '已接受好友请求', th: 'ยอมรับคำขอเป็นเพื่อนแล้ว', vi: 'Đã chấp nhận lời mời', es: 'Solicitud aceptada', ru:'Запрос на добавление в друзья принят' },
+    reqDeclinedToast: { ko: '친구 요청을 거절했어요', en: 'Friend request declined', ja: '友だち申請を拒否しました', zh: '已拒绝好友请求', th: 'ปฏิเสธคำขอเป็นเพื่อนแล้ว', vi: 'Đã từ chối lời mời', es: 'Solicitud rechazada', ru:'Запрос на добавление в друзья отклонен' },
     /* 58-6 명함 지갑 친구 추가 */
-    walletAddFriend: { ko: '친구 추가', en: 'Add friend', ja: '友だち追加', zh: '加好友', th: 'เพิ่มเพื่อน', vi: 'Kết bạn', es: 'Añadir amigo' },
-    walletNoId: { ko: 'BeeChat에 등록된 ID가 없는 명함이에요', en: 'This card has no BeeChat ID', ja: 'BeeChatに登録されたIDがない名刺です', zh: '这张名片没有登记 BeeChat ID', th: 'นามบัตรนี้ไม่มี BeeChat ID', vi: 'Danh thiếp này không có BeeChat ID', es: 'Esta tarjeta no tiene BeeChat ID' },
+    walletAddFriend: { ko: '친구 추가', en: 'Add friend', ja: '友だち追加', zh: '加好友', th: 'เพิ่มเพื่อน', vi: 'Kết bạn', es: 'Añadir amigo', ru:'Добавить друга' },
+    walletNoId: { ko: 'BeeChat에 등록된 ID가 없는 명함이에요', en: 'This card has no BeeChat ID', ja: 'BeeChatに登録されたIDがない名刺です', zh: '这张名片没有登记 BeeChat ID', th: 'นามบัตรนี้ไม่มี BeeChat ID', vi: 'Danh thiếp này không có BeeChat ID', es: 'Esta tarjeta no tiene BeeChat ID', ru:'У этой карты нет идентификатора BeeChat.' },
     walletHandleNotFound: { ko: '이 명함의 BeeChat ID를 찾지 못했어요', en: "Couldn't find this card's BeeChat ID", ja: 'この名刺のBeeChat IDが見つかりません', zh: '找不到这张名片的 BeeChat ID', th: 'ไม่พบ BeeChat ID ของนามบัตรนี้', vi: 'Không tìm thấy BeeChat ID của danh thiếp này', es: 'No se encontró el BeeChat ID de esta tarjeta' },
-    walletRequested: { ko: '요청됨', en: 'Requested', ja: '申請済み', zh: '已申请', th: 'ส่งคำขอแล้ว', vi: 'Đã gửi', es: 'Solicitado' },
-    walletFriend: { ko: '친구', en: 'Friend', ja: '友だち', zh: '好友', th: 'เพื่อน', vi: 'Bạn bè', es: 'Amigo' },
-    walletSentToast: { ko: '친구 요청을 보냈어요', en: 'Friend request sent', ja: '友だち申請を送りました', zh: '已发送好友请求', th: 'ส่งคำขอเป็นเพื่อนแล้ว', vi: 'Đã gửi lời mời kết bạn', es: 'Solicitud enviada' }
+    walletRequested: { ko: '요청됨', en: 'Requested', ja: '申請済み', zh: '已申请', th: 'ส่งคำขอแล้ว', vi: 'Đã gửi', es: 'Solicitado', ru:'Запрошено' },
+    walletFriend: { ko: '친구', en: 'Friend', ja: '友だち', zh: '好友', th: 'เพื่อน', vi: 'Bạn bè', es: 'Amigo', ru:'Друг' },
+    walletSentToast: { ko: '친구 요청을 보냈어요', en: 'Friend request sent', ja: '友だち申請を送りました', zh: '已发送好友请求', th: 'ส่งคำขอเป็นเพื่อนแล้ว', vi: 'Đã gửi lời mời kết bạn', es: 'Solicitud enviada', ru:'Запрос на добавление в друзья отправлен' }
   };
   function t(k, vars) {
     var s = L(T[k] || {}) || k;

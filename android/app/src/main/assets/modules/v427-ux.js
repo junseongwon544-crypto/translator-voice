@@ -36,50 +36,50 @@
   }
   function L(row) { return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    ownerMode: { ko: '오너 모드', en: 'Owner mode', ja: 'オーナーモード', zh: '店主模式', th: 'โหมดเจ้าของ', vi: 'Chế độ chủ', es: 'Modo dueño' },
-    on: { ko: 'ON', en: 'ON', ja: 'ON', zh: 'ON', th: 'ON', vi: 'ON', es: 'ON' },
-    off: { ko: 'OFF', en: 'OFF', ja: 'OFF', zh: 'OFF', th: 'OFF', vi: 'OFF', es: 'OFF' },
-    ownerNeed: { ko: '사장님 계정에서만 오너 모드를 켤 수 있어요', en: 'Only an owner account can turn on owner mode', ja: 'オーナーアカウントのみオーナーモードをオンにできます', zh: '只有店主账户可以开启店主模式', th: 'เฉพาะบัญชีเจ้าของร้านเท่านั้นที่เปิดโหมดเจ้าของได้', vi: 'Chỉ tài khoản chủ cửa hàng mới bật được chế độ chủ', es: 'Solo una cuenta de propietario puede activar el modo dueño' },
-    shopMgr: { ko: '가게 관리', en: 'Shop settings', ja: '店舗管理', zh: '店铺管理', th: 'จัดการร้าน', vi: 'Quản lý cửa hàng', es: 'Gestionar tienda' },
-    lights: { ko: '불 끄고 켜기', en: 'Lights on/off', ja: '照明のオン・オフ', zh: '开关灯', th: 'เปิด-ปิดไฟ', vi: 'Bật/tắt đèn', es: 'Luz encendida/apagada' },
-    soon: { ko: '연동 준비 중', en: 'Integration coming soon', ja: '連携準備中', zh: '联动准备中', th: 'กำลังเตรียมเชื่อมต่อ', vi: 'Đang chuẩn bị kết nối', es: 'Integración en preparación' },
-    onState: { ko: '켜짐', en: 'On', ja: 'オン', zh: '开启', th: 'เปิด', vi: 'Bật', es: 'Encendido' },
-    offState: { ko: '꺼짐', en: 'Off', ja: 'オフ', zh: '关闭', th: 'ปิด', vi: 'Tắt', es: 'Apagado' },
-    dnd: { ko: '방해 금지 시간', en: 'Do not disturb', ja: 'おやすみ時間', zh: '免打扰时间', th: 'เวลาห้ามรบกวน', vi: 'Giờ không làm phiền', es: 'No molestar' },
-    volume: { ko: '스피커 볼륨', en: 'Speaker volume', ja: 'スピーカー音量', zh: '扬声器音量', th: 'ระดับเสียงลำโพง', vi: 'Âm lượng loa', es: 'Volumen del altavoz' },
-    testPlay: { ko: '테스트 재생', en: 'Test sound', ja: '音をテスト', zh: '试听', th: 'ทดสอบเสียง', vi: 'Nghe thử', es: 'Probar sonido' },
-    ticket: { ko: '티켓 구매', en: 'Buy tickets', ja: 'チケット購入', zh: '购买票券', th: 'ซื้อตั๋ว', vi: 'Mua vé', es: 'Comprar tickets' },
-    promo: { ko: '오픈 프로모션 단가', en: 'Opening promo price', ja: 'オープンプロモ価格', zh: '开业促销价', th: 'ราคาโปรโมชั่นเปิดร้าน', vi: 'Giá khai trương', es: 'Precio promocional de apertura' },
-    paySoon: { ko: '결제 준비 중', en: 'Payment coming soon', ja: '決済準備中', zh: '支付准备中', th: 'กำลังเตรียมการชำระเงิน', vi: 'Đang chuẩn bị thanh toán', es: 'Pago en preparación' },
-    buySoon: { ko: '구매 준비 중', en: 'Purchase coming soon', ja: '購入準備中', zh: '购买准备中', th: 'กำลังเตรียมการซื้อ', vi: 'Đang chuẩn bị mua', es: 'Compra en preparación' },
-    thai: { ko: '태국 · THB', en: 'Thailand · THB', ja: 'タイ · THB', zh: '泰国 · THB', th: 'ไทย · THB', vi: 'Thái Lan · THB', es: 'Tailandia · THB' },
-    viet: { ko: '베트남 · VND', en: 'Vietnam · VND', ja: 'ベトナム · VND', zh: '越南 · VND', th: 'เวียดนาม · VND', vi: 'Việt Nam · VND', es: 'Vietnam · VND' },
-    apply: { ko: '적용', en: 'Apply', ja: '適用', zh: '应用', th: 'ใช้', vi: 'Áp dụng', es: 'Aplicar' },
-    cancel: { ko: '취소', en: 'Cancel', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Hủy', es: 'Cancelar' },
-    save: { ko: '저장', en: 'Save', ja: '保存', zh: '保存', th: 'บันทึก', vi: 'Lưu', es: 'Guardar' },
-    ok: { ko: '확인', en: 'OK', ja: '確認', zh: '确认', th: 'ตกลง', vi: 'OK', es: 'Aceptar' },
-    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
-    rename: { ko: '이름 변경', en: 'Rename', ja: '名前を変更', zh: '修改名称', th: 'เปลี่ยนชื่อ', vi: 'Đổi tên', es: 'Cambiar nombre' },
-    holiday: { ko: '오늘 휴무 ON/OFF', en: 'Closed today ON/OFF', ja: '本日休業 ON/OFF', zh: '今日休息 ON/OFF', th: 'วันนี้หยุด ON/OFF', vi: 'Nghỉ hôm nay ON/OFF', es: 'Cerrado hoy ON/OFF' },
-    pause: { ko: '잠시 예약 중지', en: 'Pause bookings', ja: '予約を一時停止', zh: '暂停预约', th: 'หยุดรับจองชั่วคราว', vi: 'Tạm dừng nhận đặt', es: 'Pausar reservas' },
-    color: { ko: '지점 색상 바꾸기', en: 'Change branch color', ja: '店舗カラーを変更', zh: '更改分店颜色', th: 'เปลี่ยนสีสาขา', vi: 'Đổi màu chi nhánh', es: 'Cambiar color de sucursal' },
-    colorPick: { ko: '색상 직접 선택', en: 'Pick a color', ja: '色を選ぶ', zh: '选择颜色', th: 'เลือกสี', vi: 'Chọn màu', es: 'Elegir color' },
-    renameTitle: { ko: '가게 이름 변경', en: 'Rename shop', ja: '店舗名を変更', zh: '修改店铺名称', th: 'เปลี่ยนชื่อร้าน', vi: 'Đổi tên cửa hàng', es: 'Cambiar nombre de tienda' },
-    nameEmpty: { ko: '이름을 입력해 주세요', en: 'Please enter a name', ja: '名前を入力してください', zh: '请输入名称', th: 'กรุณากรอกชื่อ', vi: 'Vui lòng nhập tên', es: 'Introduce un nombre' },
-    colorDone: { ko: '지점 색상을 바꿨어요', en: 'Branch color updated', ja: '店舗カラーを変更しました', zh: '已更改分店颜色', th: 'เปลี่ยนสีสาขาแล้ว', vi: 'Đã đổi màu chi nhánh', es: 'Color de sucursal actualizado' },
-    nameDone: { ko: '이름을 바꿨어요', en: 'Name updated', ja: '名前を変更しました', zh: '已修改名称', th: 'เปลี่ยนชื่อแล้ว', vi: 'Đã đổi tên', es: 'Nombre actualizado' },
-    briefAll: { ko: '통합', en: 'All', ja: '統合', zh: '合并', th: 'รวม', vi: 'Tổng hợp', es: 'Total' },
-    brTotal: { ko: '총 건수', en: 'Total', ja: '合計', zh: '总件数', th: 'ทั้งหมด', vi: 'Tổng số', es: 'Total' },
-    brApproved: { ko: '승인', en: 'Approved', ja: '承認', zh: '已批准', th: 'อนุมัติ', vi: 'Đã duyệt', es: 'Aprobadas' },
-    brPending: { ko: '대기', en: 'Pending', ja: '保留', zh: '等待', th: 'รอดำเนินการ', vi: 'Chờ', es: 'Pendientes' },
-    brCancelled: { ko: '취소', en: 'Cancelled', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Đã hủy', es: 'Canceladas' },
-    brNoShow: { ko: '노쇼', en: 'No-show', ja: 'ノーショー', zh: '未到店', th: 'ไม่มา', vi: 'Không đến', es: 'Ausencias' },
-    brCompleted: { ko: '완료', en: 'Completed', ja: '完了', zh: '完成', th: 'เสร็จสิ้น', vi: 'Hoàn tất', es: 'Completadas' },
-    brRevenue: { ko: '예상 매출', en: 'Est. revenue', ja: '予想売上', zh: '预计销售额', th: 'รายได้คาดการณ์', vi: 'Doanh thu dự kiến', es: 'Ingresos estimados' },
-    brRejected: { ko: '거절', en: 'Rejected', ja: '拒否', zh: '拒绝', th: 'ปฏิเสธ', vi: 'Từ chối', es: 'Rechazadas' },
-    brQuote: { ko: '견적', en: 'Quote', ja: '見積', zh: '报价', th: 'ใบเสนอราคา', vi: 'Báo giá', es: 'Presupuesto' },
-    brUnit: { ko: '{n}건', en: '{n}', ja: '{n}件', zh: '{n}件', th: '{n} รายการ', vi: '{n} mục', es: '{n}' },
-    brEmpty: { ko: '이 날은 예약이 없어요', en: 'No bookings on this day', ja: 'この日の予約はありません', zh: '这一天没有预约', th: 'วันนี้ไม่มีการจอง', vi: 'Ngày này không có đặt chỗ', es: 'No hay reservas este día' }
+    ownerMode: { ko: '오너 모드', en: 'Owner mode', ja: 'オーナーモード', zh: '店主模式', th: 'โหมดเจ้าของ', vi: 'Chế độ chủ', es: 'Modo dueño', ru:'Режим владельца' },
+    on: { ko: 'ON', en: 'ON', ja: 'ON', zh: 'ON', th: 'ON', vi: 'ON', es: 'ON', ru:'НА' },
+    off: { ko: 'OFF', en: 'OFF', ja: 'OFF', zh: 'OFF', th: 'OFF', vi: 'OFF', es: 'OFF', ru:'ВЫКЛЮЧЕННЫЙ' },
+    ownerNeed: { ko: '사장님 계정에서만 오너 모드를 켤 수 있어요', en: 'Only an owner account can turn on owner mode', ja: 'オーナーアカウントのみオーナーモードをオンにできます', zh: '只有店主账户可以开启店主模式', th: 'เฉพาะบัญชีเจ้าของร้านเท่านั้นที่เปิดโหมดเจ้าของได้', vi: 'Chỉ tài khoản chủ cửa hàng mới bật được chế độ chủ', es: 'Solo una cuenta de propietario puede activar el modo dueño', ru:'Только учетная запись владельца может включить режим владельца.' },
+    shopMgr: { ko: '가게 관리', en: 'Shop settings', ja: '店舗管理', zh: '店铺管理', th: 'จัดการร้าน', vi: 'Quản lý cửa hàng', es: 'Gestionar tienda', ru:'Настройки магазина' },
+    lights: { ko: '불 끄고 켜기', en: 'Lights on/off', ja: '照明のオン・オフ', zh: '开关灯', th: 'เปิด-ปิดไฟ', vi: 'Bật/tắt đèn', es: 'Luz encendida/apagada', ru:'Свет вкл/выкл' },
+    soon: { ko: '연동 준비 중', en: 'Integration coming soon', ja: '連携準備中', zh: '联动准备中', th: 'กำลังเตรียมเชื่อมต่อ', vi: 'Đang chuẩn bị kết nối', es: 'Integración en preparación', ru:'Интеграция скоро будет' },
+    onState: { ko: '켜짐', en: 'On', ja: 'オン', zh: '开启', th: 'เปิด', vi: 'Bật', es: 'Encendido', ru:'На' },
+    offState: { ko: '꺼짐', en: 'Off', ja: 'オフ', zh: '关闭', th: 'ปิด', vi: 'Tắt', es: 'Apagado', ru:'Выключенный' },
+    dnd: { ko: '방해 금지 시간', en: 'Do not disturb', ja: 'おやすみ時間', zh: '免打扰时间', th: 'เวลาห้ามรบกวน', vi: 'Giờ không làm phiền', es: 'No molestar', ru:'Просьба не беспокоить' },
+    volume: { ko: '스피커 볼륨', en: 'Speaker volume', ja: 'スピーカー音量', zh: '扬声器音量', th: 'ระดับเสียงลำโพง', vi: 'Âm lượng loa', es: 'Volumen del altavoz', ru:'Громкость динамика' },
+    testPlay: { ko: '테스트 재생', en: 'Test sound', ja: '音をテスト', zh: '试听', th: 'ทดสอบเสียง', vi: 'Nghe thử', es: 'Probar sonido', ru:'Тестовый звук' },
+    ticket: { ko: '티켓 구매', en: 'Buy tickets', ja: 'チケット購入', zh: '购买票券', th: 'ซื้อตั๋ว', vi: 'Mua vé', es: 'Comprar tickets', ru:'Купить билеты' },
+    promo: { ko: '오픈 프로모션 단가', en: 'Opening promo price', ja: 'オープンプロモ価格', zh: '开业促销价', th: 'ราคาโปรโมชั่นเปิดร้าน', vi: 'Giá khai trương', es: 'Precio promocional de apertura', ru:'Цена открытия акции' },
+    paySoon: { ko: '결제 준비 중', en: 'Payment coming soon', ja: '決済準備中', zh: '支付准备中', th: 'กำลังเตรียมการชำระเงิน', vi: 'Đang chuẩn bị thanh toán', es: 'Pago en preparación', ru:'Платеж скоро будет' },
+    buySoon: { ko: '구매 준비 중', en: 'Purchase coming soon', ja: '購入準備中', zh: '购买准备中', th: 'กำลังเตรียมการซื้อ', vi: 'Đang chuẩn bị mua', es: 'Compra en preparación', ru:'Покупка скоро будет' },
+    thai: { ko: '태국 · THB', en: 'Thailand · THB', ja: 'タイ · THB', zh: '泰国 · THB', th: 'ไทย · THB', vi: 'Thái Lan · THB', es: 'Tailandia · THB', ru:'Таиланд · THB' },
+    viet: { ko: '베트남 · VND', en: 'Vietnam · VND', ja: 'ベトナム · VND', zh: '越南 · VND', th: 'เวียดนาม · VND', vi: 'Việt Nam · VND', es: 'Vietnam · VND', ru:'Вьетнам · VND' },
+    apply: { ko: '적용', en: 'Apply', ja: '適用', zh: '应用', th: 'ใช้', vi: 'Áp dụng', es: 'Aplicar', ru:'Применять' },
+    cancel: { ko: '취소', en: 'Cancel', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Hủy', es: 'Cancelar', ru:'Отмена' },
+    save: { ko: '저장', en: 'Save', ja: '保存', zh: '保存', th: 'บันทึก', vi: 'Lưu', es: 'Guardar', ru:'Сохранять' },
+    ok: { ko: '확인', en: 'OK', ja: '確認', zh: '确认', th: 'ตกลง', vi: 'OK', es: 'Aceptar', ru:'ХОРОШО' },
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' },
+    rename: { ko: '이름 변경', en: 'Rename', ja: '名前を変更', zh: '修改名称', th: 'เปลี่ยนชื่อ', vi: 'Đổi tên', es: 'Cambiar nombre', ru:'Переименовать' },
+    holiday: { ko: '오늘 휴무 ON/OFF', en: 'Closed today ON/OFF', ja: '本日休業 ON/OFF', zh: '今日休息 ON/OFF', th: 'วันนี้หยุด ON/OFF', vi: 'Nghỉ hôm nay ON/OFF', es: 'Cerrado hoy ON/OFF', ru:'Сегодня закрыто ВКЛ/ВЫКЛ' },
+    pause: { ko: '잠시 예약 중지', en: 'Pause bookings', ja: '予約を一時停止', zh: '暂停预约', th: 'หยุดรับจองชั่วคราว', vi: 'Tạm dừng nhận đặt', es: 'Pausar reservas', ru:'Приостановить бронирование' },
+    color: { ko: '지점 색상 바꾸기', en: 'Change branch color', ja: '店舗カラーを変更', zh: '更改分店颜色', th: 'เปลี่ยนสีสาขา', vi: 'Đổi màu chi nhánh', es: 'Cambiar color de sucursal', ru:'Изменить цвет ветки' },
+    colorPick: { ko: '색상 직접 선택', en: 'Pick a color', ja: '色を選ぶ', zh: '选择颜色', th: 'เลือกสี', vi: 'Chọn màu', es: 'Elegir color', ru:'Выберите цвет' },
+    renameTitle: { ko: '가게 이름 변경', en: 'Rename shop', ja: '店舗名を変更', zh: '修改店铺名称', th: 'เปลี่ยนชื่อร้าน', vi: 'Đổi tên cửa hàng', es: 'Cambiar nombre de tienda', ru:'Переименовать магазин' },
+    nameEmpty: { ko: '이름을 입력해 주세요', en: 'Please enter a name', ja: '名前を入力してください', zh: '请输入名称', th: 'กรุณากรอกชื่อ', vi: 'Vui lòng nhập tên', es: 'Introduce un nombre', ru:'Пожалуйста, введите имя' },
+    colorDone: { ko: '지점 색상을 바꿨어요', en: 'Branch color updated', ja: '店舗カラーを変更しました', zh: '已更改分店颜色', th: 'เปลี่ยนสีสาขาแล้ว', vi: 'Đã đổi màu chi nhánh', es: 'Color de sucursal actualizado', ru:'Цвет ветки обновлен.' },
+    nameDone: { ko: '이름을 바꿨어요', en: 'Name updated', ja: '名前を変更しました', zh: '已修改名称', th: 'เปลี่ยนชื่อแล้ว', vi: 'Đã đổi tên', es: 'Nombre actualizado', ru:'Имя обновлено' },
+    briefAll: { ko: '통합', en: 'All', ja: '統合', zh: '合并', th: 'รวม', vi: 'Tổng hợp', es: 'Total', ru:'Все' },
+    brTotal: { ko: '총 건수', en: 'Total', ja: '合計', zh: '总件数', th: 'ทั้งหมด', vi: 'Tổng số', es: 'Total', ru:'Общий' },
+    brApproved: { ko: '승인', en: 'Approved', ja: '承認', zh: '已批准', th: 'อนุมัติ', vi: 'Đã duyệt', es: 'Aprobadas', ru:'Одобренный' },
+    brPending: { ko: '대기', en: 'Pending', ja: '保留', zh: '等待', th: 'รอดำเนินการ', vi: 'Chờ', es: 'Pendientes', ru:'В ожидании' },
+    brCancelled: { ko: '취소', en: 'Cancelled', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Đã hủy', es: 'Canceladas', ru:'Отменено' },
+    brNoShow: { ko: '노쇼', en: 'No-show', ja: 'ノーショー', zh: '未到店', th: 'ไม่มา', vi: 'Không đến', es: 'Ausencias', ru:'Неявка' },
+    brCompleted: { ko: '완료', en: 'Completed', ja: '完了', zh: '完成', th: 'เสร็จสิ้น', vi: 'Hoàn tất', es: 'Completadas', ru:'Завершенный' },
+    brRevenue: { ko: '예상 매출', en: 'Est. revenue', ja: '予想売上', zh: '预计销售额', th: 'รายได้คาดการณ์', vi: 'Doanh thu dự kiến', es: 'Ingresos estimados', ru:'Стандартное восточное время. доход' },
+    brRejected: { ko: '거절', en: 'Rejected', ja: '拒否', zh: '拒绝', th: 'ปฏิเสธ', vi: 'Từ chối', es: 'Rechazadas', ru:'Отклоненный' },
+    brQuote: { ko: '견적', en: 'Quote', ja: '見積', zh: '报价', th: 'ใบเสนอราคา', vi: 'Báo giá', es: 'Presupuesto', ru:'Цитировать' },
+    brUnit: { ko: '{n}건', en: '{n}', ja: '{n}件', zh: '{n}件', th: '{n} รายการ', vi: '{n} mục', es: '{n}', ru:'{n}' },
+    brEmpty: { ko: '이 날은 예약이 없어요', en: 'No bookings on this day', ja: 'この日の予約はありません', zh: '这一天没有预约', th: 'วันนี้ไม่มีการจอง', vi: 'Ngày này không có đặt chỗ', es: 'No hay reservas este día', ru:'На этот день заказов нет' }
   };
   function tr(k, vars) {
     var s = L(T[k] || {}) || k;
@@ -89,28 +89,28 @@
   /* (?) 도움말 6종 — 7개 국어 */
   var HELP = {
     autoConfirm: {
-      t: { ko: '즉시 자동 확정', en: 'Instant auto-confirm', ja: '即時自動確定', zh: '立即自动确认', th: 'ยืนยันอัตโนมัติทันที', vi: 'Tự động xác nhận ngay', es: 'Confirmación automática inmediata' },
-      d: { ko: '켜면 예약 요청이 들어오자마자 바로 확정돼요. 끄면 20분 안에 승인이나 거절을 해야 하고, 20분이 지나면 자동으로 취소돼요.', en: 'When on, a booking request is confirmed the moment it arrives. When off, you have 20 minutes to approve or reject it — after 20 minutes it is cancelled automatically.', ja: 'オンにすると予約リクエストが届いた瞬間に確定します。オフの場合は20分以内に承認か拒否が必要で、20分を過ぎると自動キャンセルされます。', zh: '开启后预约请求一到就立即确认。关闭后需在20分钟内批准或拒绝，超过20分钟会自动取消。', th: 'เมื่อเปิด คำขอจองจะได้รับการยืนยันทันทีที่เข้ามา เมื่อปิดต้องอนุมัติหรือปฏิเสธภายใน 20 นาที เกิน 20 นาทีจะถูกยกเลิกอัตโนมัติ', vi: 'Khi bật, yêu cầu đặt chỗ được xác nhận ngay khi đến. Khi tắt, bạn có 20 phút để duyệt hoặc từ chối — quá 20 phút sẽ tự động hủy.', es: 'Si está activado, la solicitud se confirma al instante. Si está desactivado, tienes 20 minutos para aprobar o rechazar; pasados 20 minutos se cancela automáticamente.' }
+      t: { ko: '즉시 자동 확정', en: 'Instant auto-confirm', ja: '即時自動確定', zh: '立即自动确认', th: 'ยืนยันอัตโนมัติทันที', vi: 'Tự động xác nhận ngay', es: 'Confirmación automática inmediata', ru:'Мгновенное автоподтверждение' },
+      d: { ko: '켜면 예약 요청이 들어오자마자 바로 확정돼요. 끄면 20분 안에 승인이나 거절을 해야 하고, 20분이 지나면 자동으로 취소돼요.', en: 'When on, a booking request is confirmed the moment it arrives. When off, you have 20 minutes to approve or reject it — after 20 minutes it is cancelled automatically.', ja: 'オンにすると予約リクエストが届いた瞬間に確定します。オフの場合は20分以内に承認か拒否が必要で、20分を過ぎると自動キャンセルされます。', zh: '开启后预约请求一到就立即确认。关闭后需在20分钟内批准或拒绝，超过20分钟会自动取消。', th: 'เมื่อเปิด คำขอจองจะได้รับการยืนยันทันทีที่เข้ามา เมื่อปิดต้องอนุมัติหรือปฏิเสธภายใน 20 นาที เกิน 20 นาทีจะถูกยกเลิกอัตโนมัติ', vi: 'Khi bật, yêu cầu đặt chỗ được xác nhận ngay khi đến. Khi tắt, bạn có 20 phút để duyệt hoặc từ chối — quá 20 phút sẽ tự động hủy.', es: 'Si está activado, la solicitud se confirma al instante. Si está desactivado, tienes 20 minutos para aprobar o rechazar; pasados 20 minutos se cancela automáticamente.', ru:'Если включено, запрос на бронирование подтверждается в момент его поступления. Если этот параметр отключен, у вас есть 20 минут, чтобы одобрить или отклонить его — через 20 минут он автоматически отменяется.' }
     },
     publish: {
-      t: { ko: '가게 공개 상태', en: 'Shop visibility', ja: '店舗の公開状態', zh: '店铺公开状态', th: 'สถานะการแสดงร้าน', vi: 'Trạng thái hiển thị cửa hàng', es: 'Visibilidad de la tienda' },
-      d: { ko: '게재 중이면 유저 HoneyWay 목록과 상세에 보여요. 내려두기(비공개)를 누르면 목록과 상세에서 잠시 숨겨지고, 언제든 다시 공개할 수 있어요.', en: 'While listed, your shop appears in the HoneyWay list and detail page. Hiding it (private) temporarily removes it from both, and you can publish again anytime.', ja: '掲載中はHoneyWayの一覧と詳細に表示されます。「非公開にする」を押すと一覧と詳細から一時的に隠れ、いつでも再公開できます。', zh: '展示中时会出现在 HoneyWay 列表和详情页。按下架（不公开）会暂时从列表和详情隐藏，随时可以重新公开。', th: 'เมื่อเผยแพร่ ร้านจะแสดงในรายการและหน้ารายละเอียด HoneyWay เมื่อซ่อน (ไม่เผยแพร่) จะถูกซ่อนชั่วคราวและเปิดใหม่ได้ทุกเมื่อ', vi: 'Khi đang hiển thị, cửa hàng xuất hiện trong danh sách và trang chi tiết HoneyWay. Khi ẩn (riêng tư), cửa hàng tạm ẩn khỏi cả hai và có thể hiển thị lại bất cứ lúc nào.', es: 'Mientras está publicado, tu local aparece en la lista y el detalle de HoneyWay. Al ocultarlo (privado) desaparece temporalmente de ambos y puedes volver a publicarlo cuando quieras.' }
+      t: { ko: '가게 공개 상태', en: 'Shop visibility', ja: '店舗の公開状態', zh: '店铺公开状态', th: 'สถานะการแสดงร้าน', vi: 'Trạng thái hiển thị cửa hàng', es: 'Visibilidad de la tienda', ru:'Видимость магазина' },
+      d: { ko: '게재 중이면 유저 HoneyWay 목록과 상세에 보여요. 내려두기(비공개)를 누르면 목록과 상세에서 잠시 숨겨지고, 언제든 다시 공개할 수 있어요.', en: 'While listed, your shop appears in the HoneyWay list and detail page. Hiding it (private) temporarily removes it from both, and you can publish again anytime.', ja: '掲載中はHoneyWayの一覧と詳細に表示されます。「非公開にする」を押すと一覧と詳細から一時的に隠れ、いつでも再公開できます。', zh: '展示中时会出现在 HoneyWay 列表和详情页。按下架（不公开）会暂时从列表和详情隐藏，随时可以重新公开。', th: 'เมื่อเผยแพร่ ร้านจะแสดงในรายการและหน้ารายละเอียด HoneyWay เมื่อซ่อน (ไม่เผยแพร่) จะถูกซ่อนชั่วคราวและเปิดใหม่ได้ทุกเมื่อ', vi: 'Khi đang hiển thị, cửa hàng xuất hiện trong danh sách và trang chi tiết HoneyWay. Khi ẩn (riêng tư), cửa hàng tạm ẩn khỏi cả hai và có thể hiển thị lại bất cứ lúc nào.', es: 'Mientras está publicado, tu local aparece en la lista y el detalle de HoneyWay. Al ocultarlo (privado) desaparece temporalmente de ambos y puedes volver a publicarlo cuando quieras.', ru:'Пока он указан в списке, ваш магазин отображается в списке HoneyWay и на странице сведений. Скрытие (частное) временно удаляет его из обоих источников, и вы можете опубликовать его снова в любое время.' }
     },
     photos: {
-      t: { ko: '사진', en: 'Photos', ja: '写真', zh: '照片', th: 'รูปภาพ', vi: 'Ảnh', es: 'Fotos' },
-      d: { ko: '가게 사진은 최대 5장까지 올릴 수 있어요. 한 번에 여러 장을 고르면 앱에 맞게 자동으로 줄여 저장하고, 대표 사진은 가게 카드와 상세 맨 위에 크게 보여요.', en: 'You can upload up to 5 shop photos. Pick several at once and they are resized automatically to fit the app; the cover photo appears large on your shop card and detail page.', ja: '店舗写真は最大5枚までアップロードできます。複数枚を一度に選ぶとアプリに合わせて自動で縮小保存され、代表写真は店舗カードと詳細の上部に大きく表示されます。', zh: '店铺照片最多可上传5张。一次选择多张时会按应用自动缩小保存，代表照片会放大显示在店铺卡片和详情页顶部。', th: 'อัปโหลดรูปหน้าร้านได้สูงสุด 5 รูป เลือกหลายรูปพร้อมกันได้ระบบจะย่อให้พอดีแอปอัตโนมัติ รูปหลักจะแสดงใหญ่บนการ์ดและหน้าแรกของหน้ารายละเอียด', vi: 'Có thể tải lên tối đa 5 ảnh cửa hàng. Chọn nhiều ảnh cùng lúc sẽ được tự động thu nhỏ cho vừa ứng dụng; ảnh đại diện hiển thị lớn trên thẻ và đầu trang chi tiết.', es: 'Puedes subir hasta 5 fotos del local. Si eliges varias a la vez se reducen automáticamente para la app; la foto principal se ve en grande en la tarjeta y en la parte superior del detalle.' }
+      t: { ko: '사진', en: 'Photos', ja: '写真', zh: '照片', th: 'รูปภาพ', vi: 'Ảnh', es: 'Fotos', ru:'Фотографии' },
+      d: { ko: '가게 사진은 최대 5장까지 올릴 수 있어요. 한 번에 여러 장을 고르면 앱에 맞게 자동으로 줄여 저장하고, 대표 사진은 가게 카드와 상세 맨 위에 크게 보여요.', en: 'You can upload up to 5 shop photos. Pick several at once and they are resized automatically to fit the app; the cover photo appears large on your shop card and detail page.', ja: '店舗写真は最大5枚までアップロードできます。複数枚を一度に選ぶとアプリに合わせて自動で縮小保存され、代表写真は店舗カードと詳細の上部に大きく表示されます。', zh: '店铺照片最多可上传5张。一次选择多张时会按应用自动缩小保存，代表照片会放大显示在店铺卡片和详情页顶部。', th: 'อัปโหลดรูปหน้าร้านได้สูงสุด 5 รูป เลือกหลายรูปพร้อมกันได้ระบบจะย่อให้พอดีแอปอัตโนมัติ รูปหลักจะแสดงใหญ่บนการ์ดและหน้าแรกของหน้ารายละเอียด', vi: 'Có thể tải lên tối đa 5 ảnh cửa hàng. Chọn nhiều ảnh cùng lúc sẽ được tự động thu nhỏ cho vừa ứng dụng; ảnh đại diện hiển thị lớn trên thẻ và đầu trang chi tiết.', es: 'Puedes subir hasta 5 fotos del local. Si eliges varias a la vez se reducen automáticamente para la app; la foto principal se ve en grande en la tarjeta y en la parte superior del detalle.', ru:'Вы можете загрузить до 5 фотографий магазина. Выберите несколько одновременно, и их размер автоматически изменится в соответствии с приложением; Фотография обложки отображается большой на карточке вашего магазина и на странице сведений.' }
     },
     intro: {
-      t: { ko: '가게 소개글', en: 'Shop introduction', ja: '店舗紹介文', zh: '店铺介绍', th: 'คำแนะนำร้าน', vi: 'Giới thiệu cửa hàng', es: 'Presentación del local' },
-      d: { ko: '사진과 글을 자유롭게 넣어 블로그처럼 꾸밀 수 있어요. 여기서 쓴 내용은 유저 가게 상세에 그대로 보여요.', en: 'Mix photos and text freely like a blog. What you write here appears as-is on the guest shop detail page.', ja: '写真と文章を自由に組み合わせてブログのように作れます。ここで書いた内容はユーザーの店舗詳細にそのまま表示されます。', zh: '可以像博客一样自由添加照片和文字。这里写的内容会原样展示在用户的店铺详情页。', th: 'ใส่รูปและข้อความได้อิสระเหมือนบล็อก เนื้อหาที่เขียนที่นี่จะแสดงบนหน้ารายละเอียดร้านของผู้ใช้ตามเดิม', vi: 'Thoải mái kết hợp ảnh và chữ như blog. Nội dung viết ở đây hiển thị nguyên văn trên trang chi tiết cửa hàng của khách.', es: 'Combina fotos y texto libremente como un blog. Lo que escribes aquí aparece tal cual en el detalle del local que ve el cliente.' }
+      t: { ko: '가게 소개글', en: 'Shop introduction', ja: '店舗紹介文', zh: '店铺介绍', th: 'คำแนะนำร้าน', vi: 'Giới thiệu cửa hàng', es: 'Presentación del local', ru:'Введение в магазин' },
+      d: { ko: '사진과 글을 자유롭게 넣어 블로그처럼 꾸밀 수 있어요. 여기서 쓴 내용은 유저 가게 상세에 그대로 보여요.', en: 'Mix photos and text freely like a blog. What you write here appears as-is on the guest shop detail page.', ja: '写真と文章を自由に組み合わせてブログのように作れます。ここで書いた内容はユーザーの店舗詳細にそのまま表示されます。', zh: '可以像博客一样自由添加照片和文字。这里写的内容会原样展示在用户的店铺详情页。', th: 'ใส่รูปและข้อความได้อิสระเหมือนบล็อก เนื้อหาที่เขียนที่นี่จะแสดงบนหน้ารายละเอียดร้านของผู้ใช้ตามเดิม', vi: 'Thoải mái kết hợp ảnh và chữ như blog. Nội dung viết ở đây hiển thị nguyên văn trên trang chi tiết cửa hàng của khách.', es: 'Combina fotos y texto libremente como un blog. Lo que escribes aquí aparece tal cual en el detalle del local que ve el cliente.', ru:'Свободно смешивайте фотографии и текст, как в блоге. То, что вы здесь пишете, отображается на странице сведений о гостевом магазине в неизменном виде.' }
     },
     location: {
-      t: { ko: '위치', en: 'Location', ja: '位置', zh: '位置', th: 'ตำแหน่ง', vi: 'Vị trí', es: 'Ubicación' },
-      d: { ko: '지역과 주소를 적고 구글 지도 공유 링크를 붙이면 좌표를 자동으로 찾아 저장해요. 유저 화면에 지도와 길찾기 버튼이 생겨요.', en: 'Enter the area and address, then paste a Google Maps share link — coordinates are found and saved automatically. Guests get a map and directions button.', ja: '地域と住所を入力し、Googleマップの共有リンクを貼ると座標を自動で取得して保存します。ユーザー画面に地図とルート案内ボタンが表示されます。', zh: '填写地区和地址后粘贴谷歌地图分享链接，会自动查找并保存坐标。用户页面会出现地图和路线按钮。', th: 'กรอกพื้นที่และที่อยู่ แล้ววางลิงก์แชร์ Google Maps ระบบจะค้นหาและบันทึกพิกัดให้อัตโนมัติ หน้าผู้ใช้จะมีแผนที่และปุ่มนำทาง', vi: 'Nhập khu vực và địa chỉ rồi dán liên kết chia sẻ Google Maps — tọa độ sẽ được tự động tìm và lưu. Trang khách có bản đồ và nút chỉ đường.', es: 'Escribe la zona y la dirección y pega un enlace compartido de Google Maps: las coordenadas se buscan y guardan solas. El cliente verá un mapa y un botón de indicaciones.' }
+      t: { ko: '위치', en: 'Location', ja: '位置', zh: '位置', th: 'ตำแหน่ง', vi: 'Vị trí', es: 'Ubicación', ru:'Расположение' },
+      d: { ko: '지역과 주소를 적고 구글 지도 공유 링크를 붙이면 좌표를 자동으로 찾아 저장해요. 유저 화면에 지도와 길찾기 버튼이 생겨요.', en: 'Enter the area and address, then paste a Google Maps share link — coordinates are found and saved automatically. Guests get a map and directions button.', ja: '地域と住所を入力し、Googleマップの共有リンクを貼ると座標を自動で取得して保存します。ユーザー画面に地図とルート案内ボタンが表示されます。', zh: '填写地区和地址后粘贴谷歌地图分享链接，会自动查找并保存坐标。用户页面会出现地图和路线按钮。', th: 'กรอกพื้นที่และที่อยู่ แล้ววางลิงก์แชร์ Google Maps ระบบจะค้นหาและบันทึกพิกัดให้อัตโนมัติ หน้าผู้ใช้จะมีแผนที่และปุ่มนำทาง', vi: 'Nhập khu vực và địa chỉ rồi dán liên kết chia sẻ Google Maps — tọa độ sẽ được tự động tìm và lưu. Trang khách có bản đồ và nút chỉ đường.', es: 'Escribe la zona y la dirección y pega un enlace compartido de Google Maps: las coordenadas se buscan y guardan solas. El cliente verá un mapa y un botón de indicaciones.', ru:'Введите район и адрес, затем вставьте ссылку на общий ресурс Google Maps — координаты будут найдены и сохранены автоматически. Гости получают карту и кнопку направления.' }
     },
     revenue: {
-      t: { ko: '예상 매출', en: 'Estimated revenue', ja: '予想売上', zh: '预计销售额', th: 'รายได้คาดการณ์', vi: 'Doanh thu dự kiến', es: 'Ingresos estimados' },
-      d: { ko: '승인·완료된 예약의 금액을 합친 금액이에요. 현장 결제 기준이고 견적 예약(가격 숨김)은 빼요.', en: 'This is the sum of approved and completed bookings. It assumes payment on site and excludes quote-only bookings (price hidden).', ja: '承認・完了した予約の金額を合計した金額です。現地決済が前提で、見積予約（価格非表示）は含みません。', zh: '这是已批准和已完成预约金额的合计。按现场付款计算，不含报价预约（隐藏价格）。', th: 'เป็นผลรวมของยอดจองที่อนุมัติและเสร็จสิ้นแล้ว คิดตามการชำระเงินหน้างาน และไม่รวมการจองแบบใบเสนอราคา (ซ่อนราคา)', vi: 'Đây là tổng tiền các đặt chỗ đã duyệt và hoàn tất. Tính theo thanh toán tại chỗ và không gồm đặt chỗ báo giá (ẩn giá).', es: 'Es la suma de las reservas aprobadas y completadas. Se calcula con pago en el local y excluye las reservas de presupuesto (precio oculto).' }
+      t: { ko: '예상 매출', en: 'Estimated revenue', ja: '予想売上', zh: '预计销售额', th: 'รายได้คาดการณ์', vi: 'Doanh thu dự kiến', es: 'Ingresos estimados', ru:'Предполагаемый доход' },
+      d: { ko: '승인·완료된 예약의 금액을 합친 금액이에요. 현장 결제 기준이고 견적 예약(가격 숨김)은 빼요.', en: 'This is the sum of approved and completed bookings. It assumes payment on site and excludes quote-only bookings (price hidden).', ja: '承認・完了した予約の金額を合計した金額です。現地決済が前提で、見積予約（価格非表示）は含みません。', zh: '这是已批准和已完成预约金额的合计。按现场付款计算，不含报价预约（隐藏价格）。', th: 'เป็นผลรวมของยอดจองที่อนุมัติและเสร็จสิ้นแล้ว คิดตามการชำระเงินหน้างาน และไม่รวมการจองแบบใบเสนอราคา (ซ่อนราคา)', vi: 'Đây là tổng tiền các đặt chỗ đã duyệt và hoàn tất. Tính theo thanh toán tại chỗ và không gồm đặt chỗ báo giá (ẩn giá).', es: 'Es la suma de las reservas aprobadas y completadas. Se calcula con pago en el local y excluye las reservas de presupuesto (precio oculto).', ru:'Это сумма одобренных и завершенных бронирований. Он предполагает оплату на месте и исключает бронирование только по предварительному расчету (цена скрыта).' }
     }
   };
 

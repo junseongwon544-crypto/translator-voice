@@ -24,7 +24,7 @@
       zh: '🆓 0元免费翻译器 · 内置STT点按说话',
       th: '🆓 แปลฟรี 0 บาท · แตะพูดด้วย STT ในเครื่อง',
       vi: '🆓 Dịch miễn phí 0 đồng · nhấn để nói bằng STT có sẵn',
-      es: '🆓 Traductor gratis · toca para hablar con el STT del teléfono'
+      es: '🆓 Traductor gratis · toca para hablar con el STT del teléfono', ru:'🆓 Бесплатный переводчик · нажмите, чтобы поговорить со встроенным STT'
     },
     setBtn: {
       ko: '🆓 0원 무료 번역기 (내장 STT · 눌러 말하기)',
@@ -33,7 +33,7 @@
       zh: '🆓 0元免费翻译器（内置STT · 点按说话）',
       th: '🆓 แปลฟรี 0 บาท (STT ในเครื่อง · แตะพูด)',
       vi: '🆓 Dịch miễn phí 0 đồng (STT có sẵn · nhấn để nói)',
-      es: '🆓 Traductor gratis de 0 wones (STT del teléfono · toca para hablar)'
+      es: '🆓 Traductor gratis de 0 wones (STT del teléfono · toca para hablar)', ru:'🆓 Бесплатный переводчик с 0 выигрышами (встроенный STT · нажмите, чтобы поговорить)'
     },
     needApp: {
       ko: '앱(APK)에서 열려요',
@@ -42,7 +42,7 @@
       zh: '请在 June bee 应用中打开',
       th: 'เปิดในแอป June bee',
       vi: 'Mở trong ứng dụng June bee',
-      es: 'Abre en la app June bee'
+      es: 'Abre en la app June bee', ru:'Открыть в приложении June Bee'
     }
   };
   var lockedByMe = false;

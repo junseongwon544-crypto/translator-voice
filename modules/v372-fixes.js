@@ -28,28 +28,28 @@
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
 
   var T = {
-    permBtn:{ko:'🔐 필수 권한 한눈에 보기', en:'🔐 Required permissions at a glance', ja:'🔐 必須権限をひと目で', zh:'🔐 必需权限一览', th:'🔐 ดูสิทธิ์ที่จำเป็นทั้งหมด', vi:'🔐 Xem nhanh quyền bắt buộc', es:'🔐 Permisos necesarios de un vistazo'},
-    permTitle:{ko:'필수 권한 한눈에 보기', en:'Required permissions at a glance', ja:'必須権限をひと目で', zh:'必需权限一览', th:'สิทธิ์ที่จำเป็นทั้งหมด', vi:'Quyền bắt buộc trong một cái nhìn', es:'Permisos necesarios de un vistazo'},
-    permSub:{ko:'✅ 허용됨 · ⬜ 꺼짐 — 누르면 바로 허용하거나 설정을 열어요', en:'✅ Allowed · ⬜ Off — tap to allow or open settings', ja:'✅ 許可済み · ⬜ オフ — タップですぐ許可・設定を開く', zh:'✅ 已允许 · ⬜ 未开启 — 点击即可允许或打开设置', th:'✅ อนุญาตแล้ว · ⬜ ปิดอยู่ — แตะเพื่ออนุญาตหรือเปิดการตั้งค่า', vi:'✅ Đã cho phép · ⬜ Đang tắt — chạm để cho phép hoặc mở cài đặt', es:'✅ Permitido · ⬜ Desactivado — toca para permitir o abrir ajustes'},
-    permNotif:{ko:'알림', en:'Notifications', ja:'通知', zh:'通知', th:'การแจ้งเตือน', vi:'Thông báo', es:'Notificaciones'},
-    permBatt:{ko:'배터리 절전 제외', en:'Battery optimization off', ja:'バッテリー最適化から除外', zh:'忽略电池优化', th:'ยกเว้นการประหยัดแบตเตอรี่', vi:'Miễn tối ưu pin', es:'Sin optimización de batería'},
-    permMic:{ko:'마이크', en:'Microphone', ja:'マイク', zh:'麦克风', th:'ไมโครโฟน', vi:'Micrô', es:'Micrófono'},
-    permCam:{ko:'카메라', en:'Camera', ja:'カメラ', zh:'相机', th:'กล้อง', vi:'Máy ảnh', es:'Cámara'},
-    permBt:{ko:'주변 기기 (블루투스)', en:'Nearby devices (Bluetooth)', ja:'近くのデバイス（Bluetooth）', zh:'附近设备（蓝牙）', th:'อุปกรณ์ใกล้เคียง (บลูทูธ)', vi:'Thiết bị lân cận (Bluetooth)', es:'Dispositivos cercanos (Bluetooth)'},
-    permLoc:{ko:'위치', en:'Location', ja:'位置情報', zh:'位置', th:'ตำแหน่งที่ตั้ง', vi:'Vị trí', es:'Ubicación'},
-    permAllow:{ko:'허용하기', en:'Allow', ja:'許可する', zh:'允许', th:'อนุญาต', vi:'Cho phép', es:'Permitir'},
-    permOpen:{ko:'설정 열기', en:'Open settings', ja:'設定を開く', zh:'打开设置', th:'เปิดการตั้งค่า', vi:'Mở cài đặt', es:'Abrir ajustes'},
-    permOk:{ko:'허용됨', en:'Allowed', ja:'許可済み', zh:'已允许', th:'อนุญาตแล้ว', vi:'Đã cho phép', es:'Permitido'},
-    permNo:{ko:'꺼짐', en:'Off', ja:'オフ', zh:'未开启', th:'ปิดอยู่', vi:'Đang tắt', es:'Desactivado'},
-    permWeb:{ko:'앱에서만 확인할 수 있어요', en:'Available in the app only', ja:'アプリでのみ確認できます', zh:'只能在应用中查看', th:'ตรวจสอบได้ในแอปเท่านั้น', vi:'Chỉ kiểm tra được trong ứng dụng', es:'Solo disponible en la app'},
-    permDone:{ko:'권한을 허용했어요', en:'Permission allowed', ja:'権限を許可しました', zh:'已允许权限', th:'อนุญาตสิทธิ์แล้ว', vi:'Đã cho phép quyền', es:'Permiso concedido'},
-    permNeed:{ko:'아직 꺼져 있어요 — 설정에서 허용해 주세요', en:'Still off — please allow it in settings', ja:'まだオフです — 設定で許可してください', zh:'仍未开启 — 请在设置中允许', th:'ยังปิดอยู่ — โปรดอนุญาตในการตั้งค่า', vi:'Vẫn đang tắt — hãy cho phép trong cài đặt', es:'Sigue desactivado — actívalo en ajustes'},
-    permClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    notifAsk:{ko:'🔔 알림을 허용하면 새 메시지가 오면 바로 알려 드려요', en:'🔔 Allow notifications to hear about new messages right away', ja:'🔔 通知を許可すると新着メッセージをすぐお知らせします', zh:'🔔 允许通知后，新消息到来时会立刻提醒', th:'🔔 อนุญาตการแจ้งเตือนเพื่อรู้ทันทีเมื่อมีข้อความใหม่', vi:'🔔 Cho phép thông báo để được báo ngay khi có tin nhắn mới', es:'🔔 Permite las notificaciones para avisarte al instante de mensajes nuevos'},
-    notifAllow:{ko:'허용', en:'Allow', ja:'許可', zh:'允许', th:'อนุญาต', vi:'Cho phép', es:'Permitir'},
-    notifLater:{ko:'나중에', en:'Later', ja:'あとで', zh:'以后', th:'ไว้ทีหลัง', vi:'Để sau', es:'Más tarde'},
-    notifDenied:{ko:'알림이 꺼져 있어요 · 설정에서 알림을 허용해 주세요', en:'Notifications are off · allow them in settings', ja:'通知がオフです · 設定で通知を許可してください', zh:'通知已关闭 · 请在设置中允许通知', th:'การแจ้งเตือนปิดอยู่ · โปรดอนุญาตในการตั้งค่า', vi:'Thông báo đang tắt · hãy cho phép trong cài đặt', es:'Las notificaciones están desactivadas · actívalas en ajustes'},
-    notifOpenSet:{ko:'설정 열기', en:'Open settings', ja:'設定を開く', zh:'打开设置', th:'เปิดการตั้งค่า', vi:'Mở cài đặt', es:'Abrir ajustes'}
+    permBtn:{ko:'🔐 필수 권한 한눈에 보기', en:'🔐 Required permissions at a glance', ja:'🔐 必須権限をひと目で', zh:'🔐 必需权限一览', th:'🔐 ดูสิทธิ์ที่จำเป็นทั้งหมด', vi:'🔐 Xem nhanh quyền bắt buộc', es:'🔐 Permisos necesarios de un vistazo', ru:'🔐 Краткий обзор необходимых разрешений'},
+    permTitle:{ko:'필수 권한 한눈에 보기', en:'Required permissions at a glance', ja:'必須権限をひと目で', zh:'必需权限一览', th:'สิทธิ์ที่จำเป็นทั้งหมด', vi:'Quyền bắt buộc trong một cái nhìn', es:'Permisos necesarios de un vistazo', ru:'Краткий обзор необходимых разрешений'},
+    permSub:{ko:'✅ 허용됨 · ⬜ 꺼짐 — 누르면 바로 허용하거나 설정을 열어요', en:'✅ Allowed · ⬜ Off — tap to allow or open settings', ja:'✅ 許可済み · ⬜ オフ — タップですぐ許可・設定を開く', zh:'✅ 已允许 · ⬜ 未开启 — 点击即可允许或打开设置', th:'✅ อนุญาตแล้ว · ⬜ ปิดอยู่ — แตะเพื่ออนุญาตหรือเปิดการตั้งค่า', vi:'✅ Đã cho phép · ⬜ Đang tắt — chạm để cho phép hoặc mở cài đặt', es:'✅ Permitido · ⬜ Desactivado — toca para permitir o abrir ajustes', ru:'✅ Разрешено · ⬜ Выкл. — коснитесь, чтобы разрешить или открыть настройки.'},
+    permNotif:{ko:'알림', en:'Notifications', ja:'通知', zh:'通知', th:'การแจ้งเตือน', vi:'Thông báo', es:'Notificaciones', ru:'Уведомления'},
+    permBatt:{ko:'배터리 절전 제외', en:'Battery optimization off', ja:'バッテリー最適化から除外', zh:'忽略电池优化', th:'ยกเว้นการประหยัดแบตเตอรี่', vi:'Miễn tối ưu pin', es:'Sin optimización de batería', ru:'Оптимизация батареи выключена'},
+    permMic:{ko:'마이크', en:'Microphone', ja:'マイク', zh:'麦克风', th:'ไมโครโฟน', vi:'Micrô', es:'Micrófono', ru:'Микрофон'},
+    permCam:{ko:'카메라', en:'Camera', ja:'カメラ', zh:'相机', th:'กล้อง', vi:'Máy ảnh', es:'Cámara', ru:'Камера'},
+    permBt:{ko:'주변 기기 (블루투스)', en:'Nearby devices (Bluetooth)', ja:'近くのデバイス（Bluetooth）', zh:'附近设备（蓝牙）', th:'อุปกรณ์ใกล้เคียง (บลูทูธ)', vi:'Thiết bị lân cận (Bluetooth)', es:'Dispositivos cercanos (Bluetooth)', ru:'Устройства поблизости (Bluetooth)'},
+    permLoc:{ko:'위치', en:'Location', ja:'位置情報', zh:'位置', th:'ตำแหน่งที่ตั้ง', vi:'Vị trí', es:'Ubicación', ru:'Расположение'},
+    permAllow:{ko:'허용하기', en:'Allow', ja:'許可する', zh:'允许', th:'อนุญาต', vi:'Cho phép', es:'Permitir', ru:'Позволять'},
+    permOpen:{ko:'설정 열기', en:'Open settings', ja:'設定を開く', zh:'打开设置', th:'เปิดการตั้งค่า', vi:'Mở cài đặt', es:'Abrir ajustes', ru:'Открыть настройки'},
+    permOk:{ko:'허용됨', en:'Allowed', ja:'許可済み', zh:'已允许', th:'อนุญาตแล้ว', vi:'Đã cho phép', es:'Permitido', ru:'Допустимый'},
+    permNo:{ko:'꺼짐', en:'Off', ja:'オフ', zh:'未开启', th:'ปิดอยู่', vi:'Đang tắt', es:'Desactivado', ru:'Выключенный'},
+    permWeb:{ko:'앱에서만 확인할 수 있어요', en:'Available in the app only', ja:'アプリでのみ確認できます', zh:'只能在应用中查看', th:'ตรวจสอบได้ในแอปเท่านั้น', vi:'Chỉ kiểm tra được trong ứng dụng', es:'Solo disponible en la app', ru:'Доступно только в приложении'},
+    permDone:{ko:'권한을 허용했어요', en:'Permission allowed', ja:'権限を許可しました', zh:'已允许权限', th:'อนุญาตสิทธิ์แล้ว', vi:'Đã cho phép quyền', es:'Permiso concedido', ru:'Разрешение разрешено'},
+    permNeed:{ko:'아직 꺼져 있어요 — 설정에서 허용해 주세요', en:'Still off — please allow it in settings', ja:'まだオフです — 設定で許可してください', zh:'仍未开启 — 请在设置中允许', th:'ยังปิดอยู่ — โปรดอนุญาตในการตั้งค่า', vi:'Vẫn đang tắt — hãy cho phép trong cài đặt', es:'Sigue desactivado — actívalo en ajustes', ru:'Все еще отключено — разрешите это в настройках'},
+    permClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar', ru:'Закрывать'},
+    notifAsk:{ko:'🔔 알림을 허용하면 새 메시지가 오면 바로 알려 드려요', en:'🔔 Allow notifications to hear about new messages right away', ja:'🔔 通知を許可すると新着メッセージをすぐお知らせします', zh:'🔔 允许通知后，新消息到来时会立刻提醒', th:'🔔 อนุญาตการแจ้งเตือนเพื่อรู้ทันทีเมื่อมีข้อความใหม่', vi:'🔔 Cho phép thông báo để được báo ngay khi có tin nhắn mới', es:'🔔 Permite las notificaciones para avisarte al instante de mensajes nuevos', ru:'🔔 Разрешите уведомления, чтобы сразу узнавать о новых сообщениях.'},
+    notifAllow:{ko:'허용', en:'Allow', ja:'許可', zh:'允许', th:'อนุญาต', vi:'Cho phép', es:'Permitir', ru:'Позволять'},
+    notifLater:{ko:'나중에', en:'Later', ja:'あとで', zh:'以后', th:'ไว้ทีหลัง', vi:'Để sau', es:'Más tarde', ru:'Позже'},
+    notifDenied:{ko:'알림이 꺼져 있어요 · 설정에서 알림을 허용해 주세요', en:'Notifications are off · allow them in settings', ja:'通知がオフです · 設定で通知を許可してください', zh:'通知已关闭 · 请在设置中允许通知', th:'การแจ้งเตือนปิดอยู่ · โปรดอนุญาตในการตั้งค่า', vi:'Thông báo đang tắt · hãy cho phép trong cài đặt', es:'Las notificaciones están desactivadas · actívalas en ajustes', ru:'Уведомления отключены · разрешите их в настройках'},
+    notifOpenSet:{ko:'설정 열기', en:'Open settings', ja:'設定を開く', zh:'打开设置', th:'เปิดการตั้งค่า', vi:'Mở cài đặt', es:'Abrir ajustes', ru:'Открыть настройки'}
   };
   function t(k){ var row = T[k]; return row ? String(row[lang()] || row.en || row.ko || k) : k; }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }
@@ -505,7 +505,7 @@
     zh:'点按打开底部面板 · 长按显示隐藏功能',
     th:'แตะเพื่อเปิดแผงด้านล่าง · กดค้างเพื่อดูฟังก์ชันที่ซ่อนอยู่',
     vi:'Chạm để mở bảng dưới · nhấn giữ để xem tính năng ẩn',
-    es:'Toca para el panel inferior · mantén pulsado para funciones ocultas'
+    es:'Toca para el panel inferior · mantén pulsado para funciones ocultas', ru:'Нажмите, чтобы открыть нижний лист · нажмите и удерживайте, чтобы открыть скрытые функции'
   };
   function overrideCoach(){
     try{ if (window.jb215 && window.jb215.i18n) window.jb215.i18n.v275CoachMsg = COACH; }catch(e0){}

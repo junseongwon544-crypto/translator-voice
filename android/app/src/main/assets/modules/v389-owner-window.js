@@ -1020,9 +1020,9 @@
     zh: '预约请求还剩5分钟截止，请尽快回复。',
     th: 'เหลือเวลาตอบรับคำขอจองอีก 5 นาที กรุณาตอบกลับ',
     vi: 'Còn 5 phút để phản hồi yêu cầu đặt chỗ. Vui lòng trả lời ngay.',
-    es: 'Quedan 5 minutos para responder a la solicitud de reserva. Responde ahora.'
+    es: 'Quedan 5 minutos para responder a la solicitud de reserva. Responde ahora.', ru:'Осталось пять минут, чтобы ответить на запрос на бронирование. Пожалуйста, ответьте сейчас.'
   };
-  var OWNER_TTS_LANG_423 = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN', th: 'th-TH', vi: 'vi-VN', es: 'es-ES' };
+  var OWNER_TTS_LANG_423 = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN', th: 'th-TH', vi: 'vi-VN', es: 'es-ES', ru:'ru-US' };
   function uiLang423v389() {
     var l = 'ko';
     try { l = String(localStorage.getItem('ui_lang_v1') || 'ko').slice(0, 2).toLowerCase(); } catch (e0) { }

@@ -19,9 +19,9 @@
   'use strict';
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var T = {
-    swapManual: { ko:'언어를 맞바꿨어요', en:'Languages swapped', ja:'言語を入れ替えました', zh:'已切换语言', th:'สลับภาษาแล้ว', vi:'Đã đổi ngôn ngữ', es:'Idiomas intercambiados' },
-    swapAutoOn: { ko:'차례 자동교대 켜짐 (번갈아 말하기)', en:'Auto turn-taking ON (alternate speaking)', ja:'ターン自動切替 オン（交互に話す）', zh:'自动轮换已开启（交替说话）', th:'สลับเทิร์นอัตโนมัติ เปิด (พูดสลับกัน)', vi:'Tự động đổi lượt BẬT (nói luân phiên)', es:'Cambio automático ACTIVADO (hablar por turnos)' },
-    swapAutoOff: { ko:'차례 자동교대 꺼짐 (한 방향으로만 말하기)', en:'Auto turn-taking OFF (one direction only)', ja:'ターン自動切替 オフ（一方向だけ話す）', zh:'自动轮换已关闭（只单向说话）', th:'สลับเทิร์นอัตโนมัติ ปิด (พูดทางเดียวเท่านั้น)', vi:'Tự động đổi lượt TẮT (chỉ nói một chiều)', es:'Cambio automático DESACTIVADO (solo una dirección)' }
+    swapManual: { ko:'언어를 맞바꿨어요', en:'Languages swapped', ja:'言語を入れ替えました', zh:'已切换语言', th:'สลับภาษาแล้ว', vi:'Đã đổi ngôn ngữ', es:'Idiomas intercambiados', ru:'Языки поменяны местами' },
+    swapAutoOn: { ko:'차례 자동교대 켜짐 (번갈아 말하기)', en:'Auto turn-taking ON (alternate speaking)', ja:'ターン自動切替 オン（交互に話す）', zh:'自动轮换已开启（交替说话）', th:'สลับเทิร์นอัตโนมัติ เปิด (พูดสลับกัน)', vi:'Tự động đổi lượt BẬT (nói luân phiên)', es:'Cambio automático ACTIVADO (hablar por turnos)', ru:'Автоматическое изменение очереди включено (альтернативный разговор)' },
+    swapAutoOff: { ko:'차례 자동교대 꺼짐 (한 방향으로만 말하기)', en:'Auto turn-taking OFF (one direction only)', ja:'ターン自動切替 オフ（一方向だけ話す）', zh:'自动轮换已关闭（只单向说话）', th:'สลับเทิร์นอัตโนมัติ ปิด (พูดทางเดียวเท่านั้น)', vi:'Tự động đổi lượt TẮT (chỉ nói một chiều)', es:'Cambio automático DESACTIVADO (solo una dirección)', ru:'Автоматический поворот выключен (только в одном направлении)' }
   };
   var KEEP_REASSERT_MS = 3000;
   var keepLast = null, keepAt = 0, tickN = 0;

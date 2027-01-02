@@ -48,41 +48,41 @@
   function L(row) { return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
 
   var T = {
-    reqTitle: { ko: '받은 친구 요청', en: 'Friend requests', ja: '届いた友だち申請', zh: '收到的好友请求', th: 'คำขอเป็นเพื่อนที่ได้รับ', vi: 'Lời mời kết bạn đã nhận', es: 'Solicitudes recibidas' },
-    reqEmpty: { ko: '받은 친구 요청이 없어요', en: 'No friend requests', ja: '届いた友だち申請はありません', zh: '没有收到的好友请求', th: 'ไม่มีคำขอเป็นเพื่อน', vi: 'Không có lời mời kết bạn', es: 'No hay solicitudes' },
-    reqAccept: { ko: '수락', en: 'Accept', ja: '承認', zh: '接受', th: 'ยอมรับ', vi: 'Chấp nhận', es: 'Aceptar' },
-    reqDecline: { ko: '거절', en: 'Decline', ja: '拒否', zh: '拒绝', th: 'ปฏิเสธ', vi: 'Từ chối', es: 'Rechazar' },
-    reqAccepted: { ko: '친구 요청을 수락했어요', en: 'Friend request accepted', ja: '友だち申請を承認しました', zh: '已接受好友请求', th: 'ตอบรับคำขอเป็นเพื่อนแล้ว', vi: 'Đã chấp nhận lời mời', es: 'Solicitud aceptada' },
-    reqDeclined: { ko: '친구 요청을 거절했어요', en: 'Friend request declined', ja: '友だち申請を拒否しました', zh: '已拒绝好友请求', th: 'ปฏิเสธคำขอเป็นเพื่อนแล้ว', vi: 'Đã từ chối lời mời', es: 'Solicitud rechazada' },
-    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
-    dialSoon: { ko: '준비 중입니다', en: 'Coming soon', ja: '準備中です', zh: '准备中', th: 'กำลังเตรียมการ', vi: 'Đang chuẩn bị', es: 'En preparación' },
-    dialSoonBanner: { ko: '준비 중입니다 · 현지어 실시간 번역 전화', en: 'Coming soon · live translated call', ja: '準備中です · 現地語リアルタイム翻訳通話', zh: '准备中 · 当地语言实时翻译通话', th: 'กำลังเตรียมการ · โทรแปลภาษาเรียลไทม์', vi: 'Đang chuẩn bị · gọi dịch trực tiếp', es: 'En preparación · llamada traducida en vivo' },
-    dialSoonNote: { ko: '준비 중입니다 · 통화는 아직 지원되지 않아요', en: 'Coming soon · calls are not supported yet', ja: '準備中です · 通話はまだ対応していません', zh: '准备中 · 尚不支持通话', th: 'กำลังเตรียมการ · ยังไม่รองรับการโทร', vi: 'Đang chuẩn bị · chưa hỗ trợ gọi', es: 'En preparación · las llamadas aún no están disponibles' },
-    statusAutoLbl: { ko: '여행 중 자동 표시', en: 'Auto status while traveling', ja: '旅行中の自動ステータス', zh: '旅行中自动显示状态', th: 'สถานะอัตโนมัติขณะเดินทาง', vi: 'Trạng thái tự động khi đi du lịch', es: 'Estado automático de viaje' },
-    statusAutoOn: { ko: '여행 중이면 「국가 도시 여행 중」으로 보여요', en: 'Shows “Traveling in country city” on your trip', ja: '旅行中は「国 都市 旅行中」と表示します', zh: '旅行中显示“在 国家 城市 旅行中”', th: 'ขณะเดินทางจะแสดง “กำลังเที่ยว ประเทศ เมือง”', vi: 'Khi đi du lịch sẽ hiện “Đang du lịch quốc gia thành phố”', es: 'Muestra “De viaje por país ciudad” en el viaje' },
-    statusAutoOff: { ko: '여행 중에도 자동 문구를 숨겨요', en: 'Hides the automatic text while traveling', ja: '旅行中も自動の文面を隠します', zh: '旅行时也隐藏自动文字', th: 'ซ่อนข้อความอัตโนมัติขณะเดินทาง', vi: 'Ẩn dòng tự động khi đi du lịch', es: 'Oculta el texto automático durante el viaje' },
-    statusNow: { ko: '지금 표시: {s}', en: 'Showing now: {s}', ja: '現在の表示: {s}', zh: '当前显示：{s}', th: 'แสดงอยู่ตอนนี้: {s}', vi: 'Đang hiển thị: {s}', es: 'Mostrando ahora: {s}' },
-    travelingFmt: { ko: '{c} 여행 중', en: 'Traveling in {c}', ja: '{c} 旅行中', zh: '在{c}旅行中', th: 'กำลังเที่ยว{c}', vi: 'Đang du lịch {c}', es: 'De viaje por {c}' },
-    menuEnter: { ko: '입장', en: 'Enter', ja: '入室', zh: '进入', th: 'เข้าห้อง', vi: 'Vào phòng', es: 'Entrar' },
-    menuDelete: { ko: '삭제', en: 'Delete', ja: '削除', zh: '删除', th: 'ลบ', vi: 'Xóa', es: 'Eliminar' },
-    menuDeleteSub: { ko: '내 목록에서만 삭제 · 새 메시지가 오면 다시 보여요', en: 'Removes it from my list only · reappears when a new message arrives', ja: '自分の一覧からのみ削除 · 新着メッセージが来ると再表示', zh: '仅从我的列表移除 · 收到新消息后重新显示', th: 'ลบเฉพาะในรายการของฉัน · มีข้อความใหม่จะแสดงอีกครั้ง', vi: 'Chỉ xóa khỏi danh sách của tôi · có tin mới sẽ hiện lại', es: 'Solo lo quita de mi lista · vuelve a aparecer si llega un mensaje' },
-    menuLeave: { ko: '나가기', en: 'Leave', ja: '退出', zh: '退出', th: 'ออก', vi: 'Rời đi', es: 'Salir' },
-    menuLeaveSub: { ko: '방에서 완전히 나가요', en: 'Leave the room completely', ja: '部屋から完全に退出します', zh: '彻底退出房间', th: 'ออกจากห้องอย่างถาวร', vi: 'Rời phòng hoàn toàn', es: 'Salir de la sala por completo' },
-    menuDestroy: { ko: '방 삭제', en: 'Delete room', ja: '部屋を削除', zh: '删除房间', th: 'ลบห้อง', vi: 'Xóa phòng', es: 'Eliminar sala' },
-    menuDestroySub: { ko: '방을 삭제하면 모든 멤버의 목록에서 사라져요', en: 'Deleting the room removes it for every member', ja: '部屋を削除すると全メンバーの一覧から消えます', zh: '删除房间后所有成员的列表都会移除', th: 'ลบห้องแล้วจะหายจากรายการของทุกคน', vi: 'Xóa phòng sẽ mất khỏi danh sách mọi thành viên', es: 'Al eliminar la sala desaparece para todos' },
-    menuCancel: { ko: '취소', en: 'Cancel', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Hủy', es: 'Cancelar' },
-    leaveTitle: { ko: '채팅방 나가기', en: 'Leave chat', ja: 'チャットルームを退出', zh: '退出聊天室', th: 'ออกจากห้องแชท', vi: 'Rời phòng chat', es: 'Salir del chat' },
-    leaveDesc: { ko: '이 방에서 나가면 목록에서 사라지고 새 메시지도 받지 않아요', en: 'Leaving removes the room from your list and you stop receiving new messages', ja: '退出すると一覧から消え、新しいメッセージも届かなくなります', zh: '退出后将从列表消失，也不再接收新消息', th: 'ออกแล้วจะหายจากรายการและไม่ได้รับข้อความใหม่', vi: 'Rời phòng sẽ mất khỏi danh sách và không nhận tin mới nữa', es: 'Al salir desaparece de tu lista y dejas de recibir mensajes' },
-    destroyTitle: { ko: '방 삭제', en: 'Delete room', ja: '部屋を削除', zh: '删除房间', th: 'ลบห้อง', vi: 'Xóa phòng', es: 'Eliminar sala' },
-    destroyDesc: { ko: '방을 삭제하면 모든 멤버의 목록에서 사라져요', en: 'Deleting the room removes it for every member', ja: '部屋を削除すると全メンバーの一覧から消えます', zh: '删除房间后所有成员的列表都会移除', th: 'ลบห้องแล้วจะหายจากรายการของทุกคน', vi: 'Xóa phòng sẽ mất khỏi danh sách mọi thành viên', es: 'Al eliminar la sala desaparece para todos' },
-    deleteDone: { ko: '목록에서 삭제했어요 · 새 메시지가 오면 다시 보여요', en: 'Removed from your list · reappears when a new message arrives', ja: '一覧から削除しました · 新着メッセージが来ると再表示されます', zh: '已从列表移除 · 收到新消息后会重新显示', th: 'ลบออกจากรายการแล้ว · มีข้อความใหม่จะแสดงอีกครั้ง', vi: 'Đã xóa khỏi danh sách · có tin mới sẽ hiện lại', es: 'Quitado de tu lista · vuelve a aparecer si llega un mensaje' },
-    leaveDone: { ko: '채팅방에서 나갔어요', en: 'You left the chat', ja: 'チャットルームを退出しました', zh: '已退出聊天室', th: 'ออกจากห้องแชทแล้ว', vi: 'Đã rời phòng chat', es: 'Saliste del chat' },
-    leaveFail: { ko: '나가지 못했어요 · 잠시 후 다시 시도해 주세요', en: 'Could not leave · please try again', ja: '退出できませんでした · もう一度お試しください', zh: '未能退出 · 请稍后再试', th: 'ออกไม่สำเร็จ · โปรดลองอีกครั้ง', vi: 'Không thể rời đi · hãy thử lại', es: 'No se pudo salir · inténtalo de nuevo' },
-    searchPh: { ko: '이 대화에서 검색', en: 'Search in this chat', ja: 'この会話を検索', zh: '在此对话中搜索', th: 'ค้นหาในแชทนี้', vi: 'Tìm trong cuộc trò chuyện', es: 'Buscar en este chat' },
-    searchAria: { ko: '대화 검색', en: 'Search chat', ja: '会話を検索', zh: '搜索对话', th: 'ค้นหาแชท', vi: 'Tìm cuộc trò chuyện', es: 'Buscar chat' },
-    searchPrev: { ko: '이전 결과', en: 'Previous match', ja: '前の結果', zh: '上一个结果', th: 'ผลก่อนหน้า', vi: 'Kết quả trước', es: 'Resultado anterior' },
-    searchNext: { ko: '다음 결과', en: 'Next match', ja: '次の結果', zh: '下一个结果', th: 'ผลถัดไป', vi: 'Kết quả tiếp', es: 'Resultado siguiente' },
-    searchNo: { ko: '검색 결과가 없어요', en: 'No matches', ja: '検索結果がありません', zh: '没有匹配结果', th: 'ไม่พบผลลัพธ์', vi: 'Không có kết quả', es: 'Sin resultados' }
+    reqTitle: { ko: '받은 친구 요청', en: 'Friend requests', ja: '届いた友だち申請', zh: '收到的好友请求', th: 'คำขอเป็นเพื่อนที่ได้รับ', vi: 'Lời mời kết bạn đã nhận', es: 'Solicitudes recibidas', ru:'Запросы в друзья' },
+    reqEmpty: { ko: '받은 친구 요청이 없어요', en: 'No friend requests', ja: '届いた友だち申請はありません', zh: '没有收到的好友请求', th: 'ไม่มีคำขอเป็นเพื่อน', vi: 'Không có lời mời kết bạn', es: 'No hay solicitudes', ru:'Нет запросов в друзья' },
+    reqAccept: { ko: '수락', en: 'Accept', ja: '承認', zh: '接受', th: 'ยอมรับ', vi: 'Chấp nhận', es: 'Aceptar', ru:'Принимать' },
+    reqDecline: { ko: '거절', en: 'Decline', ja: '拒否', zh: '拒绝', th: 'ปฏิเสธ', vi: 'Từ chối', es: 'Rechazar', ru:'Отклонить' },
+    reqAccepted: { ko: '친구 요청을 수락했어요', en: 'Friend request accepted', ja: '友だち申請を承認しました', zh: '已接受好友请求', th: 'ตอบรับคำขอเป็นเพื่อนแล้ว', vi: 'Đã chấp nhận lời mời', es: 'Solicitud aceptada', ru:'Запрос на добавление в друзья принят' },
+    reqDeclined: { ko: '친구 요청을 거절했어요', en: 'Friend request declined', ja: '友だち申請を拒否しました', zh: '已拒绝好友请求', th: 'ปฏิเสธคำขอเป็นเพื่อนแล้ว', vi: 'Đã từ chối lời mời', es: 'Solicitud rechazada', ru:'Запрос на добавление в друзья отклонен' },
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' },
+    dialSoon: { ko: '준비 중입니다', en: 'Coming soon', ja: '準備中です', zh: '准备中', th: 'กำลังเตรียมการ', vi: 'Đang chuẩn bị', es: 'En preparación', ru:'Вскоре' },
+    dialSoonBanner: { ko: '준비 중입니다 · 현지어 실시간 번역 전화', en: 'Coming soon · live translated call', ja: '準備中です · 現地語リアルタイム翻訳通話', zh: '准备中 · 当地语言实时翻译通话', th: 'กำลังเตรียมการ · โทรแปลภาษาเรียลไทม์', vi: 'Đang chuẩn bị · gọi dịch trực tiếp', es: 'En preparación · llamada traducida en vivo', ru:'Скоро · Звонок в прямом эфире' },
+    dialSoonNote: { ko: '준비 중입니다 · 통화는 아직 지원되지 않아요', en: 'Coming soon · calls are not supported yet', ja: '準備中です · 通話はまだ対応していません', zh: '准备中 · 尚不支持通话', th: 'กำลังเตรียมการ · ยังไม่รองรับการโทร', vi: 'Đang chuẩn bị · chưa hỗ trợ gọi', es: 'En preparación · las llamadas aún no están disponibles', ru:'Скоро · звонки пока не поддерживаются' },
+    statusAutoLbl: { ko: '여행 중 자동 표시', en: 'Auto status while traveling', ja: '旅行中の自動ステータス', zh: '旅行中自动显示状态', th: 'สถานะอัตโนมัติขณะเดินทาง', vi: 'Trạng thái tự động khi đi du lịch', es: 'Estado automático de viaje', ru:'Автостатус во время путешествия' },
+    statusAutoOn: { ko: '여행 중이면 「국가 도시 여행 중」으로 보여요', en: 'Shows “Traveling in country city” on your trip', ja: '旅行中は「国 都市 旅行中」と表示します', zh: '旅行中显示“在 国家 城市 旅行中”', th: 'ขณะเดินทางจะแสดง “กำลังเที่ยว ประเทศ เมือง”', vi: 'Khi đi du lịch sẽ hiện “Đang du lịch quốc gia thành phố”', es: 'Muestra “De viaje por país ciudad” en el viaje', ru:'Шоу «Путешествие по провинциальному городу» в вашей поездке.' },
+    statusAutoOff: { ko: '여행 중에도 자동 문구를 숨겨요', en: 'Hides the automatic text while traveling', ja: '旅行中も自動の文面を隠します', zh: '旅行时也隐藏自动文字', th: 'ซ่อนข้อความอัตโนมัติขณะเดินทาง', vi: 'Ẩn dòng tự động khi đi du lịch', es: 'Oculta el texto automático durante el viaje', ru:'Скрывает автоматический текст во время путешествия' },
+    statusNow: { ko: '지금 표시: {s}', en: 'Showing now: {s}', ja: '現在の表示: {s}', zh: '当前显示：{s}', th: 'แสดงอยู่ตอนนี้: {s}', vi: 'Đang hiển thị: {s}', es: 'Mostrando ahora: {s}', ru:'Сейчас показывает: {s}' },
+    travelingFmt: { ko: '{c} 여행 중', en: 'Traveling in {c}', ja: '{c} 旅行中', zh: '在{c}旅行中', th: 'กำลังเที่ยว{c}', vi: 'Đang du lịch {c}', es: 'De viaje por {c}', ru:'Путешествие в {c}' },
+    menuEnter: { ko: '입장', en: 'Enter', ja: '入室', zh: '进入', th: 'เข้าห้อง', vi: 'Vào phòng', es: 'Entrar', ru:'Входить' },
+    menuDelete: { ko: '삭제', en: 'Delete', ja: '削除', zh: '删除', th: 'ลบ', vi: 'Xóa', es: 'Eliminar', ru:'Удалить' },
+    menuDeleteSub: { ko: '내 목록에서만 삭제 · 새 메시지가 오면 다시 보여요', en: 'Removes it from my list only · reappears when a new message arrives', ja: '自分の一覧からのみ削除 · 新着メッセージが来ると再表示', zh: '仅从我的列表移除 · 收到新消息后重新显示', th: 'ลบเฉพาะในรายการของฉัน · มีข้อความใหม่จะแสดงอีกครั้ง', vi: 'Chỉ xóa khỏi danh sách của tôi · có tin mới sẽ hiện lại', es: 'Solo lo quita de mi lista · vuelve a aparecer si llega un mensaje', ru:'Удаляет его только из моего списка · появляется снова, когда приходит новое сообщение' },
+    menuLeave: { ko: '나가기', en: 'Leave', ja: '退出', zh: '退出', th: 'ออก', vi: 'Rời đi', es: 'Salir', ru:'Оставлять' },
+    menuLeaveSub: { ko: '방에서 완전히 나가요', en: 'Leave the room completely', ja: '部屋から完全に退出します', zh: '彻底退出房间', th: 'ออกจากห้องอย่างถาวร', vi: 'Rời phòng hoàn toàn', es: 'Salir de la sala por completo', ru:'Выйдите из комнаты полностью' },
+    menuDestroy: { ko: '방 삭제', en: 'Delete room', ja: '部屋を削除', zh: '删除房间', th: 'ลบห้อง', vi: 'Xóa phòng', es: 'Eliminar sala', ru:'Удалить комнату' },
+    menuDestroySub: { ko: '방을 삭제하면 모든 멤버의 목록에서 사라져요', en: 'Deleting the room removes it for every member', ja: '部屋を削除すると全メンバーの一覧から消えます', zh: '删除房间后所有成员的列表都会移除', th: 'ลบห้องแล้วจะหายจากรายการของทุกคน', vi: 'Xóa phòng sẽ mất khỏi danh sách mọi thành viên', es: 'Al eliminar la sala desaparece para todos', ru:'Удаление комнаты удаляет ее для всех участников.' },
+    menuCancel: { ko: '취소', en: 'Cancel', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Hủy', es: 'Cancelar', ru:'Отмена' },
+    leaveTitle: { ko: '채팅방 나가기', en: 'Leave chat', ja: 'チャットルームを退出', zh: '退出聊天室', th: 'ออกจากห้องแชท', vi: 'Rời phòng chat', es: 'Salir del chat', ru:'Выйти из чата' },
+    leaveDesc: { ko: '이 방에서 나가면 목록에서 사라지고 새 메시지도 받지 않아요', en: 'Leaving removes the room from your list and you stop receiving new messages', ja: '退出すると一覧から消え、新しいメッセージも届かなくなります', zh: '退出后将从列表消失，也不再接收新消息', th: 'ออกแล้วจะหายจากรายการและไม่ได้รับข้อความใหม่', vi: 'Rời phòng sẽ mất khỏi danh sách và không nhận tin mới nữa', es: 'Al salir desaparece de tu lista y dejas de recibir mensajes', ru:'При выходе комната удаляется из вашего списка, и вы перестаете получать новые сообщения.' },
+    destroyTitle: { ko: '방 삭제', en: 'Delete room', ja: '部屋を削除', zh: '删除房间', th: 'ลบห้อง', vi: 'Xóa phòng', es: 'Eliminar sala', ru:'Удалить комнату' },
+    destroyDesc: { ko: '방을 삭제하면 모든 멤버의 목록에서 사라져요', en: 'Deleting the room removes it for every member', ja: '部屋を削除すると全メンバーの一覧から消えます', zh: '删除房间后所有成员的列表都会移除', th: 'ลบห้องแล้วจะหายจากรายการของทุกคน', vi: 'Xóa phòng sẽ mất khỏi danh sách mọi thành viên', es: 'Al eliminar la sala desaparece para todos', ru:'Удаление комнаты удаляет ее для всех участников.' },
+    deleteDone: { ko: '목록에서 삭제했어요 · 새 메시지가 오면 다시 보여요', en: 'Removed from your list · reappears when a new message arrives', ja: '一覧から削除しました · 新着メッセージが来ると再表示されます', zh: '已从列表移除 · 收到新消息后会重新显示', th: 'ลบออกจากรายการแล้ว · มีข้อความใหม่จะแสดงอีกครั้ง', vi: 'Đã xóa khỏi danh sách · có tin mới sẽ hiện lại', es: 'Quitado de tu lista · vuelve a aparecer si llega un mensaje', ru:'Удален из списка · появляется снова при поступлении нового сообщения' },
+    leaveDone: { ko: '채팅방에서 나갔어요', en: 'You left the chat', ja: 'チャットルームを退出しました', zh: '已退出聊天室', th: 'ออกจากห้องแชทแล้ว', vi: 'Đã rời phòng chat', es: 'Saliste del chat', ru:'Вы вышли из чата' },
+    leaveFail: { ko: '나가지 못했어요 · 잠시 후 다시 시도해 주세요', en: 'Could not leave · please try again', ja: '退出できませんでした · もう一度お試しください', zh: '未能退出 · 请稍后再试', th: 'ออกไม่สำเร็จ · โปรดลองอีกครั้ง', vi: 'Không thể rời đi · hãy thử lại', es: 'No se pudo salir · inténtalo de nuevo', ru:'Не удалось уйти · попробуйте еще раз' },
+    searchPh: { ko: '이 대화에서 검색', en: 'Search in this chat', ja: 'この会話を検索', zh: '在此对话中搜索', th: 'ค้นหาในแชทนี้', vi: 'Tìm trong cuộc trò chuyện', es: 'Buscar en este chat', ru:'Искать в этом чате' },
+    searchAria: { ko: '대화 검색', en: 'Search chat', ja: '会話を検索', zh: '搜索对话', th: 'ค้นหาแชท', vi: 'Tìm cuộc trò chuyện', es: 'Buscar chat', ru:'Поиск в чате' },
+    searchPrev: { ko: '이전 결과', en: 'Previous match', ja: '前の結果', zh: '上一个结果', th: 'ผลก่อนหน้า', vi: 'Kết quả trước', es: 'Resultado anterior', ru:'Предыдущий матч' },
+    searchNext: { ko: '다음 결과', en: 'Next match', ja: '次の結果', zh: '下一个结果', th: 'ผลถัดไป', vi: 'Kết quả tiếp', es: 'Resultado siguiente', ru:'Следующий матч' },
+    searchNo: { ko: '검색 결과가 없어요', en: 'No matches', ja: '検索結果がありません', zh: '没有匹配结果', th: 'ไม่พบผลลัพธ์', vi: 'Không có kết quả', es: 'Sin resultados', ru:'Нет совпадений' }
   };
   function t(k, vars) {
     var s = L(T[k] || {}) || k;
@@ -346,7 +346,7 @@
     try { if (window.jb346Map && typeof window.jb346Map.displayName === 'function') { var n = window.jb346Map.displayName(cc); if (n && n !== cc) return String(n); } } catch (e0) { }
     try {
       if (typeof Intl !== 'undefined' && Intl.DisplayNames) {
-        var locs = { ko: 'ko', en: 'en', ja: 'ja', zh: 'zh-Hans', th: 'th', vi: 'vi', es: 'es' };
+        var locs = { ko: 'ko', en: 'en', ja: 'ja', zh: 'zh-Hans', th: 'th', vi: 'vi', es: 'es', ru:'ru' };
         var dn = new Intl.DisplayNames([locs[lang()] || 'ko'], { type: 'region' });
         var x = dn.of(cc); if (x && x !== cc) return String(x);
       }

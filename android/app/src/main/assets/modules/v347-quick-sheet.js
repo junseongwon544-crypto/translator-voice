@@ -20,34 +20,34 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    sheetAria:{ko:'하위 퀵앱 바텀시트', en:'Quick app bottom sheet', ja:'クイックアプリのボトムシート', zh:'快捷应用底部面板', th:'แผงแอปด่วนด้านล่าง', vi:'Bảng ứng dụng nhanh dưới màn hình', es:'Panel inferior de accesos rápidos'},
-    close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    allTitle:{ko:'전체 도구', en:'All tools', ja:'すべてのツール', zh:'全部工具', th:'เครื่องมือทั้งหมด', vi:'Tất cả công cụ', es:'Todas las herramientas'},
-    allSub:{ko:'카테고리에서 골라 한 번에 · 화면 이동 없이', en:'Pick from categories · without leaving this screen', ja:'カテゴリから選んですぐ · 画面移動なし', zh:'按分类选择 · 不离开当前画面', th:'เลือกตามหมวดหมู่ · ไม่ต้องเปลี่ยนหน้าจอ', vi:'Chọn theo danh mục · không đổi màn hình', es:'Elige por categoría · sin cambiar de pantalla'},
-    catTrans:{ko:'번역', en:'Translate', ja:'翻訳', zh:'翻译', th:'แปลภาษา', vi:'Dịch', es:'Traducir'},
-    catMove:{ko:'이동', en:'Transport', ja:'移動', zh:'出行', th:'เดินทาง', vi:'Di chuyển', es:'Transporte'},
-    catDocs:{ko:'서류', en:'Documents', ja:'書類', zh:'证件资料', th:'เอกสาร', vi:'Giấy tờ', es:'Documentos'},
-    catLife:{ko:'생활', en:'Daily life', ja:'くらし', zh:'生活', th:'ชีวิตประจำวัน', vi:'Đời sống', es:'Día a día'},
-    catSafe:{ko:'안전', en:'Safety', ja:'安全', zh:'安全', th:'ปลอดภัย', vi:'An toàn', es:'Seguridad'},
-    catComm:{ko:'커뮤니티', en:'Community', ja:'コミュニティ', zh:'社区', th:'ชุมชน', vi:'Cộng đồng', es:'Comunidad'},
-    catShop:{ko:'쇼핑·판독', en:'Shop & scan', ja:'ショッピング・判別', zh:'购物·识别', th:'ช้อปและตรวจสอบ', vi:'Mua sắm · nhận diện', es:'Compras y escaneo'},
-    openViewer:{ko:'한꺼번에 보기 전체 화면', en:'Open all-in-one viewer', ja:'まとめて表示を全画面で開く', zh:'全屏打开集中查看', th:'เปิดจอดูทั้งหมดแบบเต็มจอ', vi:'Mở chế độ xem tất cả toàn màn hình', es:'Abrir visor conjunto a pantalla completa'},
-    openDiary:{ko:'여행 일기 열기', en:'Open travel diary', ja:'旅行日記を開く', zh:'打开旅行日记', th:'เปิดไดอารี่ท่องเที่ยว', vi:'Mở nhật ký du lịch', es:'Abrir diario de viaje'},
-    openWeather:{ko:'오늘 날씨 열기', en:'Open today’s weather', ja:'今日の天気を開く', zh:'打开今日天气', th:'เปิดอากาศวันนี้', vi:'Mở thời tiết hôm nay', es:'Abrir el tiempo de hoy'},
-    deals:{ko:'뚝 떨어진 항공권', en:'Flight price drops', ja:'急落した航空券', zh:'大降价机票', th:'ตั๋วเครื่องบินราคาตก', vi:'Vé máy bay giảm sâu', es:'Billetes que caen'},
-    gems:{ko:'숨은 꿀기능', en:'Hidden gems', ja:'隠れた便利機能', zh:'隐藏宝藏功能', th:'ฟีเจอร์ลับสุดคุ้ม', vi:'Tính năng ẩn hay ho', es:'Funciones ocultas'},
-    cols3:{ko:'{n}개 도구', en:'{n} tools', ja:'{n}個のツール', zh:'{n} 个工具', th:'{n} เครื่องมือ', vi:'{n} công cụ', es:'{n} herramientas'},   /* v379 ⑫: 개발자 문구(3열 카드 그리드) 제거 → 사용자용 개수 */
+    sheetAria:{ko:'하위 퀵앱 바텀시트', en:'Quick app bottom sheet', ja:'クイックアプリのボトムシート', zh:'快捷应用底部面板', th:'แผงแอปด่วนด้านล่าง', vi:'Bảng ứng dụng nhanh dưới màn hình', es:'Panel inferior de accesos rápidos', ru:'Нижний лист быстрого приложения'},
+    close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar', ru:'Закрывать'},
+    allTitle:{ko:'전체 도구', en:'All tools', ja:'すべてのツール', zh:'全部工具', th:'เครื่องมือทั้งหมด', vi:'Tất cả công cụ', es:'Todas las herramientas', ru:'Все инструменты'},
+    allSub:{ko:'카테고리에서 골라 한 번에 · 화면 이동 없이', en:'Pick from categories · without leaving this screen', ja:'カテゴリから選んですぐ · 画面移動なし', zh:'按分类选择 · 不离开当前画面', th:'เลือกตามหมวดหมู่ · ไม่ต้องเปลี่ยนหน้าจอ', vi:'Chọn theo danh mục · không đổi màn hình', es:'Elige por categoría · sin cambiar de pantalla', ru:'Выбирайте из категорий · не покидая этого экрана'},
+    catTrans:{ko:'번역', en:'Translate', ja:'翻訳', zh:'翻译', th:'แปลภาษา', vi:'Dịch', es:'Traducir', ru:'Переводить'},
+    catMove:{ko:'이동', en:'Transport', ja:'移動', zh:'出行', th:'เดินทาง', vi:'Di chuyển', es:'Transporte', ru:'Транспорт'},
+    catDocs:{ko:'서류', en:'Documents', ja:'書類', zh:'证件资料', th:'เอกสาร', vi:'Giấy tờ', es:'Documentos', ru:'Документы'},
+    catLife:{ko:'생활', en:'Daily life', ja:'くらし', zh:'生活', th:'ชีวิตประจำวัน', vi:'Đời sống', es:'Día a día', ru:'Повседневная жизнь'},
+    catSafe:{ko:'안전', en:'Safety', ja:'安全', zh:'安全', th:'ปลอดภัย', vi:'An toàn', es:'Seguridad', ru:'Безопасность'},
+    catComm:{ko:'커뮤니티', en:'Community', ja:'コミュニティ', zh:'社区', th:'ชุมชน', vi:'Cộng đồng', es:'Comunidad', ru:'Сообщество'},
+    catShop:{ko:'쇼핑·판독', en:'Shop & scan', ja:'ショッピング・判別', zh:'购物·识别', th:'ช้อปและตรวจสอบ', vi:'Mua sắm · nhận diện', es:'Compras y escaneo', ru:'Делайте покупки и сканируйте'},
+    openViewer:{ko:'한꺼번에 보기 전체 화면', en:'Open all-in-one viewer', ja:'まとめて表示を全画面で開く', zh:'全屏打开集中查看', th:'เปิดจอดูทั้งหมดแบบเต็มจอ', vi:'Mở chế độ xem tất cả toàn màn hình', es:'Abrir visor conjunto a pantalla completa', ru:'Откройте универсальное средство просмотра'},
+    openDiary:{ko:'여행 일기 열기', en:'Open travel diary', ja:'旅行日記を開く', zh:'打开旅行日记', th:'เปิดไดอารี่ท่องเที่ยว', vi:'Mở nhật ký du lịch', es:'Abrir diario de viaje', ru:'Открыть дневник путешествий'},
+    openWeather:{ko:'오늘 날씨 열기', en:'Open today’s weather', ja:'今日の天気を開く', zh:'打开今日天气', th:'เปิดอากาศวันนี้', vi:'Mở thời tiết hôm nay', es:'Abrir el tiempo de hoy', ru:'Открыть сегодняшнюю погоду'},
+    deals:{ko:'뚝 떨어진 항공권', en:'Flight price drops', ja:'急落した航空券', zh:'大降价机票', th:'ตั๋วเครื่องบินราคาตก', vi:'Vé máy bay giảm sâu', es:'Billetes que caen', ru:'Снижение цен на авиабилеты'},
+    gems:{ko:'숨은 꿀기능', en:'Hidden gems', ja:'隠れた便利機能', zh:'隐藏宝藏功能', th:'ฟีเจอร์ลับสุดคุ้ม', vi:'Tính năng ẩn hay ho', es:'Funciones ocultas', ru:'Скрытые драгоценные камни'},
+    cols3:{ko:'{n}개 도구', en:'{n} tools', ja:'{n}個のツール', zh:'{n} 个工具', th:'{n} เครื่องมือ', vi:'{n} công cụ', es:'{n} herramientas', ru:'{n} инструменты'},   /* v379 ⑫: 개발자 문구(3열 카드 그리드) 제거 → 사용자용 개수 */
     /* v352 ① 단독 전체 화면형 모달 안 [퀵앱] 알약 · ② 그룹 시트 맨 위 메인 버튼(색상 강조 + 메인 배지) */
-    quickPill:{ko:'퀵앱', en:'Quick', ja:'クイック', zh:'快捷', th:'แอปด่วน', vi:'App nhanh', es:'Apps'},
-    quickPillAria:{ko:'이 그룹의 퀵앱 열기', en:'Open quick apps for this group', ja:'このグループのクイックアプリを開く', zh:'打开这组的快捷应用', th:'เปิดแอปด่วนของกลุ่มนี้', vi:'Mở ứng dụng nhanh của nhóm này', es:'Abrir las apps rápidas de este grupo'},
-    mainBadge:{ko:'메인', en:'Main', ja:'メイン', zh:'主要', th:'หลัก', vi:'Chính', es:'Principal'},
-    openMenu:{ko:'레스토랑 메뉴주문 열기', en:'Open restaurant menu order', ja:'レストランのメニュー注文を開く', zh:'打开餐厅点餐', th:'เปิดสั่งอาหารที่ร้านอาหาร', vi:'Mở gọi món nhà hàng', es:'Abrir pedido del restaurante'},
+    quickPill:{ko:'퀵앱', en:'Quick', ja:'クイック', zh:'快捷', th:'แอปด่วน', vi:'App nhanh', es:'Apps', ru:'Быстрый'},
+    quickPillAria:{ko:'이 그룹의 퀵앱 열기', en:'Open quick apps for this group', ja:'このグループのクイックアプリを開く', zh:'打开这组的快捷应用', th:'เปิดแอปด่วนของกลุ่มนี้', vi:'Mở ứng dụng nhanh của nhóm này', es:'Abrir las apps rápidas de este grupo', ru:'Открыть быстрые приложения для этой группы'},
+    mainBadge:{ko:'메인', en:'Main', ja:'メイン', zh:'主要', th:'หลัก', vi:'Chính', es:'Principal', ru:'Основной'},
+    openMenu:{ko:'레스토랑 메뉴주문 열기', en:'Open restaurant menu order', ja:'レストランのメニュー注文を開く', zh:'打开餐厅点餐', th:'เปิดสั่งอาหารที่ร้านอาหาร', vi:'Mở gọi món nhà hàng', es:'Abrir pedido del restaurante', ru:'Открыть заказ меню ресторана'},
     /* v365 (#17·#24): 📋 이모지 제거 + 3열 골드 카드에서 2줄을 넘지 않게 짧게 */
-    openPrep:{ko:'여행 전 필수 등록', en:'Pre-trip checklist', ja:'出発前の必須登録', zh:'行前必办登记', th:'รายการก่อนเดินทาง', vi:'Danh sách bắt buộc', es:'Registro obligatorio'},
-    openAirport:{ko:'공항 혼잡도 열기', en:'Open airport congestion', ja:'空港の混雑状況を開く', zh:'打开机场拥挤度', th:'เปิดความแออัดของสนามบิน', vi:'Mở mức đông sân bay', es:'Abrir congestión del aeropuerto'},
-    openTransit:{ko:'대중교통 열기', en:'Open public transit', ja:'公共交通を開く', zh:'打开公共交通', th:'เปิดขนส่งสาธารณะ', vi:'Mở giao thông công cộng', es:'Abrir transporte público'},
-    wxLab:{ko:'날씨', en:'Weather', ja:'天気', zh:'天气', th:'อากาศ', vi:'Thời tiết', es:'Tiempo'},
-    wxAria:{ko:'오늘 날씨 열기', en:'Open today’s weather', ja:'今日の天気を開く', zh:'打开今日天气', th:'เปิดอากาศวันนี้', vi:'Mở thời tiết hôm nay', es:'Abrir el tiempo de hoy'}
+    openPrep:{ko:'여행 전 필수 등록', en:'Pre-trip checklist', ja:'出発前の必須登録', zh:'行前必办登记', th:'รายการก่อนเดินทาง', vi:'Danh sách bắt buộc', es:'Registro obligatorio', ru:'Контрольный список перед поездкой'},
+    openAirport:{ko:'공항 혼잡도 열기', en:'Open airport congestion', ja:'空港の混雑状況を開く', zh:'打开机场拥挤度', th:'เปิดความแออัดของสนามบิน', vi:'Mở mức đông sân bay', es:'Abrir congestión del aeropuerto', ru:'Открытая пробка в аэропорту'},
+    openTransit:{ko:'대중교통 열기', en:'Open public transit', ja:'公共交通を開く', zh:'打开公共交通', th:'เปิดขนส่งสาธารณะ', vi:'Mở giao thông công cộng', es:'Abrir transporte público', ru:'Открытый общественный транспорт'},
+    wxLab:{ko:'날씨', en:'Weather', ja:'天気', zh:'天气', th:'อากาศ', vi:'Thời tiết', es:'Tiempo', ru:'Погода'},
+    wxAria:{ko:'오늘 날씨 열기', en:'Open today’s weather', ja:'今日の天気を開く', zh:'打开今日天气', th:'เปิดอากาศวันนี้', vi:'Mở thời tiết hôm nay', es:'Abrir el tiempo de hoy', ru:'Открыть сегодняшнюю погоду'}
   };
   function t(k){ return L(T[k] || {}) || k; }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }

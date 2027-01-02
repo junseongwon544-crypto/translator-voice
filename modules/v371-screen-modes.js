@@ -22,10 +22,10 @@
   var OLD_HOME = 'jb175_home_mode_v1';     /* 옛 메인 선택: translator|assistant */
   var LANGS = ['ko','en','ja','zh','th','vi','es'];
   var TAB = {
-    translator:{ico:'🎙️', label:{ko:'번역기', en:'Translator', ja:'翻訳', zh:'翻译器', th:'นักแปล', vi:'Trình dịch', es:'Traductor'}},
-    assistant:{ico:'🧳', label:{ko:'비서', en:'Assistant', ja:'アシスタント', zh:'助手', th:'ผู้ช่วย', vi:'Trợ lý', es:'Asistente'}},
-    community:{ico:'🌏', label:{ko:'커뮤니티', en:'Community', ja:'コミュニティ', zh:'社区', th:'ชุมชน', vi:'Cộng đồng', es:'Comunidad'}},
-    beechat:{ico:'💬', label:{ko:'BeeChat', en:'BeeChat', ja:'BeeChat', zh:'BeeChat', th:'BeeChat', vi:'BeeChat', es:'BeeChat'}}
+    translator:{ico:'🎙️', label:{ko:'번역기', en:'Translator', ja:'翻訳', zh:'翻译器', th:'นักแปล', vi:'Trình dịch', es:'Traductor', ru:'Переводчик'}},
+    assistant:{ico:'🧳', label:{ko:'비서', en:'Assistant', ja:'アシスタント', zh:'助手', th:'ผู้ช่วย', vi:'Trợ lý', es:'Asistente', ru:'Ассистент'}},
+    community:{ico:'🌏', label:{ko:'커뮤니티', en:'Community', ja:'コミュニティ', zh:'社区', th:'ชุมชน', vi:'Cộng đồng', es:'Comunidad', ru:'Сообщество'}},
+    beechat:{ico:'💬', label:{ko:'BeeChat', en:'BeeChat', ja:'BeeChat', zh:'BeeChat', th:'BeeChat', vi:'BeeChat', es:'BeeChat', ru:'БиЧат'}}
   };
   var MIRROR = { main:'', left:'' };
   var _syncing = false, _syncT = 0, _inited = false, _lastPractice = 0;

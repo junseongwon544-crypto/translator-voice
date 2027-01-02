@@ -33,7 +33,7 @@
       zh: '把 June bee 分享给朋友的二维码',
       th: 'QR ส่ง June bee ให้เพื่อน',
       vi: 'Mã QR gửi June bee cho bạn bè',
-      es: 'Código QR para enviar June bee a un amigo'
+      es: 'Código QR para enviar June bee a un amigo', ru:'QR, чтобы отправить июньскую пчелу другу'
     },
     title: {
       ko: '친구에게 June bee 보내기',
@@ -42,7 +42,7 @@
       zh: '把 June bee 分享给朋友',
       th: 'ส่ง June bee ให้เพื่อน',
       vi: 'Gửi June bee cho bạn bè',
-      es: 'Envía June bee a un amigo'
+      es: 'Envía June bee a un amigo', ru:'Отправить июньскую пчелку другу'
     },
     guide: {
       ko: '카메라로 찍으면 설치 페이지가 열려요',
@@ -51,26 +51,26 @@
       zh: '用相机扫描即可打开安装页面',
       th: 'สแกนด้วยกล้องเพื่อเปิดหน้าติดตั้ง',
       vi: 'Quét bằng camera để mở trang cài đặt',
-      es: 'Escanea con la cámara para abrir la página de instalación'
+      es: 'Escanea con la cámara para abrir la página de instalación', ru:'Сканируйте с помощью камеры, чтобы открыть страницу установки.'
     },
     close: {
-      ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar'
+      ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать'
     },
     /* v365 (#21): QR 팝업 공유하기 · 링크 복사 */
     share: {
-      ko: '공유하기', en: 'Share', ja: '共有', zh: '分享', th: 'แชร์', vi: 'Chia sẻ', es: 'Compartir'
+      ko: '공유하기', en: 'Share', ja: '共有', zh: '分享', th: 'แชร์', vi: 'Chia sẻ', es: 'Compartir', ru:'Делиться'
     },
     copyLink: {
-      ko: '링크 복사', en: 'Copy link', ja: 'リンクをコピー', zh: '复制链接', th: 'คัดลอกลิงก์', vi: 'Sao chép liên kết', es: 'Copiar enlace'
+      ko: '링크 복사', en: 'Copy link', ja: 'リンクをコピー', zh: '复制链接', th: 'คัดลอกลิงก์', vi: 'Sao chép liên kết', es: 'Copiar enlace', ru:'Копировать ссылку'
     },
     copied: {
-      ko: '링크를 복사했어요 · 카톡에 붙여넣어 보내세요', en: 'Link copied · paste it into KakaoTalk to send', ja: 'リンクをコピーしました · カカオトークに貼り付けて送ってください', zh: '已复制链接 · 粘贴到聊天里发送吧', th: 'คัดลอกลิงก์แล้ว · วางในแชทเพื่อส่งได้เลย', vi: 'Đã sao chép liên kết · dán vào tin nhắn để gửi', es: 'Enlace copiado · pégalo en un chat para enviar'
+      ko: '링크를 복사했어요 · 카톡에 붙여넣어 보내세요', en: 'Link copied · paste it into KakaoTalk to send', ja: 'リンクをコピーしました · カカオトークに貼り付けて送ってください', zh: '已复制链接 · 粘贴到聊天里发送吧', th: 'คัดลอกลิงก์แล้ว · วางในแชทเพื่อส่งได้เลย', vi: 'Đã sao chép liên kết · dán vào tin nhắn để gửi', es: 'Enlace copiado · pégalo en un chat para enviar', ru:'Ссылка скопирована · вставьте ее в KakaoTalk, чтобы отправить'
     },
     copyFail: {
-      ko: '링크를 복사하지 못했어요', en: 'Could not copy the link', ja: 'リンクをコピーできませんでした', zh: '复制链接失败', th: 'คัดลอกลิงก์ไม่สำเร็จ', vi: 'Không sao chép được liên kết', es: 'No se pudo copiar el enlace'
+      ko: '링크를 복사하지 못했어요', en: 'Could not copy the link', ja: 'リンクをコピーできませんでした', zh: '复制链接失败', th: 'คัดลอกลิงก์ไม่สำเร็จ', vi: 'Không sao chép được liên kết', es: 'No se pudo copiar el enlace', ru:'Не удалось скопировать ссылку'
     },
     shareMsg: {
-      ko: 'June bee — 여행 통역·번역 비서! 여기서 받아 보세요', en: 'June bee — your travel interpreting & translation assistant! Get it here', ja: 'June bee — 旅行の通訳・翻訳アシスタント！ここからどうぞ', zh: 'June bee — 旅行口译·翻译助手！在这里下载', th: 'June bee — ผู้ช่วยแปลและล่ามสำหรับเดินทาง! รับได้ที่นี่', vi: 'June bee — trợ lý phiên dịch·dịch thuật du lịch! Tải tại đây', es: 'June bee — ¡tu asistente de interpretación y traducción de viaje! Consíguelo aquí'
+      ko: 'June bee — 여행 통역·번역 비서! 여기서 받아 보세요', en: 'June bee — your travel interpreting & translation assistant! Get it here', ja: 'June bee — 旅行の通訳・翻訳アシスタント！ここからどうぞ', zh: 'June bee — 旅行口译·翻译助手！在这里下载', th: 'June bee — ผู้ช่วยแปลและล่ามสำหรับเดินทาง! รับได้ที่นี่', vi: 'June bee — trợ lý phiên dịch·dịch thuật du lịch! Tải tại đây', es: 'June bee — ¡tu asistente de interpretación y traducción de viaje! Consíguelo aquí', ru:'June bee — ваш помощник переводчика в путешествиях! Получите это здесь'
     },
     setRow: {
       ko: '📤 친구에게 June bee 보내기',
@@ -79,7 +79,7 @@
       zh: '📤 把 June bee 分享给朋友',
       th: '📤 ส่ง June bee ให้เพื่อน',
       vi: '📤 Gửi June bee cho bạn bè',
-      es: '📤 Enviar June bee a un amigo'
+      es: '📤 Enviar June bee a un amigo', ru:'📤 Отправьте июньскую пчелку другу'
     },
     hint: {
       ko: '로고 길게 누르면 친구에게 보내는 QR이 떠요',
@@ -88,7 +88,7 @@
       zh: '长按标志会出现分享给朋友的二维码',
       th: 'กดโลโก้ค้างไว้จะมี QR สำหรับส่งให้เพื่อน',
       vi: 'Nhấn giữ logo để hiện mã QR gửi cho bạn bè',
-      es: 'Mantén pulsado el logo para ver el QR y enviarlo a un amigo'
+      es: 'Mantén pulsado el logo para ver el QR y enviarlo a un amigo', ru:'Нажмите и удерживайте логотип, чтобы показать QR-код для отправки другу.'
     }
   };
 

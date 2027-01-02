@@ -9,12 +9,12 @@
   'use strict';
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V346_T = {
-    slideReady:{ko:'준비됐어요', en:'Ready', ja:'準備完了', zh:'准备好了', th:'พร้อมแล้ว', vi:'Sẵn sàng', es:'Listo'},
-    exportBtn:{ko:'📤 내보내기', en:'📤 Export', ja:'📤 エクスポート', zh:'📤 导出', th:'📤 ส่งออก', vi:'📤 Xuất', es:'📤 Exportar'},
-    exportCopied:{ko:'📋 클립보드에 복사했어요', en:'📋 Copied to clipboard', ja:'📋 クリップボードにコピーしました', zh:'📋 已复制到剪贴板', th:'📋 คัดลอกไปยังคลิปบอร์ดแล้ว', vi:'📋 Đã sao chép vào bộ nhớ tạm', es:'📋 Copiado al portapapeles'},
-    exportShared:{ko:'📤 내보냈어요', en:'📤 Exported', ja:'📤 エクスポートしました', zh:'📤 已导出', th:'📤 ส่งออกแล้ว', vi:'📤 Đã xuất', es:'📤 Exportado'},
-    exportFailed:{ko:'복사하지 못했어요 · 길게 눌러 직접 복사해 주세요', en:'Could not copy · press and hold to copy manually', ja:'コピーできませんでした · 長押しでコピーしてください', zh:'复制失败 · 请长按手动复制', th:'คัดลอกไม่สำเร็จ · กดค้างเพื่อคัดลอกเอง', vi:'Không sao chép được · nhấn giữ để sao chép thủ công', es:'No se pudo copiar · mantén pulsado para copiar manualmente'},
-    exportCodeLabel:{ko:'공유 코드', en:'Share code', ja:'共有コード', zh:'分享码', th:'รหัสแชร์', vi:'Mã chia sẻ', es:'Código para compartir'}
+    slideReady:{ko:'준비됐어요', en:'Ready', ja:'準備完了', zh:'准备好了', th:'พร้อมแล้ว', vi:'Sẵn sàng', es:'Listo', ru:'Готовый'},
+    exportBtn:{ko:'📤 내보내기', en:'📤 Export', ja:'📤 エクスポート', zh:'📤 导出', th:'📤 ส่งออก', vi:'📤 Xuất', es:'📤 Exportar', ru:'📤 Экспорт'},
+    exportCopied:{ko:'📋 클립보드에 복사했어요', en:'📋 Copied to clipboard', ja:'📋 クリップボードにコピーしました', zh:'📋 已复制到剪贴板', th:'📋 คัดลอกไปยังคลิปบอร์ดแล้ว', vi:'📋 Đã sao chép vào bộ nhớ tạm', es:'📋 Copiado al portapapeles', ru:'📋 Скопировано в буфер обмена.'},
+    exportShared:{ko:'📤 내보냈어요', en:'📤 Exported', ja:'📤 エクスポートしました', zh:'📤 已导出', th:'📤 ส่งออกแล้ว', vi:'📤 Đã xuất', es:'📤 Exportado', ru:'📤 Экспортировано'},
+    exportFailed:{ko:'복사하지 못했어요 · 길게 눌러 직접 복사해 주세요', en:'Could not copy · press and hold to copy manually', ja:'コピーできませんでした · 長押しでコピーしてください', zh:'复制失败 · 请长按手动复制', th:'คัดลอกไม่สำเร็จ · กดค้างเพื่อคัดลอกเอง', vi:'Không sao chép được · nhấn giữ để sao chép thủ công', es:'No se pudo copiar · mantén pulsado para copiar manualmente', ru:'Не удалось скопировать · нажмите и удерживайте, чтобы скопировать вручную'},
+    exportCodeLabel:{ko:'공유 코드', en:'Share code', ja:'共有コード', zh:'分享码', th:'รหัสแชร์', vi:'Mã chia sẻ', es:'Código para compartir', ru:'Поделиться кодом'}
   };
   function v346Lang(){
     var l = 'ko';

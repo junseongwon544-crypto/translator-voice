@@ -329,17 +329,17 @@
   var FONT_LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var FONT_STEPS = ['md', 'lg', 'xl', 'xxl'];
   var FONT_LAB = {
-    md: { ko: '작게', en: 'Small', ja: '小さめ', zh: '小', th: 'เล็ก', vi: 'Nhỏ', es: 'Pequeño' },
-    lg: { ko: '크게', en: 'Large', ja: '大きめ', zh: '大', th: 'ใหญ่', vi: 'Lớn', es: 'Grande' },
-    xl: { ko: '더 크게', en: 'Larger', ja: 'もっと大きく', zh: '更大', th: 'ใหญ่ขึ้น', vi: 'Lớn hơn', es: 'Más grande' },
-    xxl: { ko: '가장 크게', en: 'Largest', ja: '最大', zh: '最大', th: 'ใหญ่ที่สุด', vi: 'Lớn nhất', es: 'El más grande' }
+    md: { ko: '작게', en: 'Small', ja: '小さめ', zh: '小', th: 'เล็ก', vi: 'Nhỏ', es: 'Pequeño', ru:'Маленький' },
+    lg: { ko: '크게', en: 'Large', ja: '大きめ', zh: '大', th: 'ใหญ่', vi: 'Lớn', es: 'Grande', ru:'Большой' },
+    xl: { ko: '더 크게', en: 'Larger', ja: 'もっと大きく', zh: '更大', th: 'ใหญ่ขึ้น', vi: 'Lớn hơn', es: 'Más grande', ru:'Больше' },
+    xxl: { ko: '가장 크게', en: 'Largest', ja: '最大', zh: '最大', th: 'ใหญ่ที่สุด', vi: 'Lớn nhất', es: 'El más grande', ru:'Самый большой' }
   };
   var FONT_UI = {
-    title: { ko: '글씨 크기', en: 'Font size', ja: '文字の大きさ', zh: '字体大小', th: 'ขนาดตัวอักษร', vi: 'Cỡ chữ', es: 'Tamaño de letra' },
-    boxHead: { ko: '글씨 크기 (HoneyWay · 예약 · 팝업)', en: 'Font size (HoneyWay · booking · pop-ups)', ja: '文字の大きさ（HoneyWay・予約・ポップアップ）', zh: '字体大小（HoneyWay · 预约 · 弹窗）', th: 'ขนาดตัวอักษร (HoneyWay · การจอง · ป๊อปอัป)', vi: 'Cỡ chữ (HoneyWay · đặt chỗ · cửa sổ bật lên)', es: 'Tamaño de letra (HoneyWay · reservas · ventanas)' },
-    sheetDesc: { ko: 'HoneyWay · 가게 상세 · 예약 · 팝업 글씨가 함께 커져요', en: 'HoneyWay · shop details · booking · pop-ups all get bigger together', ja: 'HoneyWay・店舗詳細・予約・ポップアップの文字が一緒に大きくなります', zh: 'HoneyWay · 店铺详情 · 预约 · 弹窗的文字会一起变大', th: 'ตัวอักษรใน HoneyWay · รายละเอียดร้าน · การจอง · ป๊อปอัปจะใหญ่ขึ้นพร้อมกัน', vi: 'Chữ ở HoneyWay · chi tiết quán · đặt chỗ · cửa sổ bật lên sẽ to lên cùng lúc', es: 'La letra de HoneyWay · detalle de tienda · reservas · ventanas se agranda junta' },
-    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
-    toast: { ko: '글씨 크기 · ', en: 'Font size · ', ja: '文字の大きさ · ', zh: '字体大小 · ', th: 'ขนาดตัวอักษร · ', vi: 'Cỡ chữ · ', es: 'Tamaño de letra · ' }
+    title: { ko: '글씨 크기', en: 'Font size', ja: '文字の大きさ', zh: '字体大小', th: 'ขนาดตัวอักษร', vi: 'Cỡ chữ', es: 'Tamaño de letra', ru:'Размер шрифта' },
+    boxHead: { ko: '글씨 크기 (HoneyWay · 예약 · 팝업)', en: 'Font size (HoneyWay · booking · pop-ups)', ja: '文字の大きさ（HoneyWay・予約・ポップアップ）', zh: '字体大小（HoneyWay · 预约 · 弹窗）', th: 'ขนาดตัวอักษร (HoneyWay · การจอง · ป๊อปอัป)', vi: 'Cỡ chữ (HoneyWay · đặt chỗ · cửa sổ bật lên)', es: 'Tamaño de letra (HoneyWay · reservas · ventanas)', ru:'Размер шрифта (HoneyWay · бронирование · всплывающие окна)' },
+    sheetDesc: { ko: 'HoneyWay · 가게 상세 · 예약 · 팝업 글씨가 함께 커져요', en: 'HoneyWay · shop details · booking · pop-ups all get bigger together', ja: 'HoneyWay・店舗詳細・予約・ポップアップの文字が一緒に大きくなります', zh: 'HoneyWay · 店铺详情 · 预约 · 弹窗的文字会一起变大', th: 'ตัวอักษรใน HoneyWay · รายละเอียดร้าน · การจอง · ป๊อปอัปจะใหญ่ขึ้นพร้อมกัน', vi: 'Chữ ở HoneyWay · chi tiết quán · đặt chỗ · cửa sổ bật lên sẽ to lên cùng lúc', es: 'La letra de HoneyWay · detalle de tienda · reservas · ventanas se agranda junta', ru:'HoneyWay · информация о магазине · бронирование · всплывающие окна становятся больше вместе' },
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' },
+    toast: { ko: '글씨 크기 · ', en: 'Font size · ', ja: '文字の大きさ · ', zh: '字体大小 · ', th: 'ขนาดตัวอักษร · ', vi: 'Cỡ chữ · ', es: 'Tamaño de letra · ', ru:'Размер шрифта ·' }
   };
   function uiLang396() {
     try { var l = localStorage.getItem('ui_lang_v1'); if (l) { var c = String(l).slice(0, 2).toLowerCase(); if (FONT_LANGS.indexOf(c) >= 0) return c; } } catch (e0) { }

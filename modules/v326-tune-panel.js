@@ -17,14 +17,14 @@
   var RANGE = { gainMin: 1.0, gainMax: 3.5, floorMin: -56, floorMax: -26, epMin: 700, epMax: 2000 };
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var T = {
-    head: { ko: '🎛️ 테스트 튜닝', en: '🎛️ Test tuning', ja: '🎛️ テスト調整', zh: '🎛️ 测试调优', th: '🎛️ ปรับแต่งทดสอบ', vi: '🎛️ Chỉnh thử', es: '🎛️ Ajuste de prueba' },
-    hint: { ko: '자동 대화·이어폰(폰 마이크) 인식에 바로 적용돼요', en: 'Applies right away to auto dialog & earbud phone-mic recognition', ja: '自動会話・イヤホン（スマホマイク）の認識にすぐ反映されます', zh: '立即应用于自动对话·耳机（手机麦克风）识别', th: 'มีผลทันทีกับการรู้จำโหมดอัตโนมัติและหูฟัง (ไมโครโฟนโทรศัพท์)', vi: 'Áp dụng ngay cho hội thoại tự động và tai nghe (mic điện thoại)', es: 'Se aplica al instante al diálogo automático y al micrófono del teléfono en auriculares' },
-    floor: { ko: '🔇 소음 문턱', en: '🔇 Noise threshold', ja: '🔇 ノイズしきい値', zh: '🔇 噪声门限', th: '🔇 ระดับตัดเสียง', vi: '🔇 Ngưỡng lọc ồn', es: '🔇 Umbral de ruido' },
-    gain: { ko: '🎚️ 증폭', en: '🎚️ Gain', ja: '🎚️ 増幅', zh: '🎚️ 增益', th: '🎚️ เพิ่มเสียง', vi: '🎚️ Khuếch đại', es: '🎚️ Ganancia' },
-    endpoint: { ko: '⏱️ 말 끝 대기', en: '⏱️ End-of-speech wait', ja: '⏱️ 発話終了の待ち時間', zh: '⏱️ 说完后等待时间', th: '⏱️ เวลารอจบประโยค', vi: '⏱️ Chờ hết câu', es: '⏱️ Espera de fin de frase' },
-    gate: { ko: '🚪 소음 차단 켜기', en: '🚪 Noise gate ON', ja: '🚪 ノイズ遮断 ON', zh: '🚪 开启噪声门', th: '🚪 เปิดการตัดเสียงรบกวน', vi: '🚪 Bật lọc ồn', es: '🚪 Activar puerta de ruido' },
-    reset: { ko: '↺ 기본값', en: '↺ Defaults', ja: '↺ 初期値', zh: '↺ 默认值', th: '↺ ค่าเริ่มต้น', vi: '↺ Mặc định', es: '↺ Valores' },
-    resetDone: { ko: '튜닝값을 기본값으로 되돌렸어요', en: 'Tuning reset to defaults', ja: '調整値を初期値に戻しました', zh: '已恢复默认调优值', th: 'คืนค่าการปรับแต่งเป็นค่าเริ่มต้นแล้ว', vi: 'Đã khôi phục giá trị mặc định', es: 'Ajuste restaurado a valores iniciales' }
+    head: { ko: '🎛️ 테스트 튜닝', en: '🎛️ Test tuning', ja: '🎛️ テスト調整', zh: '🎛️ 测试调优', th: '🎛️ ปรับแต่งทดสอบ', vi: '🎛️ Chỉnh thử', es: '🎛️ Ajuste de prueba', ru:'🎛️ Тестовый тюнинг' },
+    hint: { ko: '자동 대화·이어폰(폰 마이크) 인식에 바로 적용돼요', en: 'Applies right away to auto dialog & earbud phone-mic recognition', ja: '自動会話・イヤホン（スマホマイク）の認識にすぐ反映されます', zh: '立即应用于自动对话·耳机（手机麦克风）识别', th: 'มีผลทันทีกับการรู้จำโหมดอัตโนมัติและหูฟัง (ไมโครโฟนโทรศัพท์)', vi: 'Áp dụng ngay cho hội thoại tự động và tai nghe (mic điện thoại)', es: 'Se aplica al instante al diálogo automático y al micrófono del teléfono en auriculares', ru:'Применяется сразу к автоматическому диалогу и распознаванию микрофона в наушниках.' },
+    floor: { ko: '🔇 소음 문턱', en: '🔇 Noise threshold', ja: '🔇 ノイズしきい値', zh: '🔇 噪声门限', th: '🔇 ระดับตัดเสียง', vi: '🔇 Ngưỡng lọc ồn', es: '🔇 Umbral de ruido', ru:'🔇 Шумовой порог' },
+    gain: { ko: '🎚️ 증폭', en: '🎚️ Gain', ja: '🎚️ 増幅', zh: '🎚️ 增益', th: '🎚️ เพิ่มเสียง', vi: '🎚️ Khuếch đại', es: '🎚️ Ganancia', ru:'🎚️ Выигрыш' },
+    endpoint: { ko: '⏱️ 말 끝 대기', en: '⏱️ End-of-speech wait', ja: '⏱️ 発話終了の待ち時間', zh: '⏱️ 说完后等待时间', th: '⏱️ เวลารอจบประโยค', vi: '⏱️ Chờ hết câu', es: '⏱️ Espera de fin de frase', ru:'⏱️ Ожидание окончания речи' },
+    gate: { ko: '🚪 소음 차단 켜기', en: '🚪 Noise gate ON', ja: '🚪 ノイズ遮断 ON', zh: '🚪 开启噪声门', th: '🚪 เปิดการตัดเสียงรบกวน', vi: '🚪 Bật lọc ồn', es: '🚪 Activar puerta de ruido', ru:'🚪 Шумоподавитель включен' },
+    reset: { ko: '↺ 기본값', en: '↺ Defaults', ja: '↺ 初期値', zh: '↺ 默认值', th: '↺ ค่าเริ่มต้น', vi: '↺ Mặc định', es: '↺ Valores', ru:'↺ По умолчанию' },
+    resetDone: { ko: '튜닝값을 기본값으로 되돌렸어요', en: 'Tuning reset to defaults', ja: '調整値を初期値に戻しました', zh: '已恢复默认调优值', th: 'คืนค่าการปรับแต่งเป็นค่าเริ่มต้นแล้ว', vi: 'Đã khôi phục giá trị mặc định', es: 'Ajuste restaurado a valores iniciales', ru:'Сброс настроек к настройкам по умолчанию' }
   };
 
   function lsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }

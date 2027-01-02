@@ -22,12 +22,12 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    opBadge:{ko:'🛠 운영자 테스트 모드 · 전 권한(글쓰기 · 방 개설 · 삭제)', en:'🛠 Operator test mode · full permissions (post, create rooms, delete)', ja:'🛠 運営者テストモード · 全権限（投稿・部屋作成・削除）', zh:'🛠 运营者测试模式 · 全部权限（发帖·建房·删除）', th:'🛠 โหมดทดสอบผู้ดูแล · สิทธิ์เต็ม (โพสต์ · สร้างห้อง · ลบ)', vi:'🛠 Chế độ thử quản trị · toàn quyền (đăng bài · tạo phòng · xóa)', es:'🛠 Modo prueba operador · permisos totales (publicar, crear salas, borrar)'},
-    del:{ko:'🗑️ 삭제', en:'🗑️ Delete', ja:'🗑️ 削除', zh:'🗑️ 删除', th:'🗑️ ลบ', vi:'🗑️ Xóa', es:'🗑️ Eliminar'},
-    delConfirm:{ko:'이 항목을 삭제할까요? (운영자 테스트)', en:'Delete this item? (operator test)', ja:'この項目を削除しますか？（運営者テスト）', zh:'要删除此项吗？（运营者测试）', th:'ลบรายการนี้หรือไม่ (ทดสอบผู้ดูแล)', vi:'Xóa mục này? (thử quản trị)', es:'¿Borrar este elemento? (prueba de operador)'},
-    delDone:{ko:'🗑️ 삭제했어요', en:'🗑️ Deleted', ja:'🗑️ 削除しました', zh:'🗑️ 已删除', th:'🗑️ ลบแล้ว', vi:'🗑️ Đã xóa', es:'🗑️ Eliminado'},
-    delPending:{ko:'서버 삭제 기능은 준비 중이에요 — 화면에서만 지웠어요', en:'Server delete is not ready yet — removed on screen only', ja:'サーバー削除は準備中です — 画面からのみ消しました', zh:'服务器删除功能正在准备中 — 仅在画面上移除', th:'ฟังก์ชันลบฝั่งเซิร์ฟเวอร์ยังไม่พร้อม — ลบในหน้าจอเท่านั้น', vi:'Xóa phía máy chủ chưa sẵn sàng — chỉ xóa trên màn hình', es:'El borrado en servidor aún no está listo — eliminado solo en pantalla'},
-    delFail:{ko:'삭제하지 못했어요', en:'Could not delete', ja:'削除できませんでした', zh:'无法删除', th:'ลบไม่สำเร็จ', vi:'Không thể xóa', es:'No se pudo eliminar'}
+    opBadge:{ko:'🛠 운영자 테스트 모드 · 전 권한(글쓰기 · 방 개설 · 삭제)', en:'🛠 Operator test mode · full permissions (post, create rooms, delete)', ja:'🛠 運営者テストモード · 全権限（投稿・部屋作成・削除）', zh:'🛠 运营者测试模式 · 全部权限（发帖·建房·删除）', th:'🛠 โหมดทดสอบผู้ดูแล · สิทธิ์เต็ม (โพสต์ · สร้างห้อง · ลบ)', vi:'🛠 Chế độ thử quản trị · toàn quyền (đăng bài · tạo phòng · xóa)', es:'🛠 Modo prueba operador · permisos totales (publicar, crear salas, borrar)', ru:'🛠 Тестовый режим оператора · полные разрешения (публиковать, создавать комнаты, удалять)'},
+    del:{ko:'🗑️ 삭제', en:'🗑️ Delete', ja:'🗑️ 削除', zh:'🗑️ 删除', th:'🗑️ ลบ', vi:'🗑️ Xóa', es:'🗑️ Eliminar', ru:'🗑️ Удалить'},
+    delConfirm:{ko:'이 항목을 삭제할까요? (운영자 테스트)', en:'Delete this item? (operator test)', ja:'この項目を削除しますか？（運営者テスト）', zh:'要删除此项吗？（运营者测试）', th:'ลบรายการนี้หรือไม่ (ทดสอบผู้ดูแล)', vi:'Xóa mục này? (thử quản trị)', es:'¿Borrar este elemento? (prueba de operador)', ru:'Удалить этот элемент? (тест оператора)'},
+    delDone:{ko:'🗑️ 삭제했어요', en:'🗑️ Deleted', ja:'🗑️ 削除しました', zh:'🗑️ 已删除', th:'🗑️ ลบแล้ว', vi:'🗑️ Đã xóa', es:'🗑️ Eliminado', ru:'🗑️ Удалено'},
+    delPending:{ko:'서버 삭제 기능은 준비 중이에요 — 화면에서만 지웠어요', en:'Server delete is not ready yet — removed on screen only', ja:'サーバー削除は準備中です — 画面からのみ消しました', zh:'服务器删除功能正在准备中 — 仅在画面上移除', th:'ฟังก์ชันลบฝั่งเซิร์ฟเวอร์ยังไม่พร้อม — ลบในหน้าจอเท่านั้น', vi:'Xóa phía máy chủ chưa sẵn sàng — chỉ xóa trên màn hình', es:'El borrado en servidor aún no está listo — eliminado solo en pantalla', ru:'Удаление сервера еще не готово — удалено только на экране'},
+    delFail:{ko:'삭제하지 못했어요', en:'Could not delete', ja:'削除できませんでした', zh:'无法删除', th:'ลบไม่สำเร็จ', vi:'Không thể xóa', es:'No se pudo eliminar', ru:'Не удалось удалить'}
   };
   function t(k){ return L(T[k] || {}) || k; }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }

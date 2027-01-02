@@ -31,17 +31,17 @@
     return 'ko';
   }
   var T = {
-    mic: { ko: '음성 입력', en: 'Voice typing', ja: '音声入力', zh: '语音输入', th: 'ป้อนข้อความด้วยเสียง', vi: 'Nhập bằng giọng nói', es: 'Dictado por voz' },
-    micOn: { ko: '듣고 있어요… 말해 주세요', en: 'Listening… speak now', ja: '聞いています…話してください', zh: '正在听…请说', th: 'กำลังฟัง… พูดได้เลย', vi: 'Đang nghe… hãy nói', es: 'Escuchando… habla ahora' },
-    micStop: { ko: '음성 입력 정지', en: 'Stop voice typing', ja: '音声入力を停止', zh: '停止语音输入', th: 'หยุดป้อนข้อความด้วยเสียง', vi: 'Dừng nhập giọng nói', es: 'Detener dictado' },
-    denied: { ko: '마이크 권한을 허용해 주세요', en: 'Please allow microphone permission', ja: 'マイクの権限を許可してください', zh: '请允许麦克风权限', th: 'โปรดอนุญาตสิทธิ์ไมโครโฟน', vi: 'Hãy cho phép quyền micrô', es: 'Permite el permiso del micrófono' },
-    unsupported: { ko: '이 기기에서는 음성 입력을 쓸 수 없어요', en: 'Voice typing is not available on this device', ja: 'この端末では音声入力を使えません', zh: '此设备无法使用语音输入', th: 'อุปกรณ์นี้ใช้การป้อนข้อความด้วยเสียงไม่ได้', vi: 'Thiết bị này không hỗ trợ nhập bằng giọng nói', es: 'El dictado por voz no está disponible en este dispositivo' },
-    fail: { ko: '음성 인식을 하지 못했어요 · 다시 눌러 주세요', en: 'Voice recognition failed · please tap again', ja: '音声認識できませんでした · もう一度押してください', zh: '语音识别失败 · 请再按一次', th: 'รู้จำเสียงไม่สำเร็จ · โปรดกดอีกครั้ง', vi: 'Nhận dạng giọng nói thất bại · hãy nhấn lại', es: 'No se pudo reconocer la voz · pulsa otra vez' },
-    statListen: { ko: '🎤 듣는 중…', en: '🎤 Listening…', ja: '🎤 聞いています…', zh: '🎤 正在听…', th: '🎤 กำลังฟัง…', vi: '🎤 Đang nghe…', es: '🎤 Escuchando…' },
-    statDone: { ko: '✅ 받아썼어요', en: '✅ Transcribed', ja: '✅ 書き取りました', zh: '✅ 已转写', th: '✅ ถอดข้อความแล้ว', vi: '✅ Đã ghi lại', es: '✅ Transcrito' },
-    statNoStart: { ko: '⚠️ 응답 없음 (srStart 없음) · 다시 눌러 주세요', en: '⚠️ No response (no srStart) · please tap again', ja: '⚠️ 応答なし（srStart なし）· もう一度押してください', zh: '⚠️ 无响应（无 srStart）· 请再按一次', th: '⚠️ ไม่ตอบสนอง (ไม่มี srStart) · โปรดกดอีกครั้ง', vi: '⚠️ Không phản hồi (không có srStart) · hãy nhấn lại', es: '⚠️ Sin respuesta (sin srStart) · pulsa otra vez' },
-    statErr: { ko: '❌ 오류: {c}', en: '❌ Error: {c}', ja: '❌ エラー: {c}', zh: '❌ 错误：{c}', th: '❌ ข้อผิดพลาด: {c}', vi: '❌ Lỗi: {c}', es: '❌ Error: {c}' },
-    statWait: { ko: '🎤 듣는 중… 말해 주세요', en: '🎤 Listening… speak now', ja: '🎤 聞いています… 話してください', zh: '🎤 正在听… 请说话', th: '🎤 กำลังฟัง… พูดเลย', vi: '🎤 Đang nghe… hãy nói', es: '🎤 Escuchando… habla' }
+    mic: { ko: '음성 입력', en: 'Voice typing', ja: '音声入力', zh: '语音输入', th: 'ป้อนข้อความด้วยเสียง', vi: 'Nhập bằng giọng nói', es: 'Dictado por voz', ru:'Голосовой ввод' },
+    micOn: { ko: '듣고 있어요… 말해 주세요', en: 'Listening… speak now', ja: '聞いています…話してください', zh: '正在听…请说', th: 'กำลังฟัง… พูดได้เลย', vi: 'Đang nghe… hãy nói', es: 'Escuchando… habla ahora', ru:'Слушаю… говори сейчас' },
+    micStop: { ko: '음성 입력 정지', en: 'Stop voice typing', ja: '音声入力を停止', zh: '停止语音输入', th: 'หยุดป้อนข้อความด้วยเสียง', vi: 'Dừng nhập giọng nói', es: 'Detener dictado', ru:'Прекратите голосовой ввод' },
+    denied: { ko: '마이크 권한을 허용해 주세요', en: 'Please allow microphone permission', ja: 'マイクの権限を許可してください', zh: '请允许麦克风权限', th: 'โปรดอนุญาตสิทธิ์ไมโครโฟน', vi: 'Hãy cho phép quyền micrô', es: 'Permite el permiso del micrófono', ru:'Разрешите доступ к микрофону' },
+    unsupported: { ko: '이 기기에서는 음성 입력을 쓸 수 없어요', en: 'Voice typing is not available on this device', ja: 'この端末では音声入力を使えません', zh: '此设备无法使用语音输入', th: 'อุปกรณ์นี้ใช้การป้อนข้อความด้วยเสียงไม่ได้', vi: 'Thiết bị này không hỗ trợ nhập bằng giọng nói', es: 'El dictado por voz no está disponible en este dispositivo', ru:'Голосовой ввод недоступен на этом устройстве.' },
+    fail: { ko: '음성 인식을 하지 못했어요 · 다시 눌러 주세요', en: 'Voice recognition failed · please tap again', ja: '音声認識できませんでした · もう一度押してください', zh: '语音识别失败 · 请再按一次', th: 'รู้จำเสียงไม่สำเร็จ · โปรดกดอีกครั้ง', vi: 'Nhận dạng giọng nói thất bại · hãy nhấn lại', es: 'No se pudo reconocer la voz · pulsa otra vez', ru:'Не удалось распознать голос · нажмите еще раз.' },
+    statListen: { ko: '🎤 듣는 중…', en: '🎤 Listening…', ja: '🎤 聞いています…', zh: '🎤 正在听…', th: '🎤 กำลังฟัง…', vi: '🎤 Đang nghe…', es: '🎤 Escuchando…', ru:'🎤 Слушаю…' },
+    statDone: { ko: '✅ 받아썼어요', en: '✅ Transcribed', ja: '✅ 書き取りました', zh: '✅ 已转写', th: '✅ ถอดข้อความแล้ว', vi: '✅ Đã ghi lại', es: '✅ Transcrito', ru:'✅ Транскрипция' },
+    statNoStart: { ko: '⚠️ 응답 없음 (srStart 없음) · 다시 눌러 주세요', en: '⚠️ No response (no srStart) · please tap again', ja: '⚠️ 応答なし（srStart なし）· もう一度押してください', zh: '⚠️ 无响应（无 srStart）· 请再按一次', th: '⚠️ ไม่ตอบสนอง (ไม่มี srStart) · โปรดกดอีกครั้ง', vi: '⚠️ Không phản hồi (không có srStart) · hãy nhấn lại', es: '⚠️ Sin respuesta (sin srStart) · pulsa otra vez', ru:'⚠️ Нет ответа (нет srStart) · нажмите еще раз' },
+    statErr: { ko: '❌ 오류: {c}', en: '❌ Error: {c}', ja: '❌ エラー: {c}', zh: '❌ 错误：{c}', th: '❌ ข้อผิดพลาด: {c}', vi: '❌ Lỗi: {c}', es: '❌ Error: {c}', ru:'❌ Ошибка: {c}' },
+    statWait: { ko: '🎤 듣는 중… 말해 주세요', en: '🎤 Listening… speak now', ja: '🎤 聞いています… 話してください', zh: '🎤 正在听… 请说话', th: '🎤 กำลังฟัง… พูดเลย', vi: '🎤 Đang nghe… hãy nói', es: '🎤 Escuchando… habla', ru:'🎤 Слушаю… говори сейчас' }
   };
   function t(k, vars) {
     var row = T[k]; var s = row ? String(row[lang()] || row.en || row.ko || k) : k;
@@ -53,7 +53,7 @@
     try { if (window.v215Toast) { window.v215Toast(msg); return; } } catch (e1) { }
     try { if (typeof window.toast === 'function') window.toast(msg); } catch (e2) { }
   }
-  var LANG_TAG = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN', th: 'th-TH', vi: 'vi-VN', es: 'es-ES' };
+  var LANG_TAG = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', zh: 'zh-CN', th: 'th-TH', vi: 'vi-VN', es: 'es-ES', ru:'ru-US' };
   function SR() { try { return window.SpeechRecognition || window.webkitSpeechRecognition || null; } catch (e) { return null; } }
   /* v379 ⑤: BeeChat 음성 타이핑은 0원 기기 인식기(SpeechRecognizer) 고정 — 유료 Deepgram/Soniox 분(minute)을 절대 쓰지 않는다.
      Android 쪽 MainActivity.startListenNow 가 beechatVoiceBasic 이면 Deepgram 경로를 건너뛰고 기기 인식기로만 듣는다. */

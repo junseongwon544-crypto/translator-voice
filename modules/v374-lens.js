@@ -214,7 +214,7 @@
     if (p && p.length >= 1 && !/[{}]/.test(p)) return p;
     return '';
   }
-  var FALLBACK_TXT = { ko: '가격표·영수증을 촬영해 주세요', en: 'Capture the price tag or receipt', ja: '値札・レシートを撮影してください', zh: '请拍摄价签或收据', th: 'ถ่ายป้ายราคาหรือใบเสร็จ', vi: 'Hãy chụp bảng giá hoặc hóa đơn', es: 'Fotografía la etiqueta de precio o el recibo' };
+  var FALLBACK_TXT = { ko: '가격표·영수증을 촬영해 주세요', en: 'Capture the price tag or receipt', ja: '値札・レシートを撮影してください', zh: '请拍摄价签或收据', th: 'ถ่ายป้ายราคาหรือใบเสร็จ', vi: 'Hãy chụp bảng giá hoặc hóa đơn', es: 'Fotografía la etiqueta de precio o el recibo', ru:'Сфотографируйте ценник или чек' };
   function fbTxt() { return FALLBACK_TXT[lang()] || FALLBACK_TXT.en; }
 
   function sanitizeCard(card) {

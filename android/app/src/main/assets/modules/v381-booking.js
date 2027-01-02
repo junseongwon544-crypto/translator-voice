@@ -5486,7 +5486,7 @@
     try {
       var m = ch3M();
       /* v392 69번: 예약 탭 브랜드명 HoneyWay (7개 국어 공통 브랜드) */
-      if (m && typeof m.addStrings === 'function') m.addStrings({ tabAutoReserve: { ko: 'HoneyWay', en: 'HoneyWay', ja: 'HoneyWay', zh: 'HoneyWay', th: 'HoneyWay', vi: 'HoneyWay', es: 'HoneyWay' } });
+      if (m && typeof m.addStrings === 'function') m.addStrings({ tabAutoReserve: { ko: 'HoneyWay', en: 'HoneyWay', ja: 'HoneyWay', zh: 'HoneyWay', th: 'HoneyWay', vi: 'HoneyWay', es: 'HoneyWay', ru:'HoneyWay' } });
     } catch (e0) { }
   }
   function ensureTabLabel() {

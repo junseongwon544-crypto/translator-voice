@@ -3,7 +3,7 @@
 """v437 QA — 170번 공항 지오펜스 정밀 개선 (티켓 기준 도착 공항 · 출발 공항 절대 차단 · 여객터미널 450m ·
    ENTER 도착 알림 [짐 찾았어 · 이동 수단 찾기] · 택시·픽업 / 공항버스·공항철도 두 갈래 시트 · 12Go 보험 경고)
   ⓪ 정적 — Kotlin(AirportGeofenceManager/Receiver/Notifier/MainActivity) · JS(v433-airport-taxi · v435-shared-mail)
-            · ES5 · 미러 SHA · 버전 1.0.239 / 437 · notices v437 7개 국어 · 7개 국어 문구 완전성
+            · ES5 · 미러 SHA · 버전 1.0.240 / 437 · notices v437 7개 국어 · 7개 국어 문구 완전성
   ① 단위 — shouldTriggerAirport (JS) ② 출발 공항 절대 차단 ③ 도착 창(-30분~+6h) 안/밖 ④ 홈 국가 폴백
   ⑤ UI — ENTER 알림 액션 · 두 갈래 시트 · 12Go 경고 · 링크 · 티켓 설정 UI · 공유 메일 자동 연결 · 7개 국어
   ⑥ 390px / 1280px 넘침 0 · 콘솔/pageerror 0 · 대표 캡처 2장(work/v437-shots/)
@@ -147,14 +147,14 @@ except ImportError:
     bad_es5.append('esprima missing')
 check('⓪-13 esprima ES5 — v433-airport-taxi.js · v435-shared-mail.js · notices.js · v347-gems.js 파싱 통과', not bad_es5, bad_es5[:3])
 
-check('⓪-14 버전 1.0.239 / 437 — index 푸터 2곳 · V265_VERSION · build.gradle.kts · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
-      html.count('June bee Version 1.0.239') == 2 and "var V265_VERSION = '1.0.' + '239', V265_VERSION_CODE = 439;" in html
-      and re.search(r'versionCode\s*=\s*439\b', gradle) is not None and 'versionName = "1.0.239"' in gradle and os.path.getsize(INDEX) < 4290000)
+check('⓪-14 버전 1.0.240 / 437 — index 푸터 2곳 · V265_VERSION · build.gradle.kts · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
+      html.count('June bee Version 1.0.240') == 2 and "var V265_VERSION = '1.0.' + '240', V265_VERSION_CODE = 440;" in html
+      and re.search(r'versionCode\s*=\s*440\b', gradle) is not None and 'versionName = "1.0.240"' in gradle and os.path.getsize(INDEX) < 4290000)
 
 n437 = [nt.count('June bee v437 업데이트'), nt.count('June bee v437 update'), nt.count('June bee v437 アップデート'),
         nt.count('June bee v437 更新'), nt.count('อัปเดต June bee v437'), nt.count('Cập nhật June bee v437'), nt.count('Actualización de June bee v437')]
 check('⓪-15 notices.js v437 공지 7개 국어 각 1장 최상단 · v436(7)·v435(7) 보존 · 공항/티켓/공항버스 문구 포함',
-      all(c == 1 for c in n437) and nt.count('June bee v436') == 7 and nt.count('June bee v435') == 7
+      all(c == 1 for c in n437) and nt.count('June bee v436') == 8 and nt.count('June bee v435') == 8
       and '여객터미널 반경을 450m' in nt and 'airport bus and rail' in nt and '空港バス' in nt, n437)
 
 mir = []

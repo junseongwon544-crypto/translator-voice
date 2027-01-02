@@ -28,22 +28,22 @@
   function B() { return window.jb358Card || null; }
 
   var T = {
-    sheetTitle: { ko: '명함 보내기', en: 'Send card', ja: '名刺を送る', zh: '发送名片', th: 'ส่งนามบัตร', vi: 'Gửi danh thiếp', es: 'Enviar tarjeta' },
-    bee: { ko: '🐝 BeeChat으로 보내기', en: '🐝 Send via BeeChat', ja: '🐝 BeeChatで送る', zh: '🐝 通过 BeeChat 发送', th: '🐝 ส่งทาง BeeChat', vi: '🐝 Gửi qua BeeChat', es: '🐝 Enviar por BeeChat' },
-    kakao: { ko: '💬 카카오톡', en: '💬 KakaoTalk', ja: '💬 カカオトーク', zh: '💬 KakaoTalk', th: '💬 KakaoTalk', vi: '💬 KakaoTalk', es: '💬 KakaoTalk' },
-    line: { ko: '🟢 LINE', en: '🟢 LINE', ja: '🟢 LINE', zh: '🟢 LINE', th: '🟢 LINE', vi: '🟢 LINE', es: '🟢 LINE' },
-    other: { ko: '📤 기타 앱 공유', en: '📤 Share to other apps', ja: '📤 他のアプリで共有', zh: '📤 分享到其他应用', th: '📤 แชร์ไปแอปอื่น', vi: '📤 Chia sẻ ứng dụng khác', es: '📤 Compartir a otras apps' },
-    copy: { ko: '📋 복사', en: '📋 Copy', ja: '📋 コピー', zh: '📋 复制', th: '📋 คัดลอก', vi: '📋 Sao chép', es: '📋 Copiar' },
-    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
-    copied: { ko: '명함을 복사했어요', en: 'Card copied', ja: '名刺をコピーしました', zh: '已复制名片', th: 'คัดลอกนามบัตรแล้ว', vi: 'Đã sao chép danh thiếp', es: 'Tarjeta copiada' },
-    noApp: { ko: '앱이 없어 다른 앱 공유로 열어요', en: 'App not installed — opening share sheet', ja: 'アプリがないため共有シートで開きます', zh: '未安装应用，改用分享面板', th: 'ไม่มีแอป — เปิดแชร์แทน', vi: 'Chưa cài ứng dụng — mở chia sẻ', es: 'App no instalada — abriendo compartir' },
-    sharing: { ko: '공유 시트를 열었어요', en: 'Share sheet opened', ja: '共有シートを開きました', zh: '已打开分享面板', th: 'เปิดหน้าต่างแชร์แล้ว', vi: 'Đã mở bảng chia sẻ', es: 'Panel de compartir abierto' },
-    sent: { ko: '명함을 보냈어요', en: 'Card sent', ja: '名刺を送りました', zh: '已发送名片', th: 'ส่งนามบัตรแล้ว', vi: 'Đã gửi danh thiếp', es: 'Tarjeta enviada' },
-    pickTitle: { ko: 'BeeChat에서 보낼 곳', en: 'Send to BeeChat', ja: 'BeeChatの送信先', zh: '在 BeeChat 中选择', th: 'เลือกที่ส่งใน BeeChat', vi: 'Gửi tới BeeChat', es: 'Enviar a BeeChat' },
-    pickEmpty: { ko: 'BeeChat에 보낼 친구나 대화방이 없어요', en: 'No BeeChat rooms or friends yet', ja: 'BeeChatに送信先がありません', zh: 'BeeChat 里还没有好友或对话', th: 'ยังไม่มีห้องหรือเพื่อนใน BeeChat', vi: 'Chưa có phòng hay bạn trong BeeChat', es: 'Aún no hay salas ni amigos en BeeChat' },
-    pickRoom: { ko: '대화방', en: 'Chat', ja: 'トーク', zh: '对话', th: 'แชท', vi: 'Trò chuyện', es: 'Chat' },
-    pickFriend: { ko: '친구', en: 'Friend', ja: '友だち', zh: '好友', th: 'เพื่อน', vi: 'Bạn', es: 'Amigo' },
-    sendFail: { ko: '보내지 못했어요 · BeeChat을 열어 다시 시도해 주세요', en: 'Could not send · open BeeChat and try again', ja: '送信できません · BeeChatを開いて再試行してください', zh: '发送失败 · 请打开 BeeChat 重试', th: 'ส่งไม่ได้ · เปิด BeeChat แล้วลองใหม่', vi: 'Không gửi được · mở BeeChat và thử lại', es: 'No se pudo enviar · abre BeeChat e inténtalo de nuevo' }
+    sheetTitle: { ko: '명함 보내기', en: 'Send card', ja: '名刺を送る', zh: '发送名片', th: 'ส่งนามบัตร', vi: 'Gửi danh thiếp', es: 'Enviar tarjeta', ru:'Отправить карту' },
+    bee: { ko: '🐝 BeeChat으로 보내기', en: '🐝 Send via BeeChat', ja: '🐝 BeeChatで送る', zh: '🐝 通过 BeeChat 发送', th: '🐝 ส่งทาง BeeChat', vi: '🐝 Gửi qua BeeChat', es: '🐝 Enviar por BeeChat', ru:'🐝 Отправить через BeeChat' },
+    kakao: { ko: '💬 카카오톡', en: '💬 KakaoTalk', ja: '💬 カカオトーク', zh: '💬 KakaoTalk', th: '💬 KakaoTalk', vi: '💬 KakaoTalk', es: '💬 KakaoTalk', ru:'💬 КакаоОбсуждение' },
+    line: { ko: '🟢 LINE', en: '🟢 LINE', ja: '🟢 LINE', zh: '🟢 LINE', th: '🟢 LINE', vi: '🟢 LINE', es: '🟢 LINE', ru:'🟢 ЛИНИЯ' },
+    other: { ko: '📤 기타 앱 공유', en: '📤 Share to other apps', ja: '📤 他のアプリで共有', zh: '📤 分享到其他应用', th: '📤 แชร์ไปแอปอื่น', vi: '📤 Chia sẻ ứng dụng khác', es: '📤 Compartir a otras apps', ru:'📤 Поделитесь с другими приложениями' },
+    copy: { ko: '📋 복사', en: '📋 Copy', ja: '📋 コピー', zh: '📋 复制', th: '📋 คัดลอก', vi: '📋 Sao chép', es: '📋 Copiar', ru:'📋 Копировать' },
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' },
+    copied: { ko: '명함을 복사했어요', en: 'Card copied', ja: '名刺をコピーしました', zh: '已复制名片', th: 'คัดลอกนามบัตรแล้ว', vi: 'Đã sao chép danh thiếp', es: 'Tarjeta copiada', ru:'Карта скопирована' },
+    noApp: { ko: '앱이 없어 다른 앱 공유로 열어요', en: 'App not installed — opening share sheet', ja: 'アプリがないため共有シートで開きます', zh: '未安装应用，改用分享面板', th: 'ไม่มีแอป — เปิดแชร์แทน', vi: 'Chưa cài ứng dụng — mở chia sẻ', es: 'App no instalada — abriendo compartir', ru:'Приложение не установлено — открываю общий лист' },
+    sharing: { ko: '공유 시트를 열었어요', en: 'Share sheet opened', ja: '共有シートを開きました', zh: '已打开分享面板', th: 'เปิดหน้าต่างแชร์แล้ว', vi: 'Đã mở bảng chia sẻ', es: 'Panel de compartir abierto', ru:'Лист обмена открыт' },
+    sent: { ko: '명함을 보냈어요', en: 'Card sent', ja: '名刺を送りました', zh: '已发送名片', th: 'ส่งนามบัตรแล้ว', vi: 'Đã gửi danh thiếp', es: 'Tarjeta enviada', ru:'Карта отправлена' },
+    pickTitle: { ko: 'BeeChat에서 보낼 곳', en: 'Send to BeeChat', ja: 'BeeChatの送信先', zh: '在 BeeChat 中选择', th: 'เลือกที่ส่งใน BeeChat', vi: 'Gửi tới BeeChat', es: 'Enviar a BeeChat', ru:'Отправить в BeeChat' },
+    pickEmpty: { ko: 'BeeChat에 보낼 친구나 대화방이 없어요', en: 'No BeeChat rooms or friends yet', ja: 'BeeChatに送信先がありません', zh: 'BeeChat 里还没有好友或对话', th: 'ยังไม่มีห้องหรือเพื่อนใน BeeChat', vi: 'Chưa có phòng hay bạn trong BeeChat', es: 'Aún no hay salas ni amigos en BeeChat', ru:'Пока нет ни комнат BeeChat, ни друзей.' },
+    pickRoom: { ko: '대화방', en: 'Chat', ja: 'トーク', zh: '对话', th: 'แชท', vi: 'Trò chuyện', es: 'Chat', ru:'Чат' },
+    pickFriend: { ko: '친구', en: 'Friend', ja: '友だち', zh: '好友', th: 'เพื่อน', vi: 'Bạn', es: 'Amigo', ru:'Друг' },
+    sendFail: { ko: '보내지 못했어요 · BeeChat을 열어 다시 시도해 주세요', en: 'Could not send · open BeeChat and try again', ja: '送信できません · BeeChatを開いて再試行してください', zh: '发送失败 · 请打开 BeeChat 重试', th: 'ส่งไม่ได้ · เปิด BeeChat แล้วลองใหม่', vi: 'Không gửi được · mở BeeChat và thử lại', es: 'No se pudo enviar · abre BeeChat e inténtalo de nuevo', ru:'Не удалось отправить · откройте BeeChat и повторите попытку.' }
   };
   function t(k, vars) {
     var s = L(T[k] || {}) || k;

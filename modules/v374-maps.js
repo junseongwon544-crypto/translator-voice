@@ -15,14 +15,14 @@
 
   function lang() { try { return String(localStorage.getItem('ui_lang_v1') || 'ko'); } catch (e) { return 'ko'; } }
   var T = {
-    chooseTitle: { ko: '길찾기 앱 선택', en: 'Choose a maps app', ja: '経路アプリを選択', zh: '选择地图应用', th: 'เลือกแอปนำทาง', vi: 'Chọn ứng dụng bản đồ', es: 'Elegir app de mapas' },
-    naver: { ko: '네이버 지도', en: 'Naver Map', ja: 'Naver 地図', zh: 'Naver 地图', th: 'Naver Map', vi: 'Naver Map', es: 'Naver Map' },
-    kakao: { ko: '카카오맵', en: 'KakaoMap', ja: 'KakaoMap', zh: 'KakaoMap', th: 'KakaoMap', vi: 'KakaoMap', es: 'KakaoMap' },
-    amap: { ko: '고덕지도 (Amap)', en: 'Amap (Gaode)', ja: '高徳地図 (Amap)', zh: '高德地图', th: 'Amap (Gaode)', vi: 'Amap (Gaode)', es: 'Amap (Gaode)' },
-    baidu: { ko: '바이두 지도', en: 'Baidu Maps', ja: '百度地図', zh: '百度地图', th: 'Baidu Maps', vi: 'Baidu Maps', es: 'Baidu Maps' },
-    google: { ko: '구글 지도', en: 'Google Maps', ja: 'Google マップ', zh: 'Google 地图', th: 'Google Maps', vi: 'Google Maps', es: 'Google Maps' },
-    cnNote: { ko: '중국 지도는 좌표 보정(WGS84→GCJ-02)해서 고덕지도로 열어요', en: 'China maps open in Amap with WGS84→GCJ-02 correction', ja: '中国の地図は座標補正(WGS84→GCJ-02)してAmapで開きます', zh: '中国地图经坐标校正(WGS84→GCJ-02)后在高德地图打开', th: 'แผนที่จีนเปิดใน Amap พร้อมแก้พิกัด WGS84→GCJ-02', vi: 'Bản đồ Trung Quốc mở bằng Amap với hiệu chỉnh WGS84→GCJ-02', es: 'Los mapas de China se abren en Amap con corrección WGS84→GCJ-02' },
-    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' }
+    chooseTitle: { ko: '길찾기 앱 선택', en: 'Choose a maps app', ja: '経路アプリを選択', zh: '选择地图应用', th: 'เลือกแอปนำทาง', vi: 'Chọn ứng dụng bản đồ', es: 'Elegir app de mapas', ru:'Выберите приложение «Карты»' },
+    naver: { ko: '네이버 지도', en: 'Naver Map', ja: 'Naver 地図', zh: 'Naver 地图', th: 'Naver Map', vi: 'Naver Map', es: 'Naver Map', ru:'Карта Навера' },
+    kakao: { ko: '카카오맵', en: 'KakaoMap', ja: 'KakaoMap', zh: 'KakaoMap', th: 'KakaoMap', vi: 'KakaoMap', es: 'KakaoMap', ru:'КакаоКарта' },
+    amap: { ko: '고덕지도 (Amap)', en: 'Amap (Gaode)', ja: '高徳地図 (Amap)', zh: '高德地图', th: 'Amap (Gaode)', vi: 'Amap (Gaode)', es: 'Amap (Gaode)', ru:'Амап (Гаоде)' },
+    baidu: { ko: '바이두 지도', en: 'Baidu Maps', ja: '百度地図', zh: '百度地图', th: 'Baidu Maps', vi: 'Baidu Maps', es: 'Baidu Maps', ru:'Карты Байду' },
+    google: { ko: '구글 지도', en: 'Google Maps', ja: 'Google マップ', zh: 'Google 地图', th: 'Google Maps', vi: 'Google Maps', es: 'Google Maps', ru:'Карты Google' },
+    cnNote: { ko: '중국 지도는 좌표 보정(WGS84→GCJ-02)해서 고덕지도로 열어요', en: 'China maps open in Amap with WGS84→GCJ-02 correction', ja: '中国の地図は座標補正(WGS84→GCJ-02)してAmapで開きます', zh: '中国地图经坐标校正(WGS84→GCJ-02)后在高德地图打开', th: 'แผนที่จีนเปิดใน Amap พร้อมแก้พิกัด WGS84→GCJ-02', vi: 'Bản đồ Trung Quốc mở bằng Amap với hiệu chỉnh WGS84→GCJ-02', es: 'Los mapas de China se abren en Amap con corrección WGS84→GCJ-02', ru:'Карты Китая открываются в Amap с коррекцией WGS84 → GCJ-02.' },
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' }
   };
   function tr(k) { var r = T[k] || {}; return r[lang()] || r.en || r.ko || k; }
   function toast(m) {

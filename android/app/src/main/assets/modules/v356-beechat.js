@@ -24,18 +24,18 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    modeBeechat:{ko:'BeeChat', en:'BeeChat', ja:'BeeChat', zh:'BeeChat', th:'BeeChat', vi:'BeeChat', es:'BeeChat'},
-    modeBeechatToast:{ko:'BeeChat 모드 · 채팅 화면이 첫 화면이에요', en:'BeeChat mode · chats open first', ja:'BeeChat モード · チャット画面が最初の画面です', zh:'BeeChat 模式 · 打开后直接进入聊天', th:'โหมด BeeChat · เปิดมาเป็นหน้าแชต', vi:'Chế độ BeeChat · mở là vào màn hình chat', es:'Modo BeeChat · al abrir va al chat'},
-    modeCommunity:{ko:'커뮤니티', en:'Community', ja:'コミュニティ', zh:'社区', th:'ชุมชน', vi:'Cộng đồng', es:'Comunidad'},
-    modeCommunityToast:{ko:'커뮤니티 모드 · 여행자 커뮤니티가 첫 화면이에요', en:'Community mode · the Traveler community opens first', ja:'コミュニティモード · 旅行者コミュニティが最初の画面です', zh:'社区模式 · 打开后直接进入旅行者社区', th:'โหมดชุมชน · เปิดมาเป็นหน้าชุมชนนักเดินทาง', vi:'Chế độ cộng đồng · mở là vào Cộng đồng du khách', es:'Modo comunidad · al abrir va a la Comunidad viajera'},
-    launcherToComm:{ko:'여행자 커뮤니티', en:'Traveler community', ja:'旅行者コミュニティ', zh:'旅行者社区', th:'ชุมชนนักเดินทาง', vi:'Cộng đồng du khách', es:'Comunidad viajera'},
-    launcherToChat:{ko:'BeeChat', en:'BeeChat', ja:'BeeChat', zh:'BeeChat', th:'BeeChat', vi:'BeeChat', es:'BeeChat'},
-    gLegendHead:{ko:'👥 단체방 유지 기간', en:'👥 Group room lifetime', ja:'👥 グループ部屋の保持期間', zh:'👥 群聊保留期限', th:'👥 ระยะเวลาห้องกลุ่ม', vi:'👥 Thời hạn phòng nhóm', es:'👥 Duración de salas grupales'},
-    gFlash:{ko:'⚡ 번개방 — 48시간 뒤 자동 삭제', en:'⚡ Flash room — auto-deleted after 48 hours', ja:'⚡ フラッシュ部屋 — 48時間後に自動削除', zh:'⚡ 快闪房 — 48 小时后自动删除', th:'⚡ ห้องนัดด่วน — ลบอัตโนมัติหลัง 48 ชั่วโมง', vi:'⚡ Phòng nhanh — tự xóa sau 48 giờ', es:'⚡ Sala exprés — se borra a las 48 horas'},
-    gMeet:{ko:'🤝 동행방 — 여행 종료 다음 날 자동 삭제', en:'🤝 Meetup room — auto-deleted the day after the trip ends', ja:'🤝 同行部屋 — 旅行終了の翌日に自動削除', zh:'🤝 同行房 — 旅行结束次日自动删除', th:'🤝 ห้องเดินทางด้วยกัน — ลบอัตโนมัติในวันถัดจากสิ้นสุดทริป', vi:'🤝 Phòng đồng hành — tự xóa vào ngày sau khi kết thúc chuyến đi', es:'🤝 Sala de compañeros — se borra el día siguiente al fin del viaje'},
-    gFriend:{ko:'👥 일반 친구 단체방 — 계속 유지 (나가기·삭제 전까지)', en:'👥 Friend group room — kept until you leave or delete it', ja:'👥 友達グループ部屋 — 退出・削除まで保持', zh:'👥 普通好友群 — 持续保留（离开或删除前）', th:'👥 ห้องกลุ่มเพื่อนทั่วไป — เก็บต่อเนื่องจนกว่าจะออกหรือลบ', vi:'👥 Phòng nhóm bạn bè — giữ đến khi rời hoặc xóa', es:'👥 Sala de grupo de amigos — se conserva hasta salir o borrarla'},
-    gClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    dayUnit:{ko:'일', en:'d', ja:'日', zh:'天', th:'วัน', vi:'ngày', es:'d'}
+    modeBeechat:{ko:'BeeChat', en:'BeeChat', ja:'BeeChat', zh:'BeeChat', th:'BeeChat', vi:'BeeChat', es:'BeeChat', ru:'БиЧат'},
+    modeBeechatToast:{ko:'BeeChat 모드 · 채팅 화면이 첫 화면이에요', en:'BeeChat mode · chats open first', ja:'BeeChat モード · チャット画面が最初の画面です', zh:'BeeChat 模式 · 打开后直接进入聊天', th:'โหมด BeeChat · เปิดมาเป็นหน้าแชต', vi:'Chế độ BeeChat · mở là vào màn hình chat', es:'Modo BeeChat · al abrir va al chat', ru:'Режим BeeChat · чаты открываются первыми'},
+    modeCommunity:{ko:'커뮤니티', en:'Community', ja:'コミュニティ', zh:'社区', th:'ชุมชน', vi:'Cộng đồng', es:'Comunidad', ru:'Сообщество'},
+    modeCommunityToast:{ko:'커뮤니티 모드 · 여행자 커뮤니티가 첫 화면이에요', en:'Community mode · the Traveler community opens first', ja:'コミュニティモード · 旅行者コミュニティが最初の画面です', zh:'社区模式 · 打开后直接进入旅行者社区', th:'โหมดชุมชน · เปิดมาเป็นหน้าชุมชนนักเดินทาง', vi:'Chế độ cộng đồng · mở là vào Cộng đồng du khách', es:'Modo comunidad · al abrir va a la Comunidad viajera', ru:'Режим сообщества · сначала открывается сообщество путешественников'},
+    launcherToComm:{ko:'여행자 커뮤니티', en:'Traveler community', ja:'旅行者コミュニティ', zh:'旅行者社区', th:'ชุมชนนักเดินทาง', vi:'Cộng đồng du khách', es:'Comunidad viajera', ru:'Сообщество путешественников'},
+    launcherToChat:{ko:'BeeChat', en:'BeeChat', ja:'BeeChat', zh:'BeeChat', th:'BeeChat', vi:'BeeChat', es:'BeeChat', ru:'БиЧат'},
+    gLegendHead:{ko:'👥 단체방 유지 기간', en:'👥 Group room lifetime', ja:'👥 グループ部屋の保持期間', zh:'👥 群聊保留期限', th:'👥 ระยะเวลาห้องกลุ่ม', vi:'👥 Thời hạn phòng nhóm', es:'👥 Duración de salas grupales', ru:'👥 Срок действия группового номера'},
+    gFlash:{ko:'⚡ 번개방 — 48시간 뒤 자동 삭제', en:'⚡ Flash room — auto-deleted after 48 hours', ja:'⚡ フラッシュ部屋 — 48時間後に自動削除', zh:'⚡ 快闪房 — 48 小时后自动删除', th:'⚡ ห้องนัดด่วน — ลบอัตโนมัติหลัง 48 ชั่วโมง', vi:'⚡ Phòng nhanh — tự xóa sau 48 giờ', es:'⚡ Sala exprés — se borra a las 48 horas', ru:'⚡ Флеш-комната — автоматически удаляется через 48 часов.'},
+    gMeet:{ko:'🤝 동행방 — 여행 종료 다음 날 자동 삭제', en:'🤝 Meetup room — auto-deleted the day after the trip ends', ja:'🤝 同行部屋 — 旅行終了の翌日に自動削除', zh:'🤝 同行房 — 旅行结束次日自动删除', th:'🤝 ห้องเดินทางด้วยกัน — ลบอัตโนมัติในวันถัดจากสิ้นสุดทริป', vi:'🤝 Phòng đồng hành — tự xóa vào ngày sau khi kết thúc chuyến đi', es:'🤝 Sala de compañeros — se borra el día siguiente al fin del viaje', ru:'🤝 Комната для встреч — автоматически удаляется на следующий день после окончания поездки.'},
+    gFriend:{ko:'👥 일반 친구 단체방 — 계속 유지 (나가기·삭제 전까지)', en:'👥 Friend group room — kept until you leave or delete it', ja:'👥 友達グループ部屋 — 退出・削除まで保持', zh:'👥 普通好友群 — 持续保留（离开或删除前）', th:'👥 ห้องกลุ่มเพื่อนทั่วไป — เก็บต่อเนื่องจนกว่าจะออกหรือลบ', vi:'👥 Phòng nhóm bạn bè — giữ đến khi rời hoặc xóa', es:'👥 Sala de grupo de amigos — se conserva hasta salir o borrarla', ru:'👥 Комната группы друзей — сохраняется до тех пор, пока вы ее не покинете или не удалите.'},
+    gClose:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar', ru:'Закрывать'},
+    dayUnit:{ko:'일', en:'d', ja:'日', zh:'天', th:'วัน', vi:'ngày', es:'d', ru:'д'}
   };
   function t(k, vars){
     var row = T[k] || {};

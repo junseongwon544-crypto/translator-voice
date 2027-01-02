@@ -13,14 +13,14 @@
   var VERSION = 383;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var T = {
-    sheetTitle: { ko: '사진 번역', en: 'Photo translate', ja: '写真翻訳', zh: '照片翻译', th: 'แปลจากรูป', vi: 'Dịch ảnh', es: 'Traducir foto' },
-    sheetSub: { ko: '사진을 찍거나 앨범에서 고르면 바로 번역해 드려요', en: 'Take a photo or pick one from your album to translate it right away', ja: '写真を撮るかアルバムから選ぶとすぐに翻訳します', zh: '拍照或从相册选择，马上为您翻译', th: 'ถ่ายรูปหรือเลือกรูปจากอัลบั้มแล้วแปลให้ทันที', vi: 'Chụp ảnh hoặc chọn từ thư viện để dịch ngay', es: 'Haz una foto o elige una de tu galería para traducirla al instante' },
-    cam: { ko: '카메라로 찍기', en: 'Take a photo', ja: 'カメラで撮る', zh: '拍照翻译', th: 'ถ่ายรูปด้วยกล้อง', vi: 'Chụp bằng camera', es: 'Hacer una foto' },
-    camSub: { ko: '지금 화면을 찍어 바로 번역', en: 'Capture what is in front of you and translate', ja: '今の画面を撮ってすぐ翻訳', zh: '拍下眼前的画面立即翻译', th: 'ถ่ายภาพตรงหน้าแล้วแปลทันที', vi: 'Chụp những gì trước mắt và dịch ngay', es: 'Captura lo que tienes delante y traduce' },
-    album: { ko: '앨범에서 고르기', en: 'Choose from album', ja: 'アルバムから選ぶ', zh: '从相册选择', th: 'เลือกรูปจากอัลบั้ม', vi: 'Chọn từ thư viện ảnh', es: 'Elegir de la galería' },
-    albumSub: { ko: '저장된 사진 · 스크린샷 번역', en: 'Saved photos and screenshots', ja: '保存した写真・スクリーンショットを翻訳', zh: '翻译已保存的照片、截图', th: 'แปลรูปที่บันทึกไว้และภาพหน้าจอ', vi: 'Ảnh đã lưu và ảnh chụp màn hình', es: 'Fotos guardadas y capturas de pantalla' },
-    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
-    noPick: { ko: '사진 번역을 열 수 없어요 · 앱에서 다시 시도해 주세요', en: 'Could not open photo translate · please try again in the app', ja: '写真翻訳を開けません · アプリで再度お試しください', zh: '无法打开照片翻译 · 请在应用中重试', th: 'เปิดแปลรูปไม่ได้ · โปรดลองอีกครั้งในแอป', vi: 'Không mở được dịch ảnh · hãy thử lại trong ứng dụng', es: 'No se pudo abrir traducir foto · inténtalo de nuevo en la app' }
+    sheetTitle: { ko: '사진 번역', en: 'Photo translate', ja: '写真翻訳', zh: '照片翻译', th: 'แปลจากรูป', vi: 'Dịch ảnh', es: 'Traducir foto', ru:'Фото перевести' },
+    sheetSub: { ko: '사진을 찍거나 앨범에서 고르면 바로 번역해 드려요', en: 'Take a photo or pick one from your album to translate it right away', ja: '写真を撮るかアルバムから選ぶとすぐに翻訳します', zh: '拍照或从相册选择，马上为您翻译', th: 'ถ่ายรูปหรือเลือกรูปจากอัลบั้มแล้วแปลให้ทันที', vi: 'Chụp ảnh hoặc chọn từ thư viện để dịch ngay', es: 'Haz una foto o elige una de tu galería para traducirla al instante', ru:'Сделайте фотографию или выберите одну из своего альбома, чтобы сразу перевести ее.' },
+    cam: { ko: '카메라로 찍기', en: 'Take a photo', ja: 'カメラで撮る', zh: '拍照翻译', th: 'ถ่ายรูปด้วยกล้อง', vi: 'Chụp bằng camera', es: 'Hacer una foto', ru:'Сфотографироваться' },
+    camSub: { ko: '지금 화면을 찍어 바로 번역', en: 'Capture what is in front of you and translate', ja: '今の画面を撮ってすぐ翻訳', zh: '拍下眼前的画面立即翻译', th: 'ถ่ายภาพตรงหน้าแล้วแปลทันที', vi: 'Chụp những gì trước mắt và dịch ngay', es: 'Captura lo que tienes delante y traduce', ru:'Захватите то, что перед вами, и переведите' },
+    album: { ko: '앨범에서 고르기', en: 'Choose from album', ja: 'アルバムから選ぶ', zh: '从相册选择', th: 'เลือกรูปจากอัลบั้ม', vi: 'Chọn từ thư viện ảnh', es: 'Elegir de la galería', ru:'Выбрать из альбома' },
+    albumSub: { ko: '저장된 사진 · 스크린샷 번역', en: 'Saved photos and screenshots', ja: '保存した写真・スクリーンショットを翻訳', zh: '翻译已保存的照片、截图', th: 'แปลรูปที่บันทึกไว้และภาพหน้าจอ', vi: 'Ảnh đã lưu và ảnh chụp màn hình', es: 'Fotos guardadas y capturas de pantalla', ru:'Сохраненные фотографии и скриншоты' },
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' },
+    noPick: { ko: '사진 번역을 열 수 없어요 · 앱에서 다시 시도해 주세요', en: 'Could not open photo translate · please try again in the app', ja: '写真翻訳を開けません · アプリで再度お試しください', zh: '无法打开照片翻译 · 请在应用中重试', th: 'เปิดแปลรูปไม่ได้ · โปรดลองอีกครั้งในแอป', vi: 'Không mở được dịch ảnh · hãy thử lại trong ứng dụng', es: 'No se pudo abrir traducir foto · inténtalo de nuevo en la app', ru:'Не удалось открыть фотоперевод · повторите попытку в приложении.' }
   };
   function normLang(v) {
     var l = String(v || '').toLowerCase().split(/[-_]/)[0];

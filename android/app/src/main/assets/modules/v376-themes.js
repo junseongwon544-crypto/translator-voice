@@ -35,11 +35,11 @@
   function G() { try { return (window.jb374Cards && window.jb374Cards.state) ? window.jb374Cards.state().gen : null; } catch (e) { return null; } }
 
   var T = {
-    designBtn: { ko: '🎨 디자인 선택 ▾', en: '🎨 Choose design ▾', ja: '🎨 デザインを選ぶ ▾', zh: '🎨 选择设计 ▾', th: '🎨 เลือกดีไซน์ ▾', vi: '🎨 Chọn thiết kế ▾', es: '🎨 Elegir diseño ▾' },
-    designTitle: { ko: '디자인 선택', en: 'Choose design', ja: 'デザインを選ぶ', zh: '选择设计', th: 'เลือกดีไซน์', vi: 'Chọn thiết kế', es: 'Elegir diseño' },
-    custom: { ko: '🎨 직접 만들기', en: '🎨 Customize', ja: '🎨 自分で作る', zh: '🎨 自己制作', th: '🎨 สร้างเอง', vi: '🎨 Tùy chỉnh', es: '🎨 Personalizar' },
-    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
-    applied: { ko: '디자인을 적용했어요', en: 'Design applied', ja: 'デザインを適用しました', zh: '已应用设计', th: 'ใช้ดีไซน์แล้ว', vi: 'Đã áp dụng thiết kế', es: 'Diseño aplicado' }
+    designBtn: { ko: '🎨 디자인 선택 ▾', en: '🎨 Choose design ▾', ja: '🎨 デザインを選ぶ ▾', zh: '🎨 选择设计 ▾', th: '🎨 เลือกดีไซน์ ▾', vi: '🎨 Chọn thiết kế ▾', es: '🎨 Elegir diseño ▾', ru:'🎨 Выберите дизайн ▾' },
+    designTitle: { ko: '디자인 선택', en: 'Choose design', ja: 'デザインを選ぶ', zh: '选择设计', th: 'เลือกดีไซน์', vi: 'Chọn thiết kế', es: 'Elegir diseño', ru:'Выберите дизайн' },
+    custom: { ko: '🎨 직접 만들기', en: '🎨 Customize', ja: '🎨 自分で作る', zh: '🎨 自己制作', th: '🎨 สร้างเอง', vi: '🎨 Tùy chỉnh', es: '🎨 Personalizar', ru:'🎨 Настроить' },
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' },
+    applied: { ko: '디자인을 적용했어요', en: 'Design applied', ja: 'デザインを適用しました', zh: '已应用设计', th: 'ใช้ดีไซน์แล้ว', vi: 'Đã áp dụng thiết kế', es: 'Diseño aplicado', ru:'Применен дизайн' }
   };
   function t(k) { var r = T[k] || {}; return r[lang()] || r.en || r.ko || k; }
   function Lb(arr) { return { ko: arr[0], en: arr[1], ja: arr[2], zh: arr[3], th: arr[4], vi: arr[5], es: arr[6] }; }

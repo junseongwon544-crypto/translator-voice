@@ -11,16 +11,16 @@
   var VERSION = 374;
   var LS_SOUND = 'jb_beechat_notif_sound_v1';
   var T = {
-    sndTitle: { ko: '알림음', en: 'Notification sound', ja: '通知音', zh: '通知音', th: 'เสียงแจ้งเตือน', vi: 'Âm thanh thông báo', es: 'Sonido de notificación' },
-    sndClean: { ko: '비챗~', en: 'Bi-chat~', ja: 'ビーチャッ~', zh: '比聊~', th: 'บีแชท~', vi: 'Bi-chat~', es: 'Bi-chat~' },
-    sndWasseo: { ko: '왔어!', en: 'Wasseo!', ja: '来たよ!', zh: '来了!', th: 'มาแล้ว!', vi: 'Đến rồi!', es: '¡Llegó!' },
-    sndSaved: { ko: '알림음을 바꿨어요', en: 'Notification sound changed', ja: '通知音を変更しました', zh: '已切换通知音', th: 'เปลี่ยนเสียงแจ้งเตือนแล้ว', vi: 'Đã đổi âm thanh thông báo', es: 'Sonido cambiado' },
-    contactSent: { ko: '내 연락처를 보냈어요', en: 'Sent your contact', ja: '連絡先を送りました', zh: '已发送我的联系方式', th: 'ส่งข้อมูลติดต่อแล้ว', vi: 'Đã gửi liên hệ của bạn', es: 'Contacto enviado' },
-    dialerTitle: { ko: '번역 전화 다이얼', en: 'Translated call dialer', ja: '翻訳電話ダイヤル', zh: '翻译电话拨号', th: 'แป้นโทรแปลภาษา', vi: 'Bàn phím gọi dịch', es: 'Marcador con traducción' },
-    ticket: { ko: '통화 티켓', en: 'Call tickets', ja: '通話チケット', zh: '通话券', th: 'คูปองโทร', vi: 'Vé gọi', es: 'Tickets de llamada' },
-    soonCall: { ko: '현지어 실시간 번역 전화 · 곧 열릴 예정이에요 (준비 중)', en: 'Live translated call · coming soon', ja: '現地語のリアルタイム翻訳通話 · 近日公開予定です（準備中）', zh: '当地语言实时翻译通话 · 即将推出（筹备中）', th: 'โทรแปลภาษาเรียลไทม์ · เร็ว ๆ นี้ (กำลังเตรียม)', vi: 'Gọi dịch trực tiếp · sắp ra mắt (đang chuẩn bị)', es: 'Llamada traducida en vivo · muy pronto (en preparación)' },
-    dialHint: { ko: '번호를 누르거나 저장된 명함을 눌러 바로 걸어요', en: 'Type a number or tap a saved card to call', ja: '番号を押すか保存した名刺をタップして発信', zh: '输入号码或点按已保存的名片拨打', th: 'พิมพ์หมายเลขหรือแตะนามบัตรที่บันทึกไว้เพื่อโทร', vi: 'Nhập số hoặc chạm danh thiếp đã lưu để gọi', es: 'Marca un número o toca una tarjeta guardada para llamar' },
-    cardsEmpty: { ko: '저장된 명함이 없어요 · 명함 지갑에 저장하면 여기에 바로 떠요', en: 'No saved cards yet · cards in your wallet appear here', ja: '保存した名刺はまだありません', zh: '还没有保存的名片', th: 'ยังไม่มีนามบัตรที่บันทึกไว้', vi: 'Chưa có danh thiếp đã lưu', es: 'Aún no hay tarjetas guardadas' }
+    sndTitle: { ko: '알림음', en: 'Notification sound', ja: '通知音', zh: '通知音', th: 'เสียงแจ้งเตือน', vi: 'Âm thanh thông báo', es: 'Sonido de notificación', ru:'Звук уведомления' },
+    sndClean: { ko: '비챗~', en: 'Bi-chat~', ja: 'ビーチャッ~', zh: '比聊~', th: 'บีแชท~', vi: 'Bi-chat~', es: 'Bi-chat~', ru:'Би-чат~' },
+    sndWasseo: { ko: '왔어!', en: 'Wasseo!', ja: '来たよ!', zh: '来了!', th: 'มาแล้ว!', vi: 'Đến rồi!', es: '¡Llegó!', ru:'Вассео!' },
+    sndSaved: { ko: '알림음을 바꿨어요', en: 'Notification sound changed', ja: '通知音を変更しました', zh: '已切换通知音', th: 'เปลี่ยนเสียงแจ้งเตือนแล้ว', vi: 'Đã đổi âm thanh thông báo', es: 'Sonido cambiado', ru:'Звук уведомлений изменен' },
+    contactSent: { ko: '내 연락처를 보냈어요', en: 'Sent your contact', ja: '連絡先を送りました', zh: '已发送我的联系方式', th: 'ส่งข้อมูลติดต่อแล้ว', vi: 'Đã gửi liên hệ của bạn', es: 'Contacto enviado', ru:'Отправил ваш контакт' },
+    dialerTitle: { ko: '번역 전화 다이얼', en: 'Translated call dialer', ja: '翻訳電話ダイヤル', zh: '翻译电话拨号', th: 'แป้นโทรแปลภาษา', vi: 'Bàn phím gọi dịch', es: 'Marcador con traducción', ru:'Переведенный номеронабиратель' },
+    ticket: { ko: '통화 티켓', en: 'Call tickets', ja: '通話チケット', zh: '通话券', th: 'คูปองโทร', vi: 'Vé gọi', es: 'Tickets de llamada', ru:'Билеты на звонки' },
+    soonCall: { ko: '현지어 실시간 번역 전화 · 곧 열릴 예정이에요 (준비 중)', en: 'Live translated call · coming soon', ja: '現地語のリアルタイム翻訳通話 · 近日公開予定です（準備中）', zh: '当地语言实时翻译通话 · 即将推出（筹备中）', th: 'โทรแปลภาษาเรียลไทม์ · เร็ว ๆ นี้ (กำลังเตรียม)', vi: 'Gọi dịch trực tiếp · sắp ra mắt (đang chuẩn bị)', es: 'Llamada traducida en vivo · muy pronto (en preparación)', ru:'Звонок в прямом эфире · скоро будет' },
+    dialHint: { ko: '번호를 누르거나 저장된 명함을 눌러 바로 걸어요', en: 'Type a number or tap a saved card to call', ja: '番号を押すか保存した名刺をタップして発信', zh: '输入号码或点按已保存的名片拨打', th: 'พิมพ์หมายเลขหรือแตะนามบัตรที่บันทึกไว้เพื่อโทร', vi: 'Nhập số hoặc chạm danh thiếp đã lưu để gọi', es: 'Marca un número o toca una tarjeta guardada para llamar', ru:'Введите номер или коснитесь сохраненной карты, чтобы позвонить' },
+    cardsEmpty: { ko: '저장된 명함이 없어요 · 명함 지갑에 저장하면 여기에 바로 떠요', en: 'No saved cards yet · cards in your wallet appear here', ja: '保存した名刺はまだありません', zh: '还没有保存的名片', th: 'ยังไม่มีนามบัตรที่บันทึกไว้', vi: 'Chưa có danh thiếp đã lưu', es: 'Aún no hay tarjetas guardadas', ru:'Сохраненных карт пока нет · здесь отображаются карты в вашем кошельке' }
   };
   function lang() { try { return String(localStorage.getItem('ui_lang_v1') || 'ko'); } catch (e) { return 'ko'; } }
   function tr(k) { var r = T[k] || {}; return r[lang()] || r.en || r.ko || k; }

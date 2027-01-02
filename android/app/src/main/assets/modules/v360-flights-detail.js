@@ -24,24 +24,24 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    book:{ko:'예약하기 →', en:'Book →', ja:'予約する →', zh:'预订 →', th:'จองเลย →', vi:'Đặt vé →', es:'Reservar →'},
-    alertBtn:{ko:'🔔 가격 알림', en:'🔔 Price alert', ja:'🔔 価格アラート', zh:'🔔 价格提醒', th:'🔔 แจ้งเตือนราคา', vi:'🔔 Báo giá', es:'🔔 Alerta de precio'},
-    alertTitle:{ko:'더 저렴한 요금을 찾고 계세요?', en:'Looking for a lower fare?', ja:'もっと安い運賃をお探しですか？', zh:'想找更便宜的票价吗？', th:'กำลังมองหาราคาที่ถูกกว่านี้อยู่ไหม?', vi:'Bạn đang tìm giá rẻ hơn?', es:'¿Buscas una tarifa más baja?'},
-    alertLine:{ko:'요금이 {p} 미만일 때 알림 받기', en:'Alert me when the fare drops below {p}', ja:'運賃が{p}未満になったら通知', zh:'票价低于{p}时提醒我', th:'แจ้งเตือนเมื่อราคาต่ำกว่า {p}', vi:'Báo khi giá vé dưới {p}', es:'Avisarme cuando la tarifa baje de {p}'},
-    alertSub:{ko:'목표가 미만이면 알려드려요 · 하루 몇 번 확인해요 (폰 절전 설정에 따라 조금 늦을 수 있어요)', en:'We alert you below your target · checked a few times a day (can be a little late with battery saver on)', ja:'目標価格を下回ったらお知らせします · 1日数回確認します（省電力設定により少し遅れることがあります）', zh:'低于目标价时会通知您 · 每天检查几次（省电模式下可能稍有延迟）', th:'จะแจ้งเมื่อต่ำกว่าเป้าหมาย · ตรวจวันละไม่กี่ครั้ง (โหมดประหยัดแบตอาจล่าช้าเล็กน้อย)', vi:'Sẽ báo khi giá dưới mức mục tiêu · kiểm tra vài lần mỗi ngày (chế độ tiết kiệm pin có thể chậm hơn)', es:'Te avisamos si baja de tu objetivo · comprobamos unas veces al día (con ahorro de batería puede retrasarse)'},
-    alertRoute:{ko:'{route} · 현재 최저가 {p}', en:'{route} · lowest now {p}', ja:'{route} · 現在の最安 {p}', zh:'{route} · 当前最低价 {p}', th:'{route} · ราคาต่ำสุดตอนนี้ {p}', vi:'{route} · rẻ nhất hiện tại {p}', es:'{route} · mínimo actual {p}'},
-    alertSet:{ko:'가격 알림 설정', en:'Set price alert', ja:'価格アラートを設定', zh:'设置价格提醒', th:'ตั้งแจ้งเตือนราคา', vi:'Đặt báo giá', es:'Crear alerta de precio'},
-    later:{ko:'나중에', en:'Later', ja:'あとで', zh:'以后', th:'ไว้ทีหลัง', vi:'Để sau', es:'Más tarde'},
-    rangeAria:{ko:'목표가 선택', en:'Choose target price', ja:'目標価格を選ぶ', zh:'选择目标价', th:'เลือกเป้าหมายราคา', vi:'Chọn giá mục tiêu', es:'Elegir precio objetivo'},
-    savedToast:{ko:'목표가 아래로 떨어지면 알려드릴게요', en:'We\'ll let you know when it drops below your target', ja:'目標価格を下回ったらお知らせします', zh:'低于目标价时会通知您', th:'จะแจ้งให้ทราบเมื่อราคาต่ำกว่าเป้าหมาย', vi:'Chúng tôi sẽ báo khi giá xuống dưới mức mục tiêu', es:'Te avisaremos cuando baje de tu precio objetivo'},
-    removedToast:{ko:'가격 알림을 꺼뒀어요', en:'Price alert turned off', ja:'価格アラートをオフにしました', zh:'已关闭价格提醒', th:'ปิดการแจ้งเตือนราคาแล้ว', vi:'Đã tắt báo giá', es:'Alerta de precio desactivada'},
-    settingsHead:{ko:'🔔 항공권 가격 알림', en:'🔔 Flight price alerts', ja:'🔔 航空券の価格アラート', zh:'🔔 机票价格提醒', th:'🔔 แจ้งเตือนราคาตั๋วเครื่องบิน', vi:'🔔 Báo giá vé máy bay', es:'🔔 Alertas de precio de vuelos'},
-    settingsEmpty:{ko:'켜 둔 가격 알림이 없어요', en:'No price alerts set', ja:'設定中の価格アラートはありません', zh:'没有开启的价格提醒', th:'ยังไม่มีการแจ้งเตือนราคา', vi:'Chưa có báo giá nào', es:'No hay alertas de precio activas'},
-    settingsRemove:{ko:'해제', en:'Remove', ja:'解除', zh:'解除', th:'ยกเลิก', vi:'Bỏ', es:'Quitar'},
-    settingsTarget:{ko:'목표 {p}', en:'Target {p}', ja:'目標 {p}', zh:'目标 {p}', th:'เป้าหมาย {p}', vi:'Mục tiêu {p}', es:'Objetivo {p}'},
-    settingsNote:{ko:'하루 몇 번 확인해요 · 폰 절전 설정에 따라 알림이 조금 늦을 수 있어요', en:'Checked a few times a day · may be a little late with battery saver on', ja:'1日数回確認します · 省電力設定により少し遅れることがあります', zh:'每天检查几次 · 省电模式下可能稍有延迟', th:'ตรวจวันละไม่กี่ครั้ง · โหมดประหยัดแบตอาจล่าช้าเล็กน้อย', vi:'Kiểm tra vài lần mỗi ngày · chế độ tiết kiệm pin có thể chậm hơn', es:'Comprobamos unas veces al día · con ahorro de batería puede retrasarse'},
-    saved:{ko:'저장됨', en:'Saved', ja:'保存済み', zh:'已保存', th:'บันทึกแล้ว', vi:'Đã lưu', es:'Guardado'}
+    close:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar', ru:'Закрывать'},
+    book:{ko:'예약하기 →', en:'Book →', ja:'予約する →', zh:'预订 →', th:'จองเลย →', vi:'Đặt vé →', es:'Reservar →', ru:'Забронировать →'},
+    alertBtn:{ko:'🔔 가격 알림', en:'🔔 Price alert', ja:'🔔 価格アラート', zh:'🔔 价格提醒', th:'🔔 แจ้งเตือนราคา', vi:'🔔 Báo giá', es:'🔔 Alerta de precio', ru:'🔔 Оповещение о цене'},
+    alertTitle:{ko:'더 저렴한 요금을 찾고 계세요?', en:'Looking for a lower fare?', ja:'もっと安い運賃をお探しですか？', zh:'想找更便宜的票价吗？', th:'กำลังมองหาราคาที่ถูกกว่านี้อยู่ไหม?', vi:'Bạn đang tìm giá rẻ hơn?', es:'¿Buscas una tarifa más baja?', ru:'Ищете более низкий тариф?'},
+    alertLine:{ko:'요금이 {p} 미만일 때 알림 받기', en:'Alert me when the fare drops below {p}', ja:'運賃が{p}未満になったら通知', zh:'票价低于{p}时提醒我', th:'แจ้งเตือนเมื่อราคาต่ำกว่า {p}', vi:'Báo khi giá vé dưới {p}', es:'Avisarme cuando la tarifa baje de {p}', ru:'Сообщите мне, когда стоимость проезда упадет ниже {p}'},
+    alertSub:{ko:'목표가 미만이면 알려드려요 · 하루 몇 번 확인해요 (폰 절전 설정에 따라 조금 늦을 수 있어요)', en:'We alert you below your target · checked a few times a day (can be a little late with battery saver on)', ja:'目標価格を下回ったらお知らせします · 1日数回確認します（省電力設定により少し遅れることがあります）', zh:'低于目标价时会通知您 · 每天检查几次（省电模式下可能稍有延迟）', th:'จะแจ้งเมื่อต่ำกว่าเป้าหมาย · ตรวจวันละไม่กี่ครั้ง (โหมดประหยัดแบตอาจล่าช้าเล็กน้อย)', vi:'Sẽ báo khi giá dưới mức mục tiêu · kiểm tra vài lần mỗi ngày (chế độ tiết kiệm pin có thể chậm hơn)', es:'Te avisamos si baja de tu objetivo · comprobamos unas veces al día (con ahorro de batería puede retrasarse)', ru:'Мы предупреждаем вас о достижении целевой отметки · проверяется несколько раз в день (может быть немного поздно, если включен режим экономии заряда батареи)'},
+    alertRoute:{ko:'{route} · 현재 최저가 {p}', en:'{route} · lowest now {p}', ja:'{route} · 現在の最安 {p}', zh:'{route} · 当前最低价 {p}', th:'{route} · ราคาต่ำสุดตอนนี้ {p}', vi:'{route} · rẻ nhất hiện tại {p}', es:'{route} · mínimo actual {p}', ru:'{route} · самая низкая сейчас {p}'},
+    alertSet:{ko:'가격 알림 설정', en:'Set price alert', ja:'価格アラートを設定', zh:'设置价格提醒', th:'ตั้งแจ้งเตือนราคา', vi:'Đặt báo giá', es:'Crear alerta de precio', ru:'Установить оповещение о цене'},
+    later:{ko:'나중에', en:'Later', ja:'あとで', zh:'以后', th:'ไว้ทีหลัง', vi:'Để sau', es:'Más tarde', ru:'Позже'},
+    rangeAria:{ko:'목표가 선택', en:'Choose target price', ja:'目標価格を選ぶ', zh:'选择目标价', th:'เลือกเป้าหมายราคา', vi:'Chọn giá mục tiêu', es:'Elegir precio objetivo', ru:'Выберите целевую цену'},
+    savedToast:{ko:'목표가 아래로 떨어지면 알려드릴게요', en:'We\'ll let you know when it drops below your target', ja:'目標価格を下回ったらお知らせします', zh:'低于目标价时会通知您', th:'จะแจ้งให้ทราบเมื่อราคาต่ำกว่าเป้าหมาย', vi:'Chúng tôi sẽ báo khi giá xuống dưới mức mục tiêu', es:'Te avisaremos cuando baje de tu precio objetivo', ru:'Мы сообщим вам, когда он упадет ниже вашей цели.'},
+    removedToast:{ko:'가격 알림을 꺼뒀어요', en:'Price alert turned off', ja:'価格アラートをオフにしました', zh:'已关闭价格提醒', th:'ปิดการแจ้งเตือนราคาแล้ว', vi:'Đã tắt báo giá', es:'Alerta de precio desactivada', ru:'Оповещение о цене отключено'},
+    settingsHead:{ko:'🔔 항공권 가격 알림', en:'🔔 Flight price alerts', ja:'🔔 航空券の価格アラート', zh:'🔔 机票价格提醒', th:'🔔 แจ้งเตือนราคาตั๋วเครื่องบิน', vi:'🔔 Báo giá vé máy bay', es:'🔔 Alertas de precio de vuelos', ru:'🔔 Оповещения о ценах на авиабилеты'},
+    settingsEmpty:{ko:'켜 둔 가격 알림이 없어요', en:'No price alerts set', ja:'設定中の価格アラートはありません', zh:'没有开启的价格提醒', th:'ยังไม่มีการแจ้งเตือนราคา', vi:'Chưa có báo giá nào', es:'No hay alertas de precio activas', ru:'Оповещения о ценах не настроены'},
+    settingsRemove:{ko:'해제', en:'Remove', ja:'解除', zh:'解除', th:'ยกเลิก', vi:'Bỏ', es:'Quitar', ru:'Удалять'},
+    settingsTarget:{ko:'목표 {p}', en:'Target {p}', ja:'目標 {p}', zh:'目标 {p}', th:'เป้าหมาย {p}', vi:'Mục tiêu {p}', es:'Objetivo {p}', ru:'Цель {p}'},
+    settingsNote:{ko:'하루 몇 번 확인해요 · 폰 절전 설정에 따라 알림이 조금 늦을 수 있어요', en:'Checked a few times a day · may be a little late with battery saver on', ja:'1日数回確認します · 省電力設定により少し遅れることがあります', zh:'每天检查几次 · 省电模式下可能稍有延迟', th:'ตรวจวันละไม่กี่ครั้ง · โหมดประหยัดแบตอาจล่าช้าเล็กน้อย', vi:'Kiểm tra vài lần mỗi ngày · chế độ tiết kiệm pin có thể chậm hơn', es:'Comprobamos unas veces al día · con ahorro de batería puede retrasarse', ru:'Проверено несколько раз в день · может быть немного поздно из-за включенной экономии заряда батареи'},
+    saved:{ko:'저장됨', en:'Saved', ja:'保存済み', zh:'已保存', th:'บันทึกแล้ว', vi:'Đã lưu', es:'Guardado', ru:'Сохранено'}
   };
   function t(k, vars){
     var s = L(T[k] || {}) || k;

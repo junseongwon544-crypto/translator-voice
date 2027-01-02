@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """v439 QA — 앱 정리 4건 + 공통 오너 UX/버그 6건 + 호텔 아고다형 완성 5건 + 투어 달력·POS 2건
-  ⓪ 정적 — ES5 · 미러 SHA · 버전 1.0.239 / 439 · notices v439 7개 국어(25장) · v439-loader · 마커 · v411 파싱 엔진 무수정
+  ⓪ 정적 — ES5 · 미러 SHA · 버전 1.0.240 / 439 · notices v439 7개 국어(25장) · v439-loader · 마커 · v411 파싱 엔진 무수정
   ① 390×844 앱 정리 — 상단 알림 4.5초 일시 배너 · 첫 화면 특가 항공 전용 · 날씨 효과 기본 OFF · 홈 [더보기] 접기(동행·번개 유지)
   ② 오너 공통 UX — 3. 시간표 브레이크/시간대 박스 분리 + 줄바꿈 1줄 · 다중 선택 편집창 · 섹션명 변경 보존 ·
      스캔 문구 4업종(7개 국어) · Enter 다음 칸 · 공통 오버레이 [← 뒤로][× 닫기] + [닫기][저장하기] · 후기 요청 메시지/버튼
@@ -37,7 +37,7 @@ def J(pg, js, arg=None): return json.loads(pg.evaluate(("() => JSON.stringify(" 
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — ES5 · 미러 SHA · 1.0.239 / 439 · notices v439 · 로더 · 마커]')
+print('\n[⓪ 정적 — ES5 · 미러 SHA · 1.0.240 / 439 · notices v439 · 로더 · 마커]')
 html = rd(INDEX); gradle = rd(os.path.join(ROOT, 'android/app/build.gradle.kts')); notices = rd(os.path.join(ROOT, 'modules/notices.js'))
 v439 = rd(os.path.join(ROOT, 'modules/v439-hotel-tour.js')); v429 = rd(os.path.join(ROOT, 'modules/v429-hotel.js'))
 v430 = rd(os.path.join(ROOT, 'modules/v430-tour.js')); v428 = rd(os.path.join(ROOT, 'modules/v428-restaurant.js'))
@@ -66,15 +66,15 @@ for f in sorted(os.listdir(os.path.join(ROOT, 'modules'))):
     if not (os.path.exists(b) and sha(a) == sha(b)): mirror_bad.append('modules/' + f)
 check('⓪-2 루트 ↔ android assets 미러 SHA-256 일치 — 0개 불일치 (v439-hotel-tour.js 포함)', not mirror_bad, mirror_bad[:5])
 
-check('⓪-3 버전 1.0.239 / versionCode 439 — index 푸터 2곳 · V265_VERSION · build.gradle.kts · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
-      html.count('June bee Version 1.0.239') == 2 and "var V265_VERSION = '1.0.' + '239', V265_VERSION_CODE = 439;" in html
-      and re.search(r'versionCode\s*=\s*439\b', gradle) is not None and 'versionName = "1.0.239"' in gradle
+check('⓪-3 버전 1.0.240 / versionCode 440 — index 푸터 2곳 · V265_VERSION · build.gradle.kts · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
+      html.count('June bee Version 1.0.240') == 2 and "var V265_VERSION = '1.0.' + '240', V265_VERSION_CODE = 440;" in html
+      and re.search(r'versionCode\s*=\s*440\b', gradle) is not None and 'versionName = "1.0.240"' in gradle
       and os.path.getsize(INDEX) <= 4290000)
 
 # 공지 — 7개 국어 최상단 v439 · 2번째 v438 · 25장 · 깨진 카드 0
 s = notices
 bounds = []
-for lg in ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']:
+for lg in ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es', 'ru']:
     m = re.search(r"noticeBody:(\{)?ko:'", s) if lg == 'ko' else re.search(r"," + lg + ":'", s)
     bounds.append((m.start(), m.end(), lg))
 bounds.sort()
@@ -88,9 +88,11 @@ for i, (a, b, lg) in enumerate(bounds):
         cards.append(m.group(1)); pos = m.end()
     if pos < len(body): leftovers.append(body[pos:])
     left = [x for x in leftovers if x.strip() not in ("'", "\"'\"")]
-    t439 = {'ko': 'June bee v439 업데이트', 'en': 'June bee v439 update', 'ja': 'June bee v439 アップデート', 'zh': 'June bee v439 更新', 'th': 'อัปเดต June bee v439', 'vi': 'Cập nhật June bee v439', 'es': 'Actualización de June bee v439'}[lg]
-    t438 = {'ko': 'June bee v438 업데이트', 'en': 'June bee v438 update', 'ja': 'June bee v438 アップデート', 'zh': 'June bee v438 更新', 'th': 'อัปเดต June bee v438', 'vi': 'Cập nhật June bee v438', 'es': 'Actualización de June bee v438'}[lg]
-    ok = len(cards) == 25 and cards[0] == t439 and cards[1] == t438 and not left
+    t439 = {'ko': 'June bee v439 업데이트', 'en': 'June bee v439 update', 'ja': 'June bee v439 アップデート', 'zh': 'June bee v439 更新', 'th': 'อัปเดต June bee v439', 'vi': 'Cập nhật June bee v439', 'es': 'Actualización de June bee v439', 'ru': 'Обновление June bee v439'}[lg]
+    t438 = {'ko': 'June bee v438 업데이트', 'en': 'June bee v438 update', 'ja': 'June bee v438 アップデート', 'zh': 'June bee v438 更新', 'th': 'อัปเดต June bee v438', 'vi': 'Cập nhật June bee v438', 'es': 'Actualización de June bee v438', 'ru': 'Обновление June bee v438'}[lg]
+    t440 = {'ko': 'June bee v440 업데이트', 'en': 'June bee v440 update', 'ja': 'June bee v440 アップデート', 'zh': 'June bee v440 更新', 'th': 'อัปเดต June bee v440', 'vi': 'Cập nhật June bee v440', 'es': 'Actualización de June bee v440', 'ru': 'Обновление June bee v440'}[lg]
+    t439_ru = dict(t439, ru='Обновление June bee v439')[lg] if False else t439
+    ok = len(cards) == 26 and cards[0] == t440 and cards[1] == t439_ru and cards[2] == t438 and not left
     if not ok: notice_ok = False; notice_detail.append((lg, len(cards), cards[:3], [x[:30] for x in left[:2]]))
 check('⓪-4 공지 — 7개 국어 각각 최상단 v439 · 2번째 v438 · 이어서 v437~v402 25장 정상 카드(깨진 카드 0)', notice_ok, notice_detail[:3])
 

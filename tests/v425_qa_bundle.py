@@ -53,10 +53,10 @@ notices = rd(os.path.join(ROOT, 'modules/notices.js'))
 v326 = rd(os.path.join(ROOT, 'modules/v326-tune-panel.js'))
 v318 = rd(os.path.join(ROOT, 'modules/v318-stereo-tier.js'))
 
-check('⓪-1 build.gradle.kts versionCode 439 · versionName "1.0.236" (v436)',
-      re.search(r'versionCode\s*=\s*439\b', gradle) is not None and 'versionName = "1.0.239"' in gradle)
+check('⓪-1 build.gradle.kts versionCode 440 · versionName "1.0.236" (v436)',
+      re.search(r'versionCode\s*=\s*440\b', gradle) is not None and 'versionName = "1.0.240"' in gradle)
 check('⓪-2 index.html 1.0.236 (v436) — 푸터 2곳 · V265_VERSION 239/439 · 1.0.226 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
-      html.count('June bee Version 1.0.239') == 2 and "var V265_VERSION = '1.0.' + '239', V265_VERSION_CODE = 439;" in html
+      html.count('June bee Version 1.0.240') == 2 and "var V265_VERSION = '1.0.' + '240', V265_VERSION_CODE = 440;" in html
       and '1.0.225' not in html and idx_bytes <= 4290000, idx_bytes)
 check('⓪-3 v160 1.0.226 (7) · v349 1.0.226 (7) · v342 1.0.226/426 · v397 fallback 1.0.226',
       v160.count('June bee Version 1.0.226') == 7 and v349.count('June bee Version 1.0.226') == 7

@@ -11,13 +11,13 @@
   'use strict';
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V329_T = {
-    myPostsShort:{ko:'내 글', en:'My posts', ja:'自分の投稿', zh:'我的帖子', th:'โพสต์ของฉัน', vi:'Bài của tôi', es:'Mis publicaciones'},
-    myPostsAria:{ko:'내가 쓴 글만 보기', en:'Show only my posts', ja:'自分の投稿だけ表示', zh:'只看我的帖子', th:'แสดงเฉพาะโพสต์ของฉัน', vi:'Chỉ xem bài của tôi', es:'Ver solo mis publicaciones'},
-    search:{ko:'검색', en:'Search', ja:'検索', zh:'搜索', th:'ค้นหา', vi:'Tìm kiếm', es:'Buscar'},
-    searchPh:{ko:'제목·내용·닉네임 검색', en:'Search title, text, nickname', ja:'タイトル・本文・ニックネーム検索', zh:'搜索标题·内容·昵称', th:'ค้นหาหัวข้อ เนื้อหา ชื่อเล่น', vi:'Tìm tiêu đề, nội dung, biệt danh', es:'Buscar título, texto, apodo'},
-    writeFab:{ko:'글쓰기', en:'Write', ja:'投稿', zh:'发帖', th:'เขียน', vi:'Viết bài', es:'Escribir'},
-    foldOpen:{ko:'▾ 비자·전자허가 자세히 보기', en:'▾ Visa · e-permit details', ja:'▾ ビザ・電子許可の詳細を見る', zh:'▾ 查看签证·电子许可详情', th:'▾ ดูรายละเอียดวีซ่า·e-permit', vi:'▾ Xem chi tiết Visa·e-permit', es:'▾ Ver detalles de Visado·e-permit'},
-    foldClose:{ko:'▴ 접기', en:'▴ Fold', ja:'▴ 閉じる', zh:'▴ 收起', th:'▴ ยุบ', vi:'▴ Thu gọn', es:'▴ Plegar'}
+    myPostsShort:{ko:'내 글', en:'My posts', ja:'自分の投稿', zh:'我的帖子', th:'โพสต์ของฉัน', vi:'Bài của tôi', es:'Mis publicaciones', ru:'Мои сообщения'},
+    myPostsAria:{ko:'내가 쓴 글만 보기', en:'Show only my posts', ja:'自分の投稿だけ表示', zh:'只看我的帖子', th:'แสดงเฉพาะโพสต์ของฉัน', vi:'Chỉ xem bài của tôi', es:'Ver solo mis publicaciones', ru:'Показать только мои сообщения'},
+    search:{ko:'검색', en:'Search', ja:'検索', zh:'搜索', th:'ค้นหา', vi:'Tìm kiếm', es:'Buscar', ru:'Поиск'},
+    searchPh:{ko:'제목·내용·닉네임 검색', en:'Search title, text, nickname', ja:'タイトル・本文・ニックネーム検索', zh:'搜索标题·内容·昵称', th:'ค้นหาหัวข้อ เนื้อหา ชื่อเล่น', vi:'Tìm tiêu đề, nội dung, biệt danh', es:'Buscar título, texto, apodo', ru:'Поиск по названию, тексту, нику'},
+    writeFab:{ko:'글쓰기', en:'Write', ja:'投稿', zh:'发帖', th:'เขียน', vi:'Viết bài', es:'Escribir', ru:'Писать'},
+    foldOpen:{ko:'▾ 비자·전자허가 자세히 보기', en:'▾ Visa · e-permit details', ja:'▾ ビザ・電子許可の詳細を見る', zh:'▾ 查看签证·电子许可详情', th:'▾ ดูรายละเอียดวีซ่า·e-permit', vi:'▾ Xem chi tiết Visa·e-permit', es:'▾ Ver detalles de Visado·e-permit', ru:'▾ Виза · Детали электронного разрешения'},
+    foldClose:{ko:'▴ 접기', en:'▴ Fold', ja:'▴ 閉じる', zh:'▴ 收起', th:'▴ ยุบ', vi:'▴ Thu gọn', es:'▴ Plegar', ru:'▴ Сложить'}
   };
   function v329Lang(){
     var l = 'ko';

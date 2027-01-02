@@ -31,17 +31,17 @@
     return 'ko';
   }
   var T = {
-    resClose: { ko: '결과 닫기', en: 'Close result', ja: '結果を閉じる', zh: '关闭结果', th: 'ปิดผลลัพธ์', vi: 'Đóng kết quả', es: 'Cerrar resultado' },
-    dockTr: { ko: '번역', en: 'Translate', ja: '翻訳', zh: '翻译', th: 'แปล', vi: 'Dịch', es: 'Traducir' },
-    dockChat: { ko: 'AI 대화', en: 'AI chat', ja: 'AI会話', zh: 'AI 对话', th: 'คุยกับ AI', vi: 'Trò chuyện AI', es: 'Charla IA' },
-    dockLens: { ko: 'AI 렌즈', en: 'AI lens', ja: 'AIレンズ', zh: 'AI 镜头', th: 'เลนส์ AI', vi: 'Ống kính AI', es: 'Lente IA' },
-    bagTitle: { ko: '공항별 수하물 서비스 · 공식 신고', en: 'Baggage service by airport · official reports', ja: '空港別の手荷物サービス・公式届出', zh: '各机场行李服务 · 官方申报', th: 'บริการกระเป๋า baggage ตามสนามบิน · แจ้งทางการ', vi: 'Dịch vụ hành lý theo sân bay · khai báo chính thức', es: 'Servicio de equipajes por aeropuerto · reporte oficial' },
-    bagSub: { ko: 'Lost & Found · Baggage Service 카운터 위치와 공식 신고 링크 30곳', en: 'Lost & Found · Baggage Service counter locations and official report links for 30 airports', ja: 'Lost & Found · Baggage Service カウンターの場所と公式届出リンク 30空港', zh: '30 个机场的 Lost & Found · Baggage Service 柜台位置与官方申报链接', th: 'ตำแหน่งเคาน์เตอร์ Lost & Found · Baggage Service และลิงก์แจ้งทางการ 30 สนามบิน', vi: 'Vị trí quầy Lost & Found · Baggage Service và liên kết khai báo chính thức 30 sân bay', es: 'Ubicación de mostradores Lost & Found · Baggage Service y enlaces oficiales de 30 aeropuertos' },
-    bagNote: { ko: '카운터 위치·번호는 터미널·항공사마다 달라요 — 도착 후 수하물 수취대 옆 항공사 카운터에서 신고하세요', en: 'Counter locations and phone numbers differ by terminal and airline — report at your airline desk next to the baggage carousel right after arrival', ja: 'カウンターの場所・電話番号はターミナルや航空会社ごとに異なります — 到着後、手荷物受取場の横の航空会社カウンターで届け出てください', zh: '柜台位置和电话因航站楼、航空公司而异 — 到达后请在行李提取转盘旁的航空公司柜台申报', th: 'ตำแหน่งและเบอร์เคาน์เตอร์ต่างกันตามอาคารและสายการบิน — แจ้งที่เคาน์เตอร์สายการบินข้างสายพานกระเป๋าหลังถึง', vi: 'Vị trí và số điện thoại quầy khác nhau theo nhà ga và hãng bay — hãy khai báo tại quầy hãng cạnh băng chuyền hành lý ngay khi đến', es: 'La ubicación y el teléfono del mostrador varían según la terminal y la aerolínea — decláralo en el mostrador de tu aerolínea junto a la cinta de equipajes al llegar' },
-    bagOfficial: { ko: '공식 신고', en: 'Official report', ja: '公式届出', zh: '官方申报', th: 'แจ้งทางการ', vi: 'Khai báo chính thức', es: 'Reporte oficial' },
-    klookTitle: { ko: '클룩 항공권·공항 서비스', en: 'Klook flights & airport services', ja: 'Klook 航空券・空港サービス', zh: 'Klook 机票·机场服务', th: 'ตั๋วเครื่องบิน·บริการสนามบิน Klook', vi: 'Vé máy bay·dịch vụ sân bay Klook', es: 'Vuelos y servicios de aeropuerto Klook' },
-    klookSub: { ko: '승인된 클룩 제휴 링크로 이동해요 · 항공권·공항 이동·투어를 함께 찾아볼 수 있어요', en: 'Opens the approved Klook partner link · search flights, airport transfers and tours', ja: '承認済みの Klook 提携リンクへ移動します · 航空券・空港送迎・ツアーをまとめて探せます', zh: '前往已批准的 Klook 合作链接 · 可一起查找机票、机场接送和旅游项目', th: 'ไปยังลิงก์พาร์ตเนอร์ Klook ที่อนุมัติแล้ว · ค้นหาตั๋วเครื่องบิน รถรับส่งสนามบิน และทัวร์', vi: 'Mở liên kết đối tác Klook đã duyệt · tìm vé máy bay, đưa đón sân bay và tour', es: 'Abre el enlace de socio Klook aprobado · busca vuelos, traslados y tours' },
-    klookBtn: { ko: '클룩에서 항공권 찾기', en: 'Find flights on Klook', ja: 'Klook で航空券を探す', zh: '在 Klook 查找机票', th: 'ค้นหาตั๋วเครื่องบินใน Klook', vi: 'Tìm vé máy bay trên Klook', es: 'Buscar vuelos en Klook' }
+    resClose: { ko: '결과 닫기', en: 'Close result', ja: '結果を閉じる', zh: '关闭结果', th: 'ปิดผลลัพธ์', vi: 'Đóng kết quả', es: 'Cerrar resultado', ru:'Закрыть результат' },
+    dockTr: { ko: '번역', en: 'Translate', ja: '翻訳', zh: '翻译', th: 'แปล', vi: 'Dịch', es: 'Traducir', ru:'Переводить' },
+    dockChat: { ko: 'AI 대화', en: 'AI chat', ja: 'AI会話', zh: 'AI 对话', th: 'คุยกับ AI', vi: 'Trò chuyện AI', es: 'Charla IA', ru:'AI чат' },
+    dockLens: { ko: 'AI 렌즈', en: 'AI lens', ja: 'AIレンズ', zh: 'AI 镜头', th: 'เลนส์ AI', vi: 'Ống kính AI', es: 'Lente IA', ru:'AI-объектив' },
+    bagTitle: { ko: '공항별 수하물 서비스 · 공식 신고', en: 'Baggage service by airport · official reports', ja: '空港別の手荷物サービス・公式届出', zh: '各机场行李服务 · 官方申报', th: 'บริการกระเป๋า baggage ตามสนามบิน · แจ้งทางการ', vi: 'Dịch vụ hành lý theo sân bay · khai báo chính thức', es: 'Servicio de equipajes por aeropuerto · reporte oficial', ru:'Выдача багажа в аэропорту · официальные отчеты' },
+    bagSub: { ko: 'Lost & Found · Baggage Service 카운터 위치와 공식 신고 링크 30곳', en: 'Lost & Found · Baggage Service counter locations and official report links for 30 airports', ja: 'Lost & Found · Baggage Service カウンターの場所と公式届出リンク 30空港', zh: '30 个机场的 Lost & Found · Baggage Service 柜台位置与官方申报链接', th: 'ตำแหน่งเคาน์เตอร์ Lost & Found · Baggage Service และลิงก์แจ้งทางการ 30 สนามบิน', vi: 'Vị trí quầy Lost & Found · Baggage Service và liên kết khai báo chính thức 30 sân bay', es: 'Ubicación de mostradores Lost & Found · Baggage Service y enlaces oficiales de 30 aeropuertos', ru:'Бюро находок · Расположение стоек службы выдачи багажа и ссылки на официальные отчеты для 30 аэропортов.' },
+    bagNote: { ko: '카운터 위치·번호는 터미널·항공사마다 달라요 — 도착 후 수하물 수취대 옆 항공사 카운터에서 신고하세요', en: 'Counter locations and phone numbers differ by terminal and airline — report at your airline desk next to the baggage carousel right after arrival', ja: 'カウンターの場所・電話番号はターミナルや航空会社ごとに異なります — 到着後、手荷物受取場の横の航空会社カウンターで届け出てください', zh: '柜台位置和电话因航站楼、航空公司而异 — 到达后请在行李提取转盘旁的航空公司柜台申报', th: 'ตำแหน่งและเบอร์เคาน์เตอร์ต่างกันตามอาคารและสายการบิน — แจ้งที่เคาน์เตอร์สายการบินข้างสายพานกระเป๋าหลังถึง', vi: 'Vị trí và số điện thoại quầy khác nhau theo nhà ga và hãng bay — hãy khai báo tại quầy hãng cạnh băng chuyền hành lý ngay khi đến', es: 'La ubicación y el teléfono del mostrador varían según la terminal y la aerolínea — decláralo en el mostrador de tu aerolínea junto a la cinta de equipajes al llegar', ru:'Расположение стоек и номера телефонов различаются в зависимости от терминала и авиакомпании — сообщите об этом на стойке авиакомпании рядом с багажной лентой сразу после прибытия.' },
+    bagOfficial: { ko: '공식 신고', en: 'Official report', ja: '公式届出', zh: '官方申报', th: 'แจ้งทางการ', vi: 'Khai báo chính thức', es: 'Reporte oficial', ru:'Официальный отчет' },
+    klookTitle: { ko: '클룩 항공권·공항 서비스', en: 'Klook flights & airport services', ja: 'Klook 航空券・空港サービス', zh: 'Klook 机票·机场服务', th: 'ตั๋วเครื่องบิน·บริการสนามบิน Klook', vi: 'Vé máy bay·dịch vụ sân bay Klook', es: 'Vuelos y servicios de aeropuerto Klook', ru:'Klook: авиабилеты и услуги аэропорта' },
+    klookSub: { ko: '승인된 클룩 제휴 링크로 이동해요 · 항공권·공항 이동·투어를 함께 찾아볼 수 있어요', en: 'Opens the approved Klook partner link · search flights, airport transfers and tours', ja: '承認済みの Klook 提携リンクへ移動します · 航空券・空港送迎・ツアーをまとめて探せます', zh: '前往已批准的 Klook 合作链接 · 可一起查找机票、机场接送和旅游项目', th: 'ไปยังลิงก์พาร์ตเนอร์ Klook ที่อนุมัติแล้ว · ค้นหาตั๋วเครื่องบิน รถรับส่งสนามบิน และทัวร์', vi: 'Mở liên kết đối tác Klook đã duyệt · tìm vé máy bay, đưa đón sân bay và tour', es: 'Abre el enlace de socio Klook aprobado · busca vuelos, traslados y tours', ru:'Открывает утвержденную партнерскую ссылку Klook · поиск рейсов, трансферов из аэропорта и туров.' },
+    klookBtn: { ko: '클룩에서 항공권 찾기', en: 'Find flights on Klook', ja: 'Klook で航空券を探す', zh: '在 Klook 查找机票', th: 'ค้นหาตั๋วเครื่องบินใน Klook', vi: 'Tìm vé máy bay trên Klook', es: 'Buscar vuelos en Klook', ru:'Найдите авиабилеты на Klook' }
   };
   function t(k) { var row = T[k] || {}; return String(row[lang()] || row.en || row.ko || k); }
   function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }
@@ -128,11 +128,11 @@
   var LIVE_HINTS = { '': 'liveHintGeneral', shop: 'liveHintShop', pharm: 'liveHintPharm', price: 'liveHintPrice', docent: 'liveHintDocent' };
   var LIVE_LABEL_KEY = { '': 'liveGeneral', shop: 'liveShop', pharm: 'livePharm', price: 'livePrice', docent: 'liveDocent' };
   var FALLBACK_LABEL = {
-    '': { ko: '설명', en: 'Explain', ja: '説明', zh: '说明', th: 'อธิบาย', vi: 'Giải thích', es: 'Explicar' },
-    shop: { ko: '제품 찾기', en: 'Find product', ja: '商品を探す', zh: '找同款', th: 'ค้นหาสินค้า', vi: 'Tìm sản phẩm', es: 'Buscar producto' },
-    pharm: { ko: '약국·화장품', en: 'Pharmacy', ja: '薬局', zh: '药店·化妆品', th: 'ร้านยา', vi: 'Nhà thuốc', es: 'Farmacia' },
-    price: { ko: '면세환급', en: 'Tax refund', ja: '免税還付', zh: '退税', th: 'คืนภาษี', vi: 'Hoàn thuế', es: 'Reembolso de impuestos' },
-    docent: { ko: '명소 해설', en: 'Landmark guide', ja: '名所解説', zh: '景点讲解', th: 'ไกด์สถานที่', vi: 'Thuyết minh danh thắng', es: 'Guía de lugares' }
+    '': { ko: '설명', en: 'Explain', ja: '説明', zh: '说明', th: 'อธิบาย', vi: 'Giải thích', es: 'Explicar', ru:'Объяснять' },
+    shop: { ko: '제품 찾기', en: 'Find product', ja: '商品を探す', zh: '找同款', th: 'ค้นหาสินค้า', vi: 'Tìm sản phẩm', es: 'Buscar producto', ru:'Найти продукт' },
+    pharm: { ko: '약국·화장품', en: 'Pharmacy', ja: '薬局', zh: '药店·化妆品', th: 'ร้านยา', vi: 'Nhà thuốc', es: 'Farmacia', ru:'Аптека' },
+    price: { ko: '면세환급', en: 'Tax refund', ja: '免税還付', zh: '退税', th: 'คืนภาษี', vi: 'Hoàn thuế', es: 'Reembolso de impuestos', ru:'Возврат налога' },
+    docent: { ko: '명소 해설', en: 'Landmark guide', ja: '名所解説', zh: '景点讲解', th: 'ไกด์สถานที่', vi: 'Thuyết minh danh thắng', es: 'Guía de lugares', ru:'Путеводитель по достопримечательностям' }
   };
   function liveModeNow() {
     try { if (window.jb215 && typeof window.jb215.liveModeNow === 'function') return String(window.jb215.liveModeNow() || ''); } catch (e0) { }
@@ -365,7 +365,7 @@
     } catch (e) { return false; }
   }
   function klookNote() {
-    var m = { ko: '제휴 링크(AID ' + KLOOK_AID + ') · 예약·결제는 클룩에서 진행돼요', en: 'Partner link (AID ' + KLOOK_AID + ') · booking and payment happen on Klook', ja: '提携リンク（AID ' + KLOOK_AID + '）· 予約・決済は Klook で行われます', zh: '合作链接（AID ' + KLOOK_AID + '）· 预约和付款在 Klook 进行', th: 'ลิงก์พาร์ตเนอร์ (AID ' + KLOOK_AID + ') · การจองและชำระเงินทำใน Klook', vi: 'Liên kết đối tác (AID ' + KLOOK_AID + ') · đặt và thanh toán trên Klook', es: 'Enlace de socio (AID ' + KLOOK_AID + ') · la reserva y el pago se hacen en Klook' };
+    var m = { ko: '제휴 링크(AID ' + KLOOK_AID + ') · 예약·결제는 클룩에서 진행돼요', en: 'Partner link (AID ' + KLOOK_AID + ') · booking and payment happen on Klook', ja: '提携リンク（AID ' + KLOOK_AID + '）· 予約・決済は Klook で行われます', zh: '合作链接（AID ' + KLOOK_AID + '）· 预约和付款在 Klook 进行', th: 'ลิงก์พาร์ตเนอร์ (AID ' + KLOOK_AID + ') · การจองและชำระเงินทำใน Klook', vi: 'Liên kết đối tác (AID ' + KLOOK_AID + ') · đặt và thanh toán trên Klook', es: 'Enlace de socio (AID ', ru:'Партнерская ссылка (AID' + KLOOK_AID + ') · la reserva y el pago se hacen en Klook' };
     return m[lang()] || m.en;
   }
   /* 기존 앱 클룩 링크 패턴: https://www.klook.com/ko/search/result/?query=…&aid=… (index.html v294AffLink 와 같은 형식) */

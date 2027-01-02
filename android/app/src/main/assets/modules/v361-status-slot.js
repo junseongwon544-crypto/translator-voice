@@ -42,20 +42,20 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    congDep:{ko:'{ap} 출국 혼잡 예고 · 3시간 전 도착', en:'{ap} departure congestion alert · arrive 3 h early', ja:'{ap} 出国混雑予告 · 3時間前に到着', zh:'{ap} 出境拥堵预警 · 请提前3小时到达', th:'{ap} แจ้งเตือนความแออัดขาออก · ถึงสนามบินก่อน 3 ชม.', vi:'{ap} cảnh báo đông ở đi · đến sớm 3 giờ', es:'{ap} aviso de congestión de salida · llegue 3 h antes'},
-    congArr:{ko:'{ap} 입국 혼잡 예고 · 입국심사 50분 이상', en:'{ap} arrival congestion alert · immigration 50+ min', ja:'{ap} 入国混雑予告 · 入国審査50分以上', zh:'{ap} 入境拥堵预警 · 入境审查50分钟以上', th:'{ap} แจ้งเตือนความแออัดขาเข้า · ตรวจคนเข้าเมือง 50 นาที+', vi:'{ap} cảnh báo đông ở đến · nhập cảnh 50 phút+', es:'{ap} aviso de congestión de llegada · inmigración 50+ min'},
-    fltCancel:{ko:'{code} 결항 · {from}→{to}', en:'{code} cancelled · {from}→{to}', ja:'{code} 欠航 · {from}→{to}', zh:'{code} 取消 · {from}→{to}', th:'{code} ยกเลิกเที่ยวบิน · {from}→{to}', vi:'{code} đã hủy · {from}→{to}', es:'{code} cancelado · {from}→{to}'},
-    fltDivert:{ko:'{code} 회항 · {from}→{to}', en:'{code} diverted · {from}→{to}', ja:'{code} 目的地変更 · {from}→{to}', zh:'{code} 备降 · {from}→{to}', th:'{code} เที่ยวบินเปลี่ยนเส้นทาง · {from}→{to}', vi:'{code} chuyển hướng · {from}→{to}', es:'{code} desviado · {from}→{to}'},
-    fltDelay:{ko:'{code} 지연 +{n}분 · {from}→{to}', en:'{code} delayed +{n} min · {from}→{to}', ja:'{code} 遅延 +{n}分 · {from}→{to}', zh:'{code} 延误 +{n}分钟 · {from}→{to}', th:'{code} ล่าช้า +{n} นาที · {from}→{to}', vi:'{code} trễ +{n} phút · {from}→{to}', es:'{code} retrasado +{n} min · {from}→{to}'},
-    wxSnow:{ko:'눈 예보 · 미끄럼 주의', en:'Snow forecast · watch your step', ja:'雪予報 · 足元に注意', zh:'降雪预报 · 小心路滑', th:'พยากรณ์หิมะ · ระวังลื่น', vi:'Dự báo tuyết · cẩn thận trơn trượt', es:'Previsión de nieve · cuidado al caminar'},
-    wxRain:{ko:'비 특보 · 우산 챙기세요', en:'Rain alert · bring an umbrella', ja:'雨の注意報 · 傘をお忘れなく', zh:'降雨提醒 · 记得带伞', th:'แจ้งเตือนฝน · พกร่มด้วย', vi:'Cảnh báo mưa · nhớ mang ô', es:'Aviso de lluvia · lleva paraguas'},
-    wxDust:{ko:'미세먼지 나쁨 · 마스크 챙기세요', en:'Fine dust is high · wear a mask', ja:'PM2.5 悪化 · マスクを', zh:'细颗粒物较差 · 请戴口罩', th:'ฝุ่นละเอียดสูง · ใส่หน้ากาก', vi:'Bụi mịn cao · hãy đeo khẩu trang', es:'Polvo fino alto · usa mascarilla'},
-    evNow:{ko:'{name} 진행 중', en:'{name} is on now', ja:'{name} 開催中', zh:'{name} 正在进行', th:'{name} กำลังจัดอยู่', vi:'{name} đang diễn ra', es:'{name} en curso'},
-    evSoon:{ko:'{name} · {d}일 후', en:'{name} · in {d} days', ja:'{name} · あと{d}日', zh:'{name} · {d}天后', th:'{name} · อีก {d} วัน', vi:'{name} · còn {d} ngày', es:'{name} · en {d} días'},
-    evFc:{ko:'{name} · {d}일 남음', en:'{name} · {d} days ahead', ja:'{name} · あと{d}日', zh:'{name} · 还有{d}天', th:'{name} · ล่วงหน้า {d} วัน', vi:'{name} · trước {d} ngày', es:'{name} · faltan {d} días'},
-    closeAria:{ko:'오늘은 이 알림 숨기기', en:'Hide this alert for today', ja:'今日はこのお知らせを隠す', zh:'今天不再显示这条通知', th:'ซ่อนแจ้งเตือนนี้ของวันนี้', vi:'Ẩn thông báo này hôm nay', es:'Ocultar este aviso por hoy'},
-    hideToast:{ko:'오늘은 이 알림을 보여 드리지 않을게요', en:'This alert will be hidden today', ja:'今日はこのお知らせを表示しません', zh:'今天不再显示这条通知', th:'วันนี้จะไม่แสดงแจ้งเตือนนี้', vi:'Hôm nay sẽ ẩn thông báo này', es:'Hoy no mostraremos este aviso'},
-    openAria:{ko:'알림 열기', en:'Open alert', ja:'お知らせを開く', zh:'打开通知', th:'เปิดแจ้งเตือน', vi:'Mở thông báo', es:'Abrir aviso'}
+    congDep:{ko:'{ap} 출국 혼잡 예고 · 3시간 전 도착', en:'{ap} departure congestion alert · arrive 3 h early', ja:'{ap} 出国混雑予告 · 3時間前に到着', zh:'{ap} 出境拥堵预警 · 请提前3小时到达', th:'{ap} แจ้งเตือนความแออัดขาออก · ถึงสนามบินก่อน 3 ชม.', vi:'{ap} cảnh báo đông ở đi · đến sớm 3 giờ', es:'{ap} aviso de congestión de salida · llegue 3 h antes', ru:'{ap} предупреждение о пробках при вылете · прибыть на 3 часа раньше'},
+    congArr:{ko:'{ap} 입국 혼잡 예고 · 입국심사 50분 이상', en:'{ap} arrival congestion alert · immigration 50+ min', ja:'{ap} 入国混雑予告 · 入国審査50分以上', zh:'{ap} 入境拥堵预警 · 入境审查50分钟以上', th:'{ap} แจ้งเตือนความแออัดขาเข้า · ตรวจคนเข้าเมือง 50 นาที+', vi:'{ap} cảnh báo đông ở đến · nhập cảnh 50 phút+', es:'{ap} aviso de congestión de llegada · inmigración 50+ min', ru:'{ap} предупреждение о пробках при прибытии · иммиграционный контроль 50+ мин.'},
+    fltCancel:{ko:'{code} 결항 · {from}→{to}', en:'{code} cancelled · {from}→{to}', ja:'{code} 欠航 · {from}→{to}', zh:'{code} 取消 · {from}→{to}', th:'{code} ยกเลิกเที่ยวบิน · {from}→{to}', vi:'{code} đã hủy · {from}→{to}', es:'{code} cancelado · {from}→{to}', ru:'{code} отменен · {from}→{to}'},
+    fltDivert:{ko:'{code} 회항 · {from}→{to}', en:'{code} diverted · {from}→{to}', ja:'{code} 目的地変更 · {from}→{to}', zh:'{code} 备降 · {from}→{to}', th:'{code} เที่ยวบินเปลี่ยนเส้นทาง · {from}→{to}', vi:'{code} chuyển hướng · {from}→{to}', es:'{code} desviado · {from}→{to}', ru:'{code} перенаправлен · {from}→{to}'},
+    fltDelay:{ko:'{code} 지연 +{n}분 · {from}→{to}', en:'{code} delayed +{n} min · {from}→{to}', ja:'{code} 遅延 +{n}分 · {from}→{to}', zh:'{code} 延误 +{n}分钟 · {from}→{to}', th:'{code} ล่าช้า +{n} นาที · {from}→{to}', vi:'{code} trễ +{n} phút · {from}→{to}', es:'{code} retrasado +{n} min · {from}→{to}', ru:'{code} с задержкой +{n} мин · {from}→{to}'},
+    wxSnow:{ko:'눈 예보 · 미끄럼 주의', en:'Snow forecast · watch your step', ja:'雪予報 · 足元に注意', zh:'降雪预报 · 小心路滑', th:'พยากรณ์หิมะ · ระวังลื่น', vi:'Dự báo tuyết · cẩn thận trơn trượt', es:'Previsión de nieve · cuidado al caminar', ru:'Прогноз снега · следите за своим шагом'},
+    wxRain:{ko:'비 특보 · 우산 챙기세요', en:'Rain alert · bring an umbrella', ja:'雨の注意報 · 傘をお忘れなく', zh:'降雨提醒 · 记得带伞', th:'แจ้งเตือนฝน · พกร่มด้วย', vi:'Cảnh báo mưa · nhớ mang ô', es:'Aviso de lluvia · lleva paraguas', ru:'Предупреждение о дожде · возьмите с собой зонтик'},
+    wxDust:{ko:'미세먼지 나쁨 · 마스크 챙기세요', en:'Fine dust is high · wear a mask', ja:'PM2.5 悪化 · マスクを', zh:'细颗粒物较差 · 请戴口罩', th:'ฝุ่นละเอียดสูง · ใส่หน้ากาก', vi:'Bụi mịn cao · hãy đeo khẩu trang', es:'Polvo fino alto · usa mascarilla', ru:'Высокое содержание мелкой пыли · надеть маску'},
+    evNow:{ko:'{name} 진행 중', en:'{name} is on now', ja:'{name} 開催中', zh:'{name} 正在进行', th:'{name} กำลังจัดอยู่', vi:'{name} đang diễn ra', es:'{name} en curso', ru:'{name} сейчас включено'},
+    evSoon:{ko:'{name} · {d}일 후', en:'{name} · in {d} days', ja:'{name} · あと{d}日', zh:'{name} · {d}天后', th:'{name} · อีก {d} วัน', vi:'{name} · còn {d} ngày', es:'{name} · en {d} días', ru:'{name} · через {d} дней'},
+    evFc:{ko:'{name} · {d}일 남음', en:'{name} · {d} days ahead', ja:'{name} · あと{d}日', zh:'{name} · 还有{d}天', th:'{name} · ล่วงหน้า {d} วัน', vi:'{name} · trước {d} ngày', es:'{name} · faltan {d} días', ru:'{name} · {d} дня вперед'},
+    closeAria:{ko:'오늘은 이 알림 숨기기', en:'Hide this alert for today', ja:'今日はこのお知らせを隠す', zh:'今天不再显示这条通知', th:'ซ่อนแจ้งเตือนนี้ของวันนี้', vi:'Ẩn thông báo này hôm nay', es:'Ocultar este aviso por hoy', ru:'Скрыть это оповещение на сегодня'},
+    hideToast:{ko:'오늘은 이 알림을 보여 드리지 않을게요', en:'This alert will be hidden today', ja:'今日はこのお知らせを表示しません', zh:'今天不再显示这条通知', th:'วันนี้จะไม่แสดงแจ้งเตือนนี้', vi:'Hôm nay sẽ ẩn thông báo này', es:'Hoy no mostraremos este aviso', ru:'Это оповещение будет скрыто сегодня.'},
+    openAria:{ko:'알림 열기', en:'Open alert', ja:'お知らせを開く', zh:'打开通知', th:'เปิดแจ้งเตือน', vi:'Mở thông báo', es:'Abrir aviso', ru:'Открыть оповещение'}
   };
   function tr(k, vars){
     var s = L(T[k] || {}) || k;
@@ -129,7 +129,7 @@
     'America/New_York':'US', 'America/Chicago':'US', 'America/Denver':'US', 'America/Los_Angeles':'US',
     'Australia/Sydney':'US', 'Pacific/Auckland':'US'
   };
-  var LANG_CC = { ko:'KR', en:'US', ja:'JP', zh:'CN', th:'TH', vi:'VN', es:'EU' };
+  var LANG_CC = { ko:'KR', en:'US', ja:'JP', zh:'CN', th:'TH', vi:'VN', es:'EU', ru:'НАС' };
   function detectCc(){
     try{ var g = jparse(lsGet('transit_geo_v1')); if(g && /^[A-Za-z]{2}$/.test(String(g.cc || ''))) return String(g.cc).toUpperCase(); }catch(e0){}
     try{ var f = jparse(lsGet('fx_geo_v1')); if(f && /^[A-Za-z]{2}$/.test(String(f.cc || ''))) return String(f.cc).toUpperCase(); }catch(e1){}

@@ -29,14 +29,14 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    kick:{ko:'📍 근처 명소', en:'📍 Nearby spot', ja:'📍 近くの名所', zh:'📍 附近景点', th:'📍 สถานที่ใกล้เคียง', vi:'📍 Điểm gần đây', es:'📍 Cerca de aquí'},
-    foodKick:{ko:'현지 맛집 메뉴', en:'Local food menu', ja:'地元グルメのメニュー', zh:'当地美食菜单', th:'เมนูร้านเด็ดท้องถิ่น', vi:'Thực đơn quán ngon địa phương', es:'Menú local'},
-    tapMap:{ko:'탭하면 지도로 열려요', en:'Tap to open the map', ja:'タップで地図を開く', zh:'点按打开地图', th:'แตะเพื่อเปิดแผนที่', vi:'Chạm để mở bản đồ', es:'Toca para abrir el mapa'},
-    nearSub:{ko:'{d} · 탭하면 지도로', en:'{d} · tap for map', ja:'{d} · タップで地図', zh:'{d} · 点按看地图', th:'{d} · แตะเพื่อดูแผนที่', vi:'{d} · chạm để xem bản đồ', es:'{d} · toca para ver el mapa'},
-    foodSub:{ko:'근처 맛집 메뉴 · 탭하면 주변 식당 지도', en:'Local menu · tap for nearby restaurants on the map', ja:'地元のメニュー · タップで周辺の飲食店地図', zh:'当地菜单 · 点按查看附近餐厅地图', th:'เมนูท้องถิ่น · แตะเพื่อดูแผนที่ร้านอาหารใกล้ๆ', vi:'Thực đơn địa phương · chạm để xem quán ăn gần đây trên bản đồ', es:'Menú local · toca para ver restaurantes cercanos en el mapa'},
-    fallbackName:{ko:'오늘의 풍경', en:'Scenery today', ja:'今日の風景', zh:'今日风景', th:'วิววันนี้', vi:'Phong cảnh hôm nay', es:'Paisaje de hoy'},
-    aria:{ko:'근처 명소 사진', en:'Photo of a nearby spot', ja:'近くの名所の写真', zh:'附近景点照片', th:'ภาพสถานที่ใกล้เคียง', vi:'Ảnh điểm gần đây', es:'Foto de un lugar cercano'},
-    foodAria:{ko:'현지 맛집 메뉴 사진', en:'Photo of local food', ja:'地元グルメの写真', zh:'当地美食照片', th:'ภาพอาหารท้องถิ่น', vi:'Ảnh món ăn địa phương', es:'Foto de comida local'}
+    kick:{ko:'📍 근처 명소', en:'📍 Nearby spot', ja:'📍 近くの名所', zh:'📍 附近景点', th:'📍 สถานที่ใกล้เคียง', vi:'📍 Điểm gần đây', es:'📍 Cerca de aquí', ru:'📍Место рядом'},
+    foodKick:{ko:'현지 맛집 메뉴', en:'Local food menu', ja:'地元グルメのメニュー', zh:'当地美食菜单', th:'เมนูร้านเด็ดท้องถิ่น', vi:'Thực đơn quán ngon địa phương', es:'Menú local', ru:'Меню местной кухни'},
+    tapMap:{ko:'탭하면 지도로 열려요', en:'Tap to open the map', ja:'タップで地図を開く', zh:'点按打开地图', th:'แตะเพื่อเปิดแผนที่', vi:'Chạm để mở bản đồ', es:'Toca para abrir el mapa', ru:'Нажмите, чтобы открыть карту'},
+    nearSub:{ko:'{d} · 탭하면 지도로', en:'{d} · tap for map', ja:'{d} · タップで地図', zh:'{d} · 点按看地图', th:'{d} · แตะเพื่อดูแผนที่', vi:'{d} · chạm để xem bản đồ', es:'{d} · toca para ver el mapa', ru:'{d} · нажмите, чтобы открыть карту'},
+    foodSub:{ko:'근처 맛집 메뉴 · 탭하면 주변 식당 지도', en:'Local menu · tap for nearby restaurants on the map', ja:'地元のメニュー · タップで周辺の飲食店地図', zh:'当地菜单 · 点按查看附近餐厅地图', th:'เมนูท้องถิ่น · แตะเพื่อดูแผนที่ร้านอาหารใกล้ๆ', vi:'Thực đơn địa phương · chạm để xem quán ăn gần đây trên bản đồ', es:'Menú local · toca para ver restaurantes cercanos en el mapa', ru:'Местное меню · коснитесь ближайших ресторанов на карте.'},
+    fallbackName:{ko:'오늘의 풍경', en:'Scenery today', ja:'今日の風景', zh:'今日风景', th:'วิววันนี้', vi:'Phong cảnh hôm nay', es:'Paisaje de hoy', ru:'Пейзаж сегодня'},
+    aria:{ko:'근처 명소 사진', en:'Photo of a nearby spot', ja:'近くの名所の写真', zh:'附近景点照片', th:'ภาพสถานที่ใกล้เคียง', vi:'Ảnh điểm gần đây', es:'Foto de un lugar cercano', ru:'Фотография близлежащего места'},
+    foodAria:{ko:'현지 맛집 메뉴 사진', en:'Photo of local food', ja:'地元グルメの写真', zh:'当地美食照片', th:'ภาพอาหารท้องถิ่น', vi:'Ảnh món ăn địa phương', es:'Foto de comida local', ru:'Фото местной еды'}
   };
   function t(k, vars){
     var s = L(T[k] || {}) || k;
@@ -51,7 +51,7 @@
   var ITEM_CV = 2;         /* v367 (#41): item 구조 버전 — photos 가 2장 이상인 새 구조만 캐시에서 쓴다 */
   var TTL = 24 * 3600 * 1000;
   var FETCH_MS = 2500;
-  var WIKI_LANGS = { ko:'ko', en:'en', ja:'ja', zh:'zh', th:'th', vi:'vi', es:'es' };
+  var WIKI_LANGS = { ko:'ko', en:'en', ja:'ja', zh:'zh', th:'th', vi:'vi', es:'es', ru:'ru' };
   var COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
   var COMMONS_RADIUS = 10000;
   var COMMONS_LIMIT = 30;

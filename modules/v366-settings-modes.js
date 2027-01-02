@@ -19,14 +19,14 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    modeTranslatorBtn:{ko:'번역기', en:'Translator', ja:'翻訳', zh:'翻译器', th:'นักแปล', vi:'Trình dịch', es:'Traductor'},
-    modeAssistantBtn:{ko:'비서', en:'Assistant', ja:'アシスタント', zh:'助手', th:'ผู้ช่วย', vi:'Trợ lý', es:'Asistente'},
-    modeCommunityBtn:{ko:'커뮤니티', en:'Community', ja:'コミュニティ', zh:'社区', th:'ชุมชน', vi:'Cộng đồng', es:'Comunidad'},
-    modeBeechatBtn:{ko:'BeeChat', en:'BeeChat', ja:'BeeChat', zh:'BeeChat', th:'BeeChat', vi:'BeeChat', es:'BeeChat'},
-    modeTranslatorToast:{ko:'번역기 모드 · 번역기 화면이 첫 화면이에요', en:'Translator mode · the translator opens first', ja:'翻訳モード · 翻訳画面が最初の画面です', zh:'翻译模式 · 打开后直接进入翻译', th:'โหมดนักแปล · เปิดมาเป็นหน้าตัวแปล', vi:'Chế độ dịch · mở là vào màn hình dịch', es:'Modo traductor · al abrir va al traductor'},
-    modeAssistantToast:{ko:'비서 모드 · 여행 비서 화면이 첫 화면이에요', en:'Assistant mode · the travel assistant opens first', ja:'アシスタントモード · 旅行アシスタントが最初の画面です', zh:'助手模式 · 打开后直接进入旅行助手', th:'โหมดผู้ช่วย · เปิดมาเป็นหน้าผู้ช่วยเดินทาง', vi:'Chế độ trợ lý · mở là vào trợ lý du lịch', es:'Modo asistente · al abrir va al asistente de viaje'},
-    modeCommunityToast:{ko:'커뮤니티 모드 · 여행자 커뮤니티가 첫 화면이에요', en:'Community mode · the Traveler community opens first', ja:'コミュニティモード · 旅行者コミュニティが最初の画面です', zh:'社区模式 · 打开后直接进入旅行者社区', th:'โหมดชุมชน · เปิดมาเป็นหน้าชุมชนนักเดินทาง', vi:'Chế độ cộng đồng · mở là vào Cộng đồng du khách', es:'Modo comunidad · al abrir va a la Comunidad viajera'},
-    modeBeechatToast:{ko:'BeeChat 모드 · 채팅 화면이 첫 화면이에요', en:'BeeChat mode · chats open first', ja:'BeeChat モード · チャット画面が最初の画面です', zh:'BeeChat 模式 · 打开后直接进入聊天', th:'โหมด BeeChat · เปิดมาเป็นหน้าแชต', vi:'Chế độ BeeChat · mở là vào màn hình chat', es:'Modo BeeChat · al abrir va al chat'}
+    modeTranslatorBtn:{ko:'번역기', en:'Translator', ja:'翻訳', zh:'翻译器', th:'นักแปล', vi:'Trình dịch', es:'Traductor', ru:'Переводчик'},
+    modeAssistantBtn:{ko:'비서', en:'Assistant', ja:'アシスタント', zh:'助手', th:'ผู้ช่วย', vi:'Trợ lý', es:'Asistente', ru:'Ассистент'},
+    modeCommunityBtn:{ko:'커뮤니티', en:'Community', ja:'コミュニティ', zh:'社区', th:'ชุมชน', vi:'Cộng đồng', es:'Comunidad', ru:'Сообщество'},
+    modeBeechatBtn:{ko:'BeeChat', en:'BeeChat', ja:'BeeChat', zh:'BeeChat', th:'BeeChat', vi:'BeeChat', es:'BeeChat', ru:'БиЧат'},
+    modeTranslatorToast:{ko:'번역기 모드 · 번역기 화면이 첫 화면이에요', en:'Translator mode · the translator opens first', ja:'翻訳モード · 翻訳画面が最初の画面です', zh:'翻译模式 · 打开后直接进入翻译', th:'โหมดนักแปล · เปิดมาเป็นหน้าตัวแปล', vi:'Chế độ dịch · mở là vào màn hình dịch', es:'Modo traductor · al abrir va al traductor', ru:'Режим переводчика · сначала открывается переводчик'},
+    modeAssistantToast:{ko:'비서 모드 · 여행 비서 화면이 첫 화면이에요', en:'Assistant mode · the travel assistant opens first', ja:'アシスタントモード · 旅行アシスタントが最初の画面です', zh:'助手模式 · 打开后直接进入旅行助手', th:'โหมดผู้ช่วย · เปิดมาเป็นหน้าผู้ช่วยเดินทาง', vi:'Chế độ trợ lý · mở là vào trợ lý du lịch', es:'Modo asistente · al abrir va al asistente de viaje', ru:'Режим помощника · сначала открывается помощник по путешествиям'},
+    modeCommunityToast:{ko:'커뮤니티 모드 · 여행자 커뮤니티가 첫 화면이에요', en:'Community mode · the Traveler community opens first', ja:'コミュニティモード · 旅行者コミュニティが最初の画面です', zh:'社区模式 · 打开后直接进入旅行者社区', th:'โหมดชุมชน · เปิดมาเป็นหน้าชุมชนนักเดินทาง', vi:'Chế độ cộng đồng · mở là vào Cộng đồng du khách', es:'Modo comunidad · al abrir va a la Comunidad viajera', ru:'Режим сообщества · сначала открывается сообщество путешественников'},
+    modeBeechatToast:{ko:'BeeChat 모드 · 채팅 화면이 첫 화면이에요', en:'BeeChat mode · chats open first', ja:'BeeChat モード · チャット画面が最初の画面です', zh:'BeeChat 模式 · 打开后直接进入聊天', th:'โหมด BeeChat · เปิดมาเป็นหน้าแชต', vi:'Chế độ BeeChat · mở là vào màn hình chat', es:'Modo BeeChat · al abrir va al chat', ru:'Режим BeeChat · чаты открываются первыми'}
   };
   function t(k){ return L(T[k] || {}) || k; }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }

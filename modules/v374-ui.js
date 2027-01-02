@@ -548,7 +548,7 @@
   function fixAiContext() {
     try {
       var c = el('aiContext'); if (!c) return;
-      var want = { ko: '필요한 여행 도구를 골라 바로 열어 보세요', en: 'Pick the travel tool you need and open it right away', ja: '必要な旅行ツールを選んですぐ開けます', zh: '选择需要的旅行工具，马上打开', th: 'เลือกเครื่องมือเดินทางที่ต้องการแล้วเปิดได้ทันที', vi: 'Chọn công cụ du lịch bạn cần và mở ngay', es: 'Elige la herramienta de viaje que necesitas y ábrela al momento' };
+      var want = { ko: '필요한 여행 도구를 골라 바로 열어 보세요', en: 'Pick the travel tool you need and open it right away', ja: '必要な旅行ツールを選んですぐ開けます', zh: '选择需要的旅行工具，马上打开', th: 'เลือกเครื่องมือเดินทางที่ต้องการแล้วเปิดได้ทันที', vi: 'Chọn công cụ du lịch bạn cần và mở ngay', es: 'Elige la herramienta de viaje que necesitas y ábrela al momento', ru:'Выберите нужный вам инструмент для путешествий и сразу откройте его.' };
       var l = lsGet('ui_lang_v1') || 'ko'; var t = want[l] || want.en;
       if (String(c.textContent || '').indexOf('One by One') >= 0 || String(c.textContent || '') !== t) {
         if (/One by One|2선택|화면 모드/.test(String(c.textContent || ''))) c.textContent = t;

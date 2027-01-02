@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """v438 QA — 4대 오너 플랫폼 앞문 완성 + 카테고리 잠금 + 섹션·품목 업종별 전환 + 할인권 정리
-  ⓪ 정적 — ES5 · 미러 SHA · 버전 1.0.239 / 439 · notices v438 7개 국어(24장) · 마커 · CSS 마커
+  ⓪ 정적 — ES5 · 미러 SHA · 버전 1.0.240 / 439 · notices v438 7개 국어(24장) · 마커 · CSS 마커
   ① 390×844 — 저장된 가게: 대분류 잠금(선택 1개 강조 + 나머지 disabled + 안내 1줄 · 클릭 차단) · 세부 업종 변경 가능
      · [새로 쓰기] → 잠금 해제 → 대분류 변경 → 업종별 2. 섹션·품목 (바로가기 바 · 예시 문구 · 빈 화면 · 추천 예시)
   ② [+ 가게 추가] → 4대 플랫폼 2×2 우선 선택 화면 → 식당·카페 선택 → 전용 화면 · 바로가기 3종 실제 패널 오픈
@@ -37,7 +37,7 @@ def J(pg, js, arg=None): return json.loads(pg.evaluate(("() => JSON.stringify(" 
 # ============================================================================
 #  ⓪ 정적
 # ============================================================================
-print('\n[⓪ 정적 — ES5 · 미러 SHA · 버전 1.0.239 / 439 · notices v438 7개 국어 · v438 마커]')
+print('\n[⓪ 정적 — ES5 · 미러 SHA · 버전 1.0.240 / 439 · notices v438 7개 국어 · v438 마커]')
 v381 = rd(os.path.join(ROOT, 'modules/v381-booking.js'))
 v432 = rd(os.path.join(ROOT, 'modules/v432-polish.js'))
 v426 = rd(os.path.join(ROOT, 'modules/v426-massage.js'))
@@ -67,15 +67,15 @@ for f in sorted(os.listdir(os.path.join(ROOT, 'modules'))):
     if not (os.path.exists(b) and sha(a) == sha(b)): mirror_bad.append('modules/' + f)
 check('⓪-2 루트 ↔ android assets 미러 SHA-256 일치 — 0개 불일치', not mirror_bad, mirror_bad[:5])
 
-check('⓪-3 버전 1.0.239 / versionCode 439 — index 푸터 2곳 · V265_VERSION · build.gradle.kts · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
-      html.count('June bee Version 1.0.239') == 2 and "var V265_VERSION = '1.0.' + '239', V265_VERSION_CODE = 439;" in html
-      and re.search(r'versionCode\s*=\s*439\b', gradle) is not None and 'versionName = "1.0.239"' in gradle
+check('⓪-3 버전 1.0.240 / versionCode 440 — index 푸터 2곳 · V265_VERSION · build.gradle.kts · index ≤ 4,290,000 B (%d B)' % os.path.getsize(INDEX),
+      html.count('June bee Version 1.0.240') == 2 and "var V265_VERSION = '1.0.' + '240', V265_VERSION_CODE = 440;" in html
+      and re.search(r'versionCode\s*=\s*440\b', gradle) is not None and 'versionName = "1.0.240"' in gradle
       and os.path.getsize(INDEX) <= 4290000)
 
 # 공지 — 7개 국어 각각 [v438, v437, v436, v435, ... v402] 24장 · 깨진 카드 0
 s = notices
 bounds = []
-for lg in ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es']:
+for lg in ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es', 'ru']:
     m = re.search(r"noticeBody:(\{)?ko:'", s) if lg == 'ko' else re.search(r"," + lg + ":'", s)
     bounds.append((m.start(), m.end(), lg))
 bounds.sort()
@@ -89,11 +89,12 @@ for i, (a, b, lg) in enumerate(bounds):
         cards.append(m.group(1)); pos = m.end()
     if pos < len(body): leftovers.append(body[pos:])
     left = [x for x in leftovers if x.strip() not in ("'", "\"'\"")]
-    v439_t = {'ko': 'June bee v439 업데이트', 'en': 'June bee v439 update', 'ja': 'June bee v439 アップデート', 'zh': 'June bee v439 更新', 'th': 'อัปเดต June bee v439', 'vi': 'Cập nhật June bee v439', 'es': 'Actualización de June bee v439'}[lg]
-    v438_t = {'ko': 'June bee v438 업데이트', 'en': 'June bee v438 update', 'ja': 'June bee v438 アップデート', 'zh': 'June bee v438 更新', 'th': 'อัปเดต June bee v438', 'vi': 'Cập nhật June bee v438', 'es': 'Actualización de June bee v438'}[lg]
-    v437_t = {'ko': 'June bee v437 업데이트', 'en': 'June bee v437 update', 'ja': 'June bee v437 アップデート', 'zh': 'June bee v437 更新', 'th': 'อัปเดต June bee v437', 'vi': 'Cập nhật June bee v437', 'es': 'Actualización de June bee v437'}[lg]
-    v436_t = {'ko': 'June bee v436 업데이트', 'en': 'June bee v436 update', 'ja': 'June bee v436 アップデート', 'zh': 'June bee v436 更新', 'th': 'อัปเดต June bee v436', 'vi': 'Cập nhật June bee v436', 'es': 'Actualización de June bee v436'}[lg]
-    ok = len(cards) == 25 and cards[0] == v439_t and cards[1] == v438_t and cards[2] == v437_t and cards[3] == v436_t and 'v435' in cards[4] and not left
+    v439_t = {'ko': 'June bee v439 업데이트', 'en': 'June bee v439 update', 'ja': 'June bee v439 アップデート', 'zh': 'June bee v439 更新', 'th': 'อัปเดต June bee v439', 'vi': 'Cập nhật June bee v439', 'es': 'Actualización de June bee v439', 'ru': 'Обновление June bee v439'}[lg]
+    v438_t = {'ko': 'June bee v438 업데이트', 'en': 'June bee v438 update', 'ja': 'June bee v438 アップデート', 'zh': 'June bee v438 更新', 'th': 'อัปเดต June bee v438', 'vi': 'Cập nhật June bee v438', 'es': 'Actualización de June bee v438', 'ru': 'Обновление June bee v438'}[lg]
+    v437_t = {'ko': 'June bee v437 업데이트', 'en': 'June bee v437 update', 'ja': 'June bee v437 アップデート', 'zh': 'June bee v437 更新', 'th': 'อัปเดต June bee v437', 'vi': 'Cập nhật June bee v437', 'es': 'Actualización de June bee v437', 'ru': 'Обновление June bee v437'}[lg]
+    v436_t = {'ko': 'June bee v436 업데이트', 'en': 'June bee v436 update', 'ja': 'June bee v436 アップデート', 'zh': 'June bee v436 更新', 'th': 'อัปเดต June bee v436', 'vi': 'Cập nhật June bee v436', 'es': 'Actualización de June bee v436', 'ru': 'Обновление June bee v436'}[lg]
+    v440_t = {'ko': 'June bee v440 업데이트', 'en': 'June bee v440 update', 'ja': 'June bee v440 アップデート', 'zh': 'June bee v440 更新', 'th': 'อัปเดต June bee v440', 'vi': 'Cập nhật June bee v440', 'es': 'Actualización de June bee v440', 'ru': 'Обновление June bee v440'}[lg]
+    ok = len(cards) == 26 and cards[0] == v440_t and cards[1] == v439_t and cards[2] == v438_t and cards[3] == v437_t and cards[4] == v436_t and 'v435' in cards[5] and not left
     if not ok: notice_ok = False; notice_detail.append((lg, len(cards), cards[:4], [x[:30] for x in left[:2]]))
 check('⓪-4 공지 — 7개 국어 각각 최상단 v439 · 2번째 v438 · 3번째 v437 · 이어서 v436~v402 25장 정상 카드(깨진 카드 0)', notice_ok, notice_detail[:3])
 

@@ -25,12 +25,12 @@
   var LS_DESIGN = 'jb378_diary_design_v1';
   var LS_AIDIARY = 'jb265_diaries_v1';
   var FONTS = [
-    { id: 'd', fam: 'inherit', lb: { ko: '기본', en: 'Default', ja: '基本', zh: '默认', th: 'ค่าเริ่มต้น', vi: 'Mặc định', es: 'Predeterminada' } },
-    { id: 's', fam: "Georgia,'Times New Roman',serif", lb: { ko: '명조', en: 'Serif', ja: '明朝', zh: '宋体', th: 'เซริฟ', vi: 'Chữ có chân', es: 'Serif' } },
-    { id: 'g', fam: "'Noto Sans KR',Arial,sans-serif", lb: { ko: '고딕', en: 'Sans', ja: 'ゴシック', zh: '黑体', th: 'ซานส์', vi: 'Không chân', es: 'Sans' } },
-    { id: 'r', fam: "'Varela Round','Noto Sans KR',sans-serif", lb: { ko: '라운드', en: 'Round', ja: '丸文字', zh: '圆体', th: 'มน', vi: 'Bo tròn', es: 'Redonda' } },
-    { id: 'h', fam: "'Nanum Pen Script','Comic Sans MS',cursive", lb: { ko: '손글씨', en: 'Handwriting', ja: '手書き', zh: '手写', th: 'ลายมือ', vi: 'Viết tay', es: 'Manuscrita' } },
-    { id: 'm', fam: "ui-monospace,'Courier New',monospace", lb: { ko: '모노', en: 'Mono', ja: '等幅', zh: '等宽', th: 'โมโน', vi: 'Đơn cách', es: 'Mono' } }
+    { id: 'd', fam: 'inherit', lb: { ko: '기본', en: 'Default', ja: '基本', zh: '默认', th: 'ค่าเริ่มต้น', vi: 'Mặc định', es: 'Predeterminada', ru:'По умолчанию' } },
+    { id: 's', fam: "Georgia,'Times New Roman',serif", lb: { ko: '명조', en: 'Serif', ja: '明朝', zh: '宋体', th: 'เซริฟ', vi: 'Chữ có chân', es: 'Serif', ru:'с засечками' } },
+    { id: 'g', fam: "'Noto Sans KR',Arial,sans-serif", lb: { ko: '고딕', en: 'Sans', ja: 'ゴシック', zh: '黑体', th: 'ซานส์', vi: 'Không chân', es: 'Sans', ru:'Санс' } },
+    { id: 'r', fam: "'Varela Round','Noto Sans KR',sans-serif", lb: { ko: '라운드', en: 'Round', ja: '丸文字', zh: '圆体', th: 'มน', vi: 'Bo tròn', es: 'Redonda', ru:'Круглый' } },
+    { id: 'h', fam: "'Nanum Pen Script','Comic Sans MS',cursive", lb: { ko: '손글씨', en: 'Handwriting', ja: '手書き', zh: '手写', th: 'ลายมือ', vi: 'Viết tay', es: 'Manuscrita', ru:'Почерк' } },
+    { id: 'm', fam: "ui-monospace,'Courier New',monospace", lb: { ko: '모노', en: 'Mono', ja: '等幅', zh: '等宽', th: 'โมโน', vi: 'Đơn cách', es: 'Mono', ru:'Мононуклеоз' } }
   ];
   var COLORS = ['#1f2937', '#0f172a', '#7c2d12', '#b91c1c', '#be185d', '#1d4ed8', '#0f766e', '#15803d', '#92400e', '#ffffff'];
 
@@ -58,63 +58,63 @@
   function fontLabel(id) { for (var i = 0; i < FONTS.length; i++) if (FONTS[i].id === id) return L(FONTS[i].lb); return ''; }
 
   var T = {
-    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' },
-    designTitle: { ko: '디자인 선택', en: 'Design', ja: 'デザイン選択', zh: '选择设计', th: 'เลือกดีไซน์', vi: 'Chọn thiết kế', es: 'Diseño' },
-    collapse: { ko: '접기', en: 'Fold', ja: '閉じる', zh: '收起', th: 'พับ', vi: 'Thu gọn', es: 'Plegar' },
-    paper: { ko: '바탕지', en: 'Paper', ja: '用紙', zh: '底纸', th: 'กระดาษ', vi: 'Giấy nền', es: 'Papel' },
-    paperPick: { ko: '바탕지 고르기', en: 'Pick paper', ja: '用紙を選ぶ', zh: '选择底纸', th: 'เลือกกระดาษ', vi: 'Chọn giấy', es: 'Elegir papel' },
-    font: { ko: '글씨체', en: 'Font', ja: '書体', zh: '字体', th: 'ฟอนต์', vi: 'Phông chữ', es: 'Fuente' },
-    textColor: { ko: '글씨 색', en: 'Text color', ja: '文字色', zh: '文字颜色', th: 'สีตัวอักษร', vi: 'Màu chữ', es: 'Color de texto' },
-    chipPaper: { ko: '바탕지', en: 'Paper', ja: '用紙', zh: '底纸', th: 'กระดาษ', vi: 'Giấy', es: 'Papel' },
-    chipFont: { ko: '글씨체', en: 'Font', ja: '書体', zh: '字体', th: 'ฟอนต์', vi: 'Phông', es: 'Fuente' },
-    chipColor: { ko: '글씨 색', en: 'Color', ja: '文字色', zh: '颜色', th: 'สี', vi: 'Màu', es: 'Color' },
-    paperDefault: { ko: '기본 종이', en: 'Plain paper', ja: '基本の紙', zh: '默认纸', th: 'กระดาษพื้นฐาน', vi: 'Giấy trơn', es: 'Papel liso' },
-    previewPh: { ko: '여기에 오늘의 여행 일기가 보여요', en: 'Your travel diary will appear here', ja: 'ここに今日の旅日記が表示されます', zh: '今天的旅行日记会显示在这里', th: 'ไดอารี่วันนี้จะแสดงที่นี่', vi: 'Nhật ký hôm nay sẽ hiện ở đây', es: 'Tu diario de hoy aparecerá aquí' },
-    mediaAdd: { ko: '사진·동영상 첨부', en: 'Add photo · video', ja: '写真・動画を添付', zh: '添加照片·视频', th: 'แนบรูป·วิดีโอ', vi: 'Đính kèm ảnh·video', es: 'Añadir foto · vídeo' },
-    mediaDel: { ko: '삭제', en: 'Remove', ja: '削除', zh: '删除', th: 'ลบ', vi: 'Xóa', es: 'Quitar' },
-    needTitle: { ko: '제목을 먼저 적어 주세요', en: 'Type a title first', ja: '先にタイトルを入力してください', zh: '请先填写标题', th: 'กรอกหัวเรื่องก่อน', vi: 'Hãy nhập tiêu đề trước', es: 'Escribe primero un título' },
-    saved: { ko: '일기를 저장했어요', en: 'Diary saved', ja: '日記を保存しました', zh: '已保存日记', th: 'บันทึกไดอารี่แล้ว', vi: 'Đã lưu nhật ký', es: 'Diario guardado' },
-    shared: { ko: '여행자들과 공유했어요', en: 'Shared with travelers', ja: '旅行者と共有しました', zh: '已与旅行者分享', th: 'แชร์ให้นักเดินทางแล้ว', vi: 'Đã chia sẻ với du khách', es: 'Compartido con los viajeros' },
-    addTextTitle: { ko: '글씨 추가', en: 'Add text', ja: '文字を追加', zh: '添加文字', th: 'เพิ่มข้อความ', vi: 'Thêm chữ', es: 'Añadir texto' },
-    addTextPh: { ko: '넣고 싶은 글씨를 적어 주세요', en: 'Type the text to add', ja: '入れたい文字を入力', zh: '请输入要添加的文字', th: 'พิมพ์ข้อความที่ต้องการ', vi: 'Nhập chữ muốn thêm', es: 'Escribe el texto' },
-    add: { ko: '추가', en: 'Add', ja: '追加', zh: '添加', th: 'เพิ่ม', vi: 'Thêm', es: 'Añadir' },
-    cancel: { ko: '취소', en: 'Cancel', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Hủy', es: 'Cancelar' },
-    editText: { ko: '글씨 편집', en: 'Edit text', ja: '文字の編集', zh: '编辑文字', th: 'แก้ไขข้อความ', vi: 'Sửa chữ', es: 'Editar texto' },
-    editPhoto: { ko: '사진 편집', en: 'Edit photo', ja: '写真の編集', zh: '编辑照片', th: 'แก้ไขรูป', vi: 'Sửa ảnh', es: 'Editar foto' },
-    editVideo: { ko: '동영상 편집', en: 'Edit video', ja: '動画の編集', zh: '编辑视频', th: 'แก้ไขวิดีโอ', vi: 'Sửa video', es: 'Editar vídeo' },
-    editTicket: { ko: '항공권 스티커', en: 'Ticket sticker', ja: '航空券ステッカー', zh: '机票贴纸', th: 'สติกเกอร์ตั๋ว', vi: 'Nhãn vé máy bay', es: 'Sticker de billete' },
-    size: { ko: '크기', en: 'Size', ja: 'サイズ', zh: '大小', th: 'ขนาด', vi: 'Cỡ', es: 'Tamaño' },
-    rotate: { ko: '기울이기', en: 'Rotate', ja: '傾き', zh: '旋转', th: 'หมุน', vi: 'Xoay', es: 'Rotar' },
-    scale: { ko: '크기', en: 'Scale', ja: '拡大縮小', zh: '缩放', th: 'ขยาย', vi: 'Tỉ lệ', es: 'Escala' },
-    color: { ko: '색상', en: 'Color', ja: '色', zh: '颜色', th: 'สี', vi: 'Màu', es: 'Color' },
-    emoji: { ko: '이모지', en: 'Emoji', ja: '絵文字', zh: '表情', th: 'อีโมจิ', vi: 'Emoji', es: 'Emoji' },
-    del: { ko: '삭제', en: 'Delete', ja: '削除', zh: '删除', th: 'ลบ', vi: 'Xóa', es: 'Eliminar' },
-    done: { ko: '완료', en: 'Done', ja: '完了', zh: '完成', th: 'เสร็จ', vi: 'Xong', es: 'Listo' },
-    ticketTitle: { ko: 'BOARDING PASS', en: 'BOARDING PASS', ja: 'BOARDING PASS', zh: 'BOARDING PASS', th: 'BOARDING PASS', vi: 'BOARDING PASS', es: 'BOARDING PASS' },
-    shorts: { ko: '쇼츠 만들기', en: 'Make shorts', ja: 'ショートを作る', zh: '制作短视频', th: 'ทำชอร์ต', vi: 'Tạo shorts', es: 'Crear shorts' },
-    shortsTitle: { ko: '일기 쇼츠 (9:16)', en: 'Diary shorts (9:16)', ja: '日記ショート（9:16）', zh: '日记短视频（9:16）', th: 'ไดอารี่ชอร์ต (9:16)', vi: 'Shorts nhật ký (9:16)', es: 'Shorts del diario (9:16)' },
-    bgm: { ko: '배경음악', en: 'Music', ja: 'BGM', zh: '背景音乐', th: 'เพลงประกอบ', vi: 'Nhạc nền', es: 'Música' },
-    bgmNone: { ko: '없음', en: 'None', ja: 'なし', zh: '无', th: 'ไม่มี', vi: 'Không', es: 'Ninguna' },
-    bgmPiano: { ko: '잔잔한 피아노', en: 'Soft piano', ja: '静かなピアノ', zh: '舒缓钢琴', th: 'เปียโนเบาๆ', vi: 'Piano nhẹ', es: 'Piano suave' },
-    bgmTrip: { ko: '여행 리듬', en: 'Travel rhythm', ja: '旅のリズム', zh: '旅行节奏', th: 'จังหวะท่องเที่ยว', vi: 'Nhịp du lịch', es: 'Ritmo viajero' },
-    bgmAcoustic: { ko: '어쿠스틱', en: 'Acoustic', ja: 'アコースティック', zh: '原声', th: 'อะคูสติก', vi: 'Mộc', es: 'Acústico' },
-    fx: { ko: '효과', en: 'Effect', ja: '効果', zh: '效果', th: 'เอฟเฟกต์', vi: 'Hiệu ứng', es: 'Efecto' },
-    fxNone: { ko: '기본', en: 'Basic', ja: '基本', zh: '基本', th: 'พื้นฐาน', vi: 'Cơ bản', es: 'Básico' },
-    fxWarm: { ko: '따뜻하게', en: 'Warm', ja: '暖かく', zh: '暖色', th: 'อบอุ่น', vi: 'Ấm', es: 'Cálido' },
-    fxCinema: { ko: '시네마', en: 'Cinema', ja: 'シネマ', zh: '电影感', th: 'ซีนีมา', vi: 'Điện ảnh', es: 'Cine' },
-    preview: { ko: '미리보기', en: 'Preview', ja: 'プレビュー', zh: '预览', th: 'ดูตัวอย่าง', vi: 'Xem trước', es: 'Vista previa' },
-    gen: { ko: '쇼츠 생성', en: 'Create shorts', ja: 'ショート生成', zh: '生成短视频', th: 'สร้างชอร์ต', vi: 'Tạo shorts', es: 'Crear shorts' },
-    savePhoto: { ko: '사진 파일로 저장', en: 'Save as photo', ja: '写真ファイルで保存', zh: '保存为图片', th: 'บันทึกเป็นรูปภาพ', vi: 'Lưu thành ảnh', es: 'Guardar como foto' },
-    saveVideo: { ko: '영상 파일로 저장', en: 'Save as video', ja: '動画ファイルで保存', zh: '保存为视频', th: 'บันทึกเป็นวิดีโอ', vi: 'Lưu thành video', es: 'Guardar como vídeo' },
-    stReady: { ko: '미리보기가 준비됐어요', en: 'Preview ready', ja: 'プレビューの準備ができました', zh: '预览已准备好', th: 'ตัวอย่างพร้อมแล้ว', vi: 'Đã có bản xem trước', es: 'Vista previa lista' },
-    stRecording: { ko: '쇼츠를 만들고 있어요…', en: 'Creating shorts…', ja: 'ショートを作成中…', zh: '正在生成短视频…', th: 'กำลังสร้างชอร์ต…', vi: 'Đang tạo shorts…', es: 'Creando shorts…' },
-    stRecorded: { ko: '영상이 준비됐어요', en: 'Video ready', ja: '動画の準備ができました', zh: '视频已准备好', th: 'วิดีโอพร้อมแล้ว', vi: 'Video đã sẵn sàng', es: 'Vídeo listo' },
-    stNoRec: { ko: '이 기기에서는 영상 녹화를 지원하지 않아 대표 이미지만 만들 수 있어요', en: 'Video recording is not supported here · you can still save a photo', ja: 'この端末では動画録画に対応していないため、写真のみ保存できます', zh: '此设备不支持录像，只能保存图片', th: 'อุปกรณ์นี้ไม่รองรับการอัดวิดีโอ · บันทึกได้เฉพาะรูปภาพ', vi: 'Thiết bị này không hỗ trợ quay video · chỉ lưu được ảnh', es: 'Este dispositivo no graba vídeo · puedes guardar una foto' },
-    stPhotoSaved: { ko: '사진 파일로 저장했어요', en: 'Saved as a photo file', ja: '写真ファイルで保存しました', zh: '已保存为图片', th: 'บันทึกเป็นไฟล์รูปแล้ว', vi: 'Đã lưu thành tệp ảnh', es: 'Guardado como foto' },
-    stPhotoFail: { ko: '저장하지 못했어요', en: 'Could not save', ja: '保存できませんでした', zh: '保存失败', th: 'บันทึกไม่สำเร็จ', vi: 'Không lưu được', es: 'No se pudo guardar' },
-    stNeedGen: { ko: '먼저 쇼츠를 생성해 주세요', en: 'Create the shorts first', ja: '先にショートを生成してください', zh: '请先生成短视频', th: 'สร้างชอร์ตก่อน', vi: 'Hãy tạo shorts trước', es: 'Crea primero el shorts' },
-    stVideoSaved: { ko: '영상 파일로 저장했어요', en: 'Saved as a video file', ja: '動画ファイルで保存しました', zh: '已保存为视频', th: 'บันทึกเป็นไฟล์วิดีโอแล้ว', vi: 'Đã lưu thành tệp video', es: 'Guardado como vídeo' },
-    stVideoNoSrc: { ko: '이 동영상은 다시 재생할 수 없어 대표 이미지만 보여요', en: 'This video cannot be played again · showing the preview image', ja: 'この動画は再生できないため、代表画像のみ表示します', zh: '该视频无法再次播放，仅显示封面图', th: 'วิดีโอนี้เล่นซ้ำไม่ได้ แสดงเฉพาะภาพหน้าปก', vi: 'Video này không phát lại được · chỉ hiện ảnh đại diện', es: 'Este vídeo no se puede reproducir · solo se muestra la miniatura' }
+    close: { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' },
+    designTitle: { ko: '디자인 선택', en: 'Design', ja: 'デザイン選択', zh: '选择设计', th: 'เลือกดีไซน์', vi: 'Chọn thiết kế', es: 'Diseño', ru:'Дизайн' },
+    collapse: { ko: '접기', en: 'Fold', ja: '閉じる', zh: '收起', th: 'พับ', vi: 'Thu gọn', es: 'Plegar', ru:'Складывать' },
+    paper: { ko: '바탕지', en: 'Paper', ja: '用紙', zh: '底纸', th: 'กระดาษ', vi: 'Giấy nền', es: 'Papel', ru:'Бумага' },
+    paperPick: { ko: '바탕지 고르기', en: 'Pick paper', ja: '用紙を選ぶ', zh: '选择底纸', th: 'เลือกกระดาษ', vi: 'Chọn giấy', es: 'Elegir papel', ru:'Выберите бумагу' },
+    font: { ko: '글씨체', en: 'Font', ja: '書体', zh: '字体', th: 'ฟอนต์', vi: 'Phông chữ', es: 'Fuente', ru:'Шрифт' },
+    textColor: { ko: '글씨 색', en: 'Text color', ja: '文字色', zh: '文字颜色', th: 'สีตัวอักษร', vi: 'Màu chữ', es: 'Color de texto', ru:'Цвет текста' },
+    chipPaper: { ko: '바탕지', en: 'Paper', ja: '用紙', zh: '底纸', th: 'กระดาษ', vi: 'Giấy', es: 'Papel', ru:'Бумага' },
+    chipFont: { ko: '글씨체', en: 'Font', ja: '書体', zh: '字体', th: 'ฟอนต์', vi: 'Phông', es: 'Fuente', ru:'Шрифт' },
+    chipColor: { ko: '글씨 색', en: 'Color', ja: '文字色', zh: '颜色', th: 'สี', vi: 'Màu', es: 'Color', ru:'Цвет' },
+    paperDefault: { ko: '기본 종이', en: 'Plain paper', ja: '基本の紙', zh: '默认纸', th: 'กระดาษพื้นฐาน', vi: 'Giấy trơn', es: 'Papel liso', ru:'Обычная бумага' },
+    previewPh: { ko: '여기에 오늘의 여행 일기가 보여요', en: 'Your travel diary will appear here', ja: 'ここに今日の旅日記が表示されます', zh: '今天的旅行日记会显示在这里', th: 'ไดอารี่วันนี้จะแสดงที่นี่', vi: 'Nhật ký hôm nay sẽ hiện ở đây', es: 'Tu diario de hoy aparecerá aquí', ru:'Здесь появится ваш дневник путешествий.' },
+    mediaAdd: { ko: '사진·동영상 첨부', en: 'Add photo · video', ja: '写真・動画を添付', zh: '添加照片·视频', th: 'แนบรูป·วิดีโอ', vi: 'Đính kèm ảnh·video', es: 'Añadir foto · vídeo', ru:'Добавить фото · видео' },
+    mediaDel: { ko: '삭제', en: 'Remove', ja: '削除', zh: '删除', th: 'ลบ', vi: 'Xóa', es: 'Quitar', ru:'Удалять' },
+    needTitle: { ko: '제목을 먼저 적어 주세요', en: 'Type a title first', ja: '先にタイトルを入力してください', zh: '请先填写标题', th: 'กรอกหัวเรื่องก่อน', vi: 'Hãy nhập tiêu đề trước', es: 'Escribe primero un título', ru:'Сначала введите заголовок' },
+    saved: { ko: '일기를 저장했어요', en: 'Diary saved', ja: '日記を保存しました', zh: '已保存日记', th: 'บันทึกไดอารี่แล้ว', vi: 'Đã lưu nhật ký', es: 'Diario guardado', ru:'Дневник сохранен.' },
+    shared: { ko: '여행자들과 공유했어요', en: 'Shared with travelers', ja: '旅行者と共有しました', zh: '已与旅行者分享', th: 'แชร์ให้นักเดินทางแล้ว', vi: 'Đã chia sẻ với du khách', es: 'Compartido con los viajeros', ru:'Доступно путешественникам' },
+    addTextTitle: { ko: '글씨 추가', en: 'Add text', ja: '文字を追加', zh: '添加文字', th: 'เพิ่มข้อความ', vi: 'Thêm chữ', es: 'Añadir texto', ru:'Добавить текст' },
+    addTextPh: { ko: '넣고 싶은 글씨를 적어 주세요', en: 'Type the text to add', ja: '入れたい文字を入力', zh: '请输入要添加的文字', th: 'พิมพ์ข้อความที่ต้องการ', vi: 'Nhập chữ muốn thêm', es: 'Escribe el texto', ru:'Введите текст, который нужно добавить' },
+    add: { ko: '추가', en: 'Add', ja: '追加', zh: '添加', th: 'เพิ่ม', vi: 'Thêm', es: 'Añadir', ru:'Добавлять' },
+    cancel: { ko: '취소', en: 'Cancel', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Hủy', es: 'Cancelar', ru:'Отмена' },
+    editText: { ko: '글씨 편집', en: 'Edit text', ja: '文字の編集', zh: '编辑文字', th: 'แก้ไขข้อความ', vi: 'Sửa chữ', es: 'Editar texto', ru:'Редактировать текст' },
+    editPhoto: { ko: '사진 편집', en: 'Edit photo', ja: '写真の編集', zh: '编辑照片', th: 'แก้ไขรูป', vi: 'Sửa ảnh', es: 'Editar foto', ru:'Редактировать фотографию' },
+    editVideo: { ko: '동영상 편집', en: 'Edit video', ja: '動画の編集', zh: '编辑视频', th: 'แก้ไขวิดีโอ', vi: 'Sửa video', es: 'Editar vídeo', ru:'Редактировать видео' },
+    editTicket: { ko: '항공권 스티커', en: 'Ticket sticker', ja: '航空券ステッカー', zh: '机票贴纸', th: 'สติกเกอร์ตั๋ว', vi: 'Nhãn vé máy bay', es: 'Sticker de billete', ru:'Наклейка на билет' },
+    size: { ko: '크기', en: 'Size', ja: 'サイズ', zh: '大小', th: 'ขนาด', vi: 'Cỡ', es: 'Tamaño', ru:'Размер' },
+    rotate: { ko: '기울이기', en: 'Rotate', ja: '傾き', zh: '旋转', th: 'หมุน', vi: 'Xoay', es: 'Rotar', ru:'Поворот' },
+    scale: { ko: '크기', en: 'Scale', ja: '拡大縮小', zh: '缩放', th: 'ขยาย', vi: 'Tỉ lệ', es: 'Escala', ru:'Шкала' },
+    color: { ko: '색상', en: 'Color', ja: '色', zh: '颜色', th: 'สี', vi: 'Màu', es: 'Color', ru:'Цвет' },
+    emoji: { ko: '이모지', en: 'Emoji', ja: '絵文字', zh: '表情', th: 'อีโมจิ', vi: 'Emoji', es: 'Emoji', ru:'Эмодзи' },
+    del: { ko: '삭제', en: 'Delete', ja: '削除', zh: '删除', th: 'ลบ', vi: 'Xóa', es: 'Eliminar', ru:'Удалить' },
+    done: { ko: '완료', en: 'Done', ja: '完了', zh: '完成', th: 'เสร็จ', vi: 'Xong', es: 'Listo', ru:'Сделанный' },
+    ticketTitle: { ko: 'BOARDING PASS', en: 'BOARDING PASS', ja: 'BOARDING PASS', zh: 'BOARDING PASS', th: 'BOARDING PASS', vi: 'BOARDING PASS', es: 'BOARDING PASS', ru:'ПОСАДОЧНЫЙ ТАЛОН' },
+    shorts: { ko: '쇼츠 만들기', en: 'Make shorts', ja: 'ショートを作る', zh: '制作短视频', th: 'ทำชอร์ต', vi: 'Tạo shorts', es: 'Crear shorts', ru:'Сделать шорты' },
+    shortsTitle: { ko: '일기 쇼츠 (9:16)', en: 'Diary shorts (9:16)', ja: '日記ショート（9:16）', zh: '日记短视频（9:16）', th: 'ไดอารี่ชอร์ต (9:16)', vi: 'Shorts nhật ký (9:16)', es: 'Shorts del diario (9:16)', ru:'Дневники (9:16)' },
+    bgm: { ko: '배경음악', en: 'Music', ja: 'BGM', zh: '背景音乐', th: 'เพลงประกอบ', vi: 'Nhạc nền', es: 'Música', ru:'Музыка' },
+    bgmNone: { ko: '없음', en: 'None', ja: 'なし', zh: '无', th: 'ไม่มี', vi: 'Không', es: 'Ninguna', ru:'Никто' },
+    bgmPiano: { ko: '잔잔한 피아노', en: 'Soft piano', ja: '静かなピアノ', zh: '舒缓钢琴', th: 'เปียโนเบาๆ', vi: 'Piano nhẹ', es: 'Piano suave', ru:'Мягкое фортепиано' },
+    bgmTrip: { ko: '여행 리듬', en: 'Travel rhythm', ja: '旅のリズム', zh: '旅行节奏', th: 'จังหวะท่องเที่ยว', vi: 'Nhịp du lịch', es: 'Ritmo viajero', ru:'Ритм путешествия' },
+    bgmAcoustic: { ko: '어쿠스틱', en: 'Acoustic', ja: 'アコースティック', zh: '原声', th: 'อะคูสติก', vi: 'Mộc', es: 'Acústico', ru:'Акустический' },
+    fx: { ko: '효과', en: 'Effect', ja: '効果', zh: '效果', th: 'เอฟเฟกต์', vi: 'Hiệu ứng', es: 'Efecto', ru:'Эффект' },
+    fxNone: { ko: '기본', en: 'Basic', ja: '基本', zh: '基本', th: 'พื้นฐาน', vi: 'Cơ bản', es: 'Básico', ru:'Базовый' },
+    fxWarm: { ko: '따뜻하게', en: 'Warm', ja: '暖かく', zh: '暖色', th: 'อบอุ่น', vi: 'Ấm', es: 'Cálido', ru:'Теплый' },
+    fxCinema: { ko: '시네마', en: 'Cinema', ja: 'シネマ', zh: '电影感', th: 'ซีนีมา', vi: 'Điện ảnh', es: 'Cine', ru:'Кино' },
+    preview: { ko: '미리보기', en: 'Preview', ja: 'プレビュー', zh: '预览', th: 'ดูตัวอย่าง', vi: 'Xem trước', es: 'Vista previa', ru:'Предварительный просмотр' },
+    gen: { ko: '쇼츠 생성', en: 'Create shorts', ja: 'ショート生成', zh: '生成短视频', th: 'สร้างชอร์ต', vi: 'Tạo shorts', es: 'Crear shorts', ru:'Создать шорты' },
+    savePhoto: { ko: '사진 파일로 저장', en: 'Save as photo', ja: '写真ファイルで保存', zh: '保存为图片', th: 'บันทึกเป็นรูปภาพ', vi: 'Lưu thành ảnh', es: 'Guardar como foto', ru:'Сохранить как фото' },
+    saveVideo: { ko: '영상 파일로 저장', en: 'Save as video', ja: '動画ファイルで保存', zh: '保存为视频', th: 'บันทึกเป็นวิดีโอ', vi: 'Lưu thành video', es: 'Guardar como vídeo', ru:'Сохранить как видео' },
+    stReady: { ko: '미리보기가 준비됐어요', en: 'Preview ready', ja: 'プレビューの準備ができました', zh: '预览已准备好', th: 'ตัวอย่างพร้อมแล้ว', vi: 'Đã có bản xem trước', es: 'Vista previa lista', ru:'Предварительный просмотр готов' },
+    stRecording: { ko: '쇼츠를 만들고 있어요…', en: 'Creating shorts…', ja: 'ショートを作成中…', zh: '正在生成短视频…', th: 'กำลังสร้างชอร์ต…', vi: 'Đang tạo shorts…', es: 'Creando shorts…', ru:'Создание короткометражек…' },
+    stRecorded: { ko: '영상이 준비됐어요', en: 'Video ready', ja: '動画の準備ができました', zh: '视频已准备好', th: 'วิดีโอพร้อมแล้ว', vi: 'Video đã sẵn sàng', es: 'Vídeo listo', ru:'Видео готово' },
+    stNoRec: { ko: '이 기기에서는 영상 녹화를 지원하지 않아 대표 이미지만 만들 수 있어요', en: 'Video recording is not supported here · you can still save a photo', ja: 'この端末では動画録画に対応していないため、写真のみ保存できます', zh: '此设备不支持录像，只能保存图片', th: 'อุปกรณ์นี้ไม่รองรับการอัดวิดีโอ · บันทึกได้เฉพาะรูปภาพ', vi: 'Thiết bị này không hỗ trợ quay video · chỉ lưu được ảnh', es: 'Este dispositivo no graba vídeo · puedes guardar una foto', ru:'Запись видео здесь не поддерживается · вы все равно можете сохранить фотографию' },
+    stPhotoSaved: { ko: '사진 파일로 저장했어요', en: 'Saved as a photo file', ja: '写真ファイルで保存しました', zh: '已保存为图片', th: 'บันทึกเป็นไฟล์รูปแล้ว', vi: 'Đã lưu thành tệp ảnh', es: 'Guardado como foto', ru:'Сохранено как файл фотографии.' },
+    stPhotoFail: { ko: '저장하지 못했어요', en: 'Could not save', ja: '保存できませんでした', zh: '保存失败', th: 'บันทึกไม่สำเร็จ', vi: 'Không lưu được', es: 'No se pudo guardar', ru:'Не удалось сохранить' },
+    stNeedGen: { ko: '먼저 쇼츠를 생성해 주세요', en: 'Create the shorts first', ja: '先にショートを生成してください', zh: '请先生成短视频', th: 'สร้างชอร์ตก่อน', vi: 'Hãy tạo shorts trước', es: 'Crea primero el shorts', ru:'Сначала создайте шорты' },
+    stVideoSaved: { ko: '영상 파일로 저장했어요', en: 'Saved as a video file', ja: '動画ファイルで保存しました', zh: '已保存为视频', th: 'บันทึกเป็นไฟล์วิดีโอแล้ว', vi: 'Đã lưu thành tệp video', es: 'Guardado como vídeo', ru:'Сохранено как видеофайл' },
+    stVideoNoSrc: { ko: '이 동영상은 다시 재생할 수 없어 대표 이미지만 보여요', en: 'This video cannot be played again · showing the preview image', ja: 'この動画は再生できないため、代表画像のみ表示します', zh: '该视频无法再次播放，仅显示封面图', th: 'วิดีโอนี้เล่นซ้ำไม่ได้ แสดงเฉพาะภาพหน้าปก', vi: 'Video này không phát lại được · chỉ hiện ảnh đại diện', es: 'Este vídeo no se puede reproducir · solo se muestra la miniatura', ru:'Это видео невозможно воспроизвести еще раз · показываем изображение для предварительного просмотра' }
   };
   function t(k, vars) {
     var row = T[k] || {}; var s = L(row) || k;
@@ -728,7 +728,7 @@
         var rt = el('v265DiaryRoute');
         if (rt && rt.parentNode) rt.parentNode.insertBefore(hint, rt); else scrap.appendChild(hint);
       }
-      hint.textContent = L({ ko: '빈 곳을 탭하면 글씨를 넣고, 블록을 길게 누르면 꾸밀 수 있어요', en: 'Tap an empty spot to add text · long-press a block to style it', ja: '空いた所をタップすると文字を追加、長押しで飾れます', zh: '点击空白处添加文字，长按区块可调整样式', th: 'แตะที่ว่างเพื่อเพิ่มข้อความ · กดค้างที่บล็อกเพื่อตกแต่ง', vi: 'Chạm chỗ trống để thêm chữ · nhấn giữ khối để chỉnh kiểu', es: 'Toca un espacio vacío para añadir texto · mantén pulsado un bloque para editar' });
+      hint.textContent = L({ ko: '빈 곳을 탭하면 글씨를 넣고, 블록을 길게 누르면 꾸밀 수 있어요', en: 'Tap an empty spot to add text · long-press a block to style it', ja: '空いた所をタップすると文字を追加、長押しで飾れます', zh: '点击空白处添加文字，长按区块可调整样式', th: 'แตะที่ว่างเพื่อเพิ่มข้อความ · กดค้างที่บล็อกเพื่อตกแต่ง', vi: 'Chạm chỗ trống để thêm chữ · nhấn giữ khối để chỉnh kiểu', es: 'Toca un espacio vacío para añadir texto · mantén pulsado un bloque para editar', ru:'Коснитесь пустого места, чтобы добавить текст · нажмите и удерживайте блок, чтобы стилизовать его' });
       return layer;
     } catch (e) { return null; }
   }
@@ -752,7 +752,7 @@
       return '<div class="v378Blk v378BlkPhoto' + sel + '" data-v378-blk="' + esc(b.id) + '" style="' + st + '">' +
         (src ? '<img src="' + esc(src) + '" alt="" draggable="false">' : '<div style="width:86px;height:86px;background:#eee"></div>') +
         (b.type === 'video' ? '<span class="v378Play">▶</span>' : '') +
-        '<span class="v378Caption">' + esc(b.caption || (b.type === 'video' ? L({ ko: '동영상', en: 'Video', ja: '動画', zh: '视频', th: 'วิดีโอ', vi: 'Video', es: 'Vídeo' }) : '')) + '</span></div>';
+        '<span class="v378Caption">' + esc(b.caption || (b.type === 'video' ? L({ ko: '동영상', en: 'Video', ja: '動画', zh: '视频', th: 'วิดีโอ', vi: 'Video', es: 'Vídeo', ru:'Видео' }) : '')) + '</span></div>';
     }
     if (b.type === 'ticket') {
       var tk = b.tk || ticketInfo() || {};

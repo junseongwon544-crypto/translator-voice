@@ -32,57 +32,57 @@
   }
   function L(row) { return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    folderFriends: { ko: '친구', en: 'Friends', ja: '友だち', zh: '好友', th: 'เพื่อน', vi: 'Bạn bè', es: 'Amigos' },
-    folderShops: { ko: '가게', en: 'Shops', ja: 'お店', zh: '店铺', th: 'ร้านค้า', vi: 'Cửa hàng', es: 'Tiendas' },
-    subFriends: { ko: '명함 · BeeChat 친구', en: 'Cards · BeeChat friends', ja: '名刺・BeeChatの友だち', zh: '名片 · BeeChat 好友', th: 'นามบัตร · เพื่อน BeeChat', vi: 'Danh thiếp · bạn BeeChat', es: 'Tarjetas · amigos de BeeChat' },
-    subShops: { ko: '예약한 HoneyWay 가게', en: 'HoneyWay shops you booked', ja: '予約したHoneyWayのお店', zh: '预订过的 HoneyWay 店铺', th: 'ร้าน HoneyWay ที่คุณจอง', vi: 'Cửa hàng HoneyWay đã đặt', es: 'Tiendas HoneyWay reservadas' },
-    backFolders: { ko: '폴더', en: 'Folders', ja: 'フォルダ', zh: '文件夹', th: 'โฟลเดอร์', vi: 'Thư mục', es: 'Carpetas' },
-    contactSettings: { ko: '연락처 설정', en: 'Contact settings', ja: '連絡先の設定', zh: '联系人设置', th: 'ตั้งค่ารายชื่อ', vi: 'Cài đặt liên hệ', es: 'Ajustes de contactos' },
-    phoneSync: { ko: '핸드폰 개인 연락처 동기화', en: 'Sync phone contacts', ja: 'スマホの連絡先を同期', zh: '同步手机通讯录', th: 'ซิงก์รายชื่อในโทรศัพท์', vi: 'Đồng bộ danh bạ điện thoại', es: 'Sincronizar contactos del teléfono' },
-    phoneSyncOff: { ko: '기본 꺼짐 · 필요할 때만 켜요', en: 'Off by default · turn on only when needed', ja: '既定はオフ・必要なときだけオン', zh: '默认关闭 · 需要时才开启', th: 'ปิดโดยค่าเริ่มต้น · เปิดเมื่อจำเป็น', vi: 'Mặc định tắt · chỉ bật khi cần', es: 'Desactivado por defecto · actívalo solo si lo necesitas' },
-    phoneSyncOn: { ko: '켜짐 · 연락처 탭에 핸드폰 주소록을 함께 보여요', en: 'On · phone contacts appear in the Contacts tab', ja: 'オン・連絡先タブにスマホの連絡先も表示', zh: '开启 · 联系人页会一起显示手机通讯录', th: 'เปิด · แสดงรายชื่อในโทรศัพท์ในแท็บรายชื่อ', vi: 'Bật · danh bạ điện thoại hiện trong tab Liên hệ', es: 'Activado · los contactos del teléfono aparecen en Contactos' },
-    friendsEmpty: { ko: '명함이나 BeeChat 친구가 아직 없어요', en: 'No cards or BeeChat friends yet', ja: '名刺もBeeChatの友だちもまだいません', zh: '还没有名片或 BeeChat 好友', th: 'ยังไม่มีนามบัตรหรือเพื่อน BeeChat', vi: 'Chưa có danh thiếp hoặc bạn BeeChat', es: 'Aún no hay tarjetas ni amigos de BeeChat' },
-    shopsEmpty: { ko: '예약한 HoneyWay 가게가 아직 없어요', en: 'No HoneyWay shops booked yet', ja: '予約したHoneyWayのお店はまだありません', zh: '还没有预订过的 HoneyWay 店铺', th: 'ยังไม่มีร้าน HoneyWay ที่จองไว้', vi: 'Chưa đặt cửa hàng HoneyWay nào', es: 'Aún no has reservado tiendas HoneyWay' },
-    roleFriend: { ko: 'BeeChat 친구', en: 'BeeChat friend', ja: 'BeeChatの友だち', zh: 'BeeChat 好友', th: 'เพื่อน BeeChat', vi: 'Bạn BeeChat', es: 'Amigo de BeeChat' },
-    roleCard: { ko: '명함', en: 'Card', ja: '名刺', zh: '名片', th: 'นามบัตร', vi: 'Danh thiếp', es: 'Tarjeta' },
-    roleShop: { ko: '예약한 가게', en: 'Booked shop', ja: '予約したお店', zh: '预订的店铺', th: 'ร้านที่จอง', vi: 'Cửa hàng đã đặt', es: 'Tienda reservada' },
-    noPhone: { ko: '번호 없음', en: 'No number', ja: '番号なし', zh: '无号码', th: 'ไม่มีหมายเลข', vi: 'Không có số', es: 'Sin número' },
-    refreshFriends: { ko: '친구 목록 새로고침', en: 'Refresh friends', ja: '友だちリストを更新', zh: '刷新好友列表', th: 'รีเฟรชรายชื่อเพื่อน', vi: 'Làm mới danh sách bạn', es: 'Actualizar amigos' },
-    refreshed: { ko: '친구 목록을 새로고침했어요', en: 'Friends refreshed', ja: '友だちリストを更新しました', zh: '已刷新好友列表', th: 'รีเฟรชรายชื่อเพื่อนแล้ว', vi: 'Đã làm mới danh sách bạn', es: 'Amigos actualizados' },
-    favAdd: { ko: '즐겨찾기', en: 'Favorite', ja: 'お気に入り', zh: '收藏', th: 'รายการโปรด', vi: 'Yêu thích', es: 'Favorito' },
-    favRemove: { ko: '즐겨찾기 해제', en: 'Remove favorite', ja: 'お気に入り解除', zh: '取消收藏', th: 'เลิกรายการโปรด', vi: 'Bỏ yêu thích', es: 'Quitar favorito' },
-    cChat: { ko: '1:1 채팅', en: '1:1 Chat', ja: '1:1チャット', zh: '1:1 聊天', th: 'แชท 1:1', vi: 'Chat 1:1', es: 'Chat 1:1' },
-    cCall: { ko: '일반 통화', en: 'Voice call', ja: '通常通話', zh: '普通通话', th: 'โทร সাধারণ', vi: 'Gọi thường', es: 'Llamada' },
-    cInterp: { ko: '통역 통화', en: 'Interpreter call', ja: '通訳通話', zh: '翻译通话', th: 'โทรแปลภาษา', vi: 'Gọi phiên dịch', es: 'Llamada con intérprete' },
-    cLocView: { ko: '위치 보기', en: 'View location', ja: '位置を見る', zh: '查看位置', th: 'ดูตำแหน่ง', vi: 'Xem vị trí', es: 'Ver ubicación' },
-    cLocSend: { ko: '내 위치', en: 'My location', ja: '自分の位置', zh: '我的位置', th: 'ตำแหน่งฉัน', vi: 'Vị trí của tôi', es: 'Mi ubicación' },
-    cContact: { ko: '연락처', en: 'Contact', ja: '連絡先', zh: '联系人', th: 'รายชื่อ', vi: 'Liên hệ', es: 'Contacto' },
-    stNew: { ko: '새 요청', en: 'New request', ja: '新規リクエスト', zh: '新请求', th: 'คำขอใหม่', vi: 'Yêu cầu mới', es: 'Solicitud nueva' },
-    stApproved: { ko: '승인', en: 'Approved', ja: '承認', zh: '已批准', th: 'อนุมัติ', vi: 'Đã duyệt', es: 'Aprobada' },
-    stVisit: { ko: '방문 대기', en: 'Awaiting visit', ja: '来店待ち', zh: '等待到店', th: 'รอเข้าร้าน', vi: 'Chờ đến', es: 'Esperando visita' },
-    stClosed: { ko: '종료', en: 'Closed', ja: '終了', zh: '结束', th: 'สิ้นสุด', vi: 'Kết thúc', es: 'Cerrada' },
-    tabAll: { ko: '전체', en: 'All', ja: 'すべて', zh: '全部', th: 'ทั้งหมด', vi: 'Tất cả', es: 'Todo' },
-    payCash: { ko: '현금', en: 'Cash', ja: '現金', zh: '现金', th: 'เงินสด', vi: 'Tiền mặt', es: 'Efectivo' },
-    payCard: { ko: '카드', en: 'Card', ja: 'カード', zh: '刷卡', th: 'บัตร', vi: 'Thẻ', es: 'Tarjeta' },
-    payQr: { ko: 'QR', en: 'QR', ja: 'QR', zh: 'QR', th: 'QR', vi: 'QR', es: 'QR' },
-    payOnsite: { ko: '현장 결제', en: 'Pay on site', ja: '現地払い', zh: '现场付款', th: 'จ่ายหน้างาน', vi: 'Trả tại chỗ', es: 'Pago en el local' },
-    addr: { ko: '주소', en: 'Address', ja: '住所', zh: '地址', th: 'ที่อยู่', vi: 'Địa chỉ', es: 'Dirección' },
-    paidDone: { ko: '결제 완료', en: 'Paid', ja: '支払い済み', zh: '已付款', th: 'ชำระแล้ว', vi: 'Đã thanh toán', es: 'Pagado' },
-    unpaid: { ko: '결제 전', en: 'Unpaid', ja: '未払い', zh: '未付款', th: 'ยังไม่ชำระ', vi: 'Chưa thanh toán', es: 'Sin pagar' },
-    voidTx: { ko: '취소', en: 'Void', ja: '取消', zh: '作废', th: 'ยกเลิก', vi: 'Hủy', es: 'Anulado' },
-    bkCompleted: { ko: '결제 완료 · 예약을 종료로 옮겼어요', en: 'Paid · booking moved to Closed', ja: '支払い完了・予約を終了に移しました', zh: '已付款 · 预约已移至结束', th: 'ชำระแล้ว · ย้ายการจองไปสิ้นสุด', vi: 'Đã thanh toán · đã chuyển đặt chỗ sang Kết thúc', es: 'Pagado · reserva movida a Cerradas' },
-    resvRequest: { ko: '예약 요청', en: 'Booking request', ja: '予約リクエスト', zh: '预订请求', th: 'คำขอจอง', vi: 'Yêu cầu đặt chỗ', es: 'Solicitud de reserva' },
-    resvReqBody: { ko: '님이 예약을 요청했어요', en: 'requested a booking', ja: 'さんが予約をリクエストしました', zh: '提交了预订请求', th: 'ส่งคำขอจอง', vi: 'đã yêu cầu đặt chỗ', es: 'ha solicitado una reserva' },
-    lbChat: { ko: '챗', en: 'Chat', ja: 'チャット', zh: '聊天', th: 'แชท', vi: 'Chat', es: 'Chat' },
-    lbStore: { ko: '매장', en: 'Store', ja: '店', zh: '店铺', th: 'ร้าน', vi: 'Cửa hàng', es: 'Tienda' },
-    lbQr: { ko: 'QR', en: 'QR', ja: 'QR', zh: 'QR', th: 'QR', vi: 'QR', es: 'QR' },
-    lbPos: { ko: 'POS', en: 'POS', ja: 'POS', zh: 'POS', th: 'POS', vi: 'POS', es: 'POS' },
-    lb2p: { ko: '2P', en: '2P', ja: '2P', zh: '2P', th: '2P', vi: '2P', es: '2P' },
-    lb3p: { ko: '3P', en: '3P', ja: '3P', zh: '3P', th: '3P', vi: '3P', es: '3P' },
-    powerSave: { ko: '절전', en: 'Power', ja: '節電', zh: '省电', th: 'ประหยัด', vi: 'Tiết kiệm', es: 'Ahorro' },
-    todayBookings: { ko: '오늘 예약 {n}건', en: 'Today {n} bookings', ja: '本日の予約 {n}件', zh: '今日预约 {n}件', th: 'วันนี้จอง {n} รายการ', vi: 'Hôm nay {n} đặt chỗ', es: 'Hoy {n} reservas' },
-    menuManage: { ko: '메뉴 관리', en: 'Menu manage', ja: 'メニュー管理', zh: '菜单管理', th: 'จัดการเมนู', vi: 'Quản lý menu', es: 'Gestionar menú' },
-    mngHint: { ko: '내 게시글에 바로 반영돼요.', en: 'Changes show on your listing right away.', ja: '自分の掲載にすぐ反映されます。', zh: '会立即反映到我的发布内容。', th: 'แสดงบนประกาศของคุณทันที', vi: 'Hiển thị ngay trên tin của bạn.', es: 'Se refleja al instante en tu publicación.' }
+    folderFriends: { ko: '친구', en: 'Friends', ja: '友だち', zh: '好友', th: 'เพื่อน', vi: 'Bạn bè', es: 'Amigos', ru:'Друзья' },
+    folderShops: { ko: '가게', en: 'Shops', ja: 'お店', zh: '店铺', th: 'ร้านค้า', vi: 'Cửa hàng', es: 'Tiendas', ru:'Магазины' },
+    subFriends: { ko: '명함 · BeeChat 친구', en: 'Cards · BeeChat friends', ja: '名刺・BeeChatの友だち', zh: '名片 · BeeChat 好友', th: 'นามบัตร · เพื่อน BeeChat', vi: 'Danh thiếp · bạn BeeChat', es: 'Tarjetas · amigos de BeeChat', ru:'Открытки · Друзья BeeChat' },
+    subShops: { ko: '예약한 HoneyWay 가게', en: 'HoneyWay shops you booked', ja: '予約したHoneyWayのお店', zh: '预订过的 HoneyWay 店铺', th: 'ร้าน HoneyWay ที่คุณจอง', vi: 'Cửa hàng HoneyWay đã đặt', es: 'Tiendas HoneyWay reservadas', ru:'Магазины HoneyWay, которые вы забронировали' },
+    backFolders: { ko: '폴더', en: 'Folders', ja: 'フォルダ', zh: '文件夹', th: 'โฟลเดอร์', vi: 'Thư mục', es: 'Carpetas', ru:'Папки' },
+    contactSettings: { ko: '연락처 설정', en: 'Contact settings', ja: '連絡先の設定', zh: '联系人设置', th: 'ตั้งค่ารายชื่อ', vi: 'Cài đặt liên hệ', es: 'Ajustes de contactos', ru:'Настройки контактов' },
+    phoneSync: { ko: '핸드폰 개인 연락처 동기화', en: 'Sync phone contacts', ja: 'スマホの連絡先を同期', zh: '同步手机通讯录', th: 'ซิงก์รายชื่อในโทรศัพท์', vi: 'Đồng bộ danh bạ điện thoại', es: 'Sincronizar contactos del teléfono', ru:'Синхронизировать контакты телефона' },
+    phoneSyncOff: { ko: '기본 꺼짐 · 필요할 때만 켜요', en: 'Off by default · turn on only when needed', ja: '既定はオフ・必要なときだけオン', zh: '默认关闭 · 需要时才开启', th: 'ปิดโดยค่าเริ่มต้น · เปิดเมื่อจำเป็น', vi: 'Mặc định tắt · chỉ bật khi cần', es: 'Desactivado por defecto · actívalo solo si lo necesitas', ru:'По умолчанию выключено · включается только при необходимости' },
+    phoneSyncOn: { ko: '켜짐 · 연락처 탭에 핸드폰 주소록을 함께 보여요', en: 'On · phone contacts appear in the Contacts tab', ja: 'オン・連絡先タブにスマホの連絡先も表示', zh: '开启 · 联系人页会一起显示手机通讯录', th: 'เปิด · แสดงรายชื่อในโทรศัพท์ในแท็บรายชื่อ', vi: 'Bật · danh bạ điện thoại hiện trong tab Liên hệ', es: 'Activado · los contactos del teléfono aparecen en Contactos', ru:'Включено · контакты телефона отображаются на вкладке «Контакты».' },
+    friendsEmpty: { ko: '명함이나 BeeChat 친구가 아직 없어요', en: 'No cards or BeeChat friends yet', ja: '名刺もBeeChatの友だちもまだいません', zh: '还没有名片或 BeeChat 好友', th: 'ยังไม่มีนามบัตรหรือเพื่อน BeeChat', vi: 'Chưa có danh thiếp hoặc bạn BeeChat', es: 'Aún no hay tarjetas ni amigos de BeeChat', ru:'Пока нет открыток или друзей в BeeChat.' },
+    shopsEmpty: { ko: '예약한 HoneyWay 가게가 아직 없어요', en: 'No HoneyWay shops booked yet', ja: '予約したHoneyWayのお店はまだありません', zh: '还没有预订过的 HoneyWay 店铺', th: 'ยังไม่มีร้าน HoneyWay ที่จองไว้', vi: 'Chưa đặt cửa hàng HoneyWay nào', es: 'Aún no has reservado tiendas HoneyWay', ru:'Ни один магазин HoneyWay еще не забронирован' },
+    roleFriend: { ko: 'BeeChat 친구', en: 'BeeChat friend', ja: 'BeeChatの友だち', zh: 'BeeChat 好友', th: 'เพื่อน BeeChat', vi: 'Bạn BeeChat', es: 'Amigo de BeeChat', ru:'друг из BeeChat' },
+    roleCard: { ko: '명함', en: 'Card', ja: '名刺', zh: '名片', th: 'นามบัตร', vi: 'Danh thiếp', es: 'Tarjeta', ru:'Карта' },
+    roleShop: { ko: '예약한 가게', en: 'Booked shop', ja: '予約したお店', zh: '预订的店铺', th: 'ร้านที่จอง', vi: 'Cửa hàng đã đặt', es: 'Tienda reservada', ru:'Забронированный магазин' },
+    noPhone: { ko: '번호 없음', en: 'No number', ja: '番号なし', zh: '无号码', th: 'ไม่มีหมายเลข', vi: 'Không có số', es: 'Sin número', ru:'Нет номера' },
+    refreshFriends: { ko: '친구 목록 새로고침', en: 'Refresh friends', ja: '友だちリストを更新', zh: '刷新好友列表', th: 'รีเฟรชรายชื่อเพื่อน', vi: 'Làm mới danh sách bạn', es: 'Actualizar amigos', ru:'Обновить друзей' },
+    refreshed: { ko: '친구 목록을 새로고침했어요', en: 'Friends refreshed', ja: '友だちリストを更新しました', zh: '已刷新好友列表', th: 'รีเฟรชรายชื่อเพื่อนแล้ว', vi: 'Đã làm mới danh sách bạn', es: 'Amigos actualizados', ru:'Друзья обновлены' },
+    favAdd: { ko: '즐겨찾기', en: 'Favorite', ja: 'お気に入り', zh: '收藏', th: 'รายการโปรด', vi: 'Yêu thích', es: 'Favorito', ru:'Любимый' },
+    favRemove: { ko: '즐겨찾기 해제', en: 'Remove favorite', ja: 'お気に入り解除', zh: '取消收藏', th: 'เลิกรายการโปรด', vi: 'Bỏ yêu thích', es: 'Quitar favorito', ru:'Удалить избранное' },
+    cChat: { ko: '1:1 채팅', en: '1:1 Chat', ja: '1:1チャット', zh: '1:1 聊天', th: 'แชท 1:1', vi: 'Chat 1:1', es: 'Chat 1:1', ru:'1:1 Чат' },
+    cCall: { ko: '일반 통화', en: 'Voice call', ja: '通常通話', zh: '普通通话', th: 'โทร সাধারণ', vi: 'Gọi thường', es: 'Llamada', ru:'Голосовой вызов' },
+    cInterp: { ko: '통역 통화', en: 'Interpreter call', ja: '通訳通話', zh: '翻译通话', th: 'โทรแปลภาษา', vi: 'Gọi phiên dịch', es: 'Llamada con intérprete', ru:'Вызов переводчика' },
+    cLocView: { ko: '위치 보기', en: 'View location', ja: '位置を見る', zh: '查看位置', th: 'ดูตำแหน่ง', vi: 'Xem vị trí', es: 'Ver ubicación', ru:'Посмотреть местоположение' },
+    cLocSend: { ko: '내 위치', en: 'My location', ja: '自分の位置', zh: '我的位置', th: 'ตำแหน่งฉัน', vi: 'Vị trí của tôi', es: 'Mi ubicación', ru:'Мое местоположение' },
+    cContact: { ko: '연락처', en: 'Contact', ja: '連絡先', zh: '联系人', th: 'รายชื่อ', vi: 'Liên hệ', es: 'Contacto', ru:'Контакт' },
+    stNew: { ko: '새 요청', en: 'New request', ja: '新規リクエスト', zh: '新请求', th: 'คำขอใหม่', vi: 'Yêu cầu mới', es: 'Solicitud nueva', ru:'Новый запрос' },
+    stApproved: { ko: '승인', en: 'Approved', ja: '承認', zh: '已批准', th: 'อนุมัติ', vi: 'Đã duyệt', es: 'Aprobada', ru:'Одобренный' },
+    stVisit: { ko: '방문 대기', en: 'Awaiting visit', ja: '来店待ち', zh: '等待到店', th: 'รอเข้าร้าน', vi: 'Chờ đến', es: 'Esperando visita', ru:'Ожидает визита' },
+    stClosed: { ko: '종료', en: 'Closed', ja: '終了', zh: '结束', th: 'สิ้นสุด', vi: 'Kết thúc', es: 'Cerrada', ru:'Закрыто' },
+    tabAll: { ko: '전체', en: 'All', ja: 'すべて', zh: '全部', th: 'ทั้งหมด', vi: 'Tất cả', es: 'Todo', ru:'Все' },
+    payCash: { ko: '현금', en: 'Cash', ja: '現金', zh: '现金', th: 'เงินสด', vi: 'Tiền mặt', es: 'Efectivo', ru:'Наличные' },
+    payCard: { ko: '카드', en: 'Card', ja: 'カード', zh: '刷卡', th: 'บัตร', vi: 'Thẻ', es: 'Tarjeta', ru:'Карта' },
+    payQr: { ko: 'QR', en: 'QR', ja: 'QR', zh: 'QR', th: 'QR', vi: 'QR', es: 'QR', ru:'QR-код' },
+    payOnsite: { ko: '현장 결제', en: 'Pay on site', ja: '現地払い', zh: '现场付款', th: 'จ่ายหน้างาน', vi: 'Trả tại chỗ', es: 'Pago en el local', ru:'Оплата на месте' },
+    addr: { ko: '주소', en: 'Address', ja: '住所', zh: '地址', th: 'ที่อยู่', vi: 'Địa chỉ', es: 'Dirección', ru:'Адрес' },
+    paidDone: { ko: '결제 완료', en: 'Paid', ja: '支払い済み', zh: '已付款', th: 'ชำระแล้ว', vi: 'Đã thanh toán', es: 'Pagado', ru:'Оплаченный' },
+    unpaid: { ko: '결제 전', en: 'Unpaid', ja: '未払い', zh: '未付款', th: 'ยังไม่ชำระ', vi: 'Chưa thanh toán', es: 'Sin pagar', ru:'Неоплачиваемый' },
+    voidTx: { ko: '취소', en: 'Void', ja: '取消', zh: '作废', th: 'ยกเลิก', vi: 'Hủy', es: 'Anulado', ru:'Пустота' },
+    bkCompleted: { ko: '결제 완료 · 예약을 종료로 옮겼어요', en: 'Paid · booking moved to Closed', ja: '支払い完了・予約を終了に移しました', zh: '已付款 · 预约已移至结束', th: 'ชำระแล้ว · ย้ายการจองไปสิ้นสุด', vi: 'Đã thanh toán · đã chuyển đặt chỗ sang Kết thúc', es: 'Pagado · reserva movida a Cerradas', ru:'Оплачено · бронирование переведено в статус «Закрыто»' },
+    resvRequest: { ko: '예약 요청', en: 'Booking request', ja: '予約リクエスト', zh: '预订请求', th: 'คำขอจอง', vi: 'Yêu cầu đặt chỗ', es: 'Solicitud de reserva', ru:'Запрос на бронирование' },
+    resvReqBody: { ko: '님이 예약을 요청했어요', en: 'requested a booking', ja: 'さんが予約をリクエストしました', zh: '提交了预订请求', th: 'ส่งคำขอจอง', vi: 'đã yêu cầu đặt chỗ', es: 'ha solicitado una reserva', ru:'запросил бронирование' },
+    lbChat: { ko: '챗', en: 'Chat', ja: 'チャット', zh: '聊天', th: 'แชท', vi: 'Chat', es: 'Chat', ru:'Чат' },
+    lbStore: { ko: '매장', en: 'Store', ja: '店', zh: '店铺', th: 'ร้าน', vi: 'Cửa hàng', es: 'Tienda', ru:'Магазин' },
+    lbQr: { ko: 'QR', en: 'QR', ja: 'QR', zh: 'QR', th: 'QR', vi: 'QR', es: 'QR', ru:'QR-код' },
+    lbPos: { ko: 'POS', en: 'POS', ja: 'POS', zh: 'POS', th: 'POS', vi: 'POS', es: 'POS', ru:'POS-терминал' },
+    lb2p: { ko: '2P', en: '2P', ja: '2P', zh: '2P', th: '2P', vi: '2P', es: '2P', ru:'2П' },
+    lb3p: { ko: '3P', en: '3P', ja: '3P', zh: '3P', th: '3P', vi: '3P', es: '3P', ru:'3П' },
+    powerSave: { ko: '절전', en: 'Power', ja: '節電', zh: '省电', th: 'ประหยัด', vi: 'Tiết kiệm', es: 'Ahorro', ru:'Власть' },
+    todayBookings: { ko: '오늘 예약 {n}건', en: 'Today {n} bookings', ja: '本日の予約 {n}件', zh: '今日预约 {n}件', th: 'วันนี้จอง {n} รายการ', vi: 'Hôm nay {n} đặt chỗ', es: 'Hoy {n} reservas', ru:'Сегодня {n} бронирований' },
+    menuManage: { ko: '메뉴 관리', en: 'Menu manage', ja: 'メニュー管理', zh: '菜单管理', th: 'จัดการเมนู', vi: 'Quản lý menu', es: 'Gestionar menú', ru:'Управление меню' },
+    mngHint: { ko: '내 게시글에 바로 반영돼요.', en: 'Changes show on your listing right away.', ja: '自分の掲載にすぐ反映されます。', zh: '会立即反映到我的发布内容。', th: 'แสดงบนประกาศของคุณทันที', vi: 'Hiển thị ngay trên tin của bạn.', es: 'Se refleja al instante en tu publicación.', ru:'Изменения сразу же появятся в вашем объявлении.' }
   };
   function tr(k, vars) {
     var s = L(T[k] || {}) || k;
@@ -389,7 +389,7 @@
         m.innerHTML = '<div class="v431DlSetCard"><b class="v431DlSub">' + esc(tr('contactSettings')) + '</b>' +
           '<div class="v431DlSetRow"><b>' + esc(tr('phoneSync')) + '<small id="v431PhoneSyncNote"></small></b>' +
           '<button type="button" class="v431DlSw" id="v431PhoneSyncSw" role="switch" aria-checked="false" aria-label="' + esc(tr('phoneSync')) + '"><i></i></button></div>' +
-          '<button type="button" class="v431DlSetClose" id="v431DlSetClose">' + esc(L(T.tabAll ? { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar' } : {})) + '</button></div>';
+          '<button type="button" class="v431DlSetClose" id="v431DlSetClose">' + esc(L(T.tabAll ? { ko: '닫기', en: 'Close', ja: '閉じる', zh: '关闭', th: 'ปิด', vi: 'Đóng', es: 'Cerrar', ru:'Закрывать' } : {})) + '</button></div>';
         (document.body || document.documentElement).appendChild(m);
         m.addEventListener('click', function (ev) {
           try {
@@ -1147,7 +1147,7 @@
       /* 기본 라벨 '메뉴 등록' 만 '메뉴 관리' 로 — 마사지·스파의 '코스 등록'(v426)은 그대로 둔다 */
       var cur = String(m.textContent || '').trim();
       var lb = tr('menuManage');
-      var base = { ko: '메뉴 등록', en: 'Menu register', ja: 'メニュー登録', zh: '添加菜单', th: 'ลงทะเบียนเมนู', vi: 'Đăng ký menu', es: 'Registrar menú' };
+      var base = { ko: '메뉴 등록', en: 'Menu register', ja: 'メニュー登録', zh: '添加菜单', th: 'ลงทะเบียนเมนู', vi: 'Đăng ký menu', es: 'Registrar menú', ru:'Регистрация меню' };
       var isBase = (cur === '메뉴 등록') || (cur === lb);
       for (var b in base) if (Object.prototype.hasOwnProperty.call(base, b) && cur === base[b]) isBase = true;
       if (isBase && cur !== lb) m.textContent = lb;

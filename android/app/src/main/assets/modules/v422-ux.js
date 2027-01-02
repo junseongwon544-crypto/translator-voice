@@ -27,16 +27,16 @@
   var DARK_BG = '#111318';
   var BRANCH_COLORS = { '1': '#2563EB', '2': '#D97706', '3': '#059669', '4': '#7C3AED' };
   var T422 = {
-    '방문 대기': { en: 'Visiting', ja: '来店待ち', zh: '到店等待', th: 'รอมาใช้บริการ', vi: 'Chờ đến', es: 'Visita hoy' },
-    '번역기': { en: 'Translator', ja: '翻訳機', zh: '翻译机', th: 'เครื่องแปล', vi: 'Trình dịch', es: 'Traductor' },
-    '스피커': { en: 'Speaker', ja: 'スピーカー', zh: '扬声器', th: 'ลำโพง', vi: 'Loa', es: 'Altavoz' },
-    'AI': { en: 'AI', ja: 'AI', zh: 'AI', th: 'AI', vi: 'AI', es: 'AI' },
-    '켜짐': { en: 'On', ja: 'オン', zh: '开', th: 'เปิด', vi: 'Bật', es: 'Encendido' },
-    '꺼짐': { en: 'Off', ja: 'オフ', zh: '关', th: 'ปิด', vi: 'Tắt', es: 'Apagado' },
-    '번역기 켜기': { en: 'Turn on translator', ja: '翻訳機をオン', zh: '开启翻译机', th: 'เปิดเครื่องแปล', vi: 'Bật trình dịch', es: 'Activar traductor' },
-    '번역기 끄기': { en: 'Turn off translator', ja: '翻訳機をオフ', zh: '关闭翻译机', th: 'ปิดเครื่องแปล', vi: 'Tắt trình dịch', es: 'Desactivar traductor' },
-    '스피커 켜기': { en: 'Turn on speaker', ja: 'スピーカーをオン', zh: '开启扬声器', th: 'เปิดลำโพง', vi: 'Bật loa', es: 'Activar altavoz' },
-    '스피커 끄기': { en: 'Turn off speaker', ja: 'スピーカーをオフ', zh: '关闭扬声器', th: 'ปิดลำโพง', vi: 'Tắt loa', es: 'Desactivar altavoz' }
+    '방문 대기': { en: 'Visiting', ja: '来店待ち', zh: '到店等待', th: 'รอมาใช้บริการ', vi: 'Chờ đến', es: 'Visita hoy', ru:'Посещение' },
+    '번역기': { en: 'Translator', ja: '翻訳機', zh: '翻译机', th: 'เครื่องแปล', vi: 'Trình dịch', es: 'Traductor', ru:'Переводчик' },
+    '스피커': { en: 'Speaker', ja: 'スピーカー', zh: '扬声器', th: 'ลำโพง', vi: 'Loa', es: 'Altavoz', ru:'Спикер' },
+    'AI': { en: 'AI', ja: 'AI', zh: 'AI', th: 'AI', vi: 'AI', es: 'AI', ru:'ИИ' },
+    '켜짐': { en: 'On', ja: 'オン', zh: '开', th: 'เปิด', vi: 'Bật', es: 'Encendido', ru:'На' },
+    '꺼짐': { en: 'Off', ja: 'オフ', zh: '关', th: 'ปิด', vi: 'Tắt', es: 'Apagado', ru:'Выключенный' },
+    '번역기 켜기': { en: 'Turn on translator', ja: '翻訳機をオン', zh: '开启翻译机', th: 'เปิดเครื่องแปล', vi: 'Bật trình dịch', es: 'Activar traductor', ru:'Включить переводчик' },
+    '번역기 끄기': { en: 'Turn off translator', ja: '翻訳機をオフ', zh: '关闭翻译机', th: 'ปิดเครื่องแปล', vi: 'Tắt trình dịch', es: 'Desactivar traductor', ru:'Выключить переводчик' },
+    '스피커 켜기': { en: 'Turn on speaker', ja: 'スピーカーをオン', zh: '开启扬声器', th: 'เปิดลำโพง', vi: 'Bật loa', es: 'Activar altavoz', ru:'Включить динамик' },
+    '스피커 끄기': { en: 'Turn off speaker', ja: 'スピーカーをオフ', zh: '关闭扬声器', th: 'ปิดลำโพง', vi: 'Tắt loa', es: 'Desactivar altavoz', ru:'Выключить динамик' }
   };
 
   function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }

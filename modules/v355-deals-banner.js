@@ -15,19 +15,19 @@
   var VERSION = 373;
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V355D_T = {
-    title:{ko:'오늘 땡처리', en:'Last-minute deals today', ja:'今日の激安航空券', zh:'今日特价机票', th:'ดีลตั๋วเครื่องบินวันนี้', vi:'Deal vé máy bay hôm nay', es:'Ofertas de vuelo de hoy'},
-    lead:{ko:'오늘 가장 싸게 떨어진 항공권만 모았어요 · 가격·경유·수하물은 예약 전에 꼭 확인하세요', en:'Only the biggest flight price drops of today · check price, stops and baggage before booking', ja:'今日いちばん安くなった航空券だけ · 価格・乗り継ぎ・荷物は予約前に確認してください', zh:'只收集今天降价最多的机票 · 预订前请确认价格、经停和行李', th:'รวมเฉพาะตั๋วเครื่องบินที่ราคาลดมากที่สุดของวันนี้ · ตรวจสอบราคา จุดต่อเครื่อง และสัมภาระก่อนจอง', vi:'Chỉ gồm vé máy bay giảm giá mạnh nhất hôm nay · kiểm tra giá, quá cảnh và hành lý trước khi đặt', es:'Solo los billetes que más bajaron hoy · comprueba precio, escalas y equipaje antes de reservar'},
-    closeTrans:{ko:'✕ 바로 번역기', en:'✕ Straight to translator', ja:'✕ 翻訳に戻る', zh:'✕ 直接去翻译', th:'✕ ไปที่ตัวแปลเลย', vi:'✕ Vào dịch ngay', es:'✕ Ir al traductor'},
-    closeOnly:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar'},
-    airOnly:{ko:'✈️ 항공만', en:'✈️ Flights only', ja:'✈️ 航空券のみ', zh:'✈️ 仅机票', th:'✈️ เฉพาะตั๋วเครื่องบิน', vi:'✈️ Chỉ vé máy bay', es:'✈️ Solo vuelos'},
-    muteToday:{ko:'오늘 그만 보기', en:'Do not show today', ja:'今日はもう見ない', zh:'今天不再显示', th:'วันนี้ไม่ต้องแสดงอีก', vi:'Không hiện nữa hôm nay', es:'No mostrar hoy'},
-    more:{ko:'전체 특가 보기 →', en:'See all deals →', ja:'特価をすべて見る →', zh:'查看全部特价 →', th:'ดูดีลทั้งหมด →', vi:'Xem tất cả deal →', es:'Ver todas las ofertas →'},
-    book:{ko:'예약 페이지 열기 →', en:'Open booking page →', ja:'予約ページを開く →', zh:'打开预订页面 →', th:'เปิดหน้าจอง →', vi:'Mở trang đặt vé →', es:'Abrir página de reserva →'},
-    direct:{ko:'직항', en:'Direct', ja:'直行', zh:'直飞', th:'บินตรง', vi:'Bay thẳng', es:'Directo'},
-    stops:{ko:'경유 {n}회', en:'{n} stop(s)', ja:'乗り継ぎ{n}回', zh:'经停 {n} 次', th:'ต่อเครื่อง {n} ครั้ง', vi:'Quá cảnh {n} lần', es:'{n} escala(s)'},
-    barFmt:{ko:'{city} 왕복 {price}', en:'{city} round trip {price}', ja:'{city} 往復 {price}', zh:'{city} 往返 {price}', th:'{city} ไป-กลับ {price}', vi:'{city} khứ hồi {price}', es:'{city} ida y vuelta {price}'},
-    barMuteAria:{ko:'오늘은 특가 알림 숨기기', en:'Hide flight deal alerts for today', ja:'今日の特価お知らせを隠す', zh:'今天不再显示特价通知', th:'ซ่อนแจ้งเตือนดีลของวันนี้', vi:'Ẩn thông báo deal hôm nay', es:'Ocultar avisos de ofertas por hoy'},
-    mutedToast:{ko:'오늘은 특가 알림을 보여 드리지 않을게요', en:'No more flight deal alerts today', ja:'今日は特価お知らせを表示しません', zh:'今天不再显示特价通知', th:'วันนี้จะไม่แสดงแจ้งเตือนดีลอีก', vi:'Hôm nay sẽ không hiện thông báo deal nữa', es:'Hoy no mostraremos más avisos de ofertas'}
+    title:{ko:'오늘 땡처리', en:'Last-minute deals today', ja:'今日の激安航空券', zh:'今日特价机票', th:'ดีลตั๋วเครื่องบินวันนี้', vi:'Deal vé máy bay hôm nay', es:'Ofertas de vuelo de hoy', ru:'Горящие предложения сегодня'},
+    lead:{ko:'오늘 가장 싸게 떨어진 항공권만 모았어요 · 가격·경유·수하물은 예약 전에 꼭 확인하세요', en:'Only the biggest flight price drops of today · check price, stops and baggage before booking', ja:'今日いちばん安くなった航空券だけ · 価格・乗り継ぎ・荷物は予約前に確認してください', zh:'只收集今天降价最多的机票 · 预订前请确认价格、经停和行李', th:'รวมเฉพาะตั๋วเครื่องบินที่ราคาลดมากที่สุดของวันนี้ · ตรวจสอบราคา จุดต่อเครื่อง และสัมภาระก่อนจอง', vi:'Chỉ gồm vé máy bay giảm giá mạnh nhất hôm nay · kiểm tra giá, quá cảnh và hành lý trước khi đặt', es:'Solo los billetes que más bajaron hoy · comprueba precio, escalas y equipaje antes de reservar', ru:'Только самые большие снижения цен на авиабилеты за сегодняшний день · проверьте стоимость, остановки и багаж перед бронированием'},
+    closeTrans:{ko:'✕ 바로 번역기', en:'✕ Straight to translator', ja:'✕ 翻訳に戻る', zh:'✕ 直接去翻译', th:'✕ ไปที่ตัวแปลเลย', vi:'✕ Vào dịch ngay', es:'✕ Ir al traductor', ru:'✕ Прямо к переводчику'},
+    closeOnly:{ko:'닫기', en:'Close', ja:'閉じる', zh:'关闭', th:'ปิด', vi:'Đóng', es:'Cerrar', ru:'Закрывать'},
+    airOnly:{ko:'✈️ 항공만', en:'✈️ Flights only', ja:'✈️ 航空券のみ', zh:'✈️ 仅机票', th:'✈️ เฉพาะตั๋วเครื่องบิน', vi:'✈️ Chỉ vé máy bay', es:'✈️ Solo vuelos', ru:'✈️ Только авиабилеты'},
+    muteToday:{ko:'오늘 그만 보기', en:'Do not show today', ja:'今日はもう見ない', zh:'今天不再显示', th:'วันนี้ไม่ต้องแสดงอีก', vi:'Không hiện nữa hôm nay', es:'No mostrar hoy', ru:'Не показывать сегодня'},
+    more:{ko:'전체 특가 보기 →', en:'See all deals →', ja:'特価をすべて見る →', zh:'查看全部特价 →', th:'ดูดีลทั้งหมด →', vi:'Xem tất cả deal →', es:'Ver todas las ofertas →', ru:'Посмотреть все предложения →'},
+    book:{ko:'예약 페이지 열기 →', en:'Open booking page →', ja:'予約ページを開く →', zh:'打开预订页面 →', th:'เปิดหน้าจอง →', vi:'Mở trang đặt vé →', es:'Abrir página de reserva →', ru:'Открыть страницу бронирования →'},
+    direct:{ko:'직항', en:'Direct', ja:'直行', zh:'直飞', th:'บินตรง', vi:'Bay thẳng', es:'Directo', ru:'Прямой'},
+    stops:{ko:'경유 {n}회', en:'{n} stop(s)', ja:'乗り継ぎ{n}回', zh:'经停 {n} 次', th:'ต่อเครื่อง {n} ครั้ง', vi:'Quá cảnh {n} lần', es:'{n} escala(s)', ru:'{n} остановки(и)'},
+    barFmt:{ko:'{city} 왕복 {price}', en:'{city} round trip {price}', ja:'{city} 往復 {price}', zh:'{city} 往返 {price}', th:'{city} ไป-กลับ {price}', vi:'{city} khứ hồi {price}', es:'{city} ida y vuelta {price}', ru:'{city} туда и обратно {price}'},
+    barMuteAria:{ko:'오늘은 특가 알림 숨기기', en:'Hide flight deal alerts for today', ja:'今日の特価お知らせを隠す', zh:'今天不再显示特价通知', th:'ซ่อนแจ้งเตือนดีลของวันนี้', vi:'Ẩn thông báo deal hôm nay', es:'Ocultar avisos de ofertas por hoy', ru:'Скрыть оповещения о скидках на авиабилеты на сегодня'},
+    mutedToast:{ko:'오늘은 특가 알림을 보여 드리지 않을게요', en:'No more flight deal alerts today', ja:'今日は特価お知らせを表示しません', zh:'今天不再显示特价通知', th:'วันนี้จะไม่แสดงแจ้งเตือนดีลอีก', vi:'Hôm nay sẽ không hiện thông báo deal nữa', es:'Hoy no mostraremos más avisos de ofertas', ru:'Сегодня больше не будет оповещений о скидках на авиабилеты'}
   };
   function lang(){
     var l = 'ko';
@@ -69,7 +69,7 @@
     'America/New_York':'US', 'America/Chicago':'US', 'America/Denver':'US', 'America/Los_Angeles':'US',
     'America/Toronto':'CA', 'America/Mexico_City':'MX', 'America/Sao_Paulo':'BR', 'Australia/Sydney':'AU', 'Pacific/Auckland':'NZ'
   };
-  var LANG_CC = { ko:'KR', en:'US', ja:'JP', zh:'CN', th:'TH', vi:'VN', es:'ES' };
+  var LANG_CC = { ko:'KR', en:'US', ja:'JP', zh:'CN', th:'TH', vi:'VN', es:'ES', ru:'НАС' };
   function ccFromTz(){
     try{
       var tz = '';

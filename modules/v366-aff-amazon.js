@@ -20,7 +20,7 @@
   }
   function L(row){ return row ? String(row[lang()] || row.en || row.ko || '') : ''; }
   var T = {
-    findAmazon:{ko:'아마존에서 찾기', en:'Find on Amazon', ja:'Amazonで探す', zh:'在亚马逊上找', th:'ค้นหาใน Amazon', vi:'Tìm trên Amazon', es:'Buscar en Amazon'}
+    findAmazon:{ko:'아마존에서 찾기', en:'Find on Amazon', ja:'Amazonで探す', zh:'在亚马逊上找', th:'ค้นหาใน Amazon', vi:'Tìm trên Amazon', es:'Buscar en Amazon', ru:'Найти на Амазоне'}
   };
   function t(k){ return L(T[k] || {}) || k; }
   function el(id){ try{ return document.getElementById(id); }catch(e){ return null; } }

@@ -20,45 +20,45 @@
   var STATUS_KEYS = ['airside_indoor', 'airside_outdoor', 'paid_lounge_only', 'landside_only', 'unconfirmed'];
 
   var T = {
-    regionAsia: { ko: '🌏 아시아', en: '🌏 Asia', ja: '🌏 アジア', zh: '🌏 亚洲', th: '🌏 เอเชีย', vi: '🌏 Châu Á', es: '🌏 Asia' },
-    regionEu: { ko: '🇪🇺 유럽', en: '🇪🇺 Europe', ja: '🇪🇺 ヨーロッパ', zh: '🇪🇺 欧洲', th: '🇪🇺 ยุโรป', vi: '🇪🇺 Châu Âu', es: '🇪🇺 Europa' },
-    regionAm: { ko: '🇺🇸 미주', en: '🇺🇸 Americas', ja: '🇺🇸 米州', zh: '🇺🇸 美洲', th: '🇺🇸 อเมริกา', vi: '🇺🇸 Châu Mỹ', es: '🇺🇸 América' },
-    regionOc: { ko: '🦘 오세아니아', en: '🦘 Oceania', ja: '🦘 オセアニア', zh: '🦘 大洋洲', th: '🦘 โอเชียเนีย', vi: '🦘 Châu Đại Dương', es: '🦘 Oceanía' },
-    regionAf: { ko: '🌍 아프리카 (보너스)', en: '🌍 Africa (bonus)', ja: '🌍 アフリカ (ボーナス)', zh: '🌍 非洲 (附加)', th: '🌍 แอฟริกา (โบนัส)', vi: '🌍 Châu Phi (thưởng)', es: '🌍 África (extra)' },
-    st_airside_indoor: { ko: '실내 흡연실', en: 'Indoor smoking room', ja: '屋内喫煙室', zh: '室内吸烟室', th: 'ห้องสูบบุหรี่ในอาคาร', vi: 'Phòng hút thuốc trong nhà', es: 'Sala interior' },
-    st_airside_outdoor: { ko: '야외 테라스', en: 'Outdoor terrace', ja: '屋外テラス', zh: '室外露台', th: 'ระเบียงกลางแจ้ง', vi: 'Sân thượng ngoài trời', es: 'Terraza exterior' },
-    st_paid_lounge_only: { ko: '유료 라운지만', en: 'Paid lounge only', ja: '有料ラウンジのみ', zh: '仅付费休息室', th: 'เฉพาะเลานจ์เสียเงิน', vi: 'Chỉ lounge trả phí', es: 'Solo sala de pago' },
-    st_landside_only: { ko: '보안검색 후 없음 (재검색 필수)', en: 'None after security (re-clear required)', ja: '保安検査後なし (再検査必要)', zh: '安检后无 (需重新安检)', th: 'ไม่มีหลังด่าน (ต้องตรวจใหม่)', vi: 'Không có sau an ninh (phải kiểm tra lại)', es: 'Nada tras seguridad (re-control)' },
-    st_unconfirmed: { ko: '미확인', en: 'Unconfirmed', ja: '未確認', zh: '未确认', th: 'ยังไม่ยืนยัน', vi: 'Chưa xác nhận', es: 'Sin confirmar' },
-    reSec: { ko: '재보안검색 필요', en: 'Re-security required', ja: '再保安検査が必要', zh: '需重新安检', th: 'ต้องตรวจความปลอดภัยใหม่', vi: 'Cần kiểm tra an ninh lại', es: 'Requiere nuevo control' },
-    asOf: { ko: '기준일 {d}', en: 'As of {d}', ja: '基準日 {d}', zh: '基准日 {d}', th: 'ข้อมูล ณ {d}', vi: 'Tính đến {d}', es: 'A {d}' },
-    off: { ko: '공식', en: 'Official', ja: '公式', zh: '官方', th: 'ทางการ', vi: 'Chính thức', es: 'Oficial' },
-    mixed: { ko: '공식+제보', en: 'Official+reports', ja: '公式+報告', zh: '官方+报告', th: 'ทางการ+รายงาน', vi: 'Chính thức+BC', es: 'Oficial+reportes' },
-    comm: { ko: '여행자 제보', en: 'Traveler reports', ja: '旅行者報告', zh: '旅客报告', th: 'รายงานนักเดินทาง', vi: 'Báo cáo du khách', es: 'Reportes' },
-    mapBtn: { ko: '🗺️ 지도', en: '🗺️ Map', ja: '🗺️ 地図', zh: '🗺️ 地图', th: '🗺️ แผนที่', vi: '🗺️ Bản đồ', es: '🗺️ Mapa' },
-    srcBtn: { ko: '출처 ↗', en: 'Source ↗', ja: '出典 ↗', zh: '来源 ↗', th: 'ที่มา ↗', vi: 'Nguồn ↗', es: 'Fuente ↗' },
-    eCig: { ko: '전자담배', en: 'E-cig', ja: '電子タバコ', zh: '电子烟', th: 'บุหรี่ไฟฟ้า', vi: 'Thuốc lá điện tử', es: 'Vape' },
-    airYes: { ko: '출국심사 후 가능', en: 'Airside available', ja: '出国審査後可利用', zh: '安检后可用', th: 'ใช้ได้หลังด่าน', vi: 'Có sau an ninh', es: 'Disponible airside' },
-    airNo: { ko: '출국심사 후 불가', en: 'Not airside', ja: '出国審査後不可', zh: '安检后不可用', th: 'ใช้ไม่ได้หลังด่าน', vi: 'Không có sau an ninh', es: 'No airside' },
-    noMatch: { ko: '검색 결과가 없어요', en: 'No matches', ja: '検索結果なし', zh: '没有结果', th: 'ไม่พบผลลัพธ์', vi: 'Không có kết quả', es: 'Sin resultados' },
-    searchHint: { ko: '공항명·IATA 코드·국가로 찾기 (예: BKK, FRA, 괌)', en: 'Search airport · IATA · country (e.g. BKK, FRA, Guam)', ja: '空港名・IATA・国名で検索', zh: '按机场·IATA·国家搜索', th: 'ค้นหาสนามบิน · IATA · ประเทศ', vi: 'Tìm sân bay · IATA · quốc gia', es: 'Buscar aeropuerto · IATA · país' },
-    count: { ko: '{n}곳', en: '{n} airports', ja: '{n} か所', zh: '{n} 座', th: '{n} แห่ง', vi: '{n} sân bay', es: '{n} aeropuertos' },
+    regionAsia: { ko: '🌏 아시아', en: '🌏 Asia', ja: '🌏 アジア', zh: '🌏 亚洲', th: '🌏 เอเชีย', vi: '🌏 Châu Á', es: '🌏 Asia', ru:'🌏 Азия' },
+    regionEu: { ko: '🇪🇺 유럽', en: '🇪🇺 Europe', ja: '🇪🇺 ヨーロッパ', zh: '🇪🇺 欧洲', th: '🇪🇺 ยุโรป', vi: '🇪🇺 Châu Âu', es: '🇪🇺 Europa', ru:'🇪🇺 Европа' },
+    regionAm: { ko: '🇺🇸 미주', en: '🇺🇸 Americas', ja: '🇺🇸 米州', zh: '🇺🇸 美洲', th: '🇺🇸 อเมริกา', vi: '🇺🇸 Châu Mỹ', es: '🇺🇸 América', ru:'🇺🇸 Америка' },
+    regionOc: { ko: '🦘 오세아니아', en: '🦘 Oceania', ja: '🦘 オセアニア', zh: '🦘 大洋洲', th: '🦘 โอเชียเนีย', vi: '🦘 Châu Đại Dương', es: '🦘 Oceanía', ru:'🦘 Океания' },
+    regionAf: { ko: '🌍 아프리카 (보너스)', en: '🌍 Africa (bonus)', ja: '🌍 アフリカ (ボーナス)', zh: '🌍 非洲 (附加)', th: '🌍 แอฟริกา (โบนัส)', vi: '🌍 Châu Phi (thưởng)', es: '🌍 África (extra)', ru:'🌍 Африка (бонус)' },
+    st_airside_indoor: { ko: '실내 흡연실', en: 'Indoor smoking room', ja: '屋内喫煙室', zh: '室内吸烟室', th: 'ห้องสูบบุหรี่ในอาคาร', vi: 'Phòng hút thuốc trong nhà', es: 'Sala interior', ru:'Крытая комната для курения' },
+    st_airside_outdoor: { ko: '야외 테라스', en: 'Outdoor terrace', ja: '屋外テラス', zh: '室外露台', th: 'ระเบียงกลางแจ้ง', vi: 'Sân thượng ngoài trời', es: 'Terraza exterior', ru:'Открытая терраса' },
+    st_paid_lounge_only: { ko: '유료 라운지만', en: 'Paid lounge only', ja: '有料ラウンジのみ', zh: '仅付费休息室', th: 'เฉพาะเลานจ์เสียเงิน', vi: 'Chỉ lounge trả phí', es: 'Solo sala de pago', ru:'Только платный зал' },
+    st_landside_only: { ko: '보안검색 후 없음 (재검색 필수)', en: 'None after security (re-clear required)', ja: '保安検査後なし (再検査必要)', zh: '安检后无 (需重新安检)', th: 'ไม่มีหลังด่าน (ต้องตรวจใหม่)', vi: 'Không có sau an ninh (phải kiểm tra lại)', es: 'Nada tras seguridad (re-control)', ru:'Нет после проверки безопасности (требуется повторная очистка)' },
+    st_unconfirmed: { ko: '미확인', en: 'Unconfirmed', ja: '未確認', zh: '未确认', th: 'ยังไม่ยืนยัน', vi: 'Chưa xác nhận', es: 'Sin confirmar', ru:'Неподтвержденный' },
+    reSec: { ko: '재보안검색 필요', en: 'Re-security required', ja: '再保安検査が必要', zh: '需重新安检', th: 'ต้องตรวจความปลอดภัยใหม่', vi: 'Cần kiểm tra an ninh lại', es: 'Requiere nuevo control', ru:'Требуется повторная безопасность' },
+    asOf: { ko: '기준일 {d}', en: 'As of {d}', ja: '基準日 {d}', zh: '基准日 {d}', th: 'ข้อมูล ณ {d}', vi: 'Tính đến {d}', es: 'A {d}', ru:'По состоянию на {d}' },
+    off: { ko: '공식', en: 'Official', ja: '公式', zh: '官方', th: 'ทางการ', vi: 'Chính thức', es: 'Oficial', ru:'Официальный' },
+    mixed: { ko: '공식+제보', en: 'Official+reports', ja: '公式+報告', zh: '官方+报告', th: 'ทางการ+รายงาน', vi: 'Chính thức+BC', es: 'Oficial+reportes', ru:'Официальные+отчеты' },
+    comm: { ko: '여행자 제보', en: 'Traveler reports', ja: '旅行者報告', zh: '旅客报告', th: 'รายงานนักเดินทาง', vi: 'Báo cáo du khách', es: 'Reportes', ru:'Отчеты путешественников' },
+    mapBtn: { ko: '🗺️ 지도', en: '🗺️ Map', ja: '🗺️ 地図', zh: '🗺️ 地图', th: '🗺️ แผนที่', vi: '🗺️ Bản đồ', es: '🗺️ Mapa', ru:'🗺️ Карта' },
+    srcBtn: { ko: '출처 ↗', en: 'Source ↗', ja: '出典 ↗', zh: '来源 ↗', th: 'ที่มา ↗', vi: 'Nguồn ↗', es: 'Fuente ↗', ru:'Источник ↗' },
+    eCig: { ko: '전자담배', en: 'E-cig', ja: '電子タバコ', zh: '电子烟', th: 'บุหรี่ไฟฟ้า', vi: 'Thuốc lá điện tử', es: 'Vape', ru:'Электронная сигарета' },
+    airYes: { ko: '출국심사 후 가능', en: 'Airside available', ja: '出国審査後可利用', zh: '安检后可用', th: 'ใช้ได้หลังด่าน', vi: 'Có sau an ninh', es: 'Disponible airside', ru:'Доступна зона после прохождения паспортного контроля' },
+    airNo: { ko: '출국심사 후 불가', en: 'Not airside', ja: '出国審査後不可', zh: '安检后不可用', th: 'ใช้ไม่ได้หลังด่าน', vi: 'Không có sau an ninh', es: 'No airside', ru:'Не в контролируемой зоне' },
+    noMatch: { ko: '검색 결과가 없어요', en: 'No matches', ja: '検索結果なし', zh: '没有结果', th: 'ไม่พบผลลัพธ์', vi: 'Không có kết quả', es: 'Sin resultados', ru:'Нет совпадений' },
+    searchHint: { ko: '공항명·IATA 코드·국가로 찾기 (예: BKK, FRA, 괌)', en: 'Search airport · IATA · country (e.g. BKK, FRA, Guam)', ja: '空港名・IATA・国名で検索', zh: '按机场·IATA·国家搜索', th: 'ค้นหาสนามบิน · IATA · ประเทศ', vi: 'Tìm sân bay · IATA · quốc gia', es: 'Buscar aeropuerto · IATA · país', ru:'Поиск аэропорта · IATA · страны (например, BKK, FRA, Гуам)' },
+    count: { ko: '{n}곳', en: '{n} airports', ja: '{n} か所', zh: '{n} 座', th: '{n} แห่ง', vi: '{n} sân bay', es: '{n} aeropuertos', ru:'{n} аэропорты' },
     /* v379 ⑪: 위치 제보 + 검증 카드 문맥(AI 최신 안내) */
-    reportBtn: { ko: '위치 제보', en: 'Report location', ja: '場所を報告', zh: '报告位置', th: 'รายงานตำแหน่ง', vi: 'Báo vị trí', es: 'Reportar ubicación' },
-    reportTitle: { ko: '공항 흡연실 위치 제보', en: 'Report an airport smoking area', ja: '空港喫煙所の場所を報告', zh: '报告机场吸烟室位置', th: 'รายงานตำแหน่งห้องสูบบุหรี่สนามบิน', vi: 'Báo vị trí phòng hút thuốc sân bay', es: 'Reportar sala de fumadores del aeropuerto' },
-    rAirport: { ko: '공항/도시', en: 'Airport / city', ja: '空港・都市', zh: '机场/城市', th: 'สนามบิน/เมือง', vi: 'Sân bay / thành phố', es: 'Aeropuerto / ciudad' },
-    rStatus: { ko: '상태', en: 'Status', ja: '状態', zh: '状态', th: 'สถานะ', vi: 'Trạng thái', es: 'Estado' },
-    rYes: { ko: '있음', en: 'Open', ja: 'あり', zh: '有', th: 'มี', vi: 'Có', es: 'Hay' },
-    rClosed: { ko: '폐쇄됨', en: 'Closed', ja: '閉鎖', zh: '已关闭', th: 'ปิดแล้ว', vi: 'Đã đóng', es: 'Cerrado' },
-    rMoved: { ko: '위치 변경', en: 'Moved', ja: '場所変更', zh: '位置变更', th: 'ย้ายที่', vi: 'Đã chuyển', es: 'Cambió de lugar' },
-    rDesc: { ko: '한 줄 설명', en: 'One-line description', ja: 'ひとこと説明', zh: '一句话说明', th: 'คำอธิบายสั้นๆ', vi: 'Mô tả ngắn', es: 'Descripción breve' },
-    rNote: { ko: '메모 (선택)', en: 'Note (optional)', ja: 'メモ（任意）', zh: '备注（可选）', th: 'หมายเหตุ (ไม่บังคับ)', vi: 'Ghi chú (không bắt buộc)', es: 'Nota (opcional)' },
-    rSubmit: { ko: '제보하기', en: 'Submit report', ja: '報告する', zh: '提交报告', th: 'ส่งรายงาน', vi: 'Gửi báo cáo', es: 'Enviar reporte' },
-    rCancel: { ko: '취소', en: 'Cancel', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Hủy', es: 'Cancelar' },
-    rDone: { ko: '제보가 접수됐어요', en: 'Report received', ja: '報告を受け付けました', zh: '已收到报告', th: 'ได้รับรายงานแล้ว', vi: 'Đã nhận báo cáo', es: 'Reporte recibido' },
-    rNeed: { ko: '공항/도시와 한 줄 설명을 적어 주세요', en: 'Please enter the airport/city and a one-line description', ja: '空港・都市とひとこと説明を入力してください', zh: '请填写机场/城市和一句话说明', th: 'กรุณากรอกสนามบิน/เมืองและคำอธิบายสั้นๆ', vi: 'Hãy nhập sân bay/thành phố và mô tả ngắn', es: 'Escribe el aeropuerto/ciudad y una descripción breve' },
-    ctxPrefix: { ko: '앱의 검증된 카드 내용(기준일 {d}): ', en: 'Verified app card (as of {d}): ', ja: 'アプリの検証済みカード（基準日 {d}）: ', zh: '应用内已验证卡片（基准日 {d}）：', th: 'ข้อมูลการ์ดที่ตรวจสอบแล้วในแอป (ณ {d}): ', vi: 'Thẻ đã kiểm chứng trong ứng dụng (tính đến {d}): ', es: 'Tarjeta verificada en la app (a {d}): ' },
-    ctxAsk: { ko: '이 검증 카드 내용과 어긋나지 않게, 카드가 미확인/폐쇄라면 그 사실을 먼저 말해 주세요.', en: 'Do not contradict this verified card; if the card says unconfirmed or closed, say so first.', ja: 'この検証カードと矛盾しないように。カードが未確認・閉鎖なら、まずそれを伝えてください。', zh: '不要与这张已验证卡片矛盾；若卡片为未确认/已关闭，请先说明。', th: 'อย่าขัดกับข้อมูลการ์ดที่ตรวจสอบแล้วนี้ ถ้าการ์ดระบุว่ายังไม่ยืนยันหรือปิดแล้ว ให้บอกก่อน', vi: 'Không mâu thuẫn với thẻ đã kiểm chứng này; nếu thẻ ghi chưa xác nhận hoặc đã đóng, hãy nói rõ trước.', es: 'No contradigas esta tarjeta verificada; si dice sin confirmar o cerrado, dilo primero.' }
+    reportBtn: { ko: '위치 제보', en: 'Report location', ja: '場所を報告', zh: '报告位置', th: 'รายงานตำแหน่ง', vi: 'Báo vị trí', es: 'Reportar ubicación', ru:'Сообщить о местоположении' },
+    reportTitle: { ko: '공항 흡연실 위치 제보', en: 'Report an airport smoking area', ja: '空港喫煙所の場所を報告', zh: '报告机场吸烟室位置', th: 'รายงานตำแหน่งห้องสูบบุหรี่สนามบิน', vi: 'Báo vị trí phòng hút thuốc sân bay', es: 'Reportar sala de fumadores del aeropuerto', ru:'Сообщить о месте для курения в аэропорту' },
+    rAirport: { ko: '공항/도시', en: 'Airport / city', ja: '空港・都市', zh: '机场/城市', th: 'สนามบิน/เมือง', vi: 'Sân bay / thành phố', es: 'Aeropuerto / ciudad', ru:'Аэропорт/город' },
+    rStatus: { ko: '상태', en: 'Status', ja: '状態', zh: '状态', th: 'สถานะ', vi: 'Trạng thái', es: 'Estado', ru:'Статус' },
+    rYes: { ko: '있음', en: 'Open', ja: 'あり', zh: '有', th: 'มี', vi: 'Có', es: 'Hay', ru:'Открыть' },
+    rClosed: { ko: '폐쇄됨', en: 'Closed', ja: '閉鎖', zh: '已关闭', th: 'ปิดแล้ว', vi: 'Đã đóng', es: 'Cerrado', ru:'Закрыто' },
+    rMoved: { ko: '위치 변경', en: 'Moved', ja: '場所変更', zh: '位置变更', th: 'ย้ายที่', vi: 'Đã chuyển', es: 'Cambió de lugar', ru:'Взолнованный' },
+    rDesc: { ko: '한 줄 설명', en: 'One-line description', ja: 'ひとこと説明', zh: '一句话说明', th: 'คำอธิบายสั้นๆ', vi: 'Mô tả ngắn', es: 'Descripción breve', ru:'Однострочное описание' },
+    rNote: { ko: '메모 (선택)', en: 'Note (optional)', ja: 'メモ（任意）', zh: '备注（可选）', th: 'หมายเหตุ (ไม่บังคับ)', vi: 'Ghi chú (không bắt buộc)', es: 'Nota (opcional)', ru:'Примечание (необязательно)' },
+    rSubmit: { ko: '제보하기', en: 'Submit report', ja: '報告する', zh: '提交报告', th: 'ส่งรายงาน', vi: 'Gửi báo cáo', es: 'Enviar reporte', ru:'Отправить отчет' },
+    rCancel: { ko: '취소', en: 'Cancel', ja: 'キャンセル', zh: '取消', th: 'ยกเลิก', vi: 'Hủy', es: 'Cancelar', ru:'Отмена' },
+    rDone: { ko: '제보가 접수됐어요', en: 'Report received', ja: '報告を受け付けました', zh: '已收到报告', th: 'ได้รับรายงานแล้ว', vi: 'Đã nhận báo cáo', es: 'Reporte recibido', ru:'Отчет получен' },
+    rNeed: { ko: '공항/도시와 한 줄 설명을 적어 주세요', en: 'Please enter the airport/city and a one-line description', ja: '空港・都市とひとこと説明を入力してください', zh: '请填写机场/城市和一句话说明', th: 'กรุณากรอกสนามบิน/เมืองและคำอธิบายสั้นๆ', vi: 'Hãy nhập sân bay/thành phố và mô tả ngắn', es: 'Escribe el aeropuerto/ciudad y una descripción breve', ru:'Пожалуйста, введите аэропорт/город и однострочное описание.' },
+    ctxPrefix: { ko: '앱의 검증된 카드 내용(기준일 {d}): ', en: 'Verified app card (as of {d}): ', ja: 'アプリの検証済みカード（基準日 {d}）: ', zh: '应用内已验证卡片（基准日 {d}）：', th: 'ข้อมูลการ์ดที่ตรวจสอบแล้วในแอป (ณ {d}): ', vi: 'Thẻ đã kiểm chứng trong ứng dụng (tính đến {d}): ', es: 'Tarjeta verificada en la app (a {d}): ', ru:'Карточка проверенного приложения (по состоянию на {d}):' },
+    ctxAsk: { ko: '이 검증 카드 내용과 어긋나지 않게, 카드가 미확인/폐쇄라면 그 사실을 먼저 말해 주세요.', en: 'Do not contradict this verified card; if the card says unconfirmed or closed, say so first.', ja: 'この検証カードと矛盾しないように。カードが未確認・閉鎖なら、まずそれを伝えてください。', zh: '不要与这张已验证卡片矛盾；若卡片为未确认/已关闭，请先说明。', th: 'อย่าขัดกับข้อมูลการ์ดที่ตรวจสอบแล้วนี้ ถ้าการ์ดระบุว่ายังไม่ยืนยันหรือปิดแล้ว ให้บอกก่อน', vi: 'Không mâu thuẫn với thẻ đã kiểm chứng này; nếu thẻ ghi chưa xác nhận hoặc đã đóng, hãy nói rõ trước.', es: 'No contradigas esta tarjeta verificada; si dice sin confirmar o cerrado, dilo primero.', ru:'Не противоречите этой проверенной карте; если на карте написано «неподтверждено» или «закрыто», сначала скажите об этом.' }
   };
   function lang() { try { return String(localStorage.getItem('ui_lang_v1') || 'ko'); } catch (e) { return 'ko'; } }
   function tr(k, vars) {
@@ -83,7 +83,7 @@
   function bonusAfrica() { return africaList().slice(); }
   function allMain() { var d = data(); return (d.airports || []).filter(function (a) { return a && REGIONS.indexOf(a.region) >= 0; }); }
   function statusLabel(a) {
-    if (a && a.iata === 'BKK') return { ko: '미확인 / 공식 1층 야외만', en: 'Unconfirmed / official: 1F outdoor only', ja: '未確認 / 公式は1階屋外のみ', zh: '未确认 / 官方仅1层室外', th: 'ยังไม่ยืนยัน / ทางการมีแค่ชั้น 1 กลางแจ้ง', vi: 'Chưa xác nhận / chính thức chỉ tầng 1 ngoài trời', es: 'Sin confirmar / oficial: solo exterior 1F' }[lang()] || '미확인 / 공식 1층 야외만';
+    if (a && a.iata === 'BKK') return { ko: '미확인 / 공식 1층 야외만', en: 'Unconfirmed / official: 1F outdoor only', ja: '未確認 / 公式は1階屋外のみ', zh: '未确认 / 官方仅1层室外', th: 'ยังไม่ยืนยัน / ทางการมีแค่ชั้น 1 กลางแจ้ง', vi: 'Chưa xác nhận / chính thức chỉ tầng 1 ngoài trời', es: 'Sin confirmar / oficial: solo exterior 1F', ru:'Неподтверждено/официально: только 1 эт. на открытом воздухе.' }[lang()] || '미확인 / 공식 1층 야외만';
     return tr('st_' + String((a && a.status) || 'unconfirmed'));
   }
   var BKK_MEMO = '2026년 9~12월 보안검색 후 신규 실내 흡연실 제보 다수 — 현장 표지판 확인 권장';

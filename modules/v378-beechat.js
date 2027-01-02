@@ -19,8 +19,8 @@
   var SEQ = ['dial', 'friends', 'chats', 'groups:comm', 'groups:meet', 'autoreserve', 'requests'];
 
   var STR = {
-    autoReserveSoonTitle: { ko: '업데이트 예정', en: 'Coming soon', ja: 'アップデート予定', zh: '即将更新', th: 'เร็วๆ นี้', vi: 'Sắp ra mắt', es: 'Próximamente' },
-    autoReserveSoonDesc: { ko: '자동 예약 기능은 다음 업데이트에서 열려요', en: 'Auto booking opens in the next update', ja: '自動予約は次のアップデートで公開します', zh: '自动预订功能将在下次更新中开放', th: 'การจองอัตโนมัติจะเปิดในอัปเดตถัดไป', vi: 'Tính năng đặt tự động sẽ mở ở bản cập nhật tới', es: 'La reserva automática se abrirá en la próxima actualización' }
+    autoReserveSoonTitle: { ko: '업데이트 예정', en: 'Coming soon', ja: 'アップデート予定', zh: '即将更新', th: 'เร็วๆ นี้', vi: 'Sắp ra mắt', es: 'Próximamente', ru:'Вскоре' },
+    autoReserveSoonDesc: { ko: '자동 예약 기능은 다음 업데이트에서 열려요', en: 'Auto booking opens in the next update', ja: '自動予約は次のアップデートで公開します', zh: '自动预订功能将在下次更新中开放', th: 'การจองอัตโนมัติจะเปิดในอัปเดตถัดไป', vi: 'Tính năng đặt tự động sẽ mở ở bản cập nhật tới', es: 'La reserva automática se abrirá en la próxima actualización', ru:'Автобронирование откроется в следующем обновлении' }
   };
 
   function el(id) { try { return document.getElementById(id); } catch (e) { return null; } }

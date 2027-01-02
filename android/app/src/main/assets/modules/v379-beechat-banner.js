@@ -28,11 +28,11 @@
     return 'ko';
   }
   var T = {
-    newMsg: { ko: '새 메시지가 왔어요', en: 'New message', ja: '新しいメッセージが届きました', zh: '收到新消息', th: 'มีข้อความใหม่', vi: 'Có tin nhắn mới', es: 'Tienes un mensaje nuevo' },
-    friendReq: { ko: '새 친구 요청', en: 'New friend request', ja: '新しい友だち申請', zh: '新的好友请求', th: 'คำขอเป็นเพื่อนใหม่', vi: 'Lời mời kết bạn mới', es: 'Nueva solicitud de amistad' },
-    friendAccept: { ko: '친구 요청 수락', en: 'Friend request accepted', ja: '友だち申請が承認されました', zh: '好友请求已接受', th: 'ตอบรับคำขอเป็นเพื่อนแล้ว', vi: 'Đã chấp nhận lời mời kết bạn', es: 'Solicitud de amistad aceptada' },
-    aria: { ko: '새 알림', en: 'New notification', ja: '新しい通知', zh: '新通知', th: 'การแจ้งเตือนใหม่', vi: 'Thông báo mới', es: 'Notificación nueva' },
-    close: { ko: '알림 닫기', en: 'Dismiss notification', ja: '通知を閉じる', zh: '关闭通知', th: 'ปิดการแจ้งเตือน', vi: 'Đóng thông báo', es: 'Cerrar notificación' }
+    newMsg: { ko: '새 메시지가 왔어요', en: 'New message', ja: '新しいメッセージが届きました', zh: '收到新消息', th: 'มีข้อความใหม่', vi: 'Có tin nhắn mới', es: 'Tienes un mensaje nuevo', ru:'Новое сообщение' },
+    friendReq: { ko: '새 친구 요청', en: 'New friend request', ja: '新しい友だち申請', zh: '新的好友请求', th: 'คำขอเป็นเพื่อนใหม่', vi: 'Lời mời kết bạn mới', es: 'Nueva solicitud de amistad', ru:'Новый запрос на добавление в друзья' },
+    friendAccept: { ko: '친구 요청 수락', en: 'Friend request accepted', ja: '友だち申請が承認されました', zh: '好友请求已接受', th: 'ตอบรับคำขอเป็นเพื่อนแล้ว', vi: 'Đã chấp nhận lời mời kết bạn', es: 'Solicitud de amistad aceptada', ru:'Запрос на добавление в друзья принят' },
+    aria: { ko: '새 알림', en: 'New notification', ja: '新しい通知', zh: '新通知', th: 'การแจ้งเตือนใหม่', vi: 'Thông báo mới', es: 'Notificación nueva', ru:'Новое уведомление' },
+    close: { ko: '알림 닫기', en: 'Dismiss notification', ja: '通知を閉じる', zh: '关闭通知', th: 'ปิดการแจ้งเตือน', vi: 'Đóng thông báo', es: 'Cerrar notificación', ru:'Закрыть уведомление' }
   };
   function t(k) {
     var row = T[k] || {}; return String(row[lang()] || row.en || row.ko || k);

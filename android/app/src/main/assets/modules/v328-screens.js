@@ -10,18 +10,18 @@
   'use strict';
   var LANGS = ['ko', 'en', 'ja', 'zh', 'th', 'vi', 'es'];
   var V328_T = {
-    drawerComm:{ko:'🌏 커뮤니티', en:'🌏 Community', ja:'🌏 コミュニティ', zh:'🌏 社区', th:'🌏 ชุมชน', vi:'🌏 Cộng đồng', es:'🌏 Comunidad'},
-    write:{ko:'글쓰기', en:'Write', ja:'投稿', zh:'发帖', th:'เขียน', vi:'Viết bài', es:'Escribir'},
-    ask:{ko:'질문하기', en:'Ask a question', ja:'質問する', zh:'提问', th:'ถามคำถาม', vi:'Đặt câu hỏi', es:'Preguntar'},
-    myPosts:{ko:'내가 쓴 글 보기', en:'My posts', ja:'自分の投稿を見る', zh:'查看我的帖子', th:'ดูโพสต์ของฉัน', vi:'Xem bài của tôi', es:'Ver mis publicaciones'},
-    myPostsEmpty:{ko:'내가 쓴 글이 아직 없어요', en:'You have not posted anything yet', ja:'まだ自分の投稿がありません', zh:'我还没有发过帖子', th:'ยังไม่มีโพสต์ของฉัน', vi:'Bạn chưa đăng bài nào', es:'Todavía no has publicado nada'},
-    dealsWriteNote:{ko:'🎁 제휴 특가 글은 🗣️ 자유게시판에 올라가요', en:'🎁 Partner deal posts go to 🗣️ Free board', ja:'🎁 提携お得情報の投稿は 🗣️ 自由掲示板 に載ります', zh:'🎁 合作优惠帖子会发到 🗣️ 自由讨论区', th:'🎁 โพสต์ดีลพาร์ตเนอร์จะลงที่ 🗣️ กระดานพูดคุยเสรี', vi:'🎁 Bài ưu đãi đối tác sẽ đăng ở 🗣️ Bảng tự do', es:'🎁 Las ofertas aliadas se publican en 🗣️ Tablón libre'},
-    tripHead:{ko:'📍 내 여행지', en:'📍 My destination', ja:'📍 私の目的地', zh:'📍 我的目的地', th:'📍 จุดหมายของฉัน', vi:'📍 Điểm đến của tôi', es:'📍 Mi destino'},
-    tripFromFlight:{ko:'✈️ 등록한 항공권 도착지에서 자동으로 가져왔어요', en:'✈️ Auto-filled from your registered flight destination', ja:'✈️ 登録した航空券の到着地から自動で読み込みました', zh:'✈️ 已自动读取已登记机票的目的地', th:'✈️ ดึงจากปลายทางตั๋วเครื่องบินที่ลงทะเบียนไว้อัตโนมัติ', vi:'✈️ Tự động lấy từ điểm đến của vé máy bay đã đăng ký', es:'✈️ Rellenado automáticamente con el destino de tu vuelo registrado'},
-    tripNone:{ko:'✈️ 항공권을 등록하면 내 여행지가 가장 위에 자동으로 떠요 · 지금은 아래에서 여행지를 골라 보세요', en:'✈️ Register a flight and your destination shows up on top automatically · pick one below for now', ja:'✈️ 航空券を登録すると私の目的地が一番上に自動で表示されます · 今は下から選んでください', zh:'✈️ 登记机票后，我的目的地会自动出现在最上面 · 现在请从下面选择', th:'✈️ ลงทะเบียนตั๋วเครื่องบินแล้วจุดหมายจะขึ้นบนสุดอัตโนมัติ · ตอนนี้เลือกจากด้านล่างก่อน', vi:'✈️ Đăng ký vé máy bay để điểm đến tự hiện ở trên cùng · bây giờ hãy chọn bên dưới', es:'✈️ Registra un vuelo y tu destino aparecerá arriba automáticamente · por ahora elige abajo'},
-    tripMore:{ko:'그 나라 제휴 특가를 먼저 보여 드려요', en:'Showing partner deals for this country first', ja:'その国の提携お得情報を先に表示しています', zh:'正在优先显示该国的合作优惠', th:'กำลังแสดงดีลพาร์ตเนอร์ของประเทศนี้ก่อน', vi:'Đang hiển thị ưu đãi đối tác của quốc gia này trước', es:'Mostrando primero las ofertas aliadas de ese país'},
-    tripPick:{ko:'여행지를 직접 골라 주세요', en:'Pick your destination', ja:'目的地を選んでください', zh:'请选择目的地', th:'เลือกจุดหมายปลายทาง', vi:'Hãy chọn điểm đến', es:'Elige tu destino'},
-    moved:{ko:'📍 위치를 옮겼어요', en:'📍 Moved', ja:'📍 位置を移動しました', zh:'📍 已移动位置', th:'📍 ย้ายตำแหน่งแล้ว', vi:'📍 Đã di chuyển', es:'📍 Movido'}
+    drawerComm:{ko:'🌏 커뮤니티', en:'🌏 Community', ja:'🌏 コミュニティ', zh:'🌏 社区', th:'🌏 ชุมชน', vi:'🌏 Cộng đồng', es:'🌏 Comunidad', ru:'🌏 Сообщество'},
+    write:{ko:'글쓰기', en:'Write', ja:'投稿', zh:'发帖', th:'เขียน', vi:'Viết bài', es:'Escribir', ru:'Писать'},
+    ask:{ko:'질문하기', en:'Ask a question', ja:'質問する', zh:'提问', th:'ถามคำถาม', vi:'Đặt câu hỏi', es:'Preguntar', ru:'Задать вопрос'},
+    myPosts:{ko:'내가 쓴 글 보기', en:'My posts', ja:'自分の投稿を見る', zh:'查看我的帖子', th:'ดูโพสต์ของฉัน', vi:'Xem bài của tôi', es:'Ver mis publicaciones', ru:'Мои сообщения'},
+    myPostsEmpty:{ko:'내가 쓴 글이 아직 없어요', en:'You have not posted anything yet', ja:'まだ自分の投稿がありません', zh:'我还没有发过帖子', th:'ยังไม่มีโพสต์ของฉัน', vi:'Bạn chưa đăng bài nào', es:'Todavía no has publicado nada', ru:'Вы еще ничего не опубликовали'},
+    dealsWriteNote:{ko:'🎁 제휴 특가 글은 🗣️ 자유게시판에 올라가요', en:'🎁 Partner deal posts go to 🗣️ Free board', ja:'🎁 提携お得情報の投稿は 🗣️ 自由掲示板 に載ります', zh:'🎁 合作优惠帖子会发到 🗣️ 自由讨论区', th:'🎁 โพสต์ดีลพาร์ตเนอร์จะลงที่ 🗣️ กระดานพูดคุยเสรี', vi:'🎁 Bài ưu đãi đối tác sẽ đăng ở 🗣️ Bảng tự do', es:'🎁 Las ofertas aliadas se publican en 🗣️ Tablón libre', ru:'🎁 Сообщения о партнерских сделках перейдите на 🗣️ Бесплатная доска'},
+    tripHead:{ko:'📍 내 여행지', en:'📍 My destination', ja:'📍 私の目的地', zh:'📍 我的目的地', th:'📍 จุดหมายของฉัน', vi:'📍 Điểm đến của tôi', es:'📍 Mi destino', ru:'📍Мой пункт назначения'},
+    tripFromFlight:{ko:'✈️ 등록한 항공권 도착지에서 자동으로 가져왔어요', en:'✈️ Auto-filled from your registered flight destination', ja:'✈️ 登録した航空券の到着地から自動で読み込みました', zh:'✈️ 已自动读取已登记机票的目的地', th:'✈️ ดึงจากปลายทางตั๋วเครื่องบินที่ลงทะเบียนไว้อัตโนมัติ', vi:'✈️ Tự động lấy từ điểm đến của vé máy bay đã đăng ký', es:'✈️ Rellenado automáticamente con el destino de tu vuelo registrado', ru:'✈️ Заполняется автоматически из зарегистрированного пункта назначения рейса.'},
+    tripNone:{ko:'✈️ 항공권을 등록하면 내 여행지가 가장 위에 자동으로 떠요 · 지금은 아래에서 여행지를 골라 보세요', en:'✈️ Register a flight and your destination shows up on top automatically · pick one below for now', ja:'✈️ 航空券を登録すると私の目的地が一番上に自動で表示されます · 今は下から選んでください', zh:'✈️ 登记机票后，我的目的地会自动出现在最上面 · 现在请从下面选择', th:'✈️ ลงทะเบียนตั๋วเครื่องบินแล้วจุดหมายจะขึ้นบนสุดอัตโนมัติ · ตอนนี้เลือกจากด้านล่างก่อน', vi:'✈️ Đăng ký vé máy bay để điểm đến tự hiện ở trên cùng · bây giờ hãy chọn bên dưới', es:'✈️ Registra un vuelo y tu destino aparecerá arriba automáticamente · por ahora elige abajo', ru:'✈️ Зарегистрируйте рейс, и пункт назначения автоматически появится вверху · выберите вариант ниже прямо сейчас'},
+    tripMore:{ko:'그 나라 제휴 특가를 먼저 보여 드려요', en:'Showing partner deals for this country first', ja:'その国の提携お得情報を先に表示しています', zh:'正在优先显示该国的合作优惠', th:'กำลังแสดงดีลพาร์ตเนอร์ของประเทศนี้ก่อน', vi:'Đang hiển thị ưu đãi đối tác của quốc gia này trước', es:'Mostrando primero las ofertas aliadas de ese país', ru:'Сначала показаны партнерские предложения для этой страны'},
+    tripPick:{ko:'여행지를 직접 골라 주세요', en:'Pick your destination', ja:'目的地を選んでください', zh:'请选择目的地', th:'เลือกจุดหมายปลายทาง', vi:'Hãy chọn điểm đến', es:'Elige tu destino', ru:'Выберите пункт назначения'},
+    moved:{ko:'📍 위치를 옮겼어요', en:'📍 Moved', ja:'📍 位置を移動しました', zh:'📍 已移动位置', th:'📍 ย้ายตำแหน่งแล้ว', vi:'📍 Đã di chuyển', es:'📍 Movido', ru:'📍 Переехал'}
   };
   function v328Lang(){
     var l = 'ko';

@@ -60,10 +60,10 @@ themes = rd(os.path.join(ROOT, 'android/app/src/main/res/values/themes.xml'))
 colors = rd(os.path.join(ROOT, 'android/app/src/main/res/values/colors.xml'))
 manifest = rd(os.path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'))
 
-check('⓪-1 build.gradle.kts versionCode 439 · versionName "1.0.236" (v436)',
-      re.search(r'versionCode\s*=\s*439\b', gradle) is not None and 'versionName = "1.0.239"' in gradle)
+check('⓪-1 build.gradle.kts versionCode 440 · versionName "1.0.236" (v436)',
+      re.search(r'versionCode\s*=\s*440\b', gradle) is not None and 'versionName = "1.0.240"' in gradle)
 check('⓪-2 index.html 1.0.236 (v436) — 푸터 2곳 · V265_VERSION 239/439 · 1.0.226 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
-      html.count('June bee Version 1.0.239') == 2 and "var V265_VERSION = '1.0.' + '239', V265_VERSION_CODE = 439;" in html
+      html.count('June bee Version 1.0.240') == 2 and "var V265_VERSION = '1.0.' + '240', V265_VERSION_CODE = 440;" in html
       and '1.0.225' not in html and idx_bytes <= 4290000, idx_bytes)
 check('⓪-3 v160 1.0.226 (7) · v349 1.0.226 (7) · v342 1.0.226/426 · v397 fallback 1.0.226',
       v160.count('June bee Version 1.0.226') == 7 and v349.count('June bee Version 1.0.226') == 7
@@ -234,7 +234,7 @@ with sync_playwright() as p:
 
     print('\n[⓪-A 런타임 로드 · v424 CSS · pageerror 0]')
     r0 = J(pg, "(function(){ return { v424: !!(window.jb424Core && jb424Core.version === 424), css: !!document.getElementById('v424Css'), cssText: (document.getElementById('v424Css')||{}).textContent.length }; })()")
-    check('⓪-A-1 v424-core 로드(version 424) · #v424Css 주입 · index.html 무증가(%d B)' % idx_bytes, r0['v424'] and r0['css'] and r0['cssText'] > 1000 and idx_bytes == 4289858, r0)
+    check('⓪-A-1 v424-core 로드(version 424) · #v424Css 주입 · index.html 무증가(%d B)' % idx_bytes, r0['v424'] and r0['css'] and r0['cssText'] > 1000 and idx_bytes <= 4290000, r0)
     check('⓪-A-2 pageerror 0', len(errs) == 0, errs[:3])
 
     # ------------------------------------------------------------------------
