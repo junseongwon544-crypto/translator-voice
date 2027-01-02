@@ -1149,8 +1149,16 @@
       reviewedAt: s.reviewedAt || lc.reviewedAt || 0,
       reviewedBy: s.reviewedBy || lc.reviewedBy || '',
       _draftId: s._draftId || '',
+      /* v438: 새 가게 초안 여부 유지 — 모달을 닫았다 열어도 저장 전까지 대분류 업종 변경 가능 */
+      _v438New: (s._v438New === true) ? true : undefined,
       sections: JSON.parse(JSON.stringify(Array.isArray(s.sections) ? s.sections : []))
     };
+  }
+  /* v438 P0: 지점 고정 순서 — 서버가 updatedAt 최신순으로 돌려줘도 1호점·2호점·3호점 번호가 바뀌지 않게
+     createdAt 오름차순 + 첫 등장 순서(v438 공용 정렬)로 항상 같은 순서로 맞춘다. */
+  function sortShopsP0(list) {
+    try { if (typeof window.jb438SortShops === 'function') return window.jb438SortShops(list); } catch (eP0) { }
+    return list;
   }
   /* v397 82번: hero 전환 효과 12종 · 속도 3종 정규화 */
   var HERO_FX = ['fade_zoom', 'fade', 'slide_x', 'slide_y', 'zoom_cut', 'pan_kb', 'card_stack', 'blur_fade', 'wipe', 'flip', 'random', 'none'];
@@ -1246,9 +1254,9 @@
     ownerMe().then(function (r) {
       OWNER_SECTOR.checking = false; OWNER_SECTOR.checkedAt = nowMs();
       if (ownerMeHasAccess(r) && Array.isArray(r.shops)) {
-        OWNER_SECTOR.authed = true; O.shops = r.shops; if (!O.shop && r.shops.length) O.shop = r.shops[0];
+        OWNER_SECTOR.authed = true; O.shops = sortShopsP0(r.shops); if (!O.shop && O.shops.length) O.shop = O.shops[0];
         if (r.owner && (r.owner.uid || r.owner.userId)) OWNER_SECTOR.uid = r.owner.uid || r.owner.userId;
-        setMyShopIds(r.shops);
+        setMyShopIds(O.shops);
       } else { OWNER_SECTOR.authed = false; OWNER_SECTOR.shopIds = []; }
       flushSectorCbs(OWNER_SECTOR.authed);
     }, function () { OWNER_SECTOR.checking = false; OWNER_SECTOR.checkedAt = nowMs(); flushSectorCbs(OWNER_SECTOR.authed); });
@@ -1354,11 +1362,11 @@
     if (!isLive()) { if (typeof cb === 'function') cb(false); return; }
     ownerShopsList().then(function (r) {
       if (r && r.ok && Array.isArray(r.shops) && (r.shops.length || r.isOwner === true)) {
-        O.shops = r.shops; setMyShopIds(r.shops);
+        O.shops = sortShopsP0(r.shops); setMyShopIds(O.shops);
         var changed = false;
         if (O.form && O.form.shopId) {
-          for (var i = 0; i < r.shops.length; i++) if (String(r.shops[i].shopId) === String(O.form.shopId)) {
-            var freshS = r.shops[i];
+          for (var i = 0; i < O.shops.length; i++) if (String(O.shops[i].shopId) === String(O.form.shopId)) {
+            var freshS = O.shops[i];
             var oldS = O.shop || {};
             var dataDiff = false;
             try { dataDiff = JSON.stringify(freshS) !== JSON.stringify(oldS); } catch (eDD) { dataDiff = false; }
@@ -1393,8 +1401,8 @@
     overlay('v381OwnerModal', headHtml('오너 모드', 'closeOwner') + '<div class="v381Empty">불러오는 중…</div>');
     ownerMe().then(function (r) {
       if (ownerMeHasAccess(r) && Array.isArray(r.shops)) {
-        O.shops = r.shops; O.shop = findOwnerShop(shopId) || r.shops[0] || null;
-        OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); setMyShopIds(r.shops); startOwnerHome();
+        O.shops = sortShopsP0(r.shops); O.shop = findOwnerShop(shopId) || O.shops[0] || null;
+        OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); setMyShopIds(O.shops); startOwnerHome();
         try { setTimeout(function () { try { syncOwnerShopsNow(function (okS, chg) { if (chg && O.step === 'home') renderOwner(); }); } catch (eBG2) { } }, 120); } catch (eBG3) { }
       }
       else { OWNER_SECTOR.authed = false; OWNER_SECTOR.shopIds = []; renderOwnerPin(); }
@@ -1428,8 +1436,8 @@
       O.busy = false;
       if (r && r.ok) {
         O.pinCode = ''; O.pinShopId = '';
-        O.shop = r.shop; O.shops = [r.shop];
-        OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); setMyShopIds([r.shop]);
+        O.shop = r.shop; O.shops = sortShopsP0([r.shop]);
+        OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); setMyShopIds(O.shops);
         startOwnerHome();
       } else {
         var m = '오너 모드로 전환하지 못했어요';
@@ -1443,7 +1451,8 @@
     }, function () { O.busy = false; O.err = '오너 모드로 전환하지 못했어요'; renderOwnerPin(); });
   }
   function startOwnerHome() {
-    OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); if (O.shops && O.shops.length) setMyShopIds(O.shops);
+    OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs();
+    if (O.shops && O.shops.length) { O.shops = sortShopsP0(O.shops); setMyShopIds(O.shops); }
     O.step = 'home'; O.tab = 'basic'; O.form = freshForm(O.shop || {});
     /* v397 92번: 사장 PIN 이 설정되어 있으면 잠긴 직원 모드로 시작(사장 탭 → PIN 입력 해제) · 미설정이면 자유 편집(사장 모드)
        v401 56번: 서버 직원 계정(shop.role==='staff')은 항상 직원 모드 — 권한(perms)이 켜진 탭부터 시작 */
@@ -1483,34 +1492,50 @@
     toast('오너 모드 · ' + (target.name || '가게'));
     return true;
   }
+  /* v438: [+ 가게 추가] 1단계 — 4대 플랫폼 우선 선택(2×2 카드) + 한 줄 특징.
+     카드를 고르는 순간 그 플랫폼으로 form/shop/U420/v426~v430 이 초기화된 새 초안이 만들어진다. */
+  var ADD_PLAT438 = [
+    ['massage', '마사지·스파', '룸·코스 설정 · 강도·팁'],
+    ['food', '식당·카페', '테이블 맵 · 주방 보드 · 테이블 QR'],
+    ['hotel', '호텔·숙박', '객실 보드 · 주간 달력 · 체크인 QR'],
+    ['tour', '투어·액티비티', '회차·정원 · 픽업 배차 · 바우처 QR']
+  ];
   function openOwnerAddShop() {
     if (isStaffLocked()) { try { toast('🔒 직원 모드는 가게를 추가할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL3) { } return; }
-    var nextN = ((O.shops && O.shops.length) || 0) + 1;
     var h = headHtml('새 가게 추가', 'closeShopAdd');
-    h += '<p class="v381Sub">새 지점 이름을 적어 주세요 · 추가하면 바로 그 가게의 오너 모드로 바뀌어요</p>';
-    h += '<label class="v381Fld"><span>가게 이름</span><input id="v393NewShopName" maxlength="60" value="' + esc(nextN + '번 가게') + '" placeholder="예: 방콕 2호점"></label>';
-    h += '<div class="v393FormErr v381Err" id="v393AddShopErr" role="alert"></div>';
-    h += '<div class="v381Row2"><button type="button" class="v381BtnSm" data-v381-act="closeShopAdd">취소</button><button type="button" class="v381BtnPri" id="v393AddShopGo" data-v381-act="ownerShopAddGo" style="margin:0">추가</button></div>';
+    h += '<p class="v381Sub">어떤 가게인가요? 업종을 고르면 그 업종 전용 화면과 예시로 바로 시작해요</p>';
+    h += '<div class="v438PickGrid" id="v438PickGrid" role="group" aria-label="새 가게 업종 선택">';
+    for (var i = 0; i < ADD_PLAT438.length; i++) {
+      h += '<button type="button" class="v438PickCard" data-v381-act="ownerShopAddPick" data-cat="' + ADD_PLAT438[i][0] + '"><b>' + ADD_PLAT438[i][1] + '</b><small>' + ADD_PLAT438[i][2] + '</small></button>';
+    }
+    h += '</div>';
+    h += '<div class="v381Row2"><button type="button" class="v381BtnSm" data-v381-act="closeShopAdd">취소</button></div>';
     overlay('v393AddShopModal', h);
   }
-  function ownerShopAddGo() {
+  function ownerShopAddPick(cat) {
     if (isStaffLocked()) { try { toast('🔒 직원 모드는 가게를 추가할 수 없어요 · [사장]을 눌러 PIN을 입력해 주세요'); } catch (eSL4) { } return; }
-    var inp = el('v393NewShopName'); var nm = inp ? String(inp.value || '').trim().slice(0, 60) : '';
-    var er = el('v393AddShopErr');
-    if (!nm) { if (er) er.textContent = '가게 이름을 입력해 주세요'; return; }
+    cat = String(cat || 'massage');
+    if (cat !== 'massage' && cat !== 'food' && cat !== 'hotel' && cat !== 'tour') cat = 'massage';
     /* v396 P0: '+' 새 지점은 로컬 초안으로만 추가 — 첫 저장 때 PUT /owner/shop {createNew:true} 로 서버에 생성하고
        반환된 shopId 를 즉시 고정한다(예전엔 shopId 없이 저장해 첫 번째 가게를 덮어썼다). */
     try { if (O.step === 'home') syncOwnerDom(); } catch (e0) { }
-    var draft = { shopId: '', _draftId: 'draft_' + Date.now() + '_' + hex(4), name: nm, category: 'massage', categoryLabel: '', region: '', city: '', address: '', localAddress: '', landmark: '', lat: null, lng: null, mapUrl: '', hours: '', description: '', introBlocks: [], photos: [], cover: '', sections: [], status: '', bizStatus: 'open', closedDates: [] };
-    O.shops = (O.shops || []).concat([draft]);
+    var nextN = ((O.shops && O.shops.length) || 0) + 1;
+    var nm = nextN + '번 가게';
+    var draft = { shopId: '', _draftId: 'draft_' + Date.now() + '_' + hex(4), name: nm, category: cat, categoryLabel: '', subCategory: '', subCategoryKey: '', region: '', city: '', address: '', localAddress: '', landmark: '', lat: null, lng: null, mapUrl: '', hours: '', description: '', introBlocks: [], photos: [], cover: '', sections: [], status: '', bizStatus: 'open', closedDates: [], _v438New: true };
+    try { if (window.jb438RegisterDraft) window.jb438RegisterDraft(draft._draftId); } catch (eRD438) { }
+    O.shops = sortShopsP0((O.shops || []).concat([draft]));
     closeOverlay('v393AddShopModal');
     OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs();
     O.step = 'home'; O.tab = 'basic'; O.shop = draft; O.form = freshForm(draft);
+    O.form._v438New = true;   /* v438: 새 가게 초안 — 저장하기 전까지 대분류 카테고리 변경 가능 */
     O.secIdx = 0; O.schedSectionId = ''; O.calDays = null; O.date = ''; O.slots = []; O.bookings = []; O.note = ''; O.err = ''; O.noteKind = 'ok';
-    renderOwner(); loadOwnerBookings();
     try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin.setShop === 'function') window.jb389OwnerWin.setShop(draft); } catch (e1) { }
-    toast('새 지점을 추가했어요 · 가게 정보를 저장하면 반영돼요');
+    try { if (window.jb432Polish && jb432Polish.owner && typeof jb432Polish.owner.applyCat === 'function') jb432Polish.owner.applyCat(cat, '', '', { rerender: false }); } catch (e2) { }
+    renderOwner(); loadOwnerBookings();
+    var plab = cat; for (var ai = 0; ai < ADD_PLAT438.length; ai++) if (ADD_PLAT438[ai][0] === cat) plab = ADD_PLAT438[ai][1];
+    toast('새 가게를 추가했어요 · ' + plab + ' 화면으로 시작해요 · 저장하면 반영돼요');
   }
+  function ownerShopAddGo() { ownerShopAddPick('massage'); }
   /* v437 — 오너(매장) 창 상단 [새로 쓰기] : 확인 1회 후 현재 폼의 입력칸·사진·섹션/품목·시간표·세부 카테고리를 빈 값으로 초기화한다.
      서버 데이터(기존 가게)는 지우지 않는다 — 저장 버튼을 누르기 전에는 기존 가게가 그대로 남는다. */
   function ownerFreshStart() {
@@ -1530,6 +1555,7 @@
       blank.shopId = keepId; blank._draftId = keepDraft; blank.status = keepStatus; blank.bizStatus = keepBiz; blank.closedDates = keepClosed;
       blank.category = 'massage'; blank.categoryLabel = ''; blank.subCategory = ''; blank.subCategoryKey = '';
       blank.sections = [];
+      blank._v438New = true;   /* v438: 새로 쓰기 직후 미저장 초안 — 대분류 카테고리 잠금 해제 */
       O.form = blank;
       O.tab = 'basic'; O.secIdx = 0; O.schedSectionId = ''; O.calDays = null; O.calMonth = todayStr().slice(0, 7) + '-01'; O.date = ''; O.slots = [];
       O.counterId = ''; O.rejectId = ''; O.err = ''; O.noteKind = 'ok';
@@ -2150,7 +2176,7 @@
     var list0 = O.shops || []; var found0 = false;
     for (var si0 = 0; si0 < list0.length; si0++) if (list0[si0] && String(list0[si0].shopId) === sid0) { list0[si0] = shop; found0 = true; }
     if (!found0 && sid0) list0.push(shop);
-    O.shops = list0; O.shop = shop; O.form = freshForm(shop);
+    O.shops = sortShopsP0(list0); O.shop = shop; O.form = freshForm(shop);
     var okSec = false; for (var i = 0; i < O.form.sections.length; i++) if (O.form.sections[i].id === O.schedSectionId) okSec = true;
     if (!okSec) { O.schedSectionId = (O.form.sections[0] && O.form.sections[0].id) || ''; O.calDays = null; O.date = ''; O.slots = []; }
     if (O.secIdx >= O.form.sections.length) O.secIdx = Math.max(0, O.form.sections.length - 1);
@@ -2194,7 +2220,8 @@
             else nsL.push(s6);
           }
           if (!placed6 && newSid) nsL.push(shopR);
-          O.shops = nsL; setMyShopIds(O.shops);
+          try { if (window.jb438ReplaceShopId && v396DraftId && newSid) window.jb438ReplaceShopId(v396DraftId, newSid); } catch (eRP438) { }
+          O.shops = sortShopsP0(nsL); setMyShopIds(O.shops);
         }
         if (O.form) {
           if (!Array.isArray(shopR.introBlocks) || !shopR.introBlocks.length) shopR.introBlocks = (O.form.introBlocks || []).slice();
@@ -2238,13 +2265,25 @@
           if (shopR.status == null) shopR.status = O.form.status || 'active';
         }
         var isPendSave = String(shopR.status || '') === 'pending';
+        /* v438: 1. 기본 정보에서 저장하면 2. 섹션·품목 탭으로 자동 전환 + 맨 위로 스크롤 */
+        var fromBasic438 = (String(O.tab || '') === 'basic');
         applySavedShop(shopR);
         var noteOk = '저장되었습니다.' + (isPendSave ? ' · 운영팀 승인 후 공개돼요' : '') + (O.locWarn ? ' · ' + O.locWarn : '');
         O.noteKind = 'ok';
         ownerSetNote(noteOk, 'ok'); toast(isPendSave ? '저장되었습니다 · 운영팀 승인 후 공개돼요' : '저장되었습니다'); b385Haptic(25);
         try { if (typeof window.jb397FlashSaveBtn === 'function') window.jb397FlashSaveBtn(); } catch (eFB) { }
         try { if (window.jb389OwnerWin && typeof window.jb389OwnerWin.setShop === 'function' && O.shop && O.shop.shopId) window.jb389OwnerWin.setShop(O.shop); } catch (eSw) { }
+        if (fromBasic438) {
+          O.tab = 'sections'; O.secIdx = 0;
+          try { window.__v438SavedToSections = { at: Date.now(), shopId: String((O.form && O.form.shopId) || '') }; } catch (eW438) { }
+        }
         renderOwner();
+        if (fromBasic438) {
+          try {
+            var omS438 = el('v381OwnerModal'); if (omS438 && omS438.scrollTo) omS438.scrollTo(0, 0);
+            var shS438 = qs('#v381OwnerModal .v381Sheet', omS438); if (shS438) shS438.scrollTop = 0;
+          } catch (eS438) { }
+        }
         try { if (R.shops !== null) uLoadShops(R); } catch (eUL) { }
         if (typeof cb === 'function') cb();
       } else {
@@ -3889,7 +3928,7 @@
       ownerShopsList().then(function (rS) {
         if (rS && rS.ok && Array.isArray(rS.shops) && (rS.shops.length || rS.isOwner === true)) { O.shops = rS.shops; setMyShopIds(rS.shops); OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); paint(rS.shops); return; }
         ownerMe().then(function (r) {
-          if (ownerMeHasAccess(r) && Array.isArray(r.shops)) { O.shops = r.shops; setMyShopIds(r.shops); OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); paint(r.shops); }
+          if (ownerMeHasAccess(r) && Array.isArray(r.shops)) { O.shops = sortShopsP0(r.shops); setMyShopIds(O.shops); OWNER_SECTOR.authed = true; OWNER_SECTOR.checkedAt = nowMs(); paint(O.shops); }
           else paint(O.shops && O.shops.length ? O.shops : (shop ? [shop] : []));
         }, function () { paint(O.shops && O.shops.length ? O.shops : (shop ? [shop] : [])); });
       }, function () { paint(O.shops && O.shops.length ? O.shops : (shop ? [shop] : [])); });
@@ -5745,6 +5784,7 @@
     /* v393 74번: 지점 전환 · 새 가게 추가 · 영업 상태(2종) · 영업 현황/명함/택시 시트 */
     if (act === 'ownerShopSwitch') { ownerSwitchShop(node.getAttribute('data-id') || ''); return; }
     if (act === 'ownerShopAdd') { openOwnerAddShop(); return; }
+    if (act === 'ownerShopAddPick') { ownerShopAddPick(node.getAttribute('data-cat') || 'massage'); return; }
     if (act === 'ownerFreshStart') { ownerFreshStart(); return; }
     if (act === 'closeShopAdd') { closeOverlay('v393AddShopModal'); return; }
     if (act === 'ownerShopAddGo') { ownerShopAddGo(); return; }

@@ -192,11 +192,12 @@
      ===================================================================== */
   var FORCE_ON = false;
   function shopObj() {
+    try { if (typeof window.jb438CurrentShop === 'function') { var c = window.jb438CurrentShop(); if (c) return c; } } catch (eH) { }
     try { var o = J381(); var os = (o && o.owner && o.owner.state) ? o.owner.state() : null; if (os && os.shop) return os.shop; } catch (e0) { }
     try { var w = W389(); var ws = (w && w.state) ? w.state() : null; if (ws && ws.shop) return ws.shop; } catch (e1) { }
     return {};
   }
-  function shopId() { try { var s = shopObj(); return String(s.shopId || 'myshop'); } catch (e) { return 'myshop'; } }
+  function shopId() { try { var s = shopObj(); return String(s.shopId || s._draftId || 'myshop'); } catch (e) { return 'myshop'; } }
   function rawCategory(sid) {
     sid = String(sid || shopId()); var c = '';
     try { var x = U420(); if (x && x.cat && typeof x.cat.get === 'function') { var g = x.cat.get(sid); c = String((g && g.cat) || ''); } } catch (e0) { }

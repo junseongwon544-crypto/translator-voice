@@ -1328,3 +1328,20 @@
     }
   }catch(e){}
 })();
+
+/* ==== v438-loader — index.html 스크립트 줄을 늘리지 않고 v438 모듈을 불러온다 (async=false 로 순서 보장 · v435 뒤) ====
+   · v438-platform-frontdoor.js : 4대 오너 플랫폼 앞문 완성 — 2. 섹션·품목 업종별 바로가기·예시·빈 화면 전환
+        · 오른쪽 잘림 수정 · 제휴 할인권 옛 할인율 드롭다운 숨김·등급별 줄 밀착 · 새 가게 플랫폼 선택 카드 CSS */
+(function v438Loader(){
+  try{
+    if(typeof document === 'undefined') return;
+    var files = ['v438-platform-frontdoor.js'];
+    for(var i = 0; i < files.length; i++){
+      var sc = document.createElement('script');
+      sc.src = 'modules/' + files[i];
+      sc.async = false;
+      sc.setAttribute('data-v438-mod', files[i]);
+      (document.body || document.documentElement).appendChild(sc);
+    }
+  }catch(e){}
+})();

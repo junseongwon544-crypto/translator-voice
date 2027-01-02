@@ -540,7 +540,9 @@
     a[k] = cur; lsJsonSet(LS_MGMT, a); return cur;
   }
   function ownerState423() { try { var j = J381(); return (j && j.owner && j.owner.state) ? j.owner.state() : null; } catch (e) { return null; } }
-  function ownerShops423() { var O = ownerState423(); return (O && Array.isArray(O.shops)) ? O.shops : []; }
+  function ownerShops423() { var O = ownerState423(); var arr = (O && Array.isArray(O.shops)) ? O.shops : [];
+    try { if (arr.length && typeof window.jb438SortShops === 'function') arr = window.jb438SortShops(arr); } catch (eS) { }
+    return arr; }
   function shopObj423(sid) {
     sid = String(sid || ''); if (!sid) return null;
     var arr = ownerShops423();
@@ -683,6 +685,8 @@
     return true;
   }
   function selectedShopId423() {
+    /* v438 P0: 단일 현재 가게(shopId) — 배열 인덱스 없이 shopId 키로만 지점을 본다 */
+    try { if (typeof window.jb438CurrentShopId === 'function') { var cid = String(window.jb438CurrentShopId() || ''); if (cid) return cid; } } catch (eH) { }
     try { var W = W389S(); if (W && W.shopFilter) return String(W.shopFilter); if (W && W.shopId) return String(W.shopId); } catch (e0) { }
     return '';
   }

@@ -147,6 +147,9 @@
      업종 판별 — massage 일 때만 동작 (그 외 0)
      ===================================================================== */
   function shopId426() {
+    /* v438 P0: 모든 모듈과 같은 단일 현재 가게(shopId) 우선 — 새 초안은 초안 id, 선택된 지점은 그 shopId */
+    try { if (typeof window.jb438CurrentShopId === 'function') { var cid = String(window.jb438CurrentShopId() || ''); if (cid) return cid; } } catch (eC) { }
+    try { var j = window.jb381; var os = j && j.owner && j.owner.state ? j.owner.state() : null; if (os && os.shop) { if (os.shop.shopId) return String(os.shop.shopId); if (os.shop._draftId) return String(os.shop._draftId); } } catch (eD) { }
     try { var x = U420(); if (x && x.cat && typeof x.cat.shopId === 'function') { var s = String(x.cat.shopId() || ''); if (s) return s; } } catch (e0) { }
     try { var w = W389(); var st = w && w.state ? w.state() : null; if (st && st.shop && st.shop.shopId) return String(st.shop.shopId); } catch (e1) { }
     return 'myshop';

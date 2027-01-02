@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """v432 QA — 실기기 마감 · POS 매출/통계 · GPU 60fps 폴리시
   ⓪ 정적 — v432-polish.js ES5 · 로더 순서(v426→v427→v428→v429→v430→v431→v432) · 루트↔android 미러 SHA
-     · 7개 국어 · CSS 마커 · 버전 1.0.237 / 435 (v436) · v432 공지 7개 국어 · MainActivity 169 · 드래그 GPU 규칙
+     · 7개 국어 · CSS 마커 · 버전 1.0.238 / 435 (v436) · v432 공지 7개 국어 · MainActivity 169 · 드래그 GPU 규칙
   ① 390×844 가게 상세
      - 상단 [위치/주소]+[명함] 통합 · 지도 3버튼 상단 이동 · 하단 위치 박스/버튼 삭제 · 안내 문구 삭제
      - 예약 시간대 기본 접힘 → 오늘 탭 → 펼침 · 상품 카드 줄바꿈/시간·가격 하단 · 날짜를 선택하세요 0 · 안심 가격 체크 삭제
@@ -93,9 +93,9 @@ markers = ['#v393MineCta,#v386CtaBar.v393MineCtaBar{display:none', '.v432MetaRow
            'contain:layout style;will-change:transform', 'content-visibility:auto']
 check('⓪-5 CSS 마커 29종 — 상세/오너/POS/별표/드래그 GPU 규칙', all(x in v432 for x in markers), [x for x in markers if x not in v432][:8])
 
-check('⓪-6 버전 1.0.237 / versionCode 437 — index 푸터 2곳 · V265_VERSION · build.gradle.kts · index ≤ 4,290,000 B',
-      html.count('June bee Version 1.0.237') == 2 and "var V265_VERSION = '1.0.' + '237', V265_VERSION_CODE = 437;" in html
-      and re.search(r'versionCode\s*=\s*437\b', gradle) is not None and 'versionName = "1.0.237"' in gradle
+check('⓪-6 버전 1.0.238 / versionCode 438 — index 푸터 2곳 · V265_VERSION · build.gradle.kts · index ≤ 4,290,000 B',
+      html.count('June bee Version 1.0.238') == 2 and "var V265_VERSION = '1.0.' + '238', V265_VERSION_CODE = 438;" in html
+      and re.search(r'versionCode\s*=\s*438\b', gradle) is not None and 'versionName = "1.0.238"' in gradle
       and os.path.getsize(INDEX) <= 4290000)
 
 check('⓪-7 v432 공지 — 7개 국어 각각 June bee v432 카드 1장 · v431 카드 유지',
@@ -292,7 +292,8 @@ with sync_playwright() as p:
           o0['promoHead'] == '제휴 할인권' and o0['featHelp'] and o0['tierIn'] and o0['hint'] is False, o0)
     shot(pg, 'v432_03_owner_basic_390.png')
 
-    # 카테고리 클릭 → 즉시 플랫폼 전환
+    # 카테고리 클릭 → 즉시 플랫폼 전환 (v438: 저장된 가게는 잠금이므로 초안 상태로 해제해 검증)
+    pg.evaluate("() => { try { jb381.owner.state().form._v438New = true; jb381.owner.render(); } catch(e){} }"); pg.wait_for_timeout(900)
     pg.evaluate("() => { document.querySelector('#v432CatChips [data-v432-cat=\"food\"]').click(); }"); pg.wait_for_timeout(500)
     cA = J(pg, "(function(){ return { sel: document.getElementById('v381OBCategory').value, form: jb381.owner.state().form.category, cat420: jb420Ux.cat.get(jb420Ux.cat.shopId()).cat, on: (document.querySelector('#v432CatChips .v432CatChip.on')||{}).textContent }; })()")
     pg.evaluate("() => { document.querySelector('#v432CatChips [data-v432-cat=\"massage\"]').click(); }"); pg.wait_for_timeout(400)

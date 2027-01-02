@@ -131,9 +131,12 @@
   function J381() { try { return window.jb381 || null; } catch (e) { return null; } }
   function OState() { try { var j = J381(); return (j && j.owner && j.owner.state) ? j.owner.state() : null; } catch (e) { return null; } }
   function ownerShops() {
-    try { var O = OState(); if (O && O.shops && O.shops.length) return O.shops; } catch (e0) { }
-    try { var W = W389S(); if (W && W.shops && W.shops.length) return W.shops; } catch (e1) { }
-    return [];
+    var arr = [];
+    try { var O = OState(); if (O && O.shops && O.shops.length) arr = O.shops; } catch (e0) { }
+    if (!arr.length) { try { var W = W389S(); if (W && W.shops && W.shops.length) arr = W.shops; } catch (e1) { } }
+    /* v438 P0: 고정 순서 — 서버가 순서를 바꿔도 번호·기본 색이 바뀌지 않는다 */
+    try { if (arr.length && typeof window.jb438SortShops === 'function') arr = window.jb438SortShops(arr); } catch (e2) { }
+    return arr;
   }
   function shopKey(s) { return s ? String(s.shopId || s._draftId || '') : ''; }
   function shopIndex(sid) {
@@ -194,25 +197,32 @@
   }
   function branchIdxOf(sid) {
     var m = mgmtOf(sid); var c = m.color;
-    if (isHex(c)) return ((shopIndex(sid) || 1) - 1) % 4 + 1;
+    if (isHex(c)) {
+      var hx = String(c).toUpperCase();
+      for (var k in BRANCH_HEX) if (Object.prototype.hasOwnProperty.call(BRANCH_HEX, k) && String(BRANCH_HEX[k]).toUpperCase() === hx) return Number(k);
+      return 1;
+    }
     if (c && BRANCH_HEX[String(c)]) return Number(c);
     return ((shopIndex(sid) || 1) - 1) % 4 + 1;
   }
   function themeShopId() {
+    /* v438 P0: 모든 모듈이 같은 shopId 를 본다 — 오너 모달이면 편집 중인 가게, 아니면 예약 현황에서 선택된 shopFilter → shopId */
+    try { if (typeof window.jb438CurrentShopId === 'function') { var cid = String(window.jb438CurrentShopId() || ''); if (cid) return cid; } } catch (eH) { }
     try {
       var om = el('v381OwnerModal');
       if (om && !om.hidden) {
         var O = OState();
         if (O) {
-          if (O.shop && shopKey(O.shop)) return shopKey(O.shop);
           if (O.form && shopKey(O.form)) return shopKey(O.form);
+          if (O.shop && shopKey(O.shop)) return shopKey(O.shop);
         }
       }
     } catch (e0) { }
-    try { var W = W389S(); if (W) { if (W.shopId) return String(W.shopId); if (W.shopFilter) return String(W.shopFilter); } } catch (e1) { }
+    try { var W = W389S(); if (W) { if (W.shopFilter) return String(W.shopFilter); if (W.shopId) return String(W.shopId); } } catch (e1) { }
     return '';
   }
   function selectedChipShopId() {
+    try { if (typeof window.jb438CurrentShopId === 'function') { var cid = String(window.jb438CurrentShopId() || ''); if (cid) return cid; } } catch (eH) { }
     try { var W = W389S(); if (W) { if (W.shopFilter) return String(W.shopFilter); if (W.shopId) return String(W.shopId); } } catch (e0) { }
     return themeShopId();
   }

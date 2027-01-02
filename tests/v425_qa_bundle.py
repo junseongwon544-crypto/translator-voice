@@ -53,10 +53,10 @@ notices = rd(os.path.join(ROOT, 'modules/notices.js'))
 v326 = rd(os.path.join(ROOT, 'modules/v326-tune-panel.js'))
 v318 = rd(os.path.join(ROOT, 'modules/v318-stereo-tier.js'))
 
-check('⓪-1 build.gradle.kts versionCode 437 · versionName "1.0.236" (v436)',
-      re.search(r'versionCode\s*=\s*437\b', gradle) is not None and 'versionName = "1.0.237"' in gradle)
-check('⓪-2 index.html 1.0.236 (v436) — 푸터 2곳 · V265_VERSION 235/435 · 1.0.225 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
-      html.count('June bee Version 1.0.237') == 2 and "var V265_VERSION = '1.0.' + '237', V265_VERSION_CODE = 437;" in html
+check('⓪-1 build.gradle.kts versionCode 438 · versionName "1.0.236" (v436)',
+      re.search(r'versionCode\s*=\s*438\b', gradle) is not None and 'versionName = "1.0.238"' in gradle)
+check('⓪-2 index.html 1.0.236 (v436) — 푸터 2곳 · V265_VERSION 238/438 · 1.0.226 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
+      html.count('June bee Version 1.0.238') == 2 and "var V265_VERSION = '1.0.' + '238', V265_VERSION_CODE = 438;" in html
       and '1.0.225' not in html and idx_bytes <= 4290000, idx_bytes)
 check('⓪-3 v160 1.0.226 (7) · v349 1.0.226 (7) · v342 1.0.226/426 · v397 fallback 1.0.226',
       v160.count('June bee Version 1.0.226') == 7 and v349.count('June bee Version 1.0.226') == 7
@@ -114,7 +114,7 @@ check('⓪-10 v396 pair() 원복 — md 기준값 그대로 · lg ×1.12 · xl �
 n_ok = True
 try:
     nbody_i = notices.find('noticeBody:{')
-    ko_part = notices[nbody_i:nbody_i + 5200]
+    ko_part = notices[nbody_i:nbody_i + 6400]
     n_ok = '<div class="ncard"><b class="nttl">June bee v425 업데이트</b>' in ko_part
     n_ok = n_ok and ko_part.find('June bee v425 업데이트') < ko_part.find('June bee v424 업데이트')
     for lang_mark in ['June bee v425 update', 'June bee v425 アップデート', 'June bee v425 更新', 'อัปเดต June bee v425', 'Cập nhật June bee v425', 'Actualización June bee v425']:

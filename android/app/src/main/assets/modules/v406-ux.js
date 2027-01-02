@@ -89,7 +89,9 @@
   /* ------------------------------------------------------------------ *
    *  가게 목록 · 고유 색 · 고정 번호
    * ------------------------------------------------------------------ */
-  function oShops() { var O = OState(); return (O && Array.isArray(O.shops)) ? O.shops : []; }
+  function oShops() { var O = OState(); var arr = (O && Array.isArray(O.shops)) ? O.shops : [];
+    try { if (arr.length && typeof window.jb438SortShops === 'function') arr = window.jb438SortShops(arr); } catch (eS438) { }
+    return arr; }
   function shopKeyOf(s) { return String((s && (s.shopId || s._draftId)) || ''); }
   function shopKeyById(shopId) {
     shopId = String(shopId || ''); if (!shopId) return '';
@@ -121,6 +123,8 @@
     return idx ? (idx + '. ' + nm) : nm;
   }
   function currentShop() {
+    /* v438 P0: 단일 현재 가게(shopId) — 예약 현황에서 고른 지점 · 오너 모달 편집 가게 · POS 가 모두 같은 객체를 본다 */
+    try { if (typeof window.jb438CurrentShopId === 'function') { var cid = String(window.jb438CurrentShopId() || ''); if (cid) { var hit = shopById(cid); if (hit) return hit; } } } catch (eH) { }
     var O = OState(); var s = (O && (O.shop || (O.shops && O.shops[0]))) || null;
     if (!s) { var w = W389State(); s = (w && w.shop) || null; }
     return s;

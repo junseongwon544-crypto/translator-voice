@@ -60,10 +60,10 @@ themes = rd(os.path.join(ROOT, 'android/app/src/main/res/values/themes.xml'))
 colors = rd(os.path.join(ROOT, 'android/app/src/main/res/values/colors.xml'))
 manifest = rd(os.path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'))
 
-check('⓪-1 build.gradle.kts versionCode 437 · versionName "1.0.236" (v436)',
-      re.search(r'versionCode\s*=\s*437\b', gradle) is not None and 'versionName = "1.0.237"' in gradle)
-check('⓪-2 index.html 1.0.236 (v436) — 푸터 2곳 · V265_VERSION 235/435 · 1.0.225 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
-      html.count('June bee Version 1.0.237') == 2 and "var V265_VERSION = '1.0.' + '237', V265_VERSION_CODE = 437;" in html
+check('⓪-1 build.gradle.kts versionCode 438 · versionName "1.0.236" (v436)',
+      re.search(r'versionCode\s*=\s*438\b', gradle) is not None and 'versionName = "1.0.238"' in gradle)
+check('⓪-2 index.html 1.0.236 (v436) — 푸터 2곳 · V265_VERSION 238/438 · 1.0.226 0회 · %d B ≤ 4,290,000 B' % idx_bytes,
+      html.count('June bee Version 1.0.238') == 2 and "var V265_VERSION = '1.0.' + '238', V265_VERSION_CODE = 438;" in html
       and '1.0.225' not in html and idx_bytes <= 4290000, idx_bytes)
 check('⓪-3 v160 1.0.226 (7) · v349 1.0.226 (7) · v342 1.0.226/426 · v397 fallback 1.0.226',
       v160.count('June bee Version 1.0.226') == 7 and v349.count('June bee Version 1.0.226') == 7
@@ -106,7 +106,7 @@ check('⓪-7 핵심 불변식 — 소음 문턱 -46dB · 증폭 3.2x · 일반 �
 n_ok = True
 try:
     nbody_i = notices.find('noticeBody:{')
-    ko_part = notices[nbody_i:nbody_i + 5200]
+    ko_part = notices[nbody_i:nbody_i + 6400]
     n_ok = ('<div class="ncard"><b class="nttl">June bee v426 업데이트</b>' in ko_part)
     n_ok = n_ok and ko_part.find('June bee v426 업데이트') < ko_part.find('June bee v425 업데이트')
     for lang_mark in ['June bee v426 update', 'June bee v426 アップデート', 'June bee v426 更新', 'อัปเดต June bee v426', 'Cập nhật June bee v426', 'Actualización June bee v426']:

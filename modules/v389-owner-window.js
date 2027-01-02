@@ -466,7 +466,16 @@
     return [y + '-' + pad2(m + 1) + '-01', y + '-' + pad2(m + 1) + '-' + pad2(last)];
   }
   function ownerShopsArr() {
-    try { var j = JB(); var O = j && j.owner && j.owner.state ? j.owner.state() : null; return (O && Array.isArray(O.shops)) ? O.shops : []; } catch (e) { return []; }
+    try { var j = JB(); var O = j && j.owner && j.owner.state ? j.owner.state() : null; var arr = (O && Array.isArray(O.shops)) ? O.shops : [];
+      /* v438 P0: 서버 응답 순서와 무관하게 고정 순서(1호점·2호점·3호점) — 첫 등장 순서 · createdAt 오름차순 */
+      if (arr.length && typeof window.jb438SortShops === 'function') arr = window.jb438SortShops(arr);
+      return arr; } catch (e) { return []; }
+  }
+  /* v438 P0: 현재 선택된 지점을 고정 순서 목록에서 shopId 로만 찾는다 */
+  function selectedOwnerShop() {
+    try { var arr = ownerShopsArr(); var sid = String(W.shopFilter || W.shopId || ''); if (sid) { for (var i = 0; i < arr.length; i++) if (arr[i] && String(arr[i].shopId || arr[i]._draftId || '') === sid) return arr[i]; } } catch (e0) { }
+    try { var j = JB(); var O = j && j.owner && j.owner.state ? j.owner.state() : null; if (O && O.shop) return O.shop; } catch (e1) { }
+    var a = ownerShopsArr(); return a[0] || null;
   }
   /* v401 56번: 직원 계정에서 예약 응대(bookings) 권한이 꺼져 있으면 예약 현황·예약 대화는 열지 않는다 (요청도 보내지 않음) */
   function bookingsBlocked401() { try { return !!(window.jb401Staff && typeof window.jb401Staff.blocked === 'function' && window.jb401Staff.blocked('bookings')); } catch (e) { return false; } }
@@ -1648,9 +1657,8 @@
       return;
     }
     try {
-      var j = JB(); var O = j && j.owner && j.owner.state ? j.owner.state() : null;
       var prevShopId = String(W.shopId || '');
-      W.shop = (O && (O.shop || (O.shops && O.shops[0]))) || W.shop;
+      var selS = selectedOwnerShop(); if (selS) W.shop = selS;
       if (W.shop && W.shop.shopId) W.shopId = String(W.shop.shopId);
       if (prevShopId && prevShopId !== String(W.shopId)) { W.bookings = []; W.bookingsAt = 0; W.days = {}; W.schedKey = ''; W.schedAt = 0; }
     } catch (e0) { }
@@ -1677,8 +1685,7 @@
         if (ok && ownerModeOff410()) { setOwner(false); return; }
         if (ok) {
           try {
-            var O = j.owner && j.owner.state ? j.owner.state() : null;
-            W.shop = (O && (O.shop || (O.shops && O.shops[0]))) || W.shop;
+            var selS0 = selectedOwnerShop(); if (selS0) W.shop = selS0;
             if (W.shop && W.shop.shopId) W.shopId = String(W.shop.shopId);
           } catch (e0) { }
           setOwner(true);
@@ -2070,8 +2077,11 @@
         if (!sidC) { W.shopFilter = ''; loadBookings(null, true); renderWin(); syncBadges(); return; }
         W.shopFilter = sidC;
         var arrC = ownerShopsArr(); var hitC = null;
-        for (var ic = 0; ic < arrC.length; ic++) if (arrC[ic] && String(arrC[ic].shopId || '') === sidC) { hitC = arrC[ic]; break; }
-        if (hitC) setShop(hitC); else { loadBookings(null, true); renderWin(); syncBadges(); }
+        for (var ic = 0; ic < arrC.length; ic++) if (arrC[ic] && String(arrC[ic].shopId || arrC[ic]._draftId || '') === sidC) { hitC = arrC[ic]; break; }
+        /* v438 P0: 지점 전환은 단일 경로(jb406Ux.setShop)로 — W389 · 오너 모드 · POS · 테마가 같은 shopId 를 본다 */
+        var switched = false;
+        if (hitC && window.jb406Ux && typeof window.jb406Ux.setShop === 'function') { try { switched = window.jb406Ux.setShop(sidC, 'v389chip') !== false; } catch (eSC0) { switched = false; } }
+        if (!switched) { if (hitC) setShop(hitC); else { loadBookings(null, true); renderWin(); syncBadges(); } }
         return;
       }
       if (act === 'sfilter') { ev.preventDefault(); ev.stopPropagation(); W.statusFilter = t.getAttribute('data-f') || 'all'; renderWin(); try { if (window.jb421Ux && typeof window.jb421Ux.onBookingFilter === 'function') window.jb421Ux.onBookingFilter(W.statusFilter, 'v389'); } catch (e421sf) { } return; }

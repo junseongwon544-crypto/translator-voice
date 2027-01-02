@@ -340,7 +340,8 @@
       setTimeout(function () {
         try {
           var locked = !!qs('#v381OwnerBody #v401LockPanel');
-          var okBtn = toTab === 'sections' ? el('v381OSecSave') : (toTab === 'schedule' ? el('v381OwnerSave') : el('v381OwnerPreviewBtn'));
+          /* v438: 섹션이 0개인 새 가게의 2. 섹션·품목에는 [섹션·품목 저장] 대신 [추천 섹션 1탭 채우기]만 있어 — 빈 화면도 정상 단계로 본다 */
+          var okBtn = toTab === 'sections' ? (el('v381OSecSave') || el('v381RecFillBtn')) : (toTab === 'schedule' ? el('v381OwnerSave') : el('v381OwnerPreviewBtn'));
           if (locked || !okBtn) { clickOwnerTab(fromTab); return; }
           scrollOwnerTopSoon();
         } catch (e1) { }

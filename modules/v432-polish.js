@@ -225,6 +225,13 @@
          '#v436SubCustomSave{flex:none;min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--v427Theme,#2563EB);background:var(--v427Theme,#2563EB);color:var(--v427Ink,#FFFFFF);font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}' +
          'html[data-theme="dark"] #v436SubToggle,html[data-theme="dark"] .v436SubChip,html[data-theme="dark"] #v436SubCustom{background:#1C2028;color:#E5E7EB;border-color:#3B4354}' +
          'html[data-theme="dark"] #v436SubList{background:#151922;border-color:#3B4354}' +
+         /* v438: 저장 완료된 가게는 대분류 4대 칩 잠금(선택된 1개만 강조 · 나머지는 흐리게 + 안내 1줄) */
+         '#v432CatChips.v438Locked .v432CatChip:not(.on){opacity:.5;cursor:not-allowed;background:#F3F4F6 !important;color:#6B7280 !important;border-style:dashed !important;box-shadow:none !important}' +
+         '#v432CatChips.v438Locked .v432CatChip:not(.on):after{content:\'\';}' +
+         'html[data-theme="dark"] #v432CatChips.v438Locked .v432CatChip:not(.on){background:#161A22 !important;color:#8B95A5 !important}' +
+         '#v438CatLockNote{margin:1px 0 2px;font-size:12px;font-weight:800;color:#6B7280;line-height:1.35;text-align:center}' +
+         '#v438CatLockNote[hidden]{display:none !important}' +
+         'html[data-theme="dark"] #v438CatLockNote{color:#AAB3C2}' +
          /* 가게 공개 상태 — 4버튼 통합 */
          '#v392PublishBox .v432PubGrid{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:5px !important;flex-wrap:nowrap !important}' +
          '#v392PublishBox .v432PubGrid .v381BtnSm{min-width:0 !important;flex:none !important;width:100% !important;min-height:42px !important;padding:3px 2px !important;font-size:11.5px !important;font-weight:800 !important;line-height:1.15 !important;white-space:normal !important;word-break:keep-all !important;background:#FFFFFF !important;color:#374151 !important;border:1.5px solid rgba(128,128,128,.4) !important}' +
@@ -589,8 +596,13 @@
   function subSaved436(sid) { var a = subStore436(); var r = a[String(sid || '')]; return (r && typeof r === 'object') ? r : null; }
   function subSave436(sid, platform, key, label) { try { if (!sid) return; var a = subStore436(); a[String(sid)] = { plat: String(platform), key: String(key), label: String(label || '').slice(0, 30) }; localStorage.setItem(LS_SUB436, JSON.stringify(a)); } catch (e) { } }
   function shopId432() {
-    try { var O = OState(); if (O) { if (O.shop && O.shop.shopId) return String(O.shop.shopId); if (O.form && O.form.shopId) return String(O.form.shopId); } } catch (e0) { }
-    try { var w = W389(); var s = w && w.state ? w.state() : null; if (s && s.shop && s.shop.shopId) return String(s.shop.shopId); } catch (e1) { }
+    /* v438 P0: 오너 모달이 열려 있으면 편집 중인 가게, 아니면 단일 현재 가게(예약 현황 선택 shopId) — 모든 저장소가 같은 shopId 키를 쓴다 */
+    try { var om = el('v381OwnerModal'); var O = OState();
+      if (om && !om.hidden && O) { if (O.form && O.form.shopId) return String(O.form.shopId); if (O.form && O.form._draftId) return String(O.form._draftId); if (O.shop && O.shop.shopId) return String(O.shop.shopId); if (O.shop && O.shop._draftId) return String(O.shop._draftId); }
+    } catch (e0) { }
+    try { if (typeof window.jb438CurrentShopId === 'function') { var cid = String(window.jb438CurrentShopId() || ''); if (cid) return cid; } } catch (eH) { }
+    try { var O2 = OState(); if (O2) { if (O2.shop && O2.shop.shopId) return String(O2.shop.shopId); if (O2.form && O2.form.shopId) return String(O2.form.shopId); if (O2.shop && O2.shop._draftId) return String(O2.shop._draftId); if (O2.form && O2.form._draftId) return String(O2.form._draftId); } } catch (e0b) { }
+    try { var w = W389(); var s = w && w.state ? w.state() : null; if (s) { if (s.shopFilter) return String(s.shopFilter); if (s.shopId) return String(s.shopId); } } catch (e1) { }
     try { var x = U420(); if (x && x.cat && x.cat.shopId) return String(x.cat.shopId() || 'myshop'); } catch (e2) { }
     return 'myshop';
   }
@@ -599,6 +611,12 @@
     var f = OForm() || {}; return String(f.category || 'massage');
   }
   function curCat432() { return platformOf436(curRawCat432()); }
+  /* v438: 새 가게(+) · [새로 쓰기] 직후 미저장 초안(_v438New)에만 대분류 변경 허용 — 저장 완료된 가게는 업종 잠금 */
+  function isDraft438() {
+    try { var o = OState(); var f = o && o.form; if (f && f._v438New === true) return true; } catch (e0) { }
+    return false;
+  }
+  function catLocked438() { return !isDraft438(); }
   function curSub432(platform) {
     platform = platform || curCat432();
     var f = OForm() || {}; var sid = shopId432();
@@ -621,6 +639,9 @@
     var html = '';
     for (var i = 0; i < CAT4.length; i++) html += '<button type="button" class="v432CatChip" data-v432-cat="' + CAT4[i][0] + '">' + CAT4[i][1] + '</button>';
     box.innerHTML = html; wrap.appendChild(box);
+    var noteL = document.createElement('div'); noteL.id = 'v438CatLockNote'; noteL.hidden = true;
+    noteL.textContent = '업종을 바꾸려면 위 [새로 쓰기]를 눌러 주세요';
+    wrap.appendChild(noteL);
     var sw = document.createElement('div'); sw.id = 'v436SubWrap';
     sw.innerHTML = '<button type="button" id="v436SubToggle" aria-expanded="false" aria-controls="v436SubList"><span class="v436SubLab">세부 업종</span><b id="v436SubCur">세부 업종 선택</b><i>▾</i></button>' +
       '<div id="v436SubList" role="group" aria-label="세부 카테고리" data-platform="" hidden></div>' +
@@ -649,14 +670,23 @@
       if (PLAT_SYNC436.sid === sid && PLAT_SYNC436.plat === platform && cur === platform) return;
       PLAT_SYNC436.sid = sid; PLAT_SYNC436.plat = platform;
       if (cur !== platform) { try { if (x && x.cat && x.cat.set) { x.cat.set(sid, platform); if (x.cat.repaint) x.cat.repaint(); } } catch (e1) { } }
-      try { var xid = (x && x.cat && x.cat.shopId) ? String(x.cat.shopId() || '') : ''; if (xid && xid !== sid) { var g2 = x.cat.get(xid); if (String((g2 && g2.cat) || '') !== platform) x.cat.set(xid, platform); } } catch (e2) { }
+      var newD = false; try { var oD = OState(); newD = !!(oD && oD.form && oD.form._v438New === true && !String(oD.form.shopId || '').trim()); } catch (eD) { }
+      if (!newD) { try { var xid = (x && x.cat && x.cat.shopId) ? String(x.cat.shopId() || '') : ''; if (xid && xid !== sid) { var g2 = x.cat.get(xid); if (String((g2 && g2.cat) || '') !== platform) x.cat.set(xid, platform); } } catch (e2) { } }
     } catch (e) { }
   }
   function paintCatChips() {
     try {
       var platform = curCat432(); var sub = curSub432(platform);
+      var lock438 = catLocked438();
+      var box438 = el('v432CatChips'); if (box438) { if (lock438) box438.classList.add('v438Locked'); else box438.classList.remove('v438Locked'); }
       var chips = qsa('#v432CatChips .v432CatChip');
-      for (var i = 0; i < chips.length; i++) { if (chips[i].getAttribute('data-v432-cat') === platform) chips[i].classList.add('on'); else chips[i].classList.remove('on'); }
+      for (var i = 0; i < chips.length; i++) {
+        var onI = chips[i].getAttribute('data-v432-cat') === platform;
+        if (onI) chips[i].classList.add('on'); else chips[i].classList.remove('on');
+        if (lock438 && !onI) { try { chips[i].disabled = true; } catch (eD0) { } chips[i].setAttribute('aria-disabled', 'true'); }
+        else { try { chips[i].disabled = false; } catch (eD1) { } chips[i].removeAttribute('aria-disabled'); }
+      }
+      var lockNote438 = el('v438CatLockNote'); if (lockNote438) lockNote438.hidden = !lock438;
       var list = el('v436SubList'); var curEl = el('v436SubCur');
       if (curEl) curEl.textContent = sub.label;
       if (list && list.getAttribute('data-platform') !== platform) {
@@ -694,6 +724,7 @@
     if (subKey !== '__custom') { var l = subLabelOf436(platform, subKey); if (l) subLabel = l; }
     if (!subLabel) { subKey = '__custom'; subLabel = '기타'; }
     var sid = shopId432(); var beforeRaw = curRawCat432(); var beforePlat = curCat432();
+    var newDraftF = false; try { var oF0 = OState(); newDraftF = !!(oF0 && oF0.form && oF0.form._v438New === true && !String(oF0.form.shopId || '').trim()); } catch (eNDF) { }
     var sel = el('v381OBCategory');
     if (sel) { try { sel.value = platform; } catch (e0) { } try { var ev = document.createEvent('HTMLEvents'); ev.initEvent('change', true, false); sel.dispatchEvent(ev); } catch (e1) { } }
     var f = OForm();
@@ -707,7 +738,7 @@
         if (O.shops && O.shops.length) { for (var i = 0; i < O.shops.length; i++) { var s = O.shops[i]; if (s && String(s.shopId || s._draftId || '') === sid) { s.category = platform; s.subCategory = subLabel; s.subCategoryKey = subKey; s.categoryLabel = subLabel; } } }
       }
     } catch (e4) { }
-    try { var x = U420(); if (x && x.cat && x.cat.set) { x.cat.set(sid, platform); try { var xid = x.cat.shopId ? String(x.cat.shopId() || '') : ''; if (xid && xid !== sid) x.cat.set(xid, platform); } catch (e5) { } if (x.cat.repaint) x.cat.repaint(); } } catch (e6) { }
+    try { var x = U420(); if (x && x.cat && x.cat.set) { x.cat.set(sid, platform); if (!newDraftF) { try { var xid = x.cat.shopId ? String(x.cat.shopId() || '') : ''; if (xid && xid !== sid) x.cat.set(xid, platform); } catch (e5) { } } if (x.cat.repaint) x.cat.repaint(); } } catch (e6) { }
     subSave436(sid, platform, subKey, subLabel);
     PLAT_SYNC436 = { sid: sid, plat: platform };
     CUSTOM436.open = false;
@@ -721,6 +752,7 @@
     k = String(k || ''); if (!k) return;
     var platform = platformOf436(k);
     var curP = curCat432();
+    if (catLocked438() && platform !== curP) { toast('업종을 바꾸려면 위 [새로 쓰기]를 눌러 주세요'); return; }
     var sub = (platform === curP) ? curSub432(curP) : defaultSub436(platform);
     applyCatAll436(platform, sub.key, sub.label, { toast: true, rerender: true });
   }
@@ -1527,7 +1559,7 @@
   window.jb432Polish = {
     version: VERSION, T: T, tr: tr, tick: tick,
     detail: { enhance: enhanceDetail, reviews: { open: openReviewsAcc, state: function () { return REV.open; }, paint: paintRevAcc } },
-    owner: { enhance: enhanceOwner, cat: pickCat432, sub: pickSub436, applyCat: applyCatAll436, platformOf: platformOf436, subOf: curSub432, subDefs: subDefs436, subListOpen: function () { var l = el('v436SubList'); return !!(l && !l.hidden); }, hours: { state: hoursState432, apply: applyHours432 }, pasteLoc: pasteLoc432, cancelDays: setCancelDays432, tierHelp: { open: openTierHelp, close: closeTierHelp }, sponsor: sponsorApply432 },
+    owner: { enhance: enhanceOwner, cat: pickCat432, sub: pickSub436, applyCat: applyCatAll436, platformOf: platformOf436, subOf: curSub432, subDefs: subDefs436, locked: catLocked438, draft: isDraft438, subListOpen: function () { var l = el('v436SubList'); return !!(l && !l.hidden); }, hours: { state: hoursState432, apply: applyHours432 }, pasteLoc: pasteLoc432, cancelDays: setCancelDays432, tierHelp: { open: openTierHelp, close: closeTierHelp }, sponsor: sponsorApply432 },
     sales: { period: function () { return SAL.per; }, setPeriod: setPer432, statsOpen: function () { return SAL.open; }, toggleStats: toggleStats432, summary: summaryFor432, stats: statsData432, enhance: ensureSalesPanel, day: daySales432 },
     star: fixProfileStar,
     perf: { dragging: function () { return DRAG.active; }, stats: function () { return { raw: MOV.raw, dispatched: MOV.dispatched }; }, sel: DRAG_SEL, end: dragEnd432 }

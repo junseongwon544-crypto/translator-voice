@@ -1000,6 +1000,8 @@
   function catDef(k) { for (var i = 0; i < CATS4.length; i++) if (CATS4[i].k === k) return CATS4[i]; return null; }
   function catLabel(k) { var d = catDef(k); return d ? d.lab : ''; }
   function posShopId420() {
+    /* v438 P0: 모든 모듈과 같은 단일 현재 가게(shopId) 우선 — 저장/재조회 후 카테고리 저장소가 섞이지 않는다 */
+    try { if (typeof window.jb438CurrentShopId === 'function') { var cid = String(window.jb438CurrentShopId() || ''); if (cid) return cid; } } catch (eH) { }
     try {
       var w = window.jb389OwnerWin && jb389OwnerWin.state ? jb389OwnerWin.state() : null; var sid = w && w.shop && w.shop.shopId ? String(w.shop.shopId) : '';
       if (sid) return sid;

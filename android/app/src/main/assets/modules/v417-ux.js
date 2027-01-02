@@ -593,6 +593,8 @@
     return n;
   }
   function posShopName() {
+    /* v438 P0: 제목·메뉴·컨트롤이 같은 shopId 데이터만 보도록 단일 현재 가게 이름 우선 */
+    try { if (typeof window.jb438CurrentShop === 'function') { var curH = window.jb438CurrentShop(); if (curH && curH.name) return String(curH.name); } } catch (eH) { }
     try {
       var W = W389(); if (W && W.shop && W.shop.name) return String(W.shop.name);
       var j = J381(); var O = j && j.owner && j.owner.state ? j.owner.state() : null;
@@ -605,6 +607,8 @@
   }
   /* 현재 가게 객체 — 메뉴·코스·품목 자동 타일의 원천 */
   function posShopObj419() {
+    /* v438 P0: 단일 현재 가게(shopId)를 최우선 — 1호점·3호점 교차 섞임 방지 */
+    try { if (typeof window.jb438CurrentShop === 'function') { var curH = window.jb438CurrentShop(); if (curH && (curH.sections || curH.name || curH.shopId)) return curH; } } catch (eH) { }
     try { var u = window.jb406Ux && typeof window.jb406Ux.currentShop === 'function' ? window.jb406Ux.currentShop() : null; if (u && (u.sections || u.name)) return u; } catch (e0) { }
     try {
       var w = W389(); var s = w && w.state ? w.state().shop : null;
